@@ -19,7 +19,9 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 音效、環境聲 | §5 音效 |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
-| 已有影片要上字幕 | §7「任意影片燒字幕」 |
+| 已有影片要上字幕 | §7「任意影片燒字幕」＋ §7b 自動聽打 |
+| 檢查音樂、配音、影片的聲音（Claude 聽不到） | §7b 耳朵 + `references/ears.md` |
+| 超過 3.4 秒的 AI 影片 | §6「多段串接」 |
 | 想要更好的模型、出了新模型、換了更大的硬體 | §9 升級檢查 |
 
 ## 1. 安裝與啟用（新機器）
@@ -28,8 +30,8 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 
 1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
 2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
-3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
-4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 40GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
+3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
+4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 41GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice ears` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
 5. 把 `skill/local-media-studio/` 複製到 `~/.claude/skills/local-media-studio/`（全域 skill），之後任何資料夾都能用。
 6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
 
@@ -99,6 +101,7 @@ python3 -I ~/ai-studio/scripts/gen-music.py music_jobs.json
 - 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
 - 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
+- **多段串接（長影片）**：`tools/video/chain_i2v.py chain.json`，每段用上一段校色後的最後一格接續，15 秒＝5 段、960×544 約 20 分鐘。實測：動作連貫，但越後面越偏離起始圖（飽和度變高、背景長出新東西，例如雪景冒出房子），交件前一定要抽格檢查並如實告訴使用者。
 
 ## 7. 旁白影片、AI 配音、雙語字幕（不經 ComfyUI）
 
@@ -117,7 +120,18 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 ```
 （ffmpeg 沒有 libass，所以用 PIL 逐格畫字；英文 Avenir Next、中文蘋方繁體，自動依解析度縮放。）
 
-**沒有的功能**：本機語音辨識（自動聽打字幕）目前沒裝；中文 TTS 也沒裝（Kokoro 主要是英文）。需要時走 §9 找 Apache/MIT 的候選，問過使用者再裝。
+**沒有的功能**：中文 TTS 沒裝（Kokoro 主要是英文）。需要時走 §9 找 Apache/MIT 的候選，問過使用者再裝。
+
+## 7b. 耳朵：音訊分析與語音轉文字（Claude 聽不到聲音時用）
+
+```bash
+~/ai-studio/sfx-env/bin/python -I ~/ai-studio/tools/ears/listen.py analyze 歌.mp3 ...      # 速度、調性、響度與起伏、亮度、段落
+~/ai-studio/sfx-env/bin/python -I ~/ai-studio/tools/ears/listen.py transcribe 檔案 --lang en   # Whisper 轉文字＋srt（自動字幕、檢查配音發音）
+~/ai-studio/sfx-env/bin/python -I ~/ai-studio/tools/ears/listen.py compare A.mp3 B.mp3         # 粗略相似度
+```
+- 生成音樂後跑 analyze，回報哪一版有起伏、哪一版太平（LRA < 2）、速度與調性是否照設定；仍請使用者聽。
+- AI 配音後一定跑 transcribe 跟腳本比對，被聽錯的專有名詞就修 `tts` 念法。
+- 解讀方式與限制見 `references/ears.md`。
 
 ## 8. 驗收與交付
 
@@ -149,4 +163,5 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 - `references/audio.md`：音樂、lo-fi、音效細節
 - `references/video.md`：FastWan 用法、限制、程式動畫與無縫循環
 - `references/narrated-video.md`：旁白影片、配音、字幕
+- `references/ears.md`：耳朵（分析、轉文字）的解讀方式與限制
 - `references/model-watch.md`：目前最佳組合、被排除的模型與原因、硬體升級時的候選

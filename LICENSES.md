@@ -55,3 +55,10 @@
 | misaki 0.9.4（G2P） | PyPI | Apache-2.0 | |
 | espeak-ng 1.52.0 | Homebrew | GPL-3.0（獨立程式，經 phonemizer 呼叫） | 處理字典外單字發音；輸出的語音不受 GPL 限制 |
 | spaCy en_core_web_sm 3.8.0 | github.com/explosion/spacy-models | MIT | |
+
+## 耳朵：音訊分析與語音轉文字（2026-11-30）
+| 項目 | 來源 | 授權 | 備註 |
+|---|---|---|---|
+| whisper.cpp（whisper-cli 1.9.x） | Homebrew／github.com/ggml-org/whisper.cpp | MIT | Apple Metal 加速 |
+| Whisper large-v3-turbo ggml Q8_0 | huggingface.co/ggerganov/whisper.cpp（ggml-large-v3-turbo-q8_0.bin，874MB，SHA-1 已核對） | MIT（原始模型 openai/whisper-large-v3-turbo，MIT） | 語音、歌詞轉文字 |
+| librosa 0.11.0 | PyPI | ISC | 速度、調性、段落、音色分析（sfx-env 內建） |

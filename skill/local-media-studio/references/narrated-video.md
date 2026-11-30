@@ -36,7 +36,7 @@
 - 發音修正寫在 `tts`：縮寫拆字母（"R Q one"、"T F D A"、"O C T"），小數念出來（"1 point 3 0"），特殊名詞用音標 `[Xience](/zˈIəns/)`。字幕仍用 `en`（或 `sub`）。
 - 字典外的字靠 espeak-ng（`PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib`）。
 - 速度參考：每分鐘約 150 字；5 分鐘的影片約 650 個英文字。
-- Claude 聽不到聲音：專有名詞發音一定請使用者確認。
+- Claude 聽不到聲音：配音後用 `tools/ears/listen.py transcribe build/<段>/narration.wav --lang en` 轉回文字跟腳本比對，聽錯的字就是發音問題（實測 Xience 被聽成 Zion's、Supraflex 聽成 Superflex）。最後仍請使用者確認專有名詞。
 
 ## 字幕
 

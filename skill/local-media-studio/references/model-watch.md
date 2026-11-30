@@ -13,6 +13,8 @@
 | 音效 | MOSS-SoundEffect v2.0 | Apache-2.0 | 少數可商用的開源音效模型 |
 | 影片 | FastWan2.2-TI2V-5B（GGUF Q6_K） | Apache-2.0 | 3 步蒸餾，比 Wan2.2 5B 快 7.7 倍、動作更完整 |
 | 英文配音 | Kokoro-82M | Apache-2.0 | 小、快、自然；82M 參數 |
+| 耳朵（語音轉文字） | Whisper large-v3-turbo（whisper.cpp ggml Q8_0） | MIT | 多語言、Metal 加速，36 秒語音不到 2 秒 |
+| 耳朵（音樂分析） | librosa | ISC | 速度、調性、段落、響度 |
 
 ## 值得注意但目前沒採用
 
@@ -25,6 +27,7 @@
 | Wan2.2 A14B（GGUF） | Apache-2.0 | 畫質更好但 16GB 極慢 | 32GB 以上 |
 | mlx-video（MIT）＋ Wan2.2 MLX | MIT／Apache-2.0 | Apple 原生；但 5B 的 bf16 文字編碼器 11.4GB | 出現量化版 UMT5 MLX，或 24GB 以上 |
 | Wan2.2 Lightning（4 步 LoRA） | Apache-2.0 | 目前只有 14B 版；5B 版未發布 | 5B 4 步版發布時 |
+| Qwen2-Audio／Qwen2.5-Omni（7B） | 標示 Apache-2.0（待查核） | 能用文字描述音樂；16GB 速度未知 | 想讓 Claude 描述曲風、比較版本時先小量實測 |
 
 ## 排除（授權不符或使用者明確不用）
 

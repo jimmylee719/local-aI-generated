@@ -10,6 +10,7 @@
 - 🎬 圖生影片（讓插畫動起來）＋程式動畫（無縫循環背景）
 - 🗣️ 英文 AI 配音
 - 💬 英文＋繁體中文雙語字幕、旁白簡報影片（論文口試、教學、YouTube）
+- 👂 「耳朵」：分析音樂（速度、調性、起伏、段落）、語音／歌詞轉文字與自動字幕、檢查 AI 配音發音
 
 所有模型都是 **Apache-2.0 或 MIT 授權**，可以商用；檔案與資料都不會離開你的電腦。
 下表是 **2026-11-30** 在「16GB、只用 Apache/MIT、全部本機」條件下調查並實測的最佳組合。有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
@@ -40,7 +41,7 @@ git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
 zsh setup/install.sh                          # 軟體環境（約 3GB）
 python3 -I setup/download_models.py --list    # 看模型清單與大小
-python3 -I setup/download_models.py           # 下載全部模型（約 40GB，可續傳、會驗證 SHA-256）
+python3 -I setup/download_models.py           # 下載全部模型（約 41GB，可續傳、會驗證 SHA-256）
 zsh examples/smoke-test/run.sh                # 全流程測試（約 10 分鐘）
 ```
 
@@ -58,6 +59,8 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 | 音效 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | Apache-2.0 | 11.2 GB | 約 1.5 分鐘／個 | 獨立環境 `sfx-env` |
 | 影片 | [FastWan2.2-TI2V-5B](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers)（Wan2.2 5B 三步蒸餾版，GGUF Q6_K） | Apache-2.0 | 9.2 GB（含 UMT5 編碼器、VAE） | 640×352、3.4 秒：80 秒；960×544：約 4 分鐘 | ComfyUI |
 | 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
+| 耳朵：語音轉文字 | [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp)（whisper.cpp，Q8_0） | MIT | 0.87 GB | 36 秒語音不到 2 秒 | whisper-cli（Homebrew） |
+| 耳朵：音樂分析 | librosa | ISC | — | 3 分鐘的歌約 10 秒 | 獨立環境 `sfx-env` |
 | 字幕、旁白影片、lo-fi 後製 | 本專案的程式（PIL＋ffmpeg） | — | — | 1080p30，約 1 分鐘渲染 1 分鐘影片 | ComfyUI 的 Python 環境 |
 
 速度比較：同一張圖、同樣 640×352、81 格的影片，原本的 Wan2.2 5B（20 步）要 616 秒，FastWan 只要 80 秒（7.7 倍），動作也更完整。
@@ -139,6 +142,21 @@ P=examples/narrated-video/project.json
 ```
 寫法（元素類型、發音修正、控制總長）：[`references/narrated-video.md`](skill/local-media-studio/references/narrated-video.md)
 
+### 超過 3.4 秒的影片（多段串接）
+```bash
+~/ai-studio/comfyui/.venv/bin/python -I tools/video/chain_i2v.py chain.json   # 例：15 秒＝5 段，960×544 約 20 分鐘
+```
+每段用上一段校色後的最後一格接下去。動作連貫，但越後面越偏離起始圖（飽和度變高、背景可能多出東西）。
+
+### 耳朵：讓 Claude「聽」
+```bash
+PY=~/ai-studio/sfx-env/bin/python
+$PY -I tools/ears/listen.py analyze 歌.mp3            # 速度、調性、響度與起伏、亮度、段落
+$PY -I tools/ears/listen.py transcribe 影片.mp4 --lang zh   # 轉文字＋srt（自動字幕）
+$PY -I tools/ears/listen.py compare A.mp3 B.mp3      # 粗略相似度
+```
+Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓它能檢查速度、起伏、配音念錯的字（例如 AI 把 Xience 念成像「Zion's」）。好不好聽仍要人判斷。解讀方式：[`references/ears.md`](skill/local-media-studio/references/ears.md)
+
 ### 現成影片加中英字幕
 ```bash
 ~/ai-studio/comfyui/.venv/bin/python -I tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt
@@ -172,7 +190,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 ## 已知限制
 
-- 沒有本機語音辨識（自動聽打字幕）與中文 TTS；字幕文字需要你提供或由 Claude 撰寫。
+- 沒有中文 TTS（AI 配音目前只有英文）。
 - 影片模型只適合 3–5 秒的短片段；長影片用多段拼接或程式動畫。
 - 音質、畫質需要人工確認：Claude 聽不到聲音，數據正常不代表好聽。
 - ComfyUI 的 PyTorch：作者機器用的是 nightly（2.16.0.dev20261117）；nightly 會下架，所以 `install.sh` 先裝穩定版，失敗才改 nightly。各環境的實測套件版本在 `setup/requirements-*.lock.txt`。
@@ -188,8 +206,10 @@ tools/narrated-video/     tts.py、render.py、concat.py（配音＋雙語字幕
 tools/subtitles/          burn_subs.py（任意影片燒字幕）
 tools/audio/              lofi_fx.py、audio_check.py
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
+tools/video/              chain_i2v.py（多段串接長影片）
+tools/ears/               listen.py（音樂分析、語音轉文字、比較）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill
 ```
-安裝後才會出現、不進 git 的：`comfyui/`（含模型）、`sfx-env/`、`tts-env/`、`vendor/`、`models-sfx/`、`logs/`。
+安裝後才會出現、不進 git 的：`comfyui/`（含模型）、`sfx-env/`、`tts-env/`、`vendor/`、`models-sfx/`、`models-ears/`、`logs/`。

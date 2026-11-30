@@ -8,7 +8,7 @@
 #
 # 這個腳本會：
 #   1. 檢查機器（Apple Silicon、記憶體、硬碟空間）
-#   2. 用 Homebrew 安裝 ffmpeg、espeak-ng、uv、git（Homebrew 本身需要你先裝好，它要輸入密碼）
+#   2. 用 Homebrew 安裝 ffmpeg、espeak-ng、uv、git、whisper-cpp（耳朵：語音轉文字）（Homebrew 本身需要你先裝好，它要輸入密碼）
 #   3. 讓 ~/ai-studio 指到這個資料夾（所有腳本預設都找 ~/ai-studio）
 #   4. 安裝 ComfyUI v0.45.0（固定版本）＋官方 Registry 的 ComfyUI-GGUF 1.1.10
 #   5. 建立音效環境 sfx-env（MOSS-SoundEffect）與英文配音環境 tts-env（Kokoro）
@@ -37,7 +37,7 @@ echo "  晶片：$(sysctl -n machdep.cpu.brand_string)　記憶體：${MEM_GB}GB
 (( FREE_GB >= 60 )) || warn "可用硬碟少於 60GB：模型約 40GB，另需暫存空間"
 
 if (( CHECK )); then
-  for t in brew ffmpeg espeak-ng uv git; do have $t && echo "  ✓ $t" || echo "  ✗ $t"; done
+  for t in brew ffmpeg espeak-ng uv git whisper-cli; do have $t && echo "  ✓ $t" || echo "  ✗ $t"; done
   [[ -L "$HOME/ai-studio" || -d "$HOME/ai-studio" ]] && echo "  ✓ ~/ai-studio → $(cd ~/ai-studio && pwd -P)" || echo "  ✗ ~/ai-studio"
   for p in comfyui/.venv/bin/python comfyui/custom_nodes/ComfyUI-GGUF/nodes.py sfx-env/bin/python vendor/moss-tts/moss_soundeffect_v2 tts-env/bin/python; do
     [[ -e "${AI_STUDIO:-$ROOT}/$p" ]] && echo "  ✓ $p" || echo "  ✗ $p"; done
@@ -51,7 +51,7 @@ if ! have brew; then
   warn "找不到 Homebrew。請先到 https://brew.sh 依官方指示安裝（需要輸入你的 Mac 密碼），裝好後再執行本腳本。"
   exit 1
 fi
-for pkg in ffmpeg espeak-ng uv git; do
+for pkg in ffmpeg espeak-ng uv git whisper-cpp; do
   brew list --versions $pkg >/dev/null 2>&1 || brew install $pkg
 done
 
@@ -116,5 +116,5 @@ VIRTUAL_ENV="$ROOT/tts-env" uv pip install -r setup/requirements-tts.lock.txt
 chmod +x scripts/*.sh
 say "軟體安裝完成。下一步下載模型："
 echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 40GB）"
-echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image music video sfx voice"
+echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image music video sfx voice ears"
 echo "然後啟動 ComfyUI： scripts/start-comfyui.sh（或 scripts/comfyui-open.sh 在背景開）"

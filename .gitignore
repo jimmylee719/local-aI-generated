@@ -4,6 +4,7 @@ sfx-env/
 tts-env/
 vendor/
 models-sfx/
+models-ears/
 logs/
 build/
 **/build/

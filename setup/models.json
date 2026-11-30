@@ -266,6 +266,16 @@
    "sha256": null,
    "license": "Apache-2.0",
    "note": ""
+  },
+  {
+   "group": "ears",
+   "dest": "models-ears/ggml-large-v3-turbo-q8_0.bin",
+   "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin",
+   "source": "https://huggingface.co/ggerganov/whisper.cpp",
+   "size": 874188075,
+   "sha256": "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1",
+   "license": "MIT",
+   "note": "Whisper large-v3-turbo（ggml Q8_0）：語音／歌詞轉文字，給 tools/ears/listen.py"
   }
  ]
 }
