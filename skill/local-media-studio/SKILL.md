@@ -38,6 +38,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 ## 2. 規則（每一步都要對照）
 
 - **先問再做**：刪除任何檔案、單一下載超過 10GB、改系統設定、需要 sudo 的事。新版本素材用新檔名（`_v2`），不要覆蓋舊檔。
+- **只做這次要的**：使用者要什麼素材就只生那個（例如只要音樂就只生音樂），不要順便重做、重新渲染其他專案（之前的影片、圖、測試）。想改進別的東西只能一句話提議，等使用者同意。
 - **模型只用 Apache-2.0 或 MIT**（重新打包版也要查原始模型）。下載前列出檔名、大小、授權給使用者核准，下載後記到 `LICENSES.md`。明確不用：FLUX.1 Dev、FLUX.2 klein、Stable Audio Open、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2、LTX-2／2.3（license: other）。
 - **ComfyUI 擴充節點只從官方 ComfyUI Registry 裝**，能用內建節點就不要裝。
 - **ComfyUI 只聽 127.0.0.1**，不能改成 `0.0.0.0` 或 `--listen` 不帶位址。
