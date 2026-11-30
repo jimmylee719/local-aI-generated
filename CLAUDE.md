@@ -29,7 +29,7 @@
 - `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-sfx 音效、gen-wan-i2v 影片、gen-inpaint、img2img、ComfyUI 啟停）
 - `tools/`：ears（耳朵：音樂分析、語音轉文字）、video（多段串接長影片）、narrated-video（配音＋字幕影片）、subtitles（燒字幕）、audio（lo-fi 後製、音訊檢查）、images（總覽圖、姿勢骨架、中文字修正）
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本
-- `workflows/`：ComfyUI 側邊欄可直接開的工作流程
+- `workflows/`：ComfyUI 側邊欄可直接開的工作流程。使用者要手動開 ComfyUI 時，請他第一次開 `預設工作流程_z-image-turbo_GGUF` 並關掉其他分頁（之後瀏覽器會自動恢復）；不要讓他用內建 Z-Image 範本（載入 bf16 原版模型，GGUF 環境會報「找到 2 個問題」）
 - `examples/`：煙霧測試與旁白影片範例
 - `skill/local-media-studio/`：全域 skill 本體
 - 安裝後才會出現（不進 git）：`comfyui/`、`sfx-env/`、`tts-env/`、`vendor/`、`models-sfx/`、`logs/`

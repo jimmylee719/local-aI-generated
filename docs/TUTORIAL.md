@@ -156,6 +156,32 @@ Claude 本身聽不到聲音。工具包幫它接了兩種「耳朵」：
 
 ---
 
+## 第 11 章：自己打開 ComfyUI 手動操作（選用）
+
+平常只要跟 Claude 說要什麼就好；想自己在畫面上調整時再看這章。
+
+**怎麼打開**：執行 `scripts/comfyui-open.sh`（或你做的 Dock 捷徑「開啟 ComfyUI」），它會在背景啟動 ComfyUI 並用預設瀏覽器打開 http://127.0.0.1:8188。
+
+**第一次打開要做一件事**：
+1. 點左側欄「**工作流程**」→ 點 **`預設工作流程_z-image-turbo_GGUF`**（文生圖，節點都已接好）。
+2. 把其他分頁（例如「Unsaved Workflow」）關掉。
+
+之後每次打開，ComfyUI 都會自動恢復上次開著的工作流程（設定「Persist workflow state」預設開啟，記在瀏覽器裡）。只有你關掉這個分頁、或清除瀏覽器資料時，才需要再點一次。
+
+**為什麼不要直接用 ComfyUI 內建的 Z-Image 範本？** 內建範本預設載入官方原版 `z_image_turbo_bf16.safetensors`（約 12GB）和 `qwen_3_4b.safetensors`，16GB Mac 的 GPU 可用上限約 11.8GB，放不下，所以本工具包裝的是壓縮過的 GGUF 版。內建範本打開會顯示「找到 2 個問題」（找不到模型），而且 VAE 欄位是 `pixel_space`。要修就把兩個紅框的載入節點換成 `Unet Loader (GGUF)`、`CLIPLoader (GGUF)`（type 選 `lumina2`），VAE 選 `ae.safetensors`；或直接用上面那份預設工作流程。
+
+**節點設定的根據、哪些能改**：設定來自 ComfyUI 官方範本，數值是模型作者建議的。
+
+| 項目 | 能不能改 |
+|---|---|
+| 提示詞、寬高（16 的倍數）、種子、批次大小 | 隨意改 |
+| 步數 8、cfg 1、偏移 3、取樣器 res_multistep／simple | 可以試，但這組是 Turbo 版的官方建議值 |
+| CLIP type `lumina2`、節點連線 | 不要改（由模型架構決定） |
+
+cfg 為 1 時，反向提示詞那格沒有作用；想避免什麼請寫進正向提示詞。
+
+---
+
 ## 常見問題
 
 **Q：可以同時做圖和做音樂嗎？**

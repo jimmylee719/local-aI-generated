@@ -65,6 +65,7 @@ python3 -I ~/ai-studio/scripts/gen-batch.py jobs.json
 - 局部重繪：`scripts/gen-inpaint.py`（遮罩白色＝重畫，會羽化貼回原圖）。圖生圖：`scripts/img2img.py`。
 - 姿勢骨架：`tools/images/poses.py`。總覽圖驗收：`tools/images/contact_sheet.py OUT.jpg "<glob>"`。
 - 中文字：模型常寫成簡體或錯字。用 `tools/images/text_overlay.py` 擦掉重寫（見 `references/chinese-text.md`）。
+- **使用者自己在 ComfyUI 畫面操作時**：請他開側邊欄「工作流程」的 `預設工作流程_z-image-turbo_GGUF`，關掉其他分頁；前端會把開著的工作流程記在瀏覽器（Comfy.Workflow.Persist），之後打開自動恢復。ComfyUI 內建的 Z-Image 範本載入 bf16 原版模型（`z_image_turbo_bf16`、`qwen_3_4b`，16GB 放不下），在本環境會報「找到 2 個問題」、VAE 顯示 `pixel_space`：改用 `Unet Loader (GGUF)`＋`CLIPLoader (GGUF)`（type `lumina2`）＋VAE `ae.safetensors`。官方建議值：8 步、cfg 1、res_multistep／simple、AuraFlow 偏移 3；cfg 1 時反向提示無效。Claude in Chrome 擴充功能讀不到 127.0.0.1 的頁面，沒辦法替使用者點；要確認畫面就用 computer-use 以唯讀方式截 Chrome 的圖。
 
 ## 4. 音樂：ACE-Step 1.5 turbo（ComfyUI）
 
