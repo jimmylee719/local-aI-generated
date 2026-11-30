@@ -17,6 +17,8 @@
 
 ---
 
+> 📘 **第一次使用？請看 [完整教學](docs/TUTORIAL.md)**：安裝、各功能怎麼跟 Claude 說、成品在哪、商用規則、常見問題。
+
 ## 快速開始（新用戶）
 
 需要：Apple Silicon Mac（16GB 以上）、約 60GB 硬碟空間、[Homebrew](https://brew.sh)、[Claude Code](https://claude.com/claude-code)。
@@ -199,6 +201,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 ```
 CLAUDE.md                 給 Claude Code 的安裝與使用說明
+docs/TUTORIAL.md          給使用者的完整教學（中文）
 LICENSES.md               模型與軟體授權紀錄
 setup/                    install.sh、download_models.py、models.json、fastwan_comfy_shapes.json、套件版本
 scripts/                  ComfyUI 啟停、生圖／音樂／音效／影片批次腳本、FastWan 格式轉換

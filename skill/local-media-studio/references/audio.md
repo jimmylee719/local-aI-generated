@@ -93,3 +93,13 @@
 - 模型授權允許商用，但純 AI 生成內容的著作權保護有限。
 - YouTube 對大量模板化、重複上傳的內容會判定為不適合營利；上傳時勾選「經過修改或合成的內容」。
 - 先私人上傳，確認沒有 Content ID 聲明再公開。
+
+## 「我喜歡這首歌，做類似的」
+
+1. 先找出原曲：開使用者給的網址（社群貼文常要登入，只讀公開看得到的標題與說明，不要代為登入），再查原曲與翻唱者。
+2. 查客觀資料：速度、調性（Hooktheory 的人工採譜比自動分析可靠）、年代與曲風、代表樂器；使用者另外提供的音檔可以用 `tools/ears/listen.py analyze` 量。
+3. **告訴使用者不能做「幾乎一樣」的歌**（旋律與歌詞受著作權保護，翻唱也要授權），改做「同速度、同調性、同曲風與樂器、同氛圍」的原創曲；hook 也要換成不同的音節（例：不用原曲的 "Ma-ia-hii"）。
+4. 歌詞自己寫（英文、中文都可），結構用 `[Verse] [Pre-Chorus] [Chorus] [Bridge]`；一次做 3 個方向（貼近原曲／貼近翻唱的改編風格／換語言）讓使用者挑。
+5. 做完用 `listen.py analyze` 確認速度與調性，`listen.py transcribe` 聽回歌詞，回報哪裡唱錯或含糊。
+
+實例（2026-11-30）：O-Zone〈Dragostea Din Tei〉＝130 BPM、A 小調、2000s Eurodance／Italodance；Maromaro 的 "Retro Poland" 翻唱＝東歐 1960–70 年代 big beat 吉他風（spring reverb、tremolo、磁帶感，自稱 "soviet cowboys from outer space"）。

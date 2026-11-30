@@ -7,7 +7,7 @@
 3. `tts.py` → 量總長，超過目標就改稿（刪字、合併短句），不要只靠加速。
 4. 背景圖用 `gen-batch.py` 生（1920×1088、留左側空白給文字，見下方提示詞），檔名對到 scene 的 `bg`。
 5. `render.py project.json 段落id --preview 秒數 out.png` 先看幾格版面，再全部渲染。
-6. `concat.py` 接成完整版。交付：有字幕版、無字幕版、en／zh／bi 三種 srt，加一支 720p 預覽傳給使用者。
+6. `concat.py` 接成完整版。**改版重做時把 `output_dir` 換成新資料夾（例如 `.../v2`）**，不要覆蓋已交付的版本。交付：有字幕版、無字幕版、en／zh／bi 三種 srt，加一支 720p 預覽傳給使用者。
 
 ## project.json
 

@@ -48,4 +48,10 @@ step "6. 任意影片燒雙語字幕（把第 4 步的影片加上中英字幕�
 
 step "7. 音訊數據檢查"
 "$S/sfx-env/bin/python" -I "$ROOT/tools/audio/audio_check.py" "$OUT"/music/toolkit-demo/*.mp3 $( [[ "$1" != "--skip-sfx" ]] && echo "$OUT/sfx/toolkit-demo/rain_on_window.wav" ) || true
+step "8. 耳朵：分析測試音樂、把旁白轉回文字"
+"$S/sfx-env/bin/python" -I "$ROOT/tools/ears/listen.py" analyze "$OUT"/music/toolkit-demo/*.mp3 || true
+if [[ -f "$S/models-ears/ggml-large-v3-turbo-q8_0.bin" ]]; then
+  "$S/sfx-env/bin/python" -I "$ROOT/tools/ears/listen.py" transcribe "$ROOT/examples/narrated-video/build/seg2_pipelines/narration.wav" --lang en --out "$OUT/videos/toolkit-demo/narration_heard" || true
+fi
+done_
 print -P "\n%F{green}全部完成%f。成品在 $OUT/{images,music,sfx,videos}/toolkit-demo/"
