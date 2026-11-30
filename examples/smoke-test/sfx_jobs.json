@@ -1,0 +1,3 @@
+{"folder": "toolkit-demo", "steps": 50, "jobs": [
+ {"name": "rain_on_window", "seconds": 5, "seed": 1, "text": "gentle rain tapping on a window glass, soft and steady, indoor, calm"}
+]}

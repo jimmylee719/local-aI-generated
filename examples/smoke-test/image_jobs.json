@@ -1,0 +1,8 @@
+{"root": "images", "cfg": 1,
+ "style": "Cinematic illustration, soft volumetric light, high detail, clean composition with empty space on the left side,",
+ "jobs": [
+  {"folder": "toolkit-demo/backgrounds", "name": "bg_studio", "seed": 2026, "w": 1920, "h": 1088,
+   "text": "a small modern desk with a compact silver mini computer glowing softly, headphones, a sketchbook and a film camera, deep navy blue background, warm desk lamp"},
+  {"folder": "toolkit-demo/backgrounds", "name": "bg_waves", "seed": 2027, "w": 1920, "h": 1088,
+   "text": "abstract flowing sound waves and light particles in teal and gold over a deep navy blue background, calm and elegant"}
+ ]}

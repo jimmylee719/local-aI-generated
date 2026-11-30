@@ -1,0 +1,41 @@
+{
+ "name": "toolkit-demo",
+ "voice": "am_michael", "speed": 1.0, "gap": 0.25,
+ "backgrounds_dir": "~/Desktop/AI素材/images/toolkit-demo/backgrounds",
+ "output_dir": "~/Desktop/AI素材/videos/toolkit-demo/narrated",
+ "build_dir": "build",
+ "segments": [
+  {"id": "seg1_intro", "tail": 1.5,
+   "cues": [
+    {"en": "This toolkit turns a sixteen gigabyte Mac mini into a local media studio.", "zh": "這套工具包讓 16GB 的 Mac mini 變成本機影音工作室。"},
+    {"en": "Everything runs offline, with open models you can use commercially.", "zh": "全部離線執行，使用可商用的開源模型。"}
+   ],
+   "scenes": [
+    {"at": 0, "bg": "bg_studio", "dim": 0.6, "items": [
+     {"at": 0, "type": "title", "title": "Local AI Media Toolkit", "subtitle": "Images · Music · Sound effects · Video · Voice · Subtitles",
+      "zh": "本機 AI 影音生成工具包", "foot": "Mac mini · Apple M6 · 16GB unified memory"}
+    ]}
+   ]},
+  {"id": "seg2_pipelines", "tail": 2.0,
+   "cues": [
+    {"en": "Images come from Z-Image Turbo, music from ACE-Step, and sound effects from MOSS.", "zh": "圖片用 Z-Image Turbo、音樂用 ACE-Step、音效用 MOSS。"},
+    {"en": "Video uses FastWan, a three-step version of Wan 2.2.", "zh": "影片用 FastWan，是 Wan 2.2 的三步加速版。", "tts": "Video uses Fast Wan, a three-step version of Wan two point two."},
+    {"en": "On this machine, a short clip went from ten minutes to eighty seconds.", "zh": "在這台機器上，一段短片從十分鐘縮短到八十秒。"}
+   ],
+   "scenes": [
+    {"at": 0, "bg": "bg_waves", "dim": 0.7, "items": [
+     {"at": 0, "type": "heading", "text": "Five pipelines, one machine"},
+     {"at": 0, "type": "card", "slot": 0, "n": 3, "tag": "IMAGE", "head": "Z-Image Turbo", "body": ["Apache-2.0", "≈65 s per 1024² image"]},
+     {"at": 0, "type": "card", "slot": 1, "n": 3, "tag": "MUSIC", "head": "ACE-Step 1.5", "body": ["MIT", "30 s song ≈ 75 s"], "delay": 1.2},
+     {"at": 0, "type": "card", "slot": 2, "n": 3, "tag": "SOUND FX", "head": "MOSS-SoundEffect", "body": ["Apache-2.0", "≈1.5 min per sound"], "delay": 2.4}
+    ]},
+    {"at": 1, "bg": "bg_studio", "dim": 0.7, "items": [
+     {"at": 1, "type": "heading", "text": "Video: 640×352, 81 frames"},
+     {"at": 1, "type": "bars", "unit": "s", "max": 650, "rows": [
+       {"label": "Wan 2.2 5B (20 steps)", "value": 616},
+       {"label": "FastWan 2.2 5B (3 steps)", "value": 80, "hl": true}]},
+     {"at": 2, "type": "stat", "value": "7.7×", "label": "faster on the same Mac", "sub": "Measured 2026-11-30", "pos": "right"}
+    ]}
+   ]}
+ ]
+}

@@ -1,0 +1,3182 @@
+{
+"blocks.0.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.0.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.0.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.0.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.1.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.1.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.1.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.10.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.10.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.10.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.11.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.11.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.11.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.12.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.12.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.12.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.13.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.13.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.13.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.14.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.14.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.14.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.15.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.15.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.15.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.16.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.16.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.16.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.17.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.17.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.17.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.18.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.18.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.18.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.19.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.19.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.19.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.2.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.2.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.2.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.20.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.20.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.20.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.21.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.21.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.21.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.22.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.22.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.22.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.23.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.23.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.23.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.24.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.24.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.24.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.25.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.25.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.25.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.26.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.26.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.26.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.27.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.27.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.27.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.28.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.28.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.28.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.29.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.29.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.29.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.3.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.3.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.3.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.4.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.4.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.4.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.5.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.5.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.5.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.6.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.6.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.6.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.7.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.7.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.7.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.8.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.8.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.8.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.cross_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.cross_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.cross_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.cross_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.cross_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.cross_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.ffn.0.bias": {
+"shape": [
+14336
+],
+"dtype": "F16"
+},
+"blocks.9.ffn.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.modulation": {
+"shape": [
+3072,
+6,
+1
+],
+"dtype": "F16"
+},
+"blocks.9.norm3.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.norm3.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.self_attn.k.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.self_attn.norm_k.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.self_attn.norm_q.weight": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.self_attn.o.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.self_attn.q.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"blocks.9.self_attn.v.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"head.head.bias": {
+"shape": [
+192
+],
+"dtype": "F16"
+},
+"head.modulation": {
+"shape": [
+3072,
+2,
+1
+],
+"dtype": "F16"
+},
+"patch_embedding.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"patch_embedding.weight": {
+"shape": [
+2,
+2,
+1,
+48,
+3072
+],
+"dtype": "F32"
+},
+"text_embedding.0.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"text_embedding.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"time_embedding.0.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"time_embedding.2.bias": {
+"shape": [
+3072
+],
+"dtype": "F16"
+},
+"time_projection.1.bias": {
+"shape": [
+18432
+],
+"dtype": "F16"
+}
+}

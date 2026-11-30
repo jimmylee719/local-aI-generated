@@ -1,0 +1,195 @@
+# 本機 AI 影音生成工具包（Mac mini・Apple M6・16GB）
+
+> Local AI media toolkit for a 16GB Apple Silicon Mac mini: images, music, sound effects, image-to-video, English voice-over and bilingual (EN / 繁中) subtitles — fully offline, Apache-2.0 / MIT models only, set up and driven by Claude Code.
+
+在一台 **Apple M6 晶片、16GB 統一記憶體的 Mac mini** 上，完全離線生成：
+
+- 🖼️ 圖片（插畫、角色、封面、商品圖、早安圖，可固定姿勢、局部重繪、修正中文字）
+- 🎵 音樂與歌曲（BGM、lo-fi、有歌詞的歌）
+- 🔊 音效（環境聲、動作聲、生物聲）
+- 🎬 圖生影片（讓插畫動起來）＋程式動畫（無縫循環背景）
+- 🗣️ 英文 AI 配音
+- 💬 英文＋繁體中文雙語字幕、旁白簡報影片（論文口試、教學、YouTube）
+
+所有模型都是 **Apache-2.0 或 MIT 授權**，可以商用；檔案與資料都不會離開你的電腦。
+下表是 **2026-11-30** 在「16GB、只用 Apache/MIT、全部本機」條件下調查並實測的最佳組合。有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
+
+---
+
+## 快速開始（新用戶）
+
+需要：Apple Silicon Mac（16GB 以上）、約 60GB 硬碟空間、[Homebrew](https://brew.sh)、[Claude Code](https://claude.com/claude-code)。
+
+1. 建一個空資料夾，用 Claude Code 打開它。
+2. 對 Claude 說：
+
+   > 請把 https://github.com/jimmylee719/local-aI-generated 下載到這個資料夾並啟用
+
+3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 40GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
+4. 完成後，直接說你要什麼素材就好，例如：
+   - 「幫我生 5 張不同畫風的早安圖範本，媽媽、小男孩和一隻長頸鹿」
+   - 「做 10 首 lo-fi 讀書音樂，每首 2 分半」
+   - 「生一段雨打在窗戶上的音效」
+   - 「讓這張圖動起來，3 秒」
+   - 「把這份簡報做成 4 分鐘的英文旁白影片，加中英字幕」
+
+### 手動安裝（不用 Claude 也可以）
+
+```bash
+git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
+cd ~/ai-studio
+zsh setup/install.sh                          # 軟體環境（約 3GB）
+python3 -I setup/download_models.py --list    # 看模型清單與大小
+python3 -I setup/download_models.py           # 下載全部模型（約 40GB，可續傳、會驗證 SHA-256）
+zsh examples/smoke-test/run.sh                # 全流程測試（約 10 分鐘）
+```
+
+clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑指過去（所有腳本預設找 `~/ai-studio`，也可用環境變數 `AI_STUDIO`、`AI_OUTPUT` 改）。成品預設存在 `~/Desktop/AI素材/`。
+
+---
+
+## 搭載的模型與實測速度
+
+| 功能 | 模型 | 授權 | 檔案 | 實測（Apple M6、16GB） | 在哪裡跑 |
+|---|---|---|---|---|---|
+| 圖片 | [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) 6B（GGUF Q5_K_M）＋ Qwen3-4B 文字編碼器 | Apache-2.0 | 7.5 GB | 1024×1024 約 65 秒 | ComfyUI |
+| 姿勢控制 | Z-Image-Turbo Fun ControlNet Union 2.1 lite | Apache-2.0 | 2.0 GB | 約 100–250 秒 | ComfyUI |
+| 音樂 | [ACE-Step 1.5](https://huggingface.co/ACE-Step/Ace-Step1.5) turbo | MIT | 10.0 GB | 30 秒曲子約 75 秒 | ComfyUI |
+| 音效 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | Apache-2.0 | 11.2 GB | 約 1.5 分鐘／個 | 獨立環境 `sfx-env` |
+| 影片 | [FastWan2.2-TI2V-5B](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers)（Wan2.2 5B 三步蒸餾版，GGUF Q6_K） | Apache-2.0 | 9.2 GB（含 UMT5 編碼器、VAE） | 640×352、3.4 秒：80 秒；960×544：約 4 分鐘 | ComfyUI |
+| 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
+| 字幕、旁白影片、lo-fi 後製 | 本專案的程式（PIL＋ffmpeg） | — | — | 1080p30，約 1 分鐘渲染 1 分鐘影片 | ComfyUI 的 Python 環境 |
+
+速度比較：同一張圖、同樣 640×352、81 格的影片，原本的 Wan2.2 5B（20 步）要 616 秒，FastWan 只要 80 秒（7.7 倍），動作也更完整。
+
+完整的檔案清單、來源網址、大小、SHA-256 在 [`setup/models.json`](setup/models.json)，授權查核紀錄在 [`LICENSES.md`](LICENSES.md)。
+
+---
+
+## 架構：哪些在 ComfyUI 裡、哪些不在
+
+```
+                       你（或 Claude）寫的 jobs.json / project.json
+                                        │
+        ┌───────────────────────────────┼────────────────────────────────┐
+        ▼                               ▼                                ▼
+  ComfyUI（127.0.0.1:8188）        sfx-env（Python 3.12）           tts-env（Python 3.12）
+  scripts/gen-batch.py   圖片       scripts/gen-sfx.py  音效          tools/narrated-video/tts.py
+  scripts/gen-inpaint.py 局部重繪   MOSS-SoundEffect v2.0             Kokoro-82M 英文配音
+  scripts/img2img.py     圖生圖                                        ＋每句時間軸 timing.json
+  scripts/gen-music.py   音樂                                                 │
+  scripts/gen-wan-i2v.py 影片                                                  ▼
+        │                               │                    tools/narrated-video/render.py
+        ▼                               ▼                    （背景插畫＋圖表動畫＋雙語字幕）
+  ~/Desktop/AI素材/images, music,   ~/Desktop/AI素材/sfx     tools/narrated-video/concat.py
+  videos                                                     tools/subtitles/burn_subs.py
+                                                                     │
+                                                                     ▼
+                                                        ~/Desktop/AI素材/videos（_sub／_nosub＋srt）
+```
+
+**ComfyUI** 是開源（GPL-3.0）的「工作台」：負責把載入模型、編碼、取樣、解碼、存檔一步步串起來，並管理記憶體。它本身不含 AI 模型；你放進 `comfyui/models/` 的模型才是核心。本專案的腳本透過它的本機 API（只聽 127.0.0.1）送工作，你也可以在瀏覽器打開 http://127.0.0.1:8188 用側邊欄的工作流程手動操作。
+
+**不在 ComfyUI 裡的部分**，各自有獨立的 Python 環境，彼此不衝突：
+
+- **音效 `sfx-env`**：MOSS-SoundEffect 的官方程式碼（`vendor/moss-tts`，固定 commit）＋釘選版本的套件。`gen-sfx.py` 在不改官方程式碼的前提下，加了幾個讓它能在 Mac（MPS）跑的修正，並且只讀權重、不連網。跑音效前先讓 ComfyUI 釋放記憶體（`POST /free`，煙霧測試腳本示範了怎麼做）。
+- **配音 `tts-env`**：Kokoro＋misaki（英文發音）＋espeak-ng（字典外的單字）。`tts.py` 一句一句生成，記錄每句的開始與結束時間，字幕就照這個時間軸對齊。
+- **字幕與影片合成**：`render.py` 用 PIL 畫每一格（背景慢慢推近、卡片／數字／長條圖／時間軸動畫、底部雙語字幕），用 ffmpeg 編碼並混入配音；一次輸出「燒字幕版」與「無字幕版」，加上英文、中文、雙語三種 `.srt`。這台機器的 ffmpeg 沒有 libass，所以字幕是逐格畫上去的；任何現成影片也能用 `burn_subs.py` 加字幕。
+
+---
+
+## 各功能怎麼用
+
+給 Claude 用時只要用說的；以下是背後的指令，自己用也可以。所有工作檔範例在 [`examples/smoke-test/`](examples/smoke-test/)。
+
+### 圖片
+```bash
+scripts/comfyui-open.sh                                   # 背景啟動 ComfyUI（已開就略過）
+python3 -I scripts/gen-batch.py examples/smoke-test/image_jobs.json
+```
+- 提示詞用英文。CFG 1 時反向提示無效；寫 "no text" 反而會出現字 → 直接刪掉會引出文字的詞。
+- 圖上的中文字常被寫成簡體或錯字：用 `tools/images/text_overlay.py` 擦掉重寫（蘋方繁體）。
+- 更多踩過的坑：[`skill/local-media-studio/references/image-prompts.md`](skill/local-media-studio/references/image-prompts.md)、[`chinese-text.md`](skill/local-media-studio/references/chinese-text.md)
+
+### 音樂
+```bash
+python3 -I scripts/gen-music.py examples/smoke-test/music_jobs.json
+~/ai-studio/sfx-env/bin/python -I tools/audio/lofi_fx.py in.mp3 out_prefix   # lo-fi 質感＋-14 LUFS 母帶（選用）
+```
+
+### 音效
+```bash
+~/ai-studio/sfx-env/bin/python -I scripts/gen-sfx.py examples/smoke-test/sfx_jobs.json
+```
+
+### 影片
+```bash
+~/ai-studio/comfyui/.venv/bin/python -I scripts/gen-wan-i2v.py examples/smoke-test/video_jobs.json
+```
+- 一段 81 格＝3.4 秒（24fps）。寫 `static camera`、一段只寫 1–2 個動作。
+- 已知限制：後半段顏色會偏離原圖；畫面裡的字會變亂碼 → 用沒有字的圖做，字後製疊上。
+
+### 英文配音＋雙語字幕的旁白影片
+```bash
+export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
+P=examples/narrated-video/project.json
+~/ai-studio/tts-env/bin/python -I tools/narrated-video/tts.py $P
+~/ai-studio/comfyui/.venv/bin/python -I tools/narrated-video/render.py $P
+~/ai-studio/comfyui/.venv/bin/python -I tools/narrated-video/concat.py $P
+```
+寫法（元素類型、發音修正、控制總長）：[`references/narrated-video.md`](skill/local-media-studio/references/narrated-video.md)
+
+### 現成影片加中英字幕
+```bash
+~/ai-studio/comfyui/.venv/bin/python -I tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt
+```
+
+---
+
+## 全域 Claude skill
+
+[`skill/local-media-studio/`](skill/local-media-studio/) 是給 Claude Code 的全域技能：安裝流程、每條管線的工作檔格式、實測速度、提示詞的坑、驗收方法、授權與安全規則、以及「什麼時候該換更好的模型」的檢查流程。安裝方式：
+
+```bash
+mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
+```
+
+裝好後在任何資料夾跟 Claude 說要做什麼素材，它就會照這套規則做。
+
+## 升級：有更好的模型時
+
+[`references/model-watch.md`](skill/local-media-studio/references/model-watch.md) 記錄目前採用的模型、值得注意但還沒採用的候選（例如 Qwen-Image-2512、HeartMuLa、Wan2.2 14B、mlx-video）、被排除的模型與原因，以及換成 24GB／32GB 機器時可以升級什麼。skill 會在「距上次調查超過 60 天」「你嫌品質或速度」「換了硬體」時先做一次只查不裝的檢查，有更好的選擇再問你要不要試；試過比較好才換。
+
+---
+
+## 規則與安全
+
+- 只用 Apache-2.0／MIT 模型；下載新模型前列出檔名、大小、授權，經同意才下載，並記到 `LICENSES.md`。
+- ComfyUI 只聽 `127.0.0.1`（`scripts/start-comfyui.sh`），不要改成對外開放。
+- ComfyUI 擴充節點只從官方 [ComfyUI Registry](https://registry.comfy.org) 安裝（目前只有 ComfyUI-GGUF 1.1.10）。
+- 16GB 機器同時只跑一條管線；生成前把其他本機 LLM（例如 Ollama）的模型卸載。
+- 純 AI 生成內容的著作權保護有限；上傳 YouTube 請勾選「經過修改或合成的內容」，並先私人上傳確認沒有 Content ID 問題。
+
+## 已知限制
+
+- 沒有本機語音辨識（自動聽打字幕）與中文 TTS；字幕文字需要你提供或由 Claude 撰寫。
+- 影片模型只適合 3–5 秒的短片段；長影片用多段拼接或程式動畫。
+- 音質、畫質需要人工確認：Claude 聽不到聲音，數據正常不代表好聽。
+- ComfyUI 的 PyTorch：作者機器用的是 nightly（2.16.0.dev20261117）；nightly 會下架，所以 `install.sh` 先裝穩定版，失敗才改 nightly。各環境的實測套件版本在 `setup/requirements-*.lock.txt`。
+
+## 目錄
+
+```
+CLAUDE.md                 給 Claude Code 的安裝與使用說明
+LICENSES.md               模型與軟體授權紀錄
+setup/                    install.sh、download_models.py、models.json、fastwan_comfy_shapes.json、套件版本
+scripts/                  ComfyUI 啟停、生圖／音樂／音效／影片批次腳本、FastWan 格式轉換
+tools/narrated-video/     tts.py、render.py、concat.py（配音＋雙語字幕影片）
+tools/subtitles/          burn_subs.py（任意影片燒字幕）
+tools/audio/              lofi_fx.py、audio_check.py
+tools/images/             contact_sheet.py、poses.py、text_overlay.py
+workflows/                ComfyUI 側邊欄工作流程
+examples/                 煙霧測試、旁白影片範例
+skill/local-media-studio/ 全域 Claude skill
+```
+安裝後才會出現、不進 git 的：`comfyui/`（含模型）、`sfx-env/`、`tts-env/`、`vendor/`、`models-sfx/`、`logs/`。

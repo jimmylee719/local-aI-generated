@@ -1,0 +1,152 @@
+---
+name: local-media-studio
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、英文＋繁體中文雙語字幕、旁白簡報影片、lo-fi 後製、無縫循環動畫。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+---
+
+# 本機 AI 影音工作室（local-media-studio）
+
+一台 16GB 的 Apple Silicon Mac mini 上，全部離線執行、只用 Apache-2.0／MIT 授權模型的影音生成工具包。
+專案原始碼：https://github.com/jimmylee719/local-aI-generated （安裝後的根目錄以下稱 **STUDIO**，預設 `~/ai-studio`；安裝腳本會把 `~/ai-studio` 指到 clone 下來的資料夾）。成品輸出根目錄預設 `~/Desktop/AI素材`（環境變數 `AI_OUTPUT` 可改）。
+
+## 0. 先判斷要做什麼
+
+| 使用者說 | 去哪一節 |
+|---|---|
+| 「下載並啟用」「幫我安裝」、貼了 GitHub 網址 | §1 安裝 |
+| 生圖、插畫、角色、封面、商品圖、早安圖 | §3 圖片 + `references/image-prompts.md` |
+| 圖上要有中文字 | §3 + `references/chinese-text.md`（AI 寫中文常錯，用字型疊上） |
+| 音樂、BGM、歌曲、lo-fi | §4 音樂 + `references/audio.md` |
+| 音效、環境聲 | §5 音效 |
+| 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
+| 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
+| 已有影片要上字幕 | §7「任意影片燒字幕」 |
+| 想要更好的模型、出了新模型、換了更大的硬體 | §9 升級檢查 |
+
+## 1. 安裝與啟用（新機器）
+
+使用者在一個空資料夾打開 Claude Code、貼上專案網址說「下載並啟用」時，照這個順序做（每一步回報結果）：
+
+1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
+2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
+3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
+4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 40GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
+5. 把 `skill/local-media-studio/` 複製到 `~/.claude/skills/local-media-studio/`（全域 skill），之後任何資料夾都能用。
+6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
+
+## 2. 規則（每一步都要對照）
+
+- **先問再做**：刪除任何檔案、單一下載超過 10GB、改系統設定、需要 sudo 的事。新版本素材用新檔名（`_v2`），不要覆蓋舊檔。
+- **模型只用 Apache-2.0 或 MIT**（重新打包版也要查原始模型）。下載前列出檔名、大小、授權給使用者核准，下載後記到 `LICENSES.md`。明確不用：FLUX.1 Dev、FLUX.2 klein、Stable Audio Open、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2、LTX-2／2.3（license: other）。
+- **ComfyUI 擴充節點只從官方 ComfyUI Registry 裝**，能用內建節點就不要裝。
+- **ComfyUI 只聽 127.0.0.1**，不能改成 `0.0.0.0` 或 `--listen` 不帶位址。
+- 不動使用者其他 AI 代理或本機 LLM 服務（例如 OpenClaw、Ollama）的檔案與模型；生成前請使用者先把它們的模型卸載以釋放記憶體。
+- **同時只跑一條管線**（16GB）：音效、配音、影片都很吃記憶體。跑非 ComfyUI 的工具前，先送 `POST http://127.0.0.1:8188/free {"unload_models":true,"free_memory":true}`。
+- 不確定 ComfyUI 的做法時查 docs.comfy.org 或 STUDIO/comfyui 原始碼，不要憑記憶。
+- **報告要老實**：Claude 聽不到聲音、看圖也可能看錯；數據正常不等於好聽好看，沒確認就說沒確認。
+- 使用者資料（未發表研究、公司內部資料）不要送到雲端服務；本工具包全部本機執行就是為了這點。
+
+## 3. 圖片：Z-Image-Turbo（ComfyUI）
+
+```bash
+curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8188/   # 200 = 開著；否則 STUDIO/scripts/comfyui-open.sh
+python3 -I ~/ai-studio/scripts/gen-batch.py jobs.json
+```
+```json
+{"root": "images", "cfg": 1, "style": "共用畫風（接在每張前面）", "suffix": "",
+ "jobs": [{"folder": "專案/子資料夾", "name": "檔名", "text": "完整英文提示詞", "seed": 1001, "w": 1024, "h": 1024,
+           "control": "/絕對路徑/姿勢骨架.png", "control_strength": 1.0}]}
+```
+- 輸出 `AI_OUTPUT/<root>/<folder>/<name>_00001_.png`。約 65 秒／張（1024²），1920×1088 約 130 秒。
+- 寬高用 16 的倍數；16:9 影片背景用 1920×1088 再裁成 1080。
+- **寫提示詞前讀 `references/image-prompts.md`**（反向提示無效、寫 "no text" 反而出字、背面圖會轉回正面…）。
+- 局部重繪：`scripts/gen-inpaint.py`（遮罩白色＝重畫，會羽化貼回原圖）。圖生圖：`scripts/img2img.py`。
+- 姿勢骨架：`tools/images/poses.py`。總覽圖驗收：`tools/images/contact_sheet.py OUT.jpg "<glob>"`。
+- 中文字：模型常寫成簡體或錯字。用 `tools/images/text_overlay.py` 擦掉重寫（見 `references/chinese-text.md`）。
+
+## 4. 音樂：ACE-Step 1.5 turbo（ComfyUI）
+
+```bash
+python3 -I ~/ai-studio/scripts/gen-music.py music_jobs.json
+```
+```json
+{"root": "music", "jobs": [{"folder": "專案", "name": "bgm_01", "seconds": 60, "bpm": 90, "key": "D minor",
+  "language": "en", "seed": 1, "tags": "曲風、樂器、情緒（英文）", "lyrics": "[Instrumental]", "gain_db": -4}]}
+```
+- 30 秒約 75 秒；150 秒約 4 分鐘。輸出 mp3。有歌詞用 `[Verse] [Chorus]`，中文歌詞 `"language": "zh"`。
+- lo-fi 要另外後製：`tools/audio/lofi_fx.py in.mp3 outprefix`（低通、卡帶晃動、黑膠底噪、-14 LUFS），細節見 `references/audio.md`。
+- 驗收：`~/ai-studio/sfx-env/bin/python -I tools/audio/audio_check.py 檔案...`（峰值 ≥0.99 = 破音；整段音量接近 0 = 無聲）。
+
+## 5. 音效：MOSS-SoundEffect v2.0（不經 ComfyUI，獨立環境 sfx-env）
+
+```bash
+~/ai-studio/sfx-env/bin/python -I ~/ai-studio/scripts/gen-sfx.py sfx_jobs.json
+```
+```json
+{"folder": "專案", "steps": 50, "jobs": [{"name": "rain_on_window", "seconds": 5, "seed": 1, "text": "完整一句英文或中文描述"}]}
+```
+- 約 1.5 分鐘／個（模型每次都算滿 30 秒；主模型已改 bf16）。多個音效放同一個工作檔（模型只載入一次），背景執行。
+- 輸出 `AI_OUTPUT/sfx/<folder>/<name>.wav`（48kHz 單聲道）。同名會覆蓋，新版本換名字。
+
+## 6. 影片：FastWan2.2-TI2V-5B（ComfyUI，圖生影片）
+
+```bash
+~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/scripts/gen-wan-i2v.py video_jobs.json
+```
+```json
+{"jobs": [{"image": "~/Desktop/AI素材/images/x/start.png", "text": "英文動作描述＋static camera", "name": "clip01",
+           "folder": "專案", "w": 960, "h": 544, "frames": 81, "seed": 1}]}
+```
+- 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
+- 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
+- **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
+
+## 7. 旁白影片、AI 配音、雙語字幕（不經 ComfyUI）
+
+**旁白影片**（簡報、論文、教學）：一個 `project.json` 描述每段的英文旁白、繁中字幕、背景圖、畫面元素（標題、卡片、統計數字、長條圖、時間軸…），三個指令做完：
+```bash
+export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
+~/ai-studio/tts-env/bin/python -I ~/ai-studio/tools/narrated-video/tts.py project.json      # Kokoro 英文配音＋每句時間軸
+~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/narrated-video/render.py project.json   # 每段 _sub.mp4／_nosub.mp4＋三種 srt
+~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/narrated-video/concat.py project.json   # 接成完整版
+```
+範例：`examples/narrated-video/project.json`。寫法、版面、發音修正、控制總長的方法見 `references/narrated-video.md`。
+
+**任意影片燒字幕**：
+```bash
+~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt
+```
+（ffmpeg 沒有 libass，所以用 PIL 逐格畫字；英文 Avenir Next、中文蘋方繁體，自動依解析度縮放。）
+
+**沒有的功能**：本機語音辨識（自動聽打字幕）目前沒裝；中文 TTS 也沒裝（Kokoro 主要是英文）。需要時走 §9 找 Apache/MIT 的候選，問過使用者再裝。
+
+## 8. 驗收與交付
+
+- 每批做總覽圖自己看過再傳：方向、背景、角色一致、怪東西、假文字、中文錯字。
+- 影片：抽 4–6 格拼成一張看；燒字幕的確認字有沒有超出底框。
+- 音訊：跑 audio_check；請使用者實際聽。
+- 成品用 SendUserFile 傳（30MB 上限：影片先另存 720p 預覽版）。
+- 回報：做了幾個、存在哪、花多久、哪些有問題、還沒確認的部分、留著沒刪的舊版本。
+
+## 9. 升級檢查：什麼時候換更好的模型
+
+目前組合是 **2026-11-30** 在「16GB、只用 Apache/MIT、全部本機」條件下調查的最佳解（詳表與排除原因見 `references/model-watch.md`）。以下情況要先做一次快速檢查，再開始大工作：
+
+- 距離上次調查（`references/model-watch.md` 最上方的日期）超過 60 天；
+- 使用者抱怨品質、速度，或說「有沒有更好的」；
+- 使用者換了機器（看 `sysctl hw.memsize`、`machdep.cpu.brand_string`）。
+
+檢查方式（只查不裝）：
+1. Hugging Face 依類別查熱門／最新模型（text-to-image、image-to-video、text-to-audio、text-to-speech），只看 `license:apache-2.0` 或 `license:mit`。
+2. 看 docs.comfy.org 的教學與 ComfyUI release notes 有沒有內建支援新模型。
+3. 估記憶體：GGUF 量化後主模型＋文字編碼器要能分開載入、各自 < 約 11GB（16GB 機器 MPS 建議上限 11.84GB）。
+4. 有更好的候選就整理成表（模型、授權、檔案大小、預期好處、風險）問使用者，同意後小量實測，比舊的好才換，舊的刪除前也要問。
+5. 換完更新 `LICENSES.md`、`setup/models.json`、`references/model-watch.md` 的日期與表格，以及本 SKILL 的速度數字。
+
+## 參考檔
+
+- `references/image-prompts.md`：Z-Image 提示詞特性與踩過的坑
+- `references/chinese-text.md`：圖上的中文字怎麼做才不會錯
+- `references/audio.md`：音樂、lo-fi、音效細節
+- `references/video.md`：FastWan 用法、限制、程式動畫與無縫循環
+- `references/narrated-video.md`：旁白影片、配音、字幕
+- `references/model-watch.md`：目前最佳組合、被排除的模型與原因、硬體升級時的候選

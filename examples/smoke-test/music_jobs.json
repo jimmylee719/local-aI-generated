@@ -1,0 +1,5 @@
+{"root": "music", "jobs": [
+ {"folder": "toolkit-demo", "name": "demo_lofi_30s", "seconds": 30, "bpm": 80, "key": "D minor", "language": "en", "seed": 7,
+  "tags": "lofi hip hop, chillhop, dusty swung drum loop, mellow rhodes and jazz piano chords, minor seventh chords, warm round bass, vinyl crackle, relaxed, instrumental",
+  "lyrics": "[Instrumental]"}
+]}

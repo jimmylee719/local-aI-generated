@@ -1,0 +1,23 @@
+# 安裝後產生（很大或屬於本機）
+comfyui/
+sfx-env/
+tts-env/
+vendor/
+models-sfx/
+logs/
+build/
+**/build/
+*.gguf
+*.safetensors
+*.pth
+*.src.gguf
+# 成品與暫存
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+!skill/**/*.png
+__pycache__/
+.DS_Store
+.venv/

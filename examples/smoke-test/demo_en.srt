@@ -1,0 +1,7 @@
+1
+00:00:00,200 --> 00:00:01,700
+Local AI, running on a Mac mini.
+
+2
+00:00:01,700 --> 00:00:03,300
+Images, music, sound, and video.
