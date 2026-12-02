@@ -11,7 +11,7 @@
 #   2. 用 Homebrew 安裝 ffmpeg、espeak-ng、uv、git、whisper-cpp（耳朵：語音轉文字）（Homebrew 本身需要你先裝好，它要輸入密碼）
 #   3. 讓 ~/ai-studio 指到這個資料夾（所有腳本預設都找 ~/ai-studio）
 #   4. 安裝 ComfyUI v0.45.0（固定版本）＋官方 Registry 的 ComfyUI-GGUF 1.1.10
-#   5. 建立音效環境 sfx-env（MOSS-SoundEffect）與英文配音環境 tts-env（Kokoro）
+#   5. 建立音效環境 sfx-env（MOSS-SoundEffect）、英文配音環境 tts-env（Kokoro）與圖轉 3D 環境 3d-env（TripoSR）
 #   6. 把工作流程放進 ComfyUI 側邊欄、建立輸出資料夾 ~/Desktop/AI素材
 # 不需要 sudo。重複執行是安全的：已裝好的步驟會跳過。
 
@@ -21,6 +21,7 @@ OUT="${AI_OUTPUT:-$HOME/Desktop/AI素材}"
 COMFY_TAG="v0.45.0"
 GGUF_NODE_URL="https://cdn.comfy.org/city96/ComfyUI-GGUF/1.1.10/node.zip"
 MOSS_COMMIT="934d6826b084c46a0d033402174d5f8ac4ed2519"
+TRIPOSR_COMMIT="107cefdc244c39106fa830359024f6a2f1c78871"
 CHECK=0; [[ "$1" == "--check" ]] && CHECK=1
 
 say() { print -P "%F{cyan}==>%f $*"; }
@@ -34,12 +35,12 @@ MEM_GB=$(( $(sysctl -n hw.memsize) / 1073741824 ))
 FREE_GB=$(df -g "$ROOT" | awk 'NR==2{print $4}')
 echo "  晶片：$(sysctl -n machdep.cpu.brand_string)　記憶體：${MEM_GB}GB　可用硬碟：${FREE_GB}GB"
 (( MEM_GB >= 16 )) || warn "記憶體少於 16GB：影片與音效可能跑不動"
-(( FREE_GB >= 60 )) || warn "可用硬碟少於 60GB：模型約 40GB，另需暫存空間"
+(( FREE_GB >= 60 )) || warn "可用硬碟少於 60GB：模型約 43GB，另需暫存空間"
 
 if (( CHECK )); then
   for t in brew ffmpeg espeak-ng uv git whisper-cli; do have $t && echo "  ✓ $t" || echo "  ✗ $t"; done
   [[ -L "$HOME/ai-studio" || -d "$HOME/ai-studio" ]] && echo "  ✓ ~/ai-studio → $(cd ~/ai-studio && pwd -P)" || echo "  ✗ ~/ai-studio"
-  for p in comfyui/.venv/bin/python comfyui/custom_nodes/ComfyUI-GGUF/nodes.py sfx-env/bin/python vendor/moss-tts/moss_soundeffect_v2 tts-env/bin/python; do
+  for p in comfyui/.venv/bin/python comfyui/custom_nodes/ComfyUI-GGUF/nodes.py sfx-env/bin/python vendor/moss-tts/moss_soundeffect_v2 tts-env/bin/python 3d-env/bin/python vendor/TripoSR/tsr; do
     [[ -e "${AI_STUDIO:-$ROOT}/$p" ]] && echo "  ✓ $p" || echo "  ✗ $p"; done
   python3 -I "$ROOT/setup/download_models.py" --verify --no-hash || true
   exit 0
@@ -113,8 +114,20 @@ say "英文配音環境 tts-env（Kokoro-82M）"
 [[ -x tts-env/bin/python ]] || uv venv --python 3.12 tts-env
 VIRTUAL_ENV="$ROOT/tts-env" uv pip install -r setup/requirements-tts.lock.txt
 
+# ---------- 5c. 圖轉 3D 環境 ----------
+say "圖轉 3D 環境 3d-env（TripoSR 程式碼 commit ${TRIPOSR_COMMIT:0:7}）"
+if [[ ! -d vendor/TripoSR/tsr ]]; then
+  mkdir -p vendor
+  git clone -q https://github.com/VAST-AI-Research/TripoSR.git vendor/TripoSR
+  git -C vendor/TripoSR checkout -q "$TRIPOSR_COMMIT"
+fi
+[[ -x 3d-env/bin/python ]] || uv venv --python 3.12 3d-env
+VIRTUAL_ENV="$ROOT/3d-env" uv pip install -r setup/requirements-3d.lock.txt
+"$ROOT/3d-env/bin/python" -c "import torchmcubes" 2>/dev/null || \
+  VIRTUAL_ENV="$ROOT/3d-env" uv pip install --no-build-isolation "git+https://github.com/tatsy/torchmcubes.git"
+
 chmod +x scripts/*.sh
 say "軟體安裝完成。下一步下載模型："
-echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 40GB）"
-echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image music video sfx voice ears"
+echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 43GB）"
+echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image music video sfx voice ears 3d"
 echo "然後啟動 ComfyUI： scripts/start-comfyui.sh（或 scripts/comfyui-open.sh 在背景開）"

@@ -15,6 +15,7 @@
 | 英文配音 | Kokoro-82M | Apache-2.0 | 小、快、自然；82M 參數 |
 | 耳朵（語音轉文字） | Whisper large-v3-turbo（whisper.cpp ggml Q8_0） | MIT | 多語言、Metal 加速，36 秒語音不到 2 秒 |
 | 耳朵（音樂分析） | librosa | ISC | 速度、調性、段落、響度 |
+| 圖轉 3D | TripoSR（stabilityai／VAST，1.68GB） | MIT | 16GB Mac 上唯一可用又可商用的；約 8 秒／件，背面是猜的（2026-12-02 加入） |
 
 ## 值得注意但目前沒採用
 
@@ -27,14 +28,16 @@
 | Wan2.2 A14B（GGUF） | Apache-2.0 | 畫質更好但 16GB 極慢 | 32GB 以上 |
 | mlx-video（MIT）＋ Wan2.2 MLX | MIT／Apache-2.0 | Apple 原生；但 5B 的 bf16 文字編碼器 11.4GB | 出現量化版 UMT5 MLX，或 24GB 以上 |
 | Wan2.2 Lightning（4 步 LoRA） | Apache-2.0 | 目前只有 14B 版；5B 版未發布 | 5B 4 步版發布時 |
+| TRELLIS.2（4B） | MIT | 圖轉 3D 品質與貼圖好很多；Mac 社群移植版需 24GB 以上（建議 32GB），節點不在官方 Registry | 換 32GB 以上的機器時 |
+| TripoSG | MIT | 只輸出形狀沒有貼圖，以 NVIDIA 為主 | 只需要形狀時 |
 | Qwen2-Audio／Qwen2.5-Omni（7B） | 標示 Apache-2.0（待查核） | 能用文字描述音樂；16GB 速度未知 | 想讓 Claude 描述曲風、比較版本時先小量實測 |
 
 ## 排除（授權不符或使用者明確不用）
 
-FLUX.1 Dev、FLUX.2 klein（使用者決定不用）、Stable Audio Open（Stability Community License）、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2（非商用）、LTX-2／2.3（license: other）、HunyuanVideo（Tencent 授權，有地區限制）、Qwen-Image-2.1（非商用）。
+FLUX.1 Dev、FLUX.2 klein（使用者決定不用）、Stable Audio Open（Stability Community License）、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2（非商用）、LTX-2／2.3（license: other）、HunyuanVideo（Tencent 授權，有地區限制）、Qwen-Image-2.1（非商用）、Hunyuan3D（騰訊社群授權，排除歐盟／英國／南韓並有人數上限）、Stable Fast 3D（Stability 社群授權）。
 
 ## 換硬體時
 
 - **24GB**：可試 mlx-video、Qwen-Image-2512 Q3。
-- **32GB 以上**：Qwen-Image-2512 Q4／Q5、Qwen-Image-Edit、Wan2.2 A14B GGUF、ACE-Step XL。
+- **32GB 以上**：Qwen-Image-2512 Q4／Q5、Qwen-Image-Edit、Wan2.2 A14B GGUF、ACE-Step XL、TRELLIS.2（圖轉 3D）。
 - 先用 `torch.mps.recommended_max_memory()` 看 GPU 可用上限（16GB 機器是 11.84GB），主模型與文字編碼器各自要低於它。

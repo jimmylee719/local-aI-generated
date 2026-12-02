@@ -5,7 +5,7 @@
 用法（在專案根目錄）：
   python3 -I setup/download_models.py --list                 # 只列出要下載的檔案、大小、授權（不下載）
   python3 -I setup/download_models.py                        # 下載全部（約 40GB）
-  python3 -I setup/download_models.py --only image music     # 只下載某幾組：image image-control music video sfx voice ears
+  python3 -I setup/download_models.py --only image music     # 只下載某幾組：image image-control music video sfx voice ears 3d
   python3 -I setup/download_models.py --verify               # 只檢查已下載的檔案是否完整
 
 已存在且大小、雜湊正確的檔案會跳過；中斷後重跑會從斷點續傳。

@@ -9,7 +9,7 @@
 1. 已經在這個 repo 裡就不用再 clone。先跑 `zsh setup/install.sh --check` 回報機器狀況（晶片、記憶體、硬碟、缺哪些）。
 2. 沒有 Homebrew 時，請使用者自己到 https://brew.sh 安裝（要輸入密碼，不要代為輸入或繞過），裝好再繼續。
 3. `zsh setup/install.sh`（約 10–20 分鐘，下載約 3GB 套件）。不需要 sudo；失敗時看錯誤訊息修正後重跑，它會跳過已完成的步驟。
-4. `python3 -I setup/download_models.py --list`，把各組大小與授權列給使用者（全部約 41GB：圖片 7.5、姿勢控制 2、音樂 10、影片 9.2、音效 11.2、英文配音 0.35、耳朵 0.87）。**使用者同意後**才執行 `python3 -I setup/download_models.py`（可用 `--only` 只裝部分）。下載時間長，用背景執行。
+4. `python3 -I setup/download_models.py --list`，把各組大小與授權列給使用者（全部約 43GB：圖片 7.5、姿勢控制 2、音樂 10、影片 9.2、音效 11.2、英文配音 0.35、耳朵 0.87、圖轉 3D 1.7）。**使用者同意後**才執行 `python3 -I setup/download_models.py`（可用 `--only` 只裝部分）。下載時間長，用背景執行。
 5. 把 `skill/local-media-studio/` 複製到 `~/.claude/skills/local-media-studio/`，讓之後在任何資料夾都能直接說要做什麼素材。若已存在舊版，先比較差異並問使用者是否覆蓋。
 6. 跑 `zsh examples/smoke-test/run.sh`（約 10 分鐘）驗證全部管線，把結果與成品位置（`~/Desktop/AI素材/*/toolkit-demo/`）告訴使用者。
 7. 告訴使用者：之後直接說要做什麼素材就好，例如「幫我生 5 張早安圖範本」「做一首 3 分鐘的 lo-fi」「把這份簡報做成 4 分鐘的英文旁白影片，加中英字幕」。
@@ -29,6 +29,7 @@
 - `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-sfx 音效、gen-wan-i2v 影片、gen-inpaint、img2img、ComfyUI 啟停）
 - `tools/`：ears（耳朵：音樂分析、語音轉文字）、video（多段串接長影片）、narrated-video（配音＋字幕影片）、subtitles（燒字幕）、audio（lo-fi 後製、音訊檢查）、images（總覽圖、姿勢骨架、中文字修正）
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本
+- `tools/3d/img2glb.py`：圖轉 3D（TripoSR，環境 `3d-env`），規則見 `skill/local-media-studio/references/3d-models.md`
 - `workflows/`：ComfyUI 側邊欄可直接開的工作流程。使用者要手動開 ComfyUI 時，請他第一次開 `預設工作流程_z-image-turbo_GGUF` 並關掉其他分頁（之後瀏覽器會自動恢復）；不要讓他用內建 Z-Image 範本（載入 bf16 原版模型，GGUF 環境會報「找到 2 個問題」）
 - `examples/`：煙霧測試與旁白影片範例
 - `skill/local-media-studio/`：全域 skill 本體

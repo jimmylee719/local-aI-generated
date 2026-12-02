@@ -62,3 +62,14 @@
 | whisper.cpp（whisper-cli 1.9.x） | Homebrew／github.com/ggml-org/whisper.cpp | MIT | Apple Metal 加速 |
 | Whisper large-v3-turbo ggml Q8_0 | huggingface.co/ggerganov/whisper.cpp（ggml-large-v3-turbo-q8_0.bin，874MB，SHA-1 已核對） | MIT（原始模型 openai/whisper-large-v3-turbo，MIT） | 語音、歌詞轉文字 |
 | librosa 0.11.0 | PyPI | ISC | 速度、調性、段落、音色分析（sfx-env 內建） |
+
+## 圖轉 3D（2026-12-02 加入）
+
+| 項目 | 來源 | 授權 | 備註 |
+|---|---|---|---|
+| TripoSR 權重 model.ckpt（1,677,246,742 bytes，sha256 429e2c6b…970ee）與 config.yaml | https://huggingface.co/stabilityai/TripoSR | MIT | 模型卡標示 `license: mit` |
+| TripoSR 程式碼（vendor/TripoSR，commit 107cefd） | https://github.com/VAST-AI-Research/TripoSR | MIT | Copyright (c) 2024 Tripo AI & Stability AI |
+| torchmcubes | https://github.com/tatsy/torchmcubes | MIT | 安裝時從原始碼編譯 |
+| DINO ViT-B/16 設定檔 | https://huggingface.co/facebook/dino-vitb16 | Apache-2.0 | 只讀設定，權重包在 TripoSR 的 model.ckpt 裡 |
+
+排除：Hunyuan3D（騰訊社群授權）、Stable Fast 3D（Stability 社群授權）；TRELLIS.2（MIT）因 16GB 記憶體不足暫不採用。

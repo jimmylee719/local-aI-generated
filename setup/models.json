@@ -276,6 +276,26 @@
    "sha256": "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1",
    "license": "MIT",
    "note": "Whisper large-v3-turbo（ggml Q8_0）：語音／歌詞轉文字，給 tools/ears/listen.py"
+  },
+  {
+   "group": "3d",
+   "dest": "models-3d/TripoSR/model.ckpt",
+   "url": "https://huggingface.co/stabilityai/TripoSR/resolve/main/model.ckpt",
+   "source": "https://huggingface.co/stabilityai/TripoSR",
+   "size": 1677246742,
+   "sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+   "license": "MIT",
+   "note": "TripoSR：單張圖轉 3D（.glb），給 tools/3d/img2glb.py"
+  },
+  {
+   "group": "3d",
+   "dest": "models-3d/TripoSR/config.yaml",
+   "url": "https://huggingface.co/stabilityai/TripoSR/resolve/main/config.yaml",
+   "source": "https://huggingface.co/stabilityai/TripoSR",
+   "size": 987,
+   "sha256": "74ca708ce086bf68e97709ea6b3d91f14717921c04691e84043f0eb8fcc68e62",
+   "license": "MIT",
+   "note": "TripoSR 設定檔"
   }
  ]
 }

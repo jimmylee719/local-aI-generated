@@ -2,9 +2,11 @@
 comfyui/
 sfx-env/
 tts-env/
+3d-env/
 vendor/
 models-sfx/
 models-ears/
+models-3d/
 logs/
 build/
 **/build/
@@ -22,3 +24,5 @@ build/
 __pycache__/
 .DS_Store
 .venv/
+*.glb
+*.ckpt

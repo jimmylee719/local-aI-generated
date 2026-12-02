@@ -28,7 +28,7 @@
 
    > 請把 https://github.com/jimmylee719/local-aI-generated 下載到這個資料夾並啟用
 
-3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 40GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
+3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 43GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
 4. 完成後，直接說你要什麼素材就好，例如：
    - 「幫我生 5 張不同畫風的早安圖範本，媽媽、小男孩和一隻長頸鹿」
    - 「做 10 首 lo-fi 讀書音樂，每首 2 分半」
@@ -43,7 +43,7 @@ git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
 zsh setup/install.sh                          # 軟體環境（約 3GB）
 python3 -I setup/download_models.py --list    # 看模型清單與大小
-python3 -I setup/download_models.py           # 下載全部模型（約 41GB，可續傳、會驗證 SHA-256）
+python3 -I setup/download_models.py           # 下載全部模型（約 43GB，可續傳、會驗證 SHA-256）
 zsh examples/smoke-test/run.sh                # 全流程測試（約 10 分鐘）
 ```
 
@@ -63,6 +63,7 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 | 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
 | 耳朵：語音轉文字 | [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp)（whisper.cpp，Q8_0） | MIT | 0.87 GB | 36 秒語音不到 2 秒 | whisper-cli（Homebrew） |
 | 耳朵：音樂分析 | librosa | ISC | — | 3 分鐘的歌約 10 秒 | 獨立環境 `sfx-env` |
+| 圖轉 3D 模型（.glb） | [TripoSR](https://huggingface.co/stabilityai/TripoSR) | MIT | 1.7 GB | 約 8 秒／件 | 獨立環境 `3d-env` |
 | 字幕、旁白影片、lo-fi 後製 | 本專案的程式（PIL＋ffmpeg） | — | — | 1080p30，約 1 分鐘渲染 1 分鐘影片 | ComfyUI 的 Python 環境 |
 
 速度比較：同一張圖、同樣 640×352、81 格的影片，原本的 Wan2.2 5B（20 步）要 616 秒，FastWan 只要 80 秒（7.7 倍），動作也更完整。
@@ -159,6 +160,12 @@ $PY -I tools/ears/listen.py compare A.mp3 B.mp3      # 粗略相似度
 ```
 Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓它能檢查速度、起伏、配音念錯的字（例如 AI 把 Xience 念成像「Zion's」）。好不好聽仍要人判斷。解讀方式：[`references/ears.md`](skill/local-media-studio/references/ears.md)
 
+### 圖轉遊戲用 3D 模型（.glb）
+```bash
+~/ai-studio/3d-env/bin/python -I tools/3d/img2glb.py 沙發.png sofa_2.2x0.8x0.9.glb --size 2.2x0.8x0.9 --faces 8000 --tex 1024 --preview p.png
+```
+白底單一物件圖 → 去背 → TripoSR 重建 → 減面 → 烘焙貼圖 → Godot 座標（Y 朝上、正面 -Z、原點在底部中心）。適合玩具風的小道具；背面是模型猜的。來源圖寫法與限制：[`references/3d-models.md`](skill/local-media-studio/references/3d-models.md)
+
 ### 現成影片加中英字幕
 ```bash
 ~/ai-studio/comfyui/.venv/bin/python -I tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt
@@ -211,6 +218,7 @@ tools/audio/              lofi_fx.py、audio_check.py
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
+tools/3d/                 img2glb.py（圖轉 3D .glb）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill
