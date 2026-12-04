@@ -80,6 +80,15 @@ python3 -I ~/ai-studio/scripts/gen-music.py music_jobs.json
 - 30 秒約 75 秒；150 秒約 4 分鐘。輸出 mp3。有歌詞用 `[Verse] [Chorus]`，中文歌詞 `"language": "zh"`。
 - lo-fi 要另外後製：`tools/audio/lofi_fx.py in.mp3 outprefix`（低通、卡帶晃動、黑膠底噪、-14 LUFS），細節見 `references/audio.md`。
 - 驗收：`~/ai-studio/sfx-env/bin/python -I tools/audio/audio_check.py 檔案...`（峰值 ≥0.99 = 破音；整段音量接近 0 = 無聲）。
+- **要交付、要平穩的曲子（配樂、長播放頻道、App 背景音樂）一律用自動挑選**，不要一首只生一版：
+  ```bash
+  python3 -I ~/ai-studio/scripts/gen-music-best.py music_jobs.json [--takes 2] [--max-takes 4]
+  ```
+  工作檔同上，每首多寫 `"keep": 131`（要用到的長度）並把 `"seconds"` 設成 keep＋15（ACE-Step 常提前 5～10 秒自己收尾）。
+  每首先生 2 版，用 `tools/audio/music_qc.py` 量開頭空白、連續 1 秒以上太安靜的段落（低於中位數 8 dB）、提早結束；都不合格就自動多生到 4 版。
+  全部版本留在 `<folder>/takes/`，最好的一版複製成 `<folder>/<name>.mp3`，報告在 `<folder>/_pick_report.md`。
+  已有的檔案也能直接評分：`python3 -I tools/audio/music_qc.py *.mp3 --keep 131`。
+  鋼琴獨奏、慢板抒情最常出現長段安靜（2026-12 實測 80 年代配樂 10 首：3 首第一版不合格，鋼琴曲重做 7 版才 1 版可用），這類曲子 tags 要寫「持續的分解和弦／每小節都有輕鼓」並 `max_takes` 放大。
 
 ## 5. 音效：MOSS-SoundEffect v2.0（不經 ComfyUI，獨立環境 sfx-env）
 
@@ -150,7 +159,7 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 
 - 每批做總覽圖自己看過再傳：方向、背景、角色一致、怪東西、假文字、中文錯字。
 - 影片：抽 4–6 格拼成一張看；燒字幕的確認字有沒有超出底框。
-- 音訊：跑 audio_check；請使用者實際聽。
+- 音訊：跑 audio_check；音樂再跑 music_qc（或直接用 gen-music-best）；請使用者實際聽。
 - 成品用 SendUserFile 傳（30MB 上限：影片先另存 720p 預覽版）。
 - 回報：做了幾個、存在哪、花多久、哪些有問題、還沒確認的部分、留著沒刪的舊版本。
 

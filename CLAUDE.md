@@ -26,7 +26,7 @@
 
 ## 目錄
 
-- `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-sfx 音效、gen-wan-i2v 影片、gen-inpaint、img2img、ComfyUI 啟停）
+- `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-music-best 多版本自動挑選、gen-sfx 音效、gen-wan-i2v 影片、gen-inpaint、img2img、ComfyUI 啟停）
 - `tools/`：ears（耳朵：音樂分析、語音轉文字）、video（多段串接長影片）、narrated-video（配音＋字幕影片）、subtitles（燒字幕）、audio（lo-fi 後製、音訊檢查）、images（總覽圖、姿勢骨架、中文字修正）
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本
 - `tools/3d/img2glb.py`：圖轉 3D（TripoSR，環境 `3d-env`），規則見 `skill/local-media-studio/references/3d-models.md`

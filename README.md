@@ -214,7 +214,7 @@ setup/                    install.sh、download_models.py、models.json、fastwa
 scripts/                  ComfyUI 啟停、生圖／音樂／音效／影片批次腳本、FastWan 格式轉換
 tools/narrated-video/     tts.py、render.py、concat.py（配音＋雙語字幕影片）
 tools/subtitles/          burn_subs.py（任意影片燒字幕）
-tools/audio/              lofi_fx.py、audio_check.py
+tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
