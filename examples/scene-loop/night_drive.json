@@ -1,0 +1,43 @@
+{
+ "image": "~/Desktop/AI素材/images/my-channel/night_drive.png",
+ "rain": {
+  "box": [
+   110,
+   150,
+   1760,
+   590
+  ],
+  "count": 140,
+  "lum_max": 120,
+  "kmin": 30,
+  "kmax": 50,
+  "exclude": [
+   [
+    930,
+    245,
+    200,
+    70
+   ]
+  ]
+ },
+ "sweep": [
+  {
+   "passes": 10,
+   "width": 700,
+   "alpha": 0.07,
+   "color": [
+    255,
+    175,
+    95
+   ]
+  }
+ ],
+ "glow": [
+  {
+   "cx": 900,
+   "cy": 360,
+   "r": 260
+  }
+ ],
+ "glow_base": 0.015
+}

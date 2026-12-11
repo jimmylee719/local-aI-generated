@@ -6,7 +6,7 @@ Claude 本身聽不到聲音。`tools/ears/listen.py` 把聲音轉成數字與�
 ```bash
 PY=~/ai-studio/sfx-env/bin/python   # 這個環境內建 librosa
 $PY -I ~/ai-studio/tools/ears/listen.py analyze 歌.mp3 [...] [--json out.json]
-$PY -I ~/ai-studio/tools/ears/listen.py transcribe 影片或音檔 [--lang auto|zh|en|ja] [--out 前綴]
+$PY -I ~/ai-studio/tools/ears/listen.py transcribe 影片或音檔 [--lang auto|zh|en|ja] [--out 前綴] [--subs] [--no-trad]
 $PY -I ~/ai-studio/tools/ears/listen.py compare A.mp3 B.mp3
 ```
 
@@ -31,7 +31,7 @@ $PY -I ~/ai-studio/tools/ears/listen.py compare A.mp3 B.mp3
 - 輸出 `.srt`（有時間軸的字幕）、`.txt`、`.json`。純音樂會輸出 `*music*`。
 - **檢查 AI 配音發音**：Kokoro 配音後轉回文字，跟腳本比對；被聽錯的字就是發音有問題的地方。
   實測醫學簡報配音：Xience → 「Zion's」、Supraflex → 「Superflex」、sirolimus → 「serolimus」。修正方式見 `narrated-video.md`（改 `tts` 念法再重聽一次）。
-- **自動字幕**：任何有口白的影片 → srt → `tools/subtitles/burn_subs.py` 燒進影片；中文口白用 `--lang zh`（輸出可能是簡體，要轉繁體時請 Claude 改寫或用 OpenCC）。
+- **自動字幕**：`--subs` 會用逐字時間戳切成字幕用短句（中文約 18 字、英文約 42 字元，標點優先切）。中文 `--lang zh` 預設輸出繁體台灣用詞（繁體提示句＋OpenCC s2twp），全形標點。一行完成聽打＋燒字幕：`tools/subtitles/auto_subs.sh`，見 `subtitles.md`。
 - 歌詞辨識：有人聲的歌可以聽出大概的歌詞，但伴奏大聲時準確度會下降。
 
 ## compare（粗略）

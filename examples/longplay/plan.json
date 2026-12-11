@@ -1,0 +1,10 @@
+{"out": "~/Desktop/AI素材/my-channel/v1",
+ "keep": 195, "gap": 1, "fade_in": 1.5, "fade_out": 6, "lufs": -14, "true_peak": -1.5,
+ "sets": {"campfire": ["~/Desktop/AI素材/music/my-channel/campfire/*.mp3"],
+          "vinyl": ["~/Desktop/AI素材/music/my-channel/vinyl/*.mp3"]},
+ "compilation": ["campfire", "vinyl"],
+ "videos": [
+  {"name": "01_營火_1小時", "loop": "~/Desktop/AI素材/videos/my-channel/loops/campfire_real_loop30s.mp4", "set": "campfire", "minutes": 60, "rot": 0},
+  {"name": "02_營火_卡通_1小時", "loop": "~/Desktop/AI素材/videos/my-channel/loops/campfire_cartoon_loop30s.mp4", "set": "campfire", "minutes": 60, "rot": 4},
+  {"name": "03_黑膠房間_1小時", "loop": "~/Desktop/AI素材/videos/my-channel/loops/vinyl_room_loop30s.mp4", "set": "vinyl", "minutes": 60, "rot": 0}
+ ]}

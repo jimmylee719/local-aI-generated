@@ -4,7 +4,8 @@
 用法（用 sfx-env 執行，裡面已有 librosa）：
   PY=~/ai-studio/sfx-env/bin/python
   $PY -I listen.py analyze  歌曲.mp3 [更多檔案...] [--json out.json]   # 速度、調性、段落、音量起伏、亮度、立體聲寬度
-  $PY -I listen.py transcribe 影片或音檔 [--lang auto|zh|en|ja] [--out 輸出前綴]   # 語音／歌詞轉文字＋srt（whisper.cpp）
+  $PY -I listen.py transcribe 影片或音檔 [--lang auto|zh|en|ja] [--out 輸出前綴] [--subs] [--no-trad]
+      # 語音／歌詞轉文字＋srt（whisper.cpp）；--subs 切成字幕用的短句；中文預設轉成繁體（台灣用詞，OpenCC）
   $PY -I listen.py compare  A.mp3 B.mp3                                  # 兩段音樂的速度、調性、和聲、音色相似度
 
 注意：這些是「分析數據」，不是人耳的感受。速度可能抓成一半或兩倍；調性在關係大小調之間可能互換；
@@ -12,7 +13,7 @@
 需要：librosa（sfx-env 已有）、ffmpeg、whisper.cpp（brew install whisper-cpp，MIT）與模型
   ~/ai-studio/models-ears/ggml-large-v3-turbo-q8_0.bin（MIT，874MB，setup/download_models.py --only ears）
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile
+import argparse, json, os, re, shutil, subprocess, sys, tempfile
 import numpy as np
 
 STUDIO = os.environ.get("AI_STUDIO", os.path.expanduser("~/ai-studio"))
@@ -112,7 +113,63 @@ def describe(r):
     return "\n".join(lines)
 
 
-def transcribe(path, lang="auto", out=None):
+def resegment(json_path, srt_path, lang):
+    """用 whisper 的逐字時間戳重新切句：中日韓每段最多約 18 字、其他語言約 42 字元，遇到標點優先切。"""
+    d = json.load(open(json_path, encoding="utf-8", errors="replace"))
+    cjk_lang = lang in ("zh", "ja", "ko")
+    maxc = 18 if cjk_lang else 42
+    cues, cur, t0, t1 = [], "", None, None
+
+    def flush():
+        nonlocal cur, t0
+        text = cur.strip()
+        if cjk_lang:
+            text = text.translate(str.maketrans({",": "，", "?": "？", "!": "！", ":": "：", ";": "；"})).rstrip("，、。 ")
+        if text:
+            cues.append((t0, t1, text))
+        cur, t0 = "", None
+
+    for seg in d.get("transcription", []):
+        toks = [t for t in seg.get("tokens", []) if not t["text"].startswith("[_")]
+        buf, bf = "", None
+        for t in toks:
+            buf += t["text"]; bf = t["offsets"]["from"] if bf is None else bf
+            if "\ufffd" in buf:  # 一個中文字被拆成兩個 token，等下一個接起來
+                continue
+            piece, buf = buf, ""
+            if t0 is None:
+                t0 = bf / 1000; piece = piece.lstrip()
+            bf = None
+            is_punct = piece.strip() != "" and all(c in "，。！？、,.!?；;：:…」』）)" for c in piece.strip())
+            if is_punct and not cur.strip() and cues:  # 標點不要掉到下一句開頭，接回上一句
+                a_, b_, txt_ = cues[-1]; cues[-1] = (a_, t["offsets"]["to"] / 1000, txt_ if cjk_lang else txt_ + piece.strip())
+                t0 = None; continue
+            new_word = (cjk_lang or piece.startswith(" ")) and not is_punct
+            if new_word and len((cur + piece).strip()) > maxc and cur.strip():
+                flush(); t0 = t["offsets"]["from"] / 1000; piece = piece.lstrip()
+            cur += piece; t1 = t["offsets"]["to"] / 1000
+            if piece.strip()[-1:] in "，。！？,.!?；;" and len(cur.strip()) >= maxc * 0.4:
+                flush()
+        if cur.strip():
+            flush()
+    # 太短的最後一小段（例如只剩一個字）併回上一句
+    merged = []
+    for c in cues:
+        if merged and len(c[2]) <= (3 if cjk_lang else 8) and len(merged[-1][2]) + len(c[2]) <= maxc * 1.3:
+            a_, _, txt_ = merged[-1]; merged[-1] = (a_, c[1], txt_ + ("" if cjk_lang else " ") + c[2])
+        else:
+            merged.append(c)
+    cues = merged
+
+    def ts(x):
+        ms = int(round(x * 1000))
+        return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
+    with open(srt_path, "w", encoding="utf-8") as f:
+        for i, (a_, b_, text) in enumerate(cues, 1):
+            f.write(f"{i}\n{ts(a_)} --> {ts(max(b_, a_ + 0.3))}\n{text}\n\n")
+
+
+def transcribe(path, lang="auto", out=None, subs=False, trad=True):
     cli = shutil.which("whisper-cli")
     if not cli:
         sys.exit("找不到 whisper-cli：brew install whisper-cpp")
@@ -122,9 +179,24 @@ def transcribe(path, lang="auto", out=None):
     wav = os.path.join(tmp, "a.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ar", "16000", "-ac", "1", wav], check=True)
     out = out or os.path.splitext(path)[0] + "_transcript"
-    subprocess.run([cli, "-m", WHISPER_MODEL, "-f", wav, "-l", lang, "-osrt", "-otxt", "-oj", "-of", out, "-np"], check=True,
-                   stdout=subprocess.DEVNULL)
+    cmd = [cli, "-m", WHISPER_MODEL, "-f", wav, "-l", lang, "-osrt", "-otxt", "-oj", "-of", out, "-np"]
+    if subs:  # 字幕用：另外輸出逐字時間戳，之後自己切成短句
+        cmd += ["-ojf"]
+    if lang == "zh" and trad:  # 用繁體中文的提示句，讓輸出偏向繁體
+        cmd += ["--prompt", "以下是繁體中文的逐字稿，使用台灣慣用的用字與標點。"]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if subs:
+        resegment(out + ".json", out + ".srt", lang)
     txt = open(out + ".txt").read().strip()
+    if trad and (lang == "zh" or re.search(r"[\u4e00-\u9fff]", txt)) and shutil.which("opencc"):
+        for ext in (".srt", ".txt"):  # 再用 OpenCC（簡→繁台灣用詞）補一次，避免漏網的簡體字
+            r = subprocess.run(["opencc", "-c", "s2twp", "-i", out + ext], capture_output=True, text=True)
+            if r.returncode == 0 and r.stdout.strip():
+                open(out + ext, "w", encoding="utf-8").write(r.stdout)
+        if lang == "zh":  # 中文用全形標點
+            t_ = open(out + ".txt").read().translate(str.maketrans({",": "，", "?": "？", "!": "！", ":": "：", ";": "；"}))
+            open(out + ".txt", "w", encoding="utf-8").write(t_)
+        txt = open(out + ".txt").read().strip()
     print(f"■ {os.path.basename(path)} → {out}.srt / .txt / .json")
     print(txt if txt else "（沒有辨識到語音：可能是純音樂）")
 
@@ -157,12 +229,14 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["analyze", "transcribe", "compare"])
     ap.add_argument("files", nargs="+")
     ap.add_argument("--json"); ap.add_argument("--lang", default="auto"); ap.add_argument("--out")
+    ap.add_argument("--subs", action="store_true", help="transcribe：切成適合當字幕的短句")
+    ap.add_argument("--no-trad", action="store_true", help="transcribe：中文不要轉成繁體")
     a = ap.parse_args()
     if a.cmd == "analyze":
         reps = [analyze(f) for f in a.files]
         for r in reps: print(describe(r))
         if a.json: json.dump(reps, open(a.json, "w"), ensure_ascii=False, indent=1)
     elif a.cmd == "transcribe":
-        for f in a.files: transcribe(f, a.lang, a.out if len(a.files) == 1 else None)
+        for f in a.files: transcribe(f, a.lang, a.out if len(a.files) == 1 else None, a.subs, not a.no_trad)
     else:
         compare(a.files[0], a.files[1])

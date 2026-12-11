@@ -41,7 +41,7 @@
 ## 字幕
 
 - 字幕跟著每句的真實時間（tts 時算好），英文在上（白色 Avenir Next Demi Bold 34px）、繁中在下（淡黃 PingFang TC 38px），半透明黑色圓角底框。
-- 已有影片加字幕：`tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt`（或 `--bi`）。
+- 已有影片加字幕：`tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt`（或 `--bi`；`--soft` 做成可開關字幕軌）。口白自動聽打、雙語做法見 `subtitles.md`。
 
 ## 背景插畫提示詞（醫學、科技類實測可用）
 

@@ -1,0 +1,38 @@
+{
+ "image": "~/Desktop/AI素材/images/my-channel/campfire_real.png",
+ "fire": [
+  {
+   "cx": 1070,
+   "cy": 745,
+   "rx": 95,
+   "ry": 115,
+   "amp": 5,
+   "light_r": 650,
+   "light_amp": 0.07,
+   "core_r": 85,
+   "core_base": 0.03,
+   "core_amp": 0.05
+  }
+ ],
+ "embers": [
+  {
+   "x": 1070,
+   "y": 720,
+   "h": 420,
+   "spread": 40,
+   "count": 22
+  }
+ ],
+ "steam": [
+  {
+   "x": 472,
+   "y": 845,
+   "h": 110,
+   "cycles": 10,
+   "alpha": 28,
+   "r0": 6,
+   "grow": 16,
+   "blur": 8
+  }
+ ]
+}

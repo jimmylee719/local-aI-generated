@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、英文＋繁體中文雙語字幕、旁白簡報影片、lo-fi 後製、無縫循環動畫、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -20,7 +20,9 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
-| 已有影片要上字幕 | §7「任意影片燒字幕」＋ §7b 自動聽打 |
+| 已有影片要上字幕、自動字幕、中英雙語字幕 | §7「字幕」＋ `references/subtitles.md` |
+| 長時間播放的背景音樂影片、合輯（YouTube 頻道） | §6「長播放影片」＋ `references/video.md` |
+| 剪接、裁切、直式、調音量、各平台匯出、Shorts 動態字幕 | §7d 與 ffmpeg-skill 分工 |
 | 檢查音樂、配音、影片的聲音（Claude 聽不到） | §7b 耳朵 + `references/ears.md` |
 | 超過 3.4 秒的 AI 影片 | §6「多段串接」 |
 | 想要更好的模型、出了新模型、換了更大的硬體 | §9 升級檢查 |
@@ -31,7 +33,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 
 1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
 2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
-3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
+3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp、opencc，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
 4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 43GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice ears 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
 5. 把 `skill/local-media-studio/` 複製到 `~/.claude/skills/local-media-studio/`（全域 skill），之後任何資料夾都能用。
 6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
@@ -113,6 +115,9 @@ python3 -I ~/ai-studio/scripts/gen-music.py music_jobs.json
 - 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
 - 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
+- **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
+  `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
+- **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md`「長播放」。
 - **多段串接（長影片）**：`tools/video/chain_i2v.py chain.json`，每段用上一段校色後的最後一格接續，15 秒＝5 段、960×544 約 20 分鐘。實測：動作連貫，但越後面越偏離起始圖（飽和度變高、背景長出新東西，例如雪景冒出房子），交件前一定要抽格檢查並如實告訴使用者。
 
 ## 7. 旁白影片、AI 配音、雙語字幕（不經 ComfyUI）
@@ -126,11 +131,14 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 ```
 範例：`examples/narrated-video/project.json`。寫法、版面、發音修正、控制總長的方法見 `references/narrated-video.md`。
 
-**任意影片燒字幕**：
+**字幕**（細節、雙語做法、YouTube／Shorts 建議見 `references/subtitles.md`）：
 ```bash
-~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt
+zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # 口白自動聽打 → 繁中字幕（en／ja 也可以）
+~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt [--soft]
 ```
-（ffmpeg 沒有 libass，所以用 PIL 逐格畫字；英文 Avenir Next、中文蘋方繁體，自動依解析度縮放。）
+- 燒字幕用 libass（快），ffmpeg 沒有 libass 時自動退回 PIL 逐格畫；`--soft` 不重新編碼、做成可開關的英文＋繁中字幕軌。
+- 中文聽打預設轉繁體（台灣用詞）、切成每段約 18 字；專有名詞、人名一定要人工或依腳本修正後再燒。
+- 雙語：聽打得到一種語言，Claude 逐段翻譯另一種（時間軸不動），再用 `--en --zh` 燒。
 
 **沒有的功能**：中文 TTS 沒裝（Kokoro 主要是英文）。需要時走 §9 找 Apache/MIT 的候選，問過使用者再裝。
 
@@ -143,6 +151,7 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 ```
 - 生成音樂後跑 analyze，回報哪一版有起伏、哪一版太平（LRA < 2）、速度與調性是否照設定；仍請使用者聽。
 - AI 配音後一定跑 transcribe 跟腳本比對，被聽錯的專有名詞就修 `tts` 念法。
+- transcribe 加 `--subs` 會切成字幕用短句；中文預設轉繁體（`--no-trad` 保留原樣）。
 - 解讀方式與限制見 `references/ears.md`。
 
 ## 7c. 3D 模型：TripoSR 圖轉 .glb（不經 ComfyUI，獨立環境 3d-env）
@@ -155,10 +164,25 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 - 厚實圓潤的小物最好；扁平或零碎的（平放遙控器、攤開報紙、平放飛盤）會失敗 → 描述改成厚實造型再生。背面是猜的、常偏深色。
 - 會動的角色沒有骨架：分件生成或只給概念圖。詳細規則、提示詞、驗收見 `references/3d-models.md`。
 
+## 7d. 剪接與平台匯出：跟 ffmpeg-skill 分工
+
+本工具包負責**生成**（圖、音樂、音效、AI 影片、程式動畫、配音、中英字幕、長播放組裝）。生成之後的**一般剪接與交付**，如果使用者有裝 ffmpeg-skill（MIT，全域 skill，`npx ffmpeg-skill` 安裝），就交給它，不要自己手寫一長串 ffmpeg：
+
+| 需求 | ffmpeg-skill 的工具 |
+|---|---|
+| 剪掉片段、去掉停頓與「嗯啊」、找某句話的位置 | `cut.py`、`silence.py`、`scenes.py --find` |
+| 橫轉直（9:16）、方形、加黑邊或模糊背景 | `fit.py --aspect 9:16 --fit crop/pad/blur` |
+| Shorts／Reels 逐字跳出的字幕、字幕動畫、平台安全區 | `caption.py --srt ... --animate pop --karaoke` |
+| 背景音樂墊在說話底下（自動壓低）、降噪 | `audio.py --music bed.mp3 --duck`、`--voice` |
+| 各平台匯出與檢查（YouTube、Reels、TikTok、響度） | `export.py --preset youtube`、`check.py --platform` |
+| Logo、浮水印、子母畫面、標題卡 | `overlay.py`、`graphics.py` |
+
+它的規則照它自己的 SKILL.md（例如不直接跑 ffmpeg、先 `--dry-run`、做完用 `look.py` 看畫面）。沒有安裝時就用 ffmpeg 直接做，並如實說明。
+
 ## 8. 驗收與交付
 
 - 每批做總覽圖自己看過再傳：方向、背景、角色一致、怪東西、假文字、中文錯字。
-- 影片：抽 4–6 格拼成一張看；燒字幕的確認字有沒有超出底框。
+- 影片：抽 4–6 格拼成一張看；燒字幕的確認字有沒有超出底框、中英是否同一句；長播放影片確認影片與音樂長度一致（ffprobe）、時間軸檔與實際順序相符。
 - 音訊：跑 audio_check；音樂再跑 music_qc（或直接用 gen-music-best）；請使用者實際聽。
 - 成品用 SendUserFile 傳（30MB 上限：影片先另存 720p 預覽版）。
 - 回報：做了幾個、存在哪、花多久、哪些有問題、還沒確認的部分、留著沒刪的舊版本。
@@ -183,8 +207,9 @@ export PHONEMIZER_ESPEAK_LIBRARY=/opt/homebrew/lib/libespeak-ng.dylib
 - `references/image-prompts.md`：Z-Image 提示詞特性與踩過的坑
 - `references/chinese-text.md`：圖上的中文字怎麼做才不會錯
 - `references/audio.md`：音樂、lo-fi、音效細節
-- `references/video.md`：FastWan 用法、限制、程式動畫與無縫循環
-- `references/narrated-video.md`：旁白影片、配音、字幕
+- `references/video.md`：FastWan 用法、限制、程式動畫無縫循環、1 小時長播放影片
+- `references/narrated-video.md`：旁白影片、配音
+- `references/subtitles.md`：自動聽打、雙語字幕、硬字幕／軟字幕、YouTube 與 Shorts 的字幕建議
 - `references/ears.md`：耳朵（分析、轉文字）的解讀方式與限制
 - `references/3d-models.md`：圖轉 3D（TripoSR）的來源圖寫法、轉檔參數、品質與限制
 - `references/model-watch.md`：目前最佳組合、被排除的模型與原因、硬體升級時的候選

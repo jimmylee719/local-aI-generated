@@ -1,0 +1,49 @@
+{
+ "image": "~/Desktop/AI素材/images/my-channel/vinyl_room.png",
+ "record": [
+  {
+   "cx": 919,
+   "cy": 705,
+   "a": 101,
+   "b": 43,
+   "revs": 17,
+   "feather": 1.2,
+   "spindle": [
+    918,
+    702,
+    6
+   ],
+   "static_light": true,
+   "light_blur": 20
+  }
+ ],
+ "rain": {
+  "box": [
+   0,
+   0,
+   1090,
+   630
+  ],
+  "count": 160,
+  "lum_max": 100
+ },
+ "glow": [
+  {
+   "cx": 1370,
+   "cy": 250,
+   "r": 320
+  }
+ ],
+ "glow_base": 0.025,
+ "dust": {
+  "x": [
+   1150,
+   1700
+  ],
+  "y": [
+   80,
+   600
+  ],
+  "count": 20
+ }
+}

@@ -100,7 +100,7 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 
 - **音效 `sfx-env`**：MOSS-SoundEffect 的官方程式碼（`vendor/moss-tts`，固定 commit）＋釘選版本的套件。`gen-sfx.py` 在不改官方程式碼的前提下，加了幾個讓它能在 Mac（MPS）跑的修正，並且只讀權重、不連網。跑音效前先讓 ComfyUI 釋放記憶體（`POST /free`，煙霧測試腳本示範了怎麼做）。
 - **配音 `tts-env`**：Kokoro＋misaki（英文發音）＋espeak-ng（字典外的單字）。`tts.py` 一句一句生成，記錄每句的開始與結束時間，字幕就照這個時間軸對齊。
-- **字幕與影片合成**：`render.py` 用 PIL 畫每一格（背景慢慢推近、卡片／數字／長條圖／時間軸動畫、底部雙語字幕），用 ffmpeg 編碼並混入配音；一次輸出「燒字幕版」與「無字幕版」，加上英文、中文、雙語三種 `.srt`。這台機器的 ffmpeg 沒有 libass，所以字幕是逐格畫上去的；任何現成影片也能用 `burn_subs.py` 加字幕。
+- **字幕與影片合成**：`render.py` 用 PIL 畫每一格（背景慢慢推近、卡片／數字／長條圖／時間軸動畫、底部雙語字幕），用 ffmpeg 編碼並混入配音；一次輸出「燒字幕版」與「無字幕版」，加上英文、中文、雙語三種 `.srt`。任何現成影片也能用 `burn_subs.py` 加字幕（ffmpeg 有 libass 就一次燒好，沒有才逐格畫；`--soft` 做成可開關的字幕軌）。
 
 ---
 
@@ -155,7 +155,7 @@ P=examples/narrated-video/project.json
 ```bash
 PY=~/ai-studio/sfx-env/bin/python
 $PY -I tools/ears/listen.py analyze 歌.mp3            # 速度、調性、響度與起伏、亮度、段落
-$PY -I tools/ears/listen.py transcribe 影片.mp4 --lang zh   # 轉文字＋srt（自動字幕）
+$PY -I tools/ears/listen.py transcribe 影片.mp4 --lang zh --subs   # 轉文字＋字幕用 srt（中文自動轉繁體）
 $PY -I tools/ears/listen.py compare A.mp3 B.mp3      # 粗略相似度
 ```
 Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓它能檢查速度、起伏、配音念錯的字（例如 AI 把 Xience 念成像「Zion's」）。好不好聽仍要人判斷。解讀方式：[`references/ears.md`](skill/local-media-studio/references/ears.md)
@@ -166,10 +166,19 @@ Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓�
 ```
 白底單一物件圖 → 去背 → TripoSR 重建 → 減面 → 烘焙貼圖 → Godot 座標（Y 朝上、正面 -Z、原點在底部中心）。適合玩具風的小道具；背面是模型猜的。來源圖寫法與限制：[`references/3d-models.md`](skill/local-media-studio/references/3d-models.md)
 
-### 現成影片加中英字幕
+### 字幕：自動聽打、中英雙語
 ```bash
-~/ai-studio/comfyui/.venv/bin/python -I tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt
+zsh tools/subtitles/auto_subs.sh 影片.mp4 影片_字幕.mp4 zh          # 口白自動聽打 → 繁中字幕燒進影片（--soft 做成可開關字幕軌）
+~/ai-studio/comfyui/.venv/bin/python -I tools/subtitles/burn_subs.py in.mp4 out.mp4 --en en.srt --zh zh.srt [--soft]
 ```
+中文聽打自動轉繁體（台灣用詞）、切成每段約 18 字的字幕。雙語：Claude 把聽打的 srt 逐段翻譯（時間軸不動）再一起燒。說明：[`references/subtitles.md`](skill/local-media-studio/references/subtitles.md)
+
+### 無縫循環動畫與 1 小時長播放影片
+```bash
+~/ai-studio/comfyui/.venv/bin/python -I tools/video/scene_loop.py examples/scene-loop/campfire_real.json loop.mp4   # 插畫 → 30 秒無縫循環
+python3 -I tools/video/longplay.py examples/longplay/plan.json all   # 母帶 -14 LUFS、整張合輯＋時間軸、循環畫面＋音樂的 1 小時影片
+```
+火焰、火星、熱氣、雨、黑膠、燈光、路燈掃光都用程式畫，不會變形；1 小時影片不重新編碼畫面，約 1 分鐘組好。
 
 ---
 
@@ -213,10 +222,10 @@ LICENSES.md               模型與軟體授權紀錄
 setup/                    install.sh、download_models.py、models.json、fastwan_comfy_shapes.json、套件版本
 scripts/                  ComfyUI 啟停、生圖／音樂／音效／影片批次腳本、FastWan 格式轉換
 tools/narrated-video/     tts.py、render.py、concat.py（配音＋雙語字幕影片）
-tools/subtitles/          burn_subs.py（任意影片燒字幕）
+tools/subtitles/          burn_subs.py（任意影片加中英字幕：硬字幕／軟字幕）、auto_subs.sh（口白自動聽打成字幕）
 tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
-tools/video/              chain_i2v.py（多段串接長影片）
+tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
 tools/3d/                 img2glb.py（圖轉 3D .glb）
 workflows/                ComfyUI 側邊欄工作流程
