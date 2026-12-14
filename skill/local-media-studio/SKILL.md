@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中文等 10 語配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中文等 10 語配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -19,6 +19,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 音效、環境聲 | §5 音效（UI 音整組、循環環境聲、佔位音用 earshot；照描述的特定音效用 MOSS） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
+| 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
 | 已有影片要上字幕、自動字幕、中英雙語字幕 | §7「字幕」＋ `references/subtitles.md` |
 | 長時間播放的背景音樂影片、合輯（YouTube 頻道） | §6「長播放影片」＋ `references/video.md` |
