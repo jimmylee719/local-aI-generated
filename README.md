@@ -244,7 +244,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 ## 已知限制
 
-- 中文配音（Qwen3-TTS）已可用，但旁白影片流程（narrated-video）目前仍只用英文 Kokoro；中文偶爾會念錯同音字，建議用耳朵（Whisper）回聽檢查。
+- 中文配音（Qwen3-TTS）已可用，但旁白影片流程（narrated-video）目前仍只用英文 Kokoro；繁體稿會自動轉簡體再送進模型（繁體字容易被唸錯），仍建議用耳朵（Whisper）回聽檢查。
 - 影片模型只適合 3–5 秒的短片段；長影片用多段拼接或程式動畫。
 - 音質、畫質需要人工確認：Claude 聽不到聲音，數據正常不代表好聽。
 - ComfyUI 的 PyTorch：作者機器用的是 nightly（2.16.0.dev20261117）；nightly 會下架，所以 `install.sh` 先裝穩定版，失敗才改 nightly。各環境的實測套件版本在 `setup/requirements-*.lock.txt`。

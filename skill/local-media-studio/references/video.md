@@ -28,6 +28,43 @@
 - 動物、人臉在大動作時可能變形；同一張圖換 seed 多跑幾次挑。
 - 要更長的影片：多段接起來（每段用上一段最後一格當起始圖），或改用程式動畫。
 
+## 電影感鏡頭配方（2026-12-14 十秒預告第二幕，使用者評為最佳）
+
+使用者說這一鏡「整個畫面真的有電影感，光影效果跟畫面穩定度」最好。之後要做有電影感、又不會變形的 AI 影片，先照這個配方，再依題材改內容。
+
+**為什麼穩**：特寫只有一個主體，鏡頭不動、只有很小的動作（抬頭、頭髮飄、眼睛睜大）。FastWan 要改變的東西少，臉就不會跑掉。淺景深把背景糊掉，背景的顏色漂移看不出來。光影在起始圖就定好（逆光金邊、灰塵粒子），影片只要維持，不用自己發明。
+
+**1. 起始圖（Z-Image-Turbo，1920×1088）**
+- 共用畫風（放 `style`）：`cinematic film still, shot on ARRI Alexa 65, anamorphic lens, Hollywood sci-fi blockbuster, dramatic volumetric light, atmospheric haze, teal and orange color grade, photorealistic, highly detailed`
+- 鏡頭內容的寫法：`dramatic close-up portrait of <人物：年齡、髮型、服裝>, standing on <地點> at dawn, looking up at the sky in awe, warm golden rim light on her face, soft dust particles floating in the air, shallow depth of field, <背景> blurred in background, face centered in frame, serious determined expression`
+- 重點：特寫、臉置中、一種明確的光源（逆光金邊）、空氣中的粒子、淺景深、明確的表情。當時 seed 7202。
+
+**2. 圖生影片（FastWan，960×544、81 格）**
+- 動作提示：`the woman slowly looks up at the sky, her hair blowing in the wind, her eyes widen in awe, light flickers across her face, static camera, subtle slow push in`
+- 重點：只寫 2–3 個小動作＋`static camera`＋`subtle slow push in`（很慢的推近，有鏡頭感但不會亂飄）。當時 seed 2。
+
+**3. 後製**
+- 從第 8 格開始用（前幾格顏色會跳），取 67 格約 2.8 秒，最後的漂移段不用。
+- 放大到 1920 寬，裁成 2.39:1（1920×804，上下黑邊各 138 px）；人像往上移約 110 px，讓眼睛落在上三分之一。
+- 調色：柔和 S 曲線、暗部偏青、亮部偏橘、暗角、輕微底片顆粒（逐格套用）：
+
+```python
+yy, xx = np.mgrid[0:H, 0:W]
+vig = 1 - 0.38 * (((xx - W/2) / (W/2))**2 * 0.7 + ((yy - H/2) / (H/2))**2 * 0.5)
+vig = np.clip(vig, 0.55, 1)[..., None].astype(np.float32)
+
+def grade(img):                      # img: H×W×3 uint8
+    x = img.astype(np.float32) / 255
+    x = x * x * (3 - 2 * x) * 0.55 + x * 0.45                 # 柔和 S 曲線
+    lum = x.mean(axis=2, keepdims=True)
+    x += np.clip(1 - lum * 2, 0, 1) * np.array([-0.03, 0.01, 0.035])   # 暗部偏青
+    x += np.clip(lum * 2 - 1, 0, 1) * np.array([0.04, 0.012, -0.03])   # 亮部偏橘
+    x = x * vig + rng.normal(0, 0.018, x.shape[:2])[..., None]         # 暗角＋顆粒
+    return np.clip(x * 255, 0, 255).astype(np.uint8)
+```
+
+**同一支預告裡效果較差的對照**：大場景（母艦、城市）細節多、要動的東西多，後半段比較容易糊或變形；仰拍母艦裁成 2.39:1 時切掉了船頂。所以重要的情緒鏡頭用特寫，大場景用很慢的推近、鏡頭短一點。
+
 ## 程式動畫（不用 AI 影片模型、不會變形）
 
 適合：會循環播放的背景（lo-fi 直播、早安圖）、要精準控制的畫面。做法是一張 AI 插畫＋程式讓局部動起來：

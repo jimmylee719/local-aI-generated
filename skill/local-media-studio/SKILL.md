@@ -124,6 +124,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
 - 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
+- **要電影感又要穩**：先照 `references/video.md`「電影感鏡頭配方」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
 - **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md`「長播放」。
@@ -157,7 +158,8 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 {"folder": "專案", "jobs": [{"name": "intro", "text": "要念的文字", "speaker": "Serena", "instruct": "用台灣口音、自然平穩的旁白語氣說"}]}
 ```
 - 聲音：Serena 溫柔女聲、Vivian 明亮女聲、Uncle_Fu 低沉男聲（Dylan 北京腔、Eric 四川腔）；英文 Ryan／Aiden。
-- 做完一定用 §7b `transcribe --lang zh` 聽打回來比對；2026-12-14 實測約每 100 字有 3–6 處對不上（部分是 Whisper 同音字），念錯的詞改寫法再生。口音是否接受由使用者試聽決定。
+- **文字照寫繁體**：模型主要學簡體，繁體專用字（獵、導、縮、壓、裹…）會被唸成別的字（獵人→「迪安人」、包裹→「寶貨」）。腳本送進模型前會自動用 OpenCC（`tw2s`，只換字不換詞）轉簡體，字幕仍用繁體原稿；`"simplify": false` 可關掉。2026-12-14 實測一支 42 秒旁白：錯字從十幾處降到 0–1 處。
+- 做完一定用 §7b `transcribe --lang zh` 聽打回來比對；還有錯的那段換一次再生（每次取樣不同），通常 1–2 次就對。牠／他／它、導／倒這類同音字是 Whisper 的限制，不算錯。口音是否接受由使用者試聽決定。
 - 旁白影片（`tools/narrated-video/`）目前只接 Kokoro 英文；中文旁白先用本腳本做 wav，再用 ffmpeg 配圖、`auto_subs.sh` 上字幕。
 
 ## 7b. 耳朵：音訊分析與語音轉文字（Claude 聽不到聲音時用）
@@ -226,7 +228,7 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - `references/image-prompts.md`：Z-Image 提示詞特性與踩過的坑
 - `references/chinese-text.md`：圖上的中文字怎麼做才不會錯
 - `references/audio.md`：音樂、lo-fi、音效細節
-- `references/video.md`：FastWan 用法、限制、程式動畫無縫循環、1 小時長播放影片
+- `references/video.md`：FastWan 用法、限制、電影感鏡頭配方、程式動畫無縫循環、1 小時長播放影片
 - `references/narrated-video.md`：旁白影片、配音
 - `references/subtitles.md`：自動聽打、雙語字幕、硬字幕／軟字幕、YouTube 與 Shorts 的字幕建議
 - `references/ears.md`：耳朵（分析、轉文字）的解讀方式與限制
