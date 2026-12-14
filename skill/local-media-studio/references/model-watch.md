@@ -1,6 +1,6 @@
 # 模型觀察清單
 
-**上次調查：2026-11-30**（條件：Apple M6 Mac mini、16GB 統一記憶體、只用 Apache-2.0／MIT、全部本機）。
+**上次調查：2026-11-30；複查：2026-12-14**（Hugging Face 各類別熱門 Apache／MIT 模型，結論：目前組合仍是 16GB 的最佳解）（條件：Apple M6 Mac mini、16GB 統一記憶體、只用 Apache-2.0／MIT、全部本機）。
 超過 60 天、使用者要求更好品質、或換了硬體時，照 SKILL.md §9 重新檢查並更新本檔。
 
 ## 目前採用
@@ -32,9 +32,21 @@
 | TripoSG | MIT | 只輸出形狀沒有貼圖，以 NVIDIA 為主 | 只需要形狀時 |
 | Qwen2-Audio／Qwen2.5-Omni（7B） | 標示 Apache-2.0（待查核） | 能用文字描述音樂；16GB 速度未知 | 想讓 Claude 描述曲風、比較版本時先小量實測 |
 
+## 2026-12-14 複查：新出現但沒採用
+
+| 模型 | 授權 | 為什麼沒採用 | 什麼時候可以考慮 |
+|---|---|---|---|
+| **Qwen3-TTS-12Hz-1.7B**（CustomVoice） | Apache-2.0 | 約 4.5GB，**支援中文配音**，可補 Kokoro 只有英文的缺口；尚未實測 16GB 速度 | 使用者要中文旁白時：列檔案給使用者核准後在獨立環境小量試 |
+| ACE-Step v1.5 XL turbo | MIT | 比現用 turbo 大很多（repo 約 20GB），16GB 可能要大量 swap | 嫌音樂品質不夠、或 24GB 以上機器 |
+| SANA-Video 2.5、PAN2／FastPAN2、Kandinsky 6.0 FastGen | 標示 Apache-2.0／MIT | 新的大型影片模型，repo 70–150GB，16GB 跑不動 | 32GB 以上（最好 64GB） |
+| MiniMax-H3 | other（非 Apache／MIT），33B | 授權不符、太大 | 不考慮 |
+| Idol（圖轉 3D 高斯點雲） | 標示 Apache-2.0 | 必須搭配 DINOv3（Meta 授權）與 FLUX.2-dev VAE（非商用），整體不符 | 不考慮 |
+| Direct3D-V3 | MIT | repo 約 27GB，以 NVIDIA 為主 | 32GB 以上 |
+| earshot（音效＋聆聽工具，非模型） | MIT | **已採用**做日常音效；聆聽功能需 CLAP（Apache-2.0）＋ AST（BSD-3-Clause），待使用者同意 | 見 `companion-skills.md` |
+
 ## 排除（授權不符或使用者明確不用）
 
-FLUX.1 Dev、FLUX.2 klein（使用者決定不用）、Stable Audio Open（Stability Community License）、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2（非商用）、LTX-2／2.3（license: other）、HunyuanVideo（Tencent 授權，有地區限制）、Qwen-Image-2.1（非商用）、Hunyuan3D（騰訊社群授權，排除歐盟／英國／南韓並有人數上限）、Stable Fast 3D（Stability 社群授權）。
+FLUX.1 Dev、FLUX.2 klein（使用者決定不用）、Stable Audio Open（Stability Community License）、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2（非商用）、LTX-2／2.3（license: other）、HunyuanVideo（Tencent 授權，有地區限制）、Qwen-Image-2.1（非商用）、Hunyuan3D（騰訊社群授權，排除歐盟／英國／南韓並有人數上限）、Stable Fast 3D（Stability 社群授權）、MiniMax-H3（license: other）、Idol（依賴 DINOv3 與 FLUX.2-dev）。
 
 ## 換硬體時
 

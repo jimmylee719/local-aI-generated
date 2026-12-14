@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -16,14 +16,15 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 生圖、插畫、角色、封面、商品圖、早安圖 | §3 圖片 + `references/image-prompts.md` |
 | 圖上要有中文字 | §3 + `references/chinese-text.md`（AI 寫中文常錯，用字型疊上） |
 | 音樂、BGM、歌曲、lo-fi | §4 音樂 + `references/audio.md` |
-| 音效、環境聲 | §5 音效 |
+| 音效、環境聲 | §5 音效（UI 音、腳步、門、火、雨等日常聲音先用 earshot，幾秒一個） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
 | 已有影片要上字幕、自動字幕、中英雙語字幕 | §7「字幕」＋ `references/subtitles.md` |
 | 長時間播放的背景音樂影片、合輯（YouTube 頻道） | §6「長播放影片」＋ `references/video.md` |
 | 剪接、裁切、直式、調音量、各平台匯出、Shorts 動態字幕 | §7d 與 ffmpeg-skill 分工 |
-| 檢查音樂、配音、影片的聲音（Claude 聽不到） | §7b 耳朵 + `references/ears.md` |
+| 檢查音樂、配音、影片的聲音（Claude 聽不到） | §7b 耳朵 + `references/ears.md`；裝了 earshot 聆聽功能時也用它 |
+| 角色跨多張不走樣、YouTube 標題縮圖章節、Shorts 選段、IG 文案、Remotion／Blender | `references/companion-skills.md`（其他 skill 的分工；雲端付費的預設不用） |
 | 超過 3.4 秒的 AI 影片 | §6「多段串接」 |
 | 想要更好的模型、出了新模型、換了更大的硬體 | §9 升級檢查 |
 
@@ -103,6 +104,13 @@ python3 -I ~/ai-studio/scripts/gen-music.py music_jobs.json
 - 約 1.5 分鐘／個（模型每次都算滿 30 秒；主模型已改 bf16）。多個音效放同一個工作檔（模型只載入一次），背景執行。
 - 輸出 `AI_OUTPUT/sfx/<folder>/<name>.wav`（48kHz 單聲道）。同名會覆蓋，新版本換名字。
 
+**先試 earshot（有安裝時）**：日常與介面聲音不用跑模型，約 2 秒一個，可商用免標示。
+```bash
+earshot make "footsteps on snow, 4 seconds" -o ~/Desktop/AI素材/sfx/專案/snow.wav     # 讀第一行：clean？有沒有「makes no X」
+earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/                  # 一整組 UI 音
+```
+它回「makes no X」、或是奇幻／科幻／特定描述的聲音（龍吼、魔法、機甲）時，才改用上面的 MOSS-SoundEffect。細節見 `references/companion-skills.md`。
+
 ## 6. 影片：FastWan2.2-TI2V-5B（ComfyUI，圖生影片）
 
 ```bash
@@ -153,6 +161,7 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - AI 配音後一定跑 transcribe 跟腳本比對，被聽錯的專有名詞就修 `tts` 念法。
 - transcribe 加 `--subs` 會切成字幕用短句；中文預設轉繁體（`--no-trad` 保留原樣）。
 - 解讀方式與限制見 `references/ears.md`。
+- earshot 的聆聽功能（`describe`／`realness`／`timeline`／`critique`）能聽音效與影片配樂、對時間點；目前**未安裝**，要裝前先問使用者（約 1.1GB，含一個 BSD-3 分析模型），見 `references/companion-skills.md`。
 
 ## 7c. 3D 模型：TripoSR 圖轉 .glb（不經 ComfyUI，獨立環境 3d-env）
 
@@ -189,7 +198,7 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 
 ## 9. 升級檢查：什麼時候換更好的模型
 
-目前組合是 **2026-11-30** 在「16GB、只用 Apache/MIT、全部本機」條件下調查的最佳解（詳表與排除原因見 `references/model-watch.md`）。以下情況要先做一次快速檢查，再開始大工作：
+目前組合是 **2026-11-30** 調查、**2026-12-14** 複查 在「16GB、只用 Apache/MIT、全部本機」條件下調查的最佳解（詳表與排除原因見 `references/model-watch.md`）。以下情況要先做一次快速檢查，再開始大工作：
 
 - 距離上次調查（`references/model-watch.md` 最上方的日期）超過 60 天；
 - 使用者抱怨品質、速度，或說「有沒有更好的」；
@@ -212,4 +221,5 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - `references/subtitles.md`：自動聽打、雙語字幕、硬字幕／軟字幕、YouTube 與 Shorts 的字幕建議
 - `references/ears.md`：耳朵（分析、轉文字）的解讀方式與限制
 - `references/3d-models.md`：圖轉 3D（TripoSR）的來源圖寫法、轉檔參數、品質與限制
+- `references/companion-skills.md`：earshot、ffmpeg-skill、Remotion、Blender、art-consistency、yt-*／ig-* 等其他 skill 的分工
 - `references/model-watch.md`：目前最佳組合、被排除的模型與原因、硬體升級時的候選

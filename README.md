@@ -59,6 +59,7 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 | 姿勢控制 | Z-Image-Turbo Fun ControlNet Union 2.1 lite | Apache-2.0 | 2.0 GB | 約 100–250 秒 | ComfyUI |
 | 音樂 | [ACE-Step 1.5](https://huggingface.co/ACE-Step/Ace-Step1.5) turbo | MIT | 10.0 GB | 30 秒曲子約 75 秒 | ComfyUI |
 | 音效 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | Apache-2.0 | 11.2 GB | 約 1.5 分鐘／個 | 獨立環境 `sfx-env` |
+| 日常音效（選用） | [earshot](https://github.com/Leonxlnx/earshot)（工具，非 AI 模型） | MIT | 很小 | 約 2 秒／個 | UI 音、腳步、門、火、雨等；另外安裝，見 `skill/local-media-studio/references/companion-skills.md` |
 | 影片 | [FastWan2.2-TI2V-5B](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers)（Wan2.2 5B 三步蒸餾版，GGUF Q6_K） | Apache-2.0 | 9.2 GB（含 UMT5 編碼器、VAE） | 640×352、3.4 秒：80 秒；960×544：約 4 分鐘 | ComfyUI |
 | 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
 | 耳朵：語音轉文字 | [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp)（whisper.cpp，Q8_0） | MIT | 0.87 GB | 36 秒語音不到 2 秒 | whisper-cli（Homebrew） |
