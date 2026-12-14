@@ -13,7 +13,7 @@
 ![License](https://img.shields.io/badge/%E7%A8%8B%E5%BC%8F%E7%A2%BC-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-%E4%B8%80%E5%8F%A5%E8%A9%B1%E5%AE%89%E8%A3%9D-d97757)
 
-**[安裝教學](docs/INSTALL.md)** ・ **[使用教學](docs/TUTORIAL.md)** ・ **[模型與實測速度](#搭載的模型與實測速度)** ・ **[授權](LICENSES.md)**
+**[English](README.en.md)** ・ **[安裝教學](docs/INSTALL.md)** ・ **[使用教學](docs/TUTORIAL.md)** ・ **[模型與實測速度](#搭載的模型與實測速度)** ・ **[授權](LICENSES.md)**
 
 </div>
 
