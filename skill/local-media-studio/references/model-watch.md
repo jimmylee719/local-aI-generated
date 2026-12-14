@@ -36,7 +36,7 @@
 
 | 模型 | 授權 | 為什麼沒採用 | 什麼時候可以考慮 |
 |---|---|---|---|
-| **Qwen3-TTS-12Hz-1.7B**（CustomVoice） | Apache-2.0 | 約 4.5GB，**支援中文配音**，可補 Kokoro 只有英文的缺口；尚未實測 16GB 速度 | 使用者要中文旁白時：列檔案給使用者核准後在獨立環境小量試 |
+| **Qwen3-TTS-12Hz-1.7B**（CustomVoice） | Apache-2.0 | **2026-12-14 已下載實測**（`tts-zh-env`）：MPS bf16 載入 2 秒，約 28 秒做 26–31 秒語音（接近即時）。Whisper 聽打回來：Serena 約 3–4 處、Uncle_Fu 約 6 處對不上（軟體→玩聽、電腦→電樓等；也可能是 Whisper 聽錯），需使用者試聽確認口音 | 使用者試聽通過後，接進旁白影片的 `tts.py` 成為中文配音 |
 | ACE-Step v1.5 XL turbo | MIT | 比現用 turbo 大很多（repo 約 20GB），16GB 可能要大量 swap | 嫌音樂品質不夠、或 24GB 以上機器 |
 | SANA-Video 2.5、PAN2／FastPAN2、Kandinsky 6.0 FastGen | 標示 Apache-2.0／MIT | 新的大型影片模型，repo 70–150GB，16GB 跑不動 | 32GB 以上（最好 64GB） |
 | MiniMax-H3 | other（非 Apache／MIT），33B | 授權不符、太大 | 不考慮 |

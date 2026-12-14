@@ -16,7 +16,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 生圖、插畫、角色、封面、商品圖、早安圖 | §3 圖片 + `references/image-prompts.md` |
 | 圖上要有中文字 | §3 + `references/chinese-text.md`（AI 寫中文常錯，用字型疊上） |
 | 音樂、BGM、歌曲、lo-fi | §4 音樂 + `references/audio.md` |
-| 音效、環境聲 | §5 音效（UI 音、腳步、門、火、雨等日常聲音先用 earshot，幾秒一個） |
+| 音效、環境聲 | §5 音效（UI 音整組、循環環境聲、佔位音用 earshot；照描述的特定音效用 MOSS） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
@@ -104,12 +104,12 @@ python3 -I ~/ai-studio/scripts/gen-music.py music_jobs.json
 - 約 1.5 分鐘／個（模型每次都算滿 30 秒；主模型已改 bf16）。多個音效放同一個工作檔（模型只載入一次），背景執行。
 - 輸出 `AI_OUTPUT/sfx/<folder>/<name>.wav`（48kHz 單聲道）。同名會覆蓋，新版本換名字。
 
-**先試 earshot（有安裝時）**：日常與介面聲音不用跑模型，約 2 秒一個，可商用免標示。
+**earshot（有安裝時）**：不用跑模型，約 2 秒一個，可商用免標示。適合 UI 音整組、可無縫循環的環境底噪、遊戲重複音、先放佔位音。
 ```bash
 earshot make "footsteps on snow, 4 seconds" -o ~/Desktop/AI素材/sfx/專案/snow.wav     # 讀第一行：clean？有沒有「makes no X」
 earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/                  # 一整組 UI 音
 ```
-它回「makes no X」、或是奇幻／科幻／特定描述的聲音（龍吼、魔法、機甲）時，才改用上面的 MOSS-SoundEffect。細節見 `references/companion-skills.md`。
+要「照描述」的特定音效（例如厚重木門、雪地腳步、巨獸吼叫）用上面的 MOSS：2026-12-14 用耳朵評分，5 個裡 MOSS 有 4 個更符合描述，earshot 只有營火較好（見 `references/companion-skills.md`）。
 
 ## 6. 影片：FastWan2.2-TI2V-5B（ComfyUI，圖生影片）
 
@@ -161,7 +161,7 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - AI 配音後一定跑 transcribe 跟腳本比對，被聽錯的專有名詞就修 `tts` 念法。
 - transcribe 加 `--subs` 會切成字幕用短句；中文預設轉繁體（`--no-trad` 保留原樣）。
 - 解讀方式與限制見 `references/ears.md`。
-- earshot 的聆聽功能（`describe`／`realness`／`timeline`／`critique`）能聽音效與影片配樂、對時間點；目前**未安裝**，要裝前先問使用者（約 1.1GB，含一個 BSD-3 分析模型），見 `references/companion-skills.md`。
+- **earshot 聆聽功能（已安裝，2026-12-14）**：`earshot describe／ab／realness／timeline／critique`。交付音效前先 `earshot ab A B --query "描述"` 選版本、`realness` 看真實感，回報時附數字（z、p_real、LUFS）。每次 CLI 呼叫要先載入模型約 20–40 秒，多個檔案寫成一支 Python（`from earshot import api`）。新機器要裝時先問使用者（約 1.1GB，含一個 BSD-3 分析模型），見 `references/companion-skills.md`。
 
 ## 7c. 3D 模型：TripoSR 圖轉 .glb（不經 ComfyUI，獨立環境 3d-env）
 

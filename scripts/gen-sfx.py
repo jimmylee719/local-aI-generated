@@ -78,6 +78,10 @@ def main():
                      num_inference_steps=job.get("steps", cfg.get("steps", 50)), cfg_scale=job.get("cfg", 4.0))
         wav = audio[0].detach().float().cpu().numpy().T
         path = os.path.join(outdir, f"{job['name']}.wav")
+        peak = float(abs(wav).max()) if wav.size else 0.0
+        if peak > 0.89:  # 模型有時會輸出到 0 dBFS（破音）；整段等比例降到 -1 dBFS，不改變聲音
+            wav = wav * (0.89 / peak)
+            print(f"  峰值 {peak:.2f} 太高，已降到 -1 dBFS", flush=True)
         soundfile.write(path, wav, pipe.sample_rate)
         print(f"[{i}/{len(cfg['jobs'])}] {job['name']} {time.time()-t:.0f}s -> {path}", flush=True)
     print(f"完成，共 {len(cfg['jobs'])} 個，總時間 {time.time()-t0:.0f} 秒", flush=True)
