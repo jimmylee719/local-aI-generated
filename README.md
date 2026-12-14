@@ -10,6 +10,7 @@
 ![Offline](https://img.shields.io/badge/100%25-%E9%9B%A2%E7%B7%9A%E6%9C%AC%E6%A9%9F-2ea44f)
 ![Models](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Apache--2.0%20%2F%20MIT-blue)
 ![Cost](https://img.shields.io/badge/%E8%B2%BB%E7%94%A8-%E5%85%8D%E8%B2%BB-orange)
+![License](https://img.shields.io/badge/%E7%A8%8B%E5%BC%8F%E7%A2%BC-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-%E4%B8%80%E5%8F%A5%E8%A9%B1%E5%AE%89%E8%A3%9D-d97757)
 
 **[安裝教學](docs/INSTALL.md)** ・ **[使用教學](docs/TUTORIAL.md)** ・ **[模型與實測速度](#搭載的模型與實測速度)** ・ **[授權](LICENSES.md)**
@@ -234,6 +235,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 ## 規則與安全
 
+- 本專案的程式碼（腳本、工具、skill、文件）採 [MIT 授權](LICENSE)；模型與第三方軟體各依其授權，見 [`LICENSES.md`](LICENSES.md)。
 - 只用 Apache-2.0／MIT 模型；下載新模型前列出檔名、大小、授權，經同意才下載，並記到 `LICENSES.md`。
 - ComfyUI 只聽 `127.0.0.1`（`scripts/start-comfyui.sh`），不要改成對外開放。
 - ComfyUI 擴充節點只從官方 [ComfyUI Registry](https://registry.comfy.org) 安裝（目前只有 ComfyUI-GGUF 1.1.10）。
