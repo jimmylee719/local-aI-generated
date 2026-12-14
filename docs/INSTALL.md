@@ -1,0 +1,168 @@
+# 完整安裝教學
+
+這份教學分成三部分：
+1. **只有你能做的步驟**：要輸入密碼或登入帳號，AI 不能也不該代做。
+2. **交給 AI 的步驟**：貼一段話給 Claude Code，它會照 repo 裡的 `CLAUDE.md` 自動做完，下載前會先問你。
+3. **不用 AI、全部手動**：每一行指令都列出來。
+
+全部本機執行，安裝完成後生成素材不需要網路，也不會上傳你的資料。
+
+---
+
+## 0. 需要什麼
+
+| 項目 | 需求 |
+|---|---|
+| 電腦 | Apple Silicon Mac（M1 以後），**16GB 統一記憶體以上**（8GB 跑不動影片與音效） |
+| 硬碟 | 至少 **65GB** 可用空間（模型約 47GB、軟體約 8GB、暫存與成品） |
+| 系統 | macOS 14 以後 |
+| 網路 | 安裝時要下載約 55GB；之後可以離線使用 |
+| 時間 | 軟體 10–20 分鐘；模型下載看網速（100Mbps 約 1–1.5 小時） |
+
+記憶體更大（24GB、32GB、64GB）也是裝同一套，速度會比較快；適合大記憶體的更強模型列在 `skill/local-media-studio/references/model-watch.md`「值得注意但目前沒採用」，可以請 Claude 幫你評估升級。
+
+---
+
+## 1. 只有你能做的步驟（約 10 分鐘，一次就好）
+
+打開「終端機」（應用程式 → 工具程式 → 終端機），依序做：
+
+### 1-1. 安裝 Homebrew（需要輸入你的 Mac 密碼）
+
+到 <https://brew.sh> 複製首頁那一行安裝指令，貼到終端機執行。輸入密碼時畫面不會顯示字，這是正常的。
+如果系統跳出「安裝命令列開發者工具」的視窗，按「安裝」。
+
+裝完後，照終端機最後的「Next steps」把 brew 加進 PATH（通常是兩行 `echo ... >> ~/.zprofile` 和 `eval ...`），然後確認：
+
+```bash
+brew --version
+```
+
+### 1-2. 安裝 Claude Code 並登入
+
+依官方說明安裝：<https://claude.com/claude-code>（桌面 App 或終端機版都可以），第一次開啟時用你的帳號登入。
+
+### 1-3.（選用）讓 `earshot` 指令找得到
+
+安裝腳本會把 earshot 放在 `~/.local/bin`。如果之後出現「earshot: command not found」，執行一次：
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
+```
+
+> AI 不會代你輸入密碼、登入帳號、接受授權條款，也不需要 sudo（系統管理員權限）。上面三件做完，其他都可以交給 AI。
+
+---
+
+## 2. 交給 AI 安裝（推薦）
+
+1. 在 Finder 建一個空資料夾（例如「AI工作室」），用 Claude Code 打開它。
+2. 貼上這段話：
+
+```text
+請把 https://github.com/jimmylee719/local-aI-generated 下載到這個資料夾並完整啟用：
+照 repo 裡的 CLAUDE.md 檢查我的 Mac、安裝軟體環境（install.sh）、
+把要下載的模型清單（檔名、大小、授權）列給我確認後再下載、
+安裝全域 skill，最後跑全流程測試，告訴我結果和成品位置。
+```
+
+3. Claude 會依序做這些事，每一步都會回報：
+
+| 步驟 | 內容 | 你要做的事 |
+|---|---|---|
+| 檢查 | `zsh setup/install.sh --check`：晶片、記憶體、硬碟、缺什麼 | 缺 Homebrew 時回到第 1 步 |
+| 軟體 | `zsh setup/install.sh`：ffmpeg、whisper-cpp、OpenCC、ComfyUI v0.45.0、各獨立環境、earshot | 等就好（不需要密碼） |
+| 模型清單 | `python3 -I setup/download_models.py --list` | **確認後回答「同意」**；也可以只裝部分 |
+| 下載模型 | 背景下載，可續傳，逐檔驗證 SHA-256 | 等（可以先做別的事） |
+| 全域 skill | 複製 `skill/local-media-studio/` 到 `~/.claude/skills/` | — |
+| 測試 | `zsh examples/smoke-test/run.sh`（約 12 分鐘） | 聽聽看、看看成品 |
+
+4. 完成後直接說要什麼就好，例如：
+   - 「幫我生 5 張不同畫風的早安圖」
+   - 「做一首 2 分半的 lo-fi 讀書音樂」
+   - 「做一組柔和風格的 App 介面音效」
+   - 「用中文女聲念這段旁白，配上這張圖做成影片，加繁中字幕」
+   - 「讓這張圖動起來 3 秒」「把這張道具圖轉成 3D 模型」
+
+---
+
+## 3. 全部手動安裝（不用 AI）
+
+```bash
+# 3-1. 下載專案（放在 ~/ai-studio 最簡單；放別處也行，install.sh 會建捷徑）
+git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
+cd ~/ai-studio
+
+# 3-2. 檢查機器
+zsh setup/install.sh --check
+
+# 3-3. 安裝軟體環境（約 8GB，10–20 分鐘，可重複執行）
+zsh setup/install.sh
+
+# 3-4. 看模型清單，再下載（可續傳、會驗證 SHA-256）
+python3 -I setup/download_models.py --list
+python3 -I setup/download_models.py                       # 全部，約 47GB
+#   或只裝部分，例如：
+#   python3 -I setup/download_models.py --only image music voice-zh ears listen
+
+# 3-5. 安裝 Claude Code 全域 skill（之後在任何資料夾都能直接說要做什麼）
+mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
+
+# 3-6. 全流程測試
+zsh examples/smoke-test/run.sh
+```
+
+### 模型分組（`--only` 可用的名稱）
+
+| 組 | 內容 | 大小 | 授權 |
+|---|---|---|---|
+| `image` | Z-Image-Turbo（生圖）＋文字編碼器＋VAE | 7.5GB | Apache-2.0 |
+| `image-control` | 固定姿勢／背面圖的 ControlNet | 2GB | Apache-2.0 |
+| `music` | ACE-Step 1.5 turbo（音樂、歌曲） | 10GB | MIT |
+| `video` | FastWan2.2 5B（圖生影片） | 9.2GB | Apache-2.0 |
+| `sfx` | MOSS-SoundEffect v2.0（照描述生音效） | 11.2GB | Apache-2.0 |
+| `voice` | Kokoro-82M（英文配音） | 0.35GB | Apache-2.0 |
+| `voice-zh` | Qwen3-TTS 1.7B（中文等 10 語配音） | 4.5GB | Apache-2.0 |
+| `ears` | Whisper large-v3-turbo（聽打、字幕） | 0.87GB | MIT |
+| `listen` | earshot 聆聽模型 CLAP＋AST（讓 AI 判斷聲音） | 1.1GB | Apache-2.0／BSD-3-Clause（只分析） |
+| `3d` | TripoSR（圖轉 3D） | 1.7GB | MIT |
+
+earshot 本身做音效不需要模型（UI 音、環境聲、腳步等，約 2 秒一個）。
+
+---
+
+## 4. 確認安裝成功
+
+```bash
+cd ~/ai-studio
+zsh setup/install.sh --check                        # 每一項都是 ✓
+python3 -I setup/download_models.py --verify        # 最後一行「全部完成」
+```
+
+測試成品在 `~/Desktop/AI素材/{images,music,sfx,videos,voice}/toolkit-demo/`。
+
+---
+
+## 5. 常見問題
+
+| 狀況 | 解法 |
+|---|---|
+| `brew: command not found` | Homebrew 沒裝好或沒加進 PATH：重看 1-1 最後的「Next steps」 |
+| `earshot: command not found` | 做 1-3 |
+| 下載中斷 | 重跑 `python3 -I setup/download_models.py`，會從斷點續傳 |
+| 「大小或雜湊不符」 | 那個檔案已自動刪除，重跑即可 |
+| 生圖或影片很慢、卡住 | 關掉其他吃記憶體的 App 與本機 LLM（例如 Ollama 的模型先卸載）；同時只跑一條管線 |
+| ComfyUI 開不起來 | `scripts/start-comfyui.sh` 看錯誤；它只聽 127.0.0.1（本機），不會開放到網路 |
+| 硬碟不夠 | 用 `--only` 只裝需要的組；不需要影片可以先不裝 `video` |
+| 出現 `SoX could not be found` | 中文配音的無害提示，可以忽略 |
+
+## 6. 更新與移除
+
+- **更新**：在專案資料夾 `git pull`，再跑一次 `zsh setup/install.sh` 和 `python3 -I setup/download_models.py`（只會補新的部分），最後重新複製全域 skill（3-5）。
+- **移除**：刪除專案資料夾、`~/ai-studio` 捷徑、`~/.claude/skills/local-media-studio`，以及 earshot 的聆聽模型快取 `~/.cache/earshot`。成品在 `~/Desktop/AI素材`，要不要留由你決定。
+
+## 7. 授權與規則摘要
+
+- 生成用的模型全部是 Apache-2.0 或 MIT，成品可以商用；明細與來源在 `LICENSES.md`。
+- 唯一例外是聆聽用的 AST（BSD-3-Clause）：只用來分析聲音，不產生任何素材。
+- ComfyUI 擴充節點只從官方 Registry 安裝；ComfyUI 只聽本機 127.0.0.1。

@@ -3,10 +3,13 @@ comfyui/
 sfx-env/
 tts-env/
 3d-env/
+tts-zh-env/
+earshot-env/
 vendor/
 models-sfx/
 models-ears/
 models-3d/
+models-tts-zh/
 logs/
 build/
 **/build/

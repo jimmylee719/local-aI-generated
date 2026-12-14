@@ -1,5 +1,5 @@
 #!/bin/zsh
-# 全流程煙霧測試：依序跑 生圖 → 生音樂 → 生音效 → 生影片 → 英文配音＋雙語字幕影片 → 任意影片燒字幕。
+# 全流程煙霧測試：依序跑 生圖 → 生音樂 → 生音效 → 生影片 → 英文配音＋雙語字幕影片 → 任意影片燒字幕 → 中文配音 → earshot 音效與聆聽。
 # 每一步記錄耗時，結果在 ~/Desktop/AI素材/*/toolkit-demo/。整套約 10 分鐘。
 # 用法（在專案根目錄）：zsh examples/smoke-test/run.sh [--skip-sfx]
 set -e
@@ -54,4 +54,23 @@ if [[ -f "$S/models-ears/ggml-large-v3-turbo-q8_0.bin" ]]; then
   "$S/sfx-env/bin/python" -I "$ROOT/tools/ears/listen.py" transcribe "$ROOT/examples/narrated-video/build/seg2_pipelines/narration.wav" --lang en --out "$OUT/videos/toolkit-demo/narration_heard" || true
 fi
 done_
-print -P "\n%F{green}全部完成%f。成品在 $OUT/{images,music,sfx,videos}/toolkit-demo/"
+
+if [[ -x "$S/tts-zh-env/bin/python" && -d "$S/models-tts-zh/Qwen3-TTS-12Hz-1.7B-CustomVoice" ]]; then
+  step "9. 中文配音（Qwen3-TTS，一句話）＋聽打回來比對"
+  "$S/tts-zh-env/bin/python" -I "$ROOT/scripts/gen-voice-zh.py" "$HERE/voice_zh_jobs.json" 2>&1 | grep -v -i sox || true
+  if [[ -f "$S/models-ears/ggml-large-v3-turbo-q8_0.bin" ]]; then
+    "$S/sfx-env/bin/python" -I "$ROOT/tools/ears/listen.py" transcribe "$OUT/voice/toolkit-demo/zh_hello.wav" --lang zh --out "$OUT/voice/toolkit-demo/zh_hello_heard" >/dev/null 2>&1 \
+      && echo "  聽打結果：$(cat "$OUT/voice/toolkit-demo/zh_hello_heard.txt")"
+  fi
+  done_
+fi
+
+if command -v earshot >/dev/null 2>&1; then
+  step "10. earshot：秒出音效（營火循環、一組 UI 音）＋聆聽檢查"
+  mkdir -p "$OUT/sfx/toolkit-demo"
+  earshot make "campfire crackling, 10 seconds" -o "$OUT/sfx/toolkit-demo/earshot_campfire.wav" | head -1
+  earshot make --set ui --theme soft -o "$OUT/sfx/toolkit-demo/earshot_ui/" | head -1
+  earshot describe "$OUT/sfx/toolkit-demo/earshot_campfire.wav" 2>/dev/null | head -1 || echo "  （聆聽模型未下載：python3 -I setup/download_models.py --only listen）"
+  done_
+fi
+print -P "\n%F{green}全部完成%f。成品在 $OUT/{images,music,sfx,videos,voice}/toolkit-demo/"

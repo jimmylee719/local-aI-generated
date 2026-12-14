@@ -5,12 +5,13 @@
 用法（在專案根目錄）：
   python3 -I setup/download_models.py --list                 # 只列出要下載的檔案、大小、授權（不下載）
   python3 -I setup/download_models.py                        # 下載全部（約 40GB）
-  python3 -I setup/download_models.py --only image music     # 只下載某幾組：image image-control music video sfx voice ears 3d
+  python3 -I setup/download_models.py --only image music     # 只下載某幾組：image image-control music video sfx voice voice-zh ears listen 3d
   python3 -I setup/download_models.py --verify               # 只檢查已下載的檔案是否完整
 
 已存在且大小、雜湊正確的檔案會跳過；中斷後重跑會從斷點續傳。
 FastWan 下載的是 stable-diffusion.cpp 格式，會自動用 scripts/fix_sdcpp_gguf.py 轉成 ComfyUI 格式，轉完驗證雜湊後刪除原始檔。
 voice 組（Kokoro-82M，約 0.35GB）由 tts-env 第一次執行時從 Hugging Face 取得，這裡會預先觸發一次。
+listen 組（earshot 的聆聽模型 CLAP Apache-2.0＋AST BSD-3-Clause，約 1.1GB）用 `earshot doctor --fetch` 下載到 ~/.cache/earshot。
 """
 import argparse, hashlib, json, os, subprocess, sys
 
@@ -55,6 +56,9 @@ if a.list:
         print(f"{m['group']:<14}{gb(m['size']):>10}  {m['license']}  {m['dest']}")
     if not groups or "voice" in groups:
         print(f"{'voice':<14}{'0.35 GB':>10}  Apache-2.0  hexgrad/Kokoro-82M（Hugging Face 快取）")
+    if not groups or "listen" in groups:
+        print(f"{'listen':<14}{'0.78 GB':>10}  Apache-2.0  laion/larger_clap_general（earshot 聆聽，~/.cache/earshot）")
+        print(f"{'listen':<14}{'0.35 GB':>10}  BSD-3-Clause  MIT/ast-finetuned-audioset-10-10-0.4593（只分析，不產生素材）")
     print(f"合計約 {tot / 1e9:.1f} GB（另需約 4GB 暫存空間給 FastWan 轉檔）")
     sys.exit(0)
 
@@ -97,6 +101,16 @@ if (not groups or "voice" in groups) and not a.verify:
         subprocess.run([py, "-I", "-c", code], env=env)
     else:
         print("[voice] 找不到 tts-env，先執行 setup/install.sh")
+
+if (not groups or "listen" in groups) and not a.verify:
+    import shutil
+    es = shutil.which("earshot") or os.path.expanduser("~/.local/bin/earshot")
+    if os.path.exists(es):
+        print("[listen] 下載 earshot 聆聽模型（約 1.1GB）…", flush=True)
+        if subprocess.run([es, "doctor", "--fetch"]).returncode != 0:
+            bad.append("listen")
+    else:
+        print("[listen] 找不到 earshot，先執行 setup/install.sh")
 
 print("全部完成" if not bad else f"有 {len(bad)} 個檔案沒完成：{bad}")
 sys.exit(1 if bad else 0)

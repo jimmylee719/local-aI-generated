@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中文等 10 語配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -148,7 +148,16 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - 中文聽打預設轉繁體（台灣用詞）、切成每段約 18 字；專有名詞、人名一定要人工或依腳本修正後再燒。
 - 雙語：聽打得到一種語言，Claude 逐段翻譯另一種（時間軸不動），再用 `--en --zh` 燒。
 
-**沒有的功能**：中文 TTS 沒裝（Kokoro 主要是英文）。需要時走 §9 找 Apache/MIT 的候選，問過使用者再裝。
+**中文配音（Qwen3-TTS 1.7B，Apache-2.0，環境 tts-zh-env）**：也支援英日韓等 10 種語言，約 1 秒做 1 秒語音（M6 16GB 實測）。
+```bash
+~/ai-studio/tts-zh-env/bin/python -I ~/ai-studio/scripts/gen-voice-zh.py voice_jobs.json
+```
+```json
+{"folder": "專案", "jobs": [{"name": "intro", "text": "要念的文字", "speaker": "Serena", "instruct": "用台灣口音、自然平穩的旁白語氣說"}]}
+```
+- 聲音：Serena 溫柔女聲、Vivian 明亮女聲、Uncle_Fu 低沉男聲（Dylan 北京腔、Eric 四川腔）；英文 Ryan／Aiden。
+- 做完一定用 §7b `transcribe --lang zh` 聽打回來比對；2026-12-14 實測約每 100 字有 3–6 處對不上（部分是 Whisper 同音字），念錯的詞改寫法再生。口音是否接受由使用者試聽決定。
+- 旁白影片（`tools/narrated-video/`）目前只接 Kokoro 英文；中文旁白先用本腳本做 wav，再用 ffmpeg 配圖、`auto_subs.sh` 上字幕。
 
 ## 7b. 耳朵：音訊分析與語音轉文字（Claude 聽不到聲音時用）
 

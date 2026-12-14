@@ -17,18 +17,19 @@
 
 ---
 
+> 🛠 **安裝：看 [完整安裝教學](docs/INSTALL.md)**（哪些步驟要自己做、哪些交給 AI、全部手動的指令）。
 > 📘 **第一次使用？請看 [完整教學](docs/TUTORIAL.md)**：安裝、各功能怎麼跟 Claude 說、成品在哪、商用規則、常見問題。
 
 ## 快速開始（新用戶）
 
-需要：Apple Silicon Mac（16GB 以上）、約 60GB 硬碟空間、[Homebrew](https://brew.sh)、[Claude Code](https://claude.com/claude-code)。
+需要：Apple Silicon Mac（16GB 以上）、約 65GB 硬碟空間、[Homebrew](https://brew.sh)（要你自己裝，需輸入密碼）、[Claude Code](https://claude.com/claude-code)（要你自己登入）。其餘交給 AI，詳見 [安裝教學](docs/INSTALL.md)。
 
 1. 建一個空資料夾，用 Claude Code 打開它。
 2. 對 Claude 說：
 
    > 請把 https://github.com/jimmylee719/local-aI-generated 下載到這個資料夾並啟用
 
-3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 43GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
+3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 47GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
 4. 完成後，直接說你要什麼素材就好，例如：
    - 「幫我生 5 張不同畫風的早安圖範本，媽媽、小男孩和一隻長頸鹿」
    - 「做 10 首 lo-fi 讀書音樂，每首 2 分半」
@@ -41,10 +42,11 @@
 ```bash
 git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
-zsh setup/install.sh                          # 軟體環境（約 3GB）
+zsh setup/install.sh                          # 軟體環境（約 8GB）
 python3 -I setup/download_models.py --list    # 看模型清單與大小
-python3 -I setup/download_models.py           # 下載全部模型（約 43GB，可續傳、會驗證 SHA-256）
-zsh examples/smoke-test/run.sh                # 全流程測試（約 10 分鐘）
+python3 -I setup/download_models.py           # 下載全部模型（約 47GB，可續傳、會驗證 SHA-256）
+cp -R skill/local-media-studio ~/.claude/skills/   # Claude Code 全域 skill
+zsh examples/smoke-test/run.sh                # 全流程測試（約 12 分鐘）
 ```
 
 clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑指過去（所有腳本預設找 `~/ai-studio`，也可用環境變數 `AI_STUDIO`、`AI_OUTPUT` 改）。成品預設存在 `~/Desktop/AI素材/`。
@@ -59,7 +61,8 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 | 姿勢控制 | Z-Image-Turbo Fun ControlNet Union 2.1 lite | Apache-2.0 | 2.0 GB | 約 100–250 秒 | ComfyUI |
 | 音樂 | [ACE-Step 1.5](https://huggingface.co/ACE-Step/Ace-Step1.5) turbo | MIT | 10.0 GB | 30 秒曲子約 75 秒 | ComfyUI |
 | 音效 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | Apache-2.0 | 11.2 GB | 約 1.5 分鐘／個 | 獨立環境 `sfx-env` |
-| 日常音效（選用） | [earshot](https://github.com/Leonxlnx/earshot)（工具，非 AI 模型） | MIT | 很小 | 約 2 秒／個 | UI 音、腳步、門、火、雨等；另外安裝，見 `skill/local-media-studio/references/companion-skills.md` |
+| 日常音效＋聆聽 | [earshot](https://github.com/Leonxlnx/earshot)（工具）＋聆聽模型 CLAP／AST | MIT（AST 為 BSD-3，只分析） | 1.1 GB | 約 2 秒／個 | UI 音整組、循環環境聲；並讓 AI 用數字判斷聲音（`install.sh` 會裝） |
+| 中文配音 | [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) | Apache-2.0 | 4.5 GB | 約 1 秒做 1 秒語音 | 獨立環境 `tts-zh-env`，`scripts/gen-voice-zh.py` |
 | 影片 | [FastWan2.2-TI2V-5B](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers)（Wan2.2 5B 三步蒸餾版，GGUF Q6_K） | Apache-2.0 | 9.2 GB（含 UMT5 編碼器、VAE） | 640×352、3.4 秒：80 秒；960×544：約 4 分鐘 | ComfyUI |
 | 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
 | 耳朵：語音轉文字 | [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp)（whisper.cpp，Q8_0） | MIT | 0.87 GB | 36 秒語音不到 2 秒 | whisper-cli（Homebrew） |
@@ -233,4 +236,4 @@ workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill
 ```
-安裝後才會出現、不進 git 的：`comfyui/`（含模型）、`sfx-env/`、`tts-env/`、`vendor/`、`models-sfx/`、`models-ears/`、`logs/`。
+安裝後才會出現、不進 git 的：`comfyui/`（含模型）、`sfx-env/`、`tts-env/`、`tts-zh-env/`、`earshot-env/`、`models-tts-zh/`、`vendor/`、`models-sfx/`、`models-ears/`、`logs/`。
