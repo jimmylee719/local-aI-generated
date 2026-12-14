@@ -1,19 +1,47 @@
-# 本機 AI 影音生成工具包（Mac mini・Apple M6・16GB）
+<div align="center">
 
-> Local AI media toolkit for a 16GB Apple Silicon Mac mini: images, music, sound effects, image-to-video, English voice-over and bilingual (EN / 繁中) subtitles — fully offline, Apache-2.0 / MIT models only, set up and driven by Claude Code.
+# 🎬 本機 AI 影音圖文工作室
 
-在一台 **Apple M6 晶片、16GB 統一記憶體的 Mac mini** 上，完全離線生成：
+### 專為 **Apple M6・16GB** Mac 打造的最強免費地端 AI 生成工作室
 
-- 🖼️ 圖片（插畫、角色、封面、商品圖、早安圖，可固定姿勢、局部重繪、修正中文字）
-- 🎵 音樂與歌曲（BGM、lo-fi、有歌詞的歌）
-- 🔊 音效（環境聲、動作聲、生物聲）
-- 🎬 圖生影片（讓插畫動起來）＋程式動畫（無縫循環背景）
-- 🗣️ 英文 AI 配音
-- 💬 英文＋繁體中文雙語字幕、旁白簡報影片（論文口試、教學、YouTube）
-- 👂 「耳朵」：分析音樂（速度、調性、起伏、段落）、語音／歌詞轉文字與自動字幕、檢查 AI 配音發音
+圖片・音樂・音效・影片・中英配音・雙語字幕・遊戲素材・3D 模型 —— **全部離線、全部免費、可商用**
 
-所有模型都是 **Apache-2.0 或 MIT 授權**，可以商用；檔案與資料都不會離開你的電腦。
-下表是 **2026-11-30** 在「16GB、只用 Apache/MIT、全部本機」條件下調查並實測的最佳組合。有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
+![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-M6%20%C2%B7%2016GB-black?logo=apple)
+![Offline](https://img.shields.io/badge/100%25-%E9%9B%A2%E7%B7%9A%E6%9C%AC%E6%A9%9F-2ea44f)
+![Models](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Apache--2.0%20%2F%20MIT-blue)
+![Cost](https://img.shields.io/badge/%E8%B2%BB%E7%94%A8-%E5%85%8D%E8%B2%BB-orange)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-%E4%B8%80%E5%8F%A5%E8%A9%B1%E5%AE%89%E8%A3%9D-d97757)
+
+**[安裝教學](docs/INSTALL.md)** ・ **[使用教學](docs/TUTORIAL.md)** ・ **[模型與實測速度](#搭載的模型與實測速度)** ・ **[授權](LICENSES.md)**
+
+</div>
+
+> Free, fully offline AI media studio tuned for a 16GB Apple Silicon (M6) Mac: images, music, sound effects, image-to-video, English & Chinese voice-over, bilingual subtitles, game assets and image-to-3D — Apache-2.0 / MIT models only, installed and driven by Claude Code with one sentence.
+
+## 為什麼選這套
+
+- **為 16GB 調到極限**：每個模型都在 16GB 統一記憶體上實測過量化版本、速度與品質，挑出這個規格下「最強又跑得動」的組合；記憶體不夠的大模型直接排除，不讓你踩坑。
+- **免費、離線、資料不外流**：沒有訂閱、沒有點數、不用 API key；未發表的研究、公司資料、遊戲美術都不會離開你的電腦。
+- **可以商用**：只用 Apache-2.0／MIT 授權模型，每個模型的授權查核都記在 [`LICENSES.md`](LICENSES.md)。
+- **用說的就好**：搭配 Claude Code 的全域 skill，「做 10 首 lo-fi」「幫遊戲做一組金幣音效」「把簡報做成中英字幕影片」直接講，它會照實測過的參數、踩過的坑與驗收方法完成。
+- **會自己檢查品質**：AI「耳朵」把聲音變成數字（速度、調性、破音、念錯字、像不像描述），出圖會做總覽圖檢查；數據正常不代表好聽，最後仍請你確認。
+- **會跟著升級**：定期在 Hugging Face 複查新模型（最近一次 2026-12-14），比現在的好、而且 16GB 跑得動才換。
+
+## 能做什麼
+
+| | 功能 | 模型 | 實測（M6・16GB） |
+|---|---|---|---|
+| 🖼️ | 圖片：插畫、角色、封面、商品圖；固定姿勢、局部重繪、修正中文字 | Z-Image-Turbo 6B＋ControlNet | 1024² 約 65 秒 |
+| 🎵 | 音樂與歌曲：BGM、lo-fi、有歌詞的歌、1 小時長播放合輯 | ACE-Step 1.5 turbo | 30 秒曲約 75 秒 |
+| 🔊 | 音效：照描述的特定音效＋整組 UI／遊戲音、循環環境聲 | MOSS-SoundEffect v2.0＋earshot | 1.5 分鐘／個；earshot 2 秒／個 |
+| 🎬 | 圖生影片、多段串接長影片、無縫循環動畫 | FastWan2.2 5B（3 步蒸餾） | 3.4 秒片段 80 秒起 |
+| 🗣️ | 配音：英文、中文等 10 種語言 | Kokoro-82M、Qwen3-TTS 1.7B | 約即時速度或更快 |
+| 💬 | 自動聽打字幕、英文＋繁中雙語字幕、旁白簡報影片 | Whisper large-v3-turbo | 36 秒語音不到 2 秒 |
+| 🎮 | 遊戲素材：素材清單規劃、方向圖、頭像、卡牌、地板磚、遊戲音效 | 以上組合 | — |
+| 🧊 | 單張圖轉遊戲用 3D 模型（.glb） | TripoSR | 約 8 秒／件 |
+| 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
+
+所有模型都是 **Apache-2.0 或 MIT 授權**（earshot 的分析模型 AST 為 BSD-3，只用來分析）。組合是 **2026-11-30** 調查、**2026-12-14** 複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
 
 ---
 
@@ -36,6 +64,8 @@
    - 「生一段雨打在窗戶上的音效」
    - 「讓這張圖動起來，3 秒」
    - 「把這份簡報做成 4 分鐘的英文旁白影片，加中英字幕」
+   - 「幫我的遊戲做一組 UI 音效、金幣音效和 4 個方向的角色圖」
+   - 「用溫柔的女聲念這段中文介紹」
 
 ### 手動安裝（不用 Claude 也可以）
 
@@ -212,7 +242,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 ## 已知限制
 
-- 沒有中文 TTS（AI 配音目前只有英文）。
+- 中文配音（Qwen3-TTS）已可用，但旁白影片流程（narrated-video）目前仍只用英文 Kokoro；中文偶爾會念錯同音字，建議用耳朵（Whisper）回聽檢查。
 - 影片模型只適合 3–5 秒的短片段；長影片用多段拼接或程式動畫。
 - 音質、畫質需要人工確認：Claude 聽不到聲音，數據正常不代表好聽。
 - ComfyUI 的 PyTorch：作者機器用的是 nightly（2.16.0.dev20261117）；nightly 會下架，所以 `install.sh` 先裝穩定版，失敗才改 nightly。各環境的實測套件版本在 `setup/requirements-*.lock.txt`。
