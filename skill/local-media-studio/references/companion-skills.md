@@ -10,7 +10,7 @@
 | **earshot**（MIT） | ① 秒出音效：UI 音（點擊、成功、錯誤、通知）、腳步、門、水、火、雨、街道、動物、8-bit、鼓；可無縫循環的環境底噪 ② 「聽」音訊：描述、比對、挑最佳片段、判斷真實錄音或合成、影片聲音時間軸與同步、混音評分 | UI 音整組、可無縫循環的環境底噪（營火、雨、海浪）、遊戲裡要很多版本的重複音（腳步、金幣）、先放佔位音時用它（約 2 秒／個）；要「照描述」的特定音效用 §5 的 MOSS（實測見下） | 寫實聲音是公有領域錄音的新版本，可商用免標示。只有 3 段短音樂、不會說話唱歌。聆聽功能要另裝（見下） |
 | **ffmpeg-skill** | 剪接、橫轉直、Shorts 逐字字幕、壓背景音、各平台匯出與檢查 | 見 SKILL.md §7d | — |
 | **remotion-best-practices／remotion-create** | 用程式做的動態圖文影片（數據動畫、片頭、產品介紹） | 需要精準排版、文字動畫、可重複套版的影片 | 要 Node.js；畫面中的文字比 AI 影片可靠 |
-| **blender-*** | 3D 場景、渲染、動畫、影片剪輯（VSE） | TripoSR 出的 .glb 要修、要打光渲染、要做轉台動畫 | 要先開 Blender |
+| **blender-*** | 3D 場景、渲染、動畫、影片剪輯（VSE） | TripoSR 出的 .glb 要修模型、細調材質 | 要先開 Blender。單純轉台／環繞出片用 studio 自己的 `tools/3d/blender_shot.py`（不用開 Blender） |
 | **art-consistency** | 同一角色、同一畫風跨多張／多集不走樣的檢查清單 | 系列插畫、角色立繪、繪本、連續短片 | 只是方法，生圖仍用 §3 |
 | **canvas-design** | 海報、單張設計稿（PNG／PDF） | 要排版設計感、文字多的單張圖 | 中文字仍照 `chinese-text.md` 用字型疊 |
 
@@ -66,7 +66,7 @@ earshot doctor --load
 |---|---|---|
 | Hugging Face | 已連線 | §9 升級檢查用：查模型授權、檔案大小（只查不下載） |
 | Context7 | 已連線 | 查 ComfyUI、Remotion、ffmpeg 等最新文件 |
-| Blender（MCP for Blender） | 已設定；要先開 Blender 並在側邊欄按 Connect 才連得上 | 修 TripoSR 的 .glb、打光、轉台動畫。它的 generate_3d／generate_image／generate_video 是雲端、會扣點：預設不用 |
+| Blender（MCP for Blender） | 已設定；要先開 Blender 並在側邊欄按 Connect 才連得上 | 互動修 .glb、細調場景（轉台、環繞出片用 `blender_shot.py`，不用連線）。它的 generate_3d／generate_image／generate_video 是雲端、會扣點：預設不用 |
 | Figma、Canva | 已連線 | 版面、縮圖排版（素材先在本機生成再放進去）；Canva 生圖是雲端 |
 | vidIQ、ElevenLabs、HyperFrames by HeyGen、Descript、OpusClip、runway-dev、Speko、Abracadabrax | 已連線 | **雲端付費生成或剪輯**：預設不用；使用者指名才用，並先說明會扣點、素材會離開這台電腦。vidIQ 的關鍵字、頻道分析（不生成）可以在使用者要時用 |
 | Adobe、Cloudinary、TikTok、Canva（small-business 外掛版） | 需要登入 | 本工具包用不到，不必接 |

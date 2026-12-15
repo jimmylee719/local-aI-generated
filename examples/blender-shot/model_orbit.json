@@ -1,0 +1,9 @@
+{
+ "out": "videos/blender/model_orbit_preview.mp4",
+ "seconds": 8, "fps": 24, "w": 1280, "h": 720,
+ "engine": "eevee",
+ "subject": {"model": "~/Desktop/AI素材/3d/你的模型.glb", "height": 1.0},
+ "move": "orbit", "degrees": 120,
+ "light": "warm", "backdrop": [0.30, 0.32, 0.36],
+ "lens": 50, "elev": 15
+}

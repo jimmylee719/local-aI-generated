@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中文等 10 語配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中文等 10 語配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）、Blender 3D 動畫影片（商品轉台、環繞鏡頭，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -21,6 +21,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
+| 3D 動畫影片：商品轉台、環繞、推鏡、片頭；「用 Blender 做影片」 | §7c-2 Blender 鏡頭腳本 |
 | 已有影片要上字幕、自動字幕、中英雙語字幕 | §7「字幕」＋ `references/subtitles.md` |
 | 長時間播放的背景音樂影片、合輯（YouTube 頻道） | §6「長播放影片」＋ `references/video.md` |
 | 剪接、裁切、直式、調音量、各平台匯出、Shorts 動態字幕 | §7d 與 ffmpeg-skill 分工 |
@@ -195,6 +196,22 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - **來源圖決定成敗**：用 Z-Image 生白底單一物件，視角寫「接近平視的左前方 3/4」，**不要地面陰影**；俯視等角會歪、正前方會扁。每件轉 `--yaw 0` 和 `--yaw 45` 兩次，看預覽挑正面朝 -Z 的。
 - 厚實圓潤的小物最好；扁平或零碎的（平放遙控器、攤開報紙、平放飛盤）會失敗 → 描述改成厚實造型再生。背面是猜的、常偏深色。
 - 會動的角色沒有骨架：分件生成或只給概念圖。詳細規則、提示詞、驗收見 `references/3d-models.md`。
+
+## 7c-2. Blender 鏡頭腳本：3D 場景直接渲染成 MP4（不經 ComfyUI）
+
+```bash
+python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json --still 30   # 先看一格構圖（約 20 秒）
+python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式渲染 → PNG 序列 → x264 MP4
+```
+範例：`examples/blender-shot/perfume_turntable.json`（內建香水瓶）、`model_orbit.json`（自己的 .glb）。欄位說明在腳本開頭。
+- **主體**：`{"builtin": "perfume"|"mug"|"monkey"}` 或 `{"model": "x.glb", "height": 1.0}`（.glb/.gltf/.obj/.fbx；自動縮放、放到展示台上置中）。TripoSR 轉出的 .glb 可以直接用。
+- **運動** `move`：`turntable` 物件自轉（360 度可無縫循環）、`orbit` 攝影機繞、`push` 推近、`crane` 由低升高。背景牆會跟著攝影機轉，不會穿幫。
+- **燈光** `light`：studio／warm／night／sunset；`backdrop` 背景牆 RGB，`"none"` 只留地板陰影；`exposure` 整體亮度。
+- **引擎與速度（M6 16GB 實測，1080p）**：`cycles`（寫實、玻璃金屬最好）約 15 秒／格，6 秒影片 35 分鐘 → 排夜間佇列；`eevee` 約 0.5–0.7 秒／格，適合預覽與動態圖文。第一次用 Cycles 會先編譯 GPU 程式約 1.5 分鐘。
+- 跟 AI 影片比：形狀、顏色不會飄，長度不受限，畫面裡的字清楚。限制：會走路、有表情的角色要骨架（TripoSR 模型沒有）；寫實度取決於模型與材質。
+- 夜間佇列用 `cmd` 類型：`{"kind": "cmd", "args": ["python3", "-I", ".../blender_shot.py", "shot.json"], "timeout_min": 90}`。跑之前 ComfyUI 先 `/free`（佇列會自動做）。
+- 中途當掉重跑會跳過已渲染的格子；PNG 序列留在 `<輸出>_frames/`，確認影片沒問題後問使用者要不要刪。
+- 不用 Blender connector 的 generate_3d／generate_image／generate_video（雲端付費）。素材庫（Poly Haven 等）要上網下載，先問使用者。
 
 ## 7d. 剪接與平台匯出：跟 ffmpeg-skill 分工
 

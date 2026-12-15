@@ -1,0 +1,9 @@
+{
+ "out": "videos/blender/perfume_turntable.mp4",
+ "seconds": 6, "fps": 24, "w": 1920, "h": 1080,
+ "engine": "cycles", "samples": 96,
+ "subject": {"builtin": "perfume"},
+ "move": "turntable", "degrees": 360,
+ "light": "studio", "backdrop": [0.36, 0.31, 0.28], "exposure": -0.3,
+ "lens": 70, "elev": 10
+}

@@ -40,6 +40,7 @@
 | 💬 | 自動聽打字幕、英文＋繁中雙語字幕、旁白簡報影片 | Whisper large-v3-turbo | 36 秒語音不到 2 秒 |
 | 🎮 | 遊戲素材：素材清單規劃、方向圖、頭像、卡牌、地板磚、遊戲音效 | 以上組合 | — |
 | 🧊 | 單張圖轉遊戲用 3D 模型（.glb） | TripoSR | 約 8 秒／件 |
+| 🎥 | 3D 動畫影片：商品轉台、環繞、推鏡（Blender 背景渲染） | Blender（GPL 軟體，不是模型） | 寫實 15 秒／格；快速 0.7 秒／格 |
 | 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
 
 所有模型都是 **Apache-2.0 或 MIT 授權**（earshot 的分析模型 AST 為 BSD-3，只用來分析）。組合是 **2026-11-30** 調查、**2026-12-14** 複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
@@ -202,6 +203,13 @@ Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓�
 ```
 白底單一物件圖 → 去背 → TripoSR 重建 → 減面 → 烘焙貼圖 → Godot 座標（Y 朝上、正面 -Z、原點在底部中心）。適合玩具風的小道具；背面是模型猜的。來源圖寫法與限制：[`references/3d-models.md`](skill/local-media-studio/references/3d-models.md)
 
+### Blender 鏡頭腳本：3D 動畫直接出 MP4
+```bash
+python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json --still 30   # 先看構圖
+python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json             # 出片
+```
+一個 JSON 寫主體（內建香水瓶／馬克杯，或自己的 .glb，例如 TripoSR 轉出來的）、攝影機運動（轉台、環繞、推近、升降）、燈光風格（白棚、暖色、夜色、夕陽）和背景顏色，Blender 不開視窗在背景渲染，再用 ffmpeg 合成 MP4。形狀和顏色從頭到尾不會飄、長度不受限、畫面裡的字是清楚的。需要先從 [blender.org](https://www.blender.org/download/) 安裝 Blender（實測 5.3.1）。速度（1080p）：寫實 Cycles 約 15 秒／格（6 秒影片 35 分鐘，建議排夜間佇列），快速 Eevee 約 0.7 秒／格。
+
 ### 字幕：自動聽打、中英雙語
 ```bash
 zsh tools/subtitles/auto_subs.sh 影片.mp4 影片_字幕.mp4 zh          # 口白自動聽打 → 繁中字幕燒進影片（--soft 做成可開關字幕軌）
@@ -289,7 +297,7 @@ tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/pipeline/           night_queue.py（夜間佇列：依序生成、逾時、報告）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
-tools/3d/                 img2glb.py（圖轉 3D .glb）
+tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill
