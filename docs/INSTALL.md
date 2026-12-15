@@ -50,6 +50,10 @@ brew --version
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
 ```
 
+### 1-4.（選用）安裝 Blender：要做 3D 動畫影片才需要
+
+商品轉台、環繞鏡頭這類 3D 動畫影片（`tools/3d/blender_shot.py`）要用 Blender。到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」即可（實測 5.3.1，免費、GPL）。不做 3D 動畫可以跳過。裝在別的位置時，用環境變數 `BLENDER=/路徑/Blender` 指定。
+
 > AI 不會代你輸入密碼、登入帳號、接受授權條款，也不需要 sudo（系統管理員權限）。上面三件做完，其他都可以交給 AI。
 
 ---
@@ -155,6 +159,19 @@ python3 -I setup/download_models.py --verify        # 最後一行「全部完�
 | ComfyUI 開不起來 | `scripts/start-comfyui.sh` 看錯誤；它只聽 127.0.0.1（本機），不會開放到網路 |
 | 硬碟不夠 | 用 `--only` 只裝需要的組；不需要影片可以先不裝 `video` |
 | 出現 `SoX could not be found` | 中文配音的無害提示，可以忽略 |
+
+## 5b. 讓 Claude 每次都選對工具（skill 不要裝太多）
+
+Claude Code 每次對話開始時，會讀一份「已安裝 skill 清單」來決定用哪個。**清單太長時，大部分 skill 的說明會被截掉、只剩名字**，Claude 只能靠名字猜，就容易選錯；名字很通用的 skill（例如 `image`、`video`）還會把「生一張圖」「做支影片」搶去，改走雲端付費服務。
+
+建議：
+1. **影音圖文只留一個總入口**：`local-media-studio`。它的說明涵蓋圖片、音樂、音效、影片、配音、字幕、遊戲美術、3D、Blender，沒說「本機」也會被選中；其他專門 skill 的分工寫在 `skill/local-media-studio/references/companion-skills.md`。
+2. **停用或移除會搶入口的通用生成 skill**，特別是導向雲端的（例如名為 image、video、sprite-gen 的 skill），以及跟你工作無關的大型外掛（業務、財務、法務、客服等）。
+3. **同功能只留一份**：同一個 skill 同時裝在個人資料夾和外掛裡，只留一份。
+4. 總數盡量壓在 **150 個以內**，Claude 才看得到每個 skill 的完整說明。
+5. 改完要**開新對話**才會生效。驗證方式：新對話說「生一張森林裡的貓」，看 Claude 第一個用的是不是 `local-media-studio`。
+
+外掛（plugins）在 Claude 桌面 App 的外掛設定裡開關；個人 skill 在 `~/.claude/skills/`，刪除前可以先移到垃圾桶。
 
 ## 6. 更新與移除
 

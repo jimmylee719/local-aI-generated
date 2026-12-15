@@ -244,6 +244,8 @@ python3 -I tools/pipeline/night_queue.py --preflight            # 只檢查記�
 | 音效拍點與混音 | sound-effects | 只用內附 CC0 音效 |
 | 參考影片節奏、解說剪輯 | video-reference、video-recap | 聽打與配音用本工具包 |
 
+**skill 不要裝太多**：清單太長時 Claude 只看得到名字，通用名稱的生成 skill（如 image、video）會搶走「生圖、做影片」改走雲端。精簡方法見 [安裝教學 5b](docs/INSTALL.md#5b-讓-claude-每次都選對工具skill-不要裝太多)。
+
 聽打一律用本工具包的 whisper.cpp（Metal 加速），產生的 srt 再交給其他 skill。雲端付費的連接器（vidIQ、ElevenLabs、HeyGen、Runway…）預設不用。
 
 成品編碼用 x264 `medium`：2026-12-15 實測 1080p，`slow` 慢 3.6 倍、VMAF 只多 0.14。
