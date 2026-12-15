@@ -74,6 +74,10 @@ You can clone elsewhere: `install.sh` links `~/ai-studio` to your clone (overrid
 - **Separate Python environments** run the rest so they do not conflict: sound effects (`sfx-env`), English voice-over (`tts-env`), Chinese voice-over (`tts-zh-env`) and 3D (`3d-env`).
 - **Subtitles and video assembly** use this project's own code (PIL + ffmpeg): each render produces a version with burned-in subtitles, one without, and English, Chinese and bilingual `.srt` files.
 
+- **Overnight queue** (`tools/pipeline/night_queue.py queue.json`): images, music, sound effects, voice-over and video run one after another (one pipeline at a time on 16GB). ComfyUI is told to free memory between tools, every job has a timeout, a failed job does not stop the rest, the Mac stays awake until the queue ends, and a `report.md` is written to `logs/`. It checks memory and Ollama before starting and only warns; it never closes other programs.
+- **Companion skills**: this kit generates; editing and packaging go to other Claude skills when installed: ffmpeg-skill (cuts, reframing, exports), video-editing-skill (talking-head cuts, local transcription only), subtle (styled captions), manim / HyperFrames / Remotion (programmatic animation), sound-effects (beat-synced SFX, bundled CC0 only), video-reference and video-recap. Transcription always uses this kit's whisper.cpp and the `.srt` is handed over. Rules: `SKILL.md` §7d and §8b.
+- **Video defaults**: 1280×704 (the model's native size, ~10 min per clip, meant for overnight runs) with tiled VAE decoding; 960×544 when you need it fast. Final encodes use x264 `medium` (measured: `slow` is 3.6× slower for +0.14 VMAF).
+
 Every model file, its source URL, size and SHA-256 is listed in [`setup/models.json`](setup/models.json).
 
 ## Rules and safety

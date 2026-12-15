@@ -27,6 +27,13 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 檢查音樂、配音、影片的聲音（Claude 聽不到） | §7b 耳朵 + `references/ears.md`；裝了 earshot 聆聽功能時也用它 |
 | 角色跨多張不走樣、YouTube 標題縮圖章節、Shorts 選段、IG 文案、Remotion／Blender | `references/companion-skills.md`（其他 skill 的分工；雲端付費的預設不用） |
 | 超過 3.4 秒的 AI 影片 | §6「多段串接」 |
+| 一次排很多素材、排到半夜跑、「睡前排好」 | §8b 夜間佇列 |
+| 口播剪接（去停頓、嗯啊、重拍、jump cut） | §7d：video-editing-skill（`--engine local`） |
+| 逐字跳出的動態字幕、歌詞字幕 | §7d：ffmpeg-skill `caption.py`；要 39 種樣式才用 subtle |
+| 數學、演算法、技術圖解動畫 | §7d：manim |
+| 解說／劇情回顧剪輯、多來源剪成短片 | §7d：video-recap |
+| 拆解參考影片的節奏與響度 | §7d：video-reference |
+| 動態圖文影片要配音效、對拍點 | §7d：sound-effects（只用內附 CC0） |
 | 想要更好的模型、出了新模型、換了更大的硬體 | §9 升級檢查 |
 
 ## 1. 安裝與啟用（新機器）
@@ -131,7 +138,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
 - **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md`「長播放」。
-- **多段串接（長影片）**：`tools/video/chain_i2v.py chain.json`，每段用上一段校色後的最後一格接續，15 秒＝5 段、960×544 約 20 分鐘。實測：動作連貫，但越後面越偏離起始圖（飽和度變高、背景長出新東西，例如雪景冒出房子），交件前一定要抽格檢查並如實告訴使用者。
+- **多段串接（長影片）**：`tools/video/chain_i2v.py chain.json`，每段用上一段校色後的最後一格接續，15 秒＝5 段，1280×704 約 50 分鐘（排進 §8b 夜間佇列），白天急用 960×544 約 20 分鐘。實測：動作連貫，但越後面越偏離起始圖（飽和度變高、背景長出新東西，例如雪景冒出房子），交件前一定要抽格檢查並如實告訴使用者。
 
 ## 7. 旁白影片、AI 配音、雙語字幕（不經 ComfyUI）
 
@@ -215,6 +222,16 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 | media-use | 本機 Kokoro 配音、LUT 調色、混音 | **不要讓它自己生圖／影片**：本機後備是 LTX-2（授權 other）與 FLUX.2 Klein（禁用），預設先走 HeyGen 雲端（扣點、素材外傳）。圖、影片、音樂、音效改用 §3–§6 生成後再放進專案 |
 | video-shotcraft | 鏡頭配方卡、Remotion 範本（skill 本身 Apache-2.0） | Freesound 音效只抓 CC0（CC BY 要附署名，先問）；Remotion 有自己的授權，個人和小團隊免費，公司規模大要付費授權，商用前提醒使用者 |
 | threejs-* | 程式 3D 動畫 | — |
+| video-editing-skill（MIT） | 口播剪接計畫與輸出、響度、章節；可直接吃本工具包 §7b 產生的 srt | 一律 `--engine local`（設了 Groq／OpenAI 金鑰時 auto 會把音訊上傳）；**WoopSocial 發佈不要接**，除非使用者要求且逐篇同意 |
+| subtle（MIT） | 39 種動態字幕樣式、文字在人後面 | 第一次渲染會 `npm ci` 並下載約 1.6GB 的 mlx whisper 模型：先問；有 `uv` 時會繞過 venv 自己裝套件。只是要逐字字幕就先用 ffmpeg-skill |
+| motion-broll（MIT） | 跟著口白文字的動態圖形 B-roll | `setup.sh` 會用 pip 裝到系統 Python、裝 Playwright＋Chromium：先問，pip 那行改用 `~/.local/share/video-skills/venv/bin/python` |
+| sound-effects（MIT） | 動態圖文影片的音效清單、拍點、混到 −16 LUFS、量測驗收 | 內附 103 個 CC0 音效可直接用；**預設打字聲會從 Mixkit 下載（非 CC0）**：用 `--swaps` 換成內附的 `typing/fs-447909`；配樂用 §4 ACE-Step，不用它建議的 Mixkit 音樂 |
+| manim（MIT） | 數學、演算法、技術圖解動畫 | 本機還沒裝 manim 套件（裝之前先問）；沒有 LaTeX，只能用 `Text`，不能用 `MathTex` |
+| video-recap | 多來源剪輯、解說、`timeline.json`、剪映草稿匯出 | 聽打用 `--provider whisper` 並在指令前加 `WHISPER_MODEL_PATH=~/ai-studio/models-ears/ggml-large-v3-turbo-q8_0.bin`；配音不要用它的（本機只有 macOS say），先用 §7 Kokoro／Qwen3-TTS 做 wav 再匯入；不要設 Fish／OpenAI 金鑰。skill 本身沒寫授權 |
+| video-reference | 量參考影片的鏡頭節奏、響度、抽格 | 只分析使用者有權分析的影片；skill 本身沒寫授權 |
+| real-sound | 用真實授權錄音做配樂 | 要上網找素材：先問；只用 CC0（它允許的 CC BY、Pixabay、Mixkit 都要使用者同意）；音樂用 ACE-Step |
+
+**聽打統一用本工具包的 whisper.cpp（Metal 加速、large-v3-turbo）**：其他 skill 能吃 srt 的（video-editing-skill、yt-chapters、ffmpeg-skill caption）都先跑 §7b `listen.py transcribe --subs` 再交給它們，不要讓各 skill 各自下載自己的 whisper 模型。
 
 ## 8. 驗收與交付
 
@@ -223,6 +240,46 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - 音訊：跑 audio_check；音樂再跑 music_qc（或直接用 gen-music-best）；請使用者實際聽。
 - 成品用 SendUserFile 傳（30MB 上限：影片先另存 720p 預覽版）。
 - 回報：做了幾個、存在哪、花多久、哪些有問題、還沒確認的部分、留著沒刪的舊版本。
+
+## 8b. 夜間佇列與分工流程（大量生成一律走這裡）
+
+使用者偏好畫質、大量生成排在半夜。超過兩項工作，或任何一支 1280×704 影片，就寫成一個佇列：
+```bash
+python3 -I ~/ai-studio/tools/pipeline/night_queue.py queue.json --dry-run   # 先列出來給使用者看
+python3 -I ~/ai-studio/tools/pipeline/night_queue.py queue.json             # 背景執行
+python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # 只看記憶體
+```
+```json
+{"name": "1216_夜間", "jobs": [
+  {"kind": "image", "file": "jobs_keyframes.json"},
+  {"kind": "music_best", "file": "music.json"},
+  {"kind": "sfx", "file": "sfx.json"},
+  {"kind": "voice_zh", "file": "voice.json"},
+  {"kind": "video", "file": "video.json", "timeout_min": 120},
+  {"kind": "chain", "file": "chain.json", "timeout_min": 240},
+  {"kind": "cmd", "argv": ["zsh", "~/ai-studio/tools/subtitles/auto_subs.sh", "in.mp4", "out.mp4", "zh"]}]}
+```
+- 依序執行、同時只跑一條；非 ComfyUI 的工作前自動 `/free`；ComfyUI 沒開會自己開，結束只關自己開的那個。
+- 每項有逾時（預設 90 分），失敗或逾時就記下、接著跑下一項；Mac 在佇列跑完前不睡眠（caffeinate，佇列結束自動解除）。
+- 開跑前檢查記憶體：可用比例、swap、Ollama 是否載入模型、最吃記憶體的程式。**只提醒、不關任何程式**（龍蝦、Ollama 由使用者自己處理）。
+- 報告在 `~/ai-studio/logs/queue_<名稱>_<時間>/report.md`，早上照報告驗收（§8）再回報。
+- **排序**：先圖（影片要用的起始圖）→ 音樂、音效、配音（模型較小）→ 影片最後（最久、最吃記憶體）。起始圖要先給使用者看過再排影片；使用者說「直接跑」才整條一起排。
+
+**一支完整影片的分工**（每一步誰做）：
+
+| 步驟 | 負責 |
+|---|---|
+| 腳本、分鏡、標題 | yt-script／ig-reel（文字）；鏡頭配方查 `references/video.md` |
+| 起始圖、插畫 | §3 Z-Image |
+| AI 影片、長鏡頭 | §6 FastWan（1280×704，佇列夜間跑） |
+| 程式動畫、圖表、字卡 | scene_loop／hyperframes／remotion／manim |
+| 配樂、音效、配音 | §4 ACE-Step、§5 MOSS＋earshot、§7 Kokoro／Qwen3-TTS |
+| 聽打、字幕 | §7b whisper.cpp → srt；燒字幕 §7 或 ffmpeg-skill caption |
+| 剪接、拍點、混音 | ffmpeg-skill；口播用 video-editing-skill；音效拍點用 sound-effects |
+| 驗收 | §8 抽格、audio_check、earshot `critique`、ffmpeg-skill `check.py` |
+| 發佈 | 只交檔案，由使用者自己上傳 |
+
+**編碼設定**（2026-12-15 實測 1080p）：x264 `slow` 比 `medium` 慢 3.6 倍，VMAF 只多 0.14，所以成品一律用 `medium`、crf 17–18。VideoToolbox 硬體編碼快 4–7 倍，但 VMAF 低 3–5 分：只用在預覽版、給手機看的 720p，不用在成品。
 
 ## 9. 升級檢查：什麼時候換更好的模型
 

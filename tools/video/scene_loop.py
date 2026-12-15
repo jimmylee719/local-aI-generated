@@ -316,7 +316,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[2].startswith("--"):
         sys.exit("用法：scene_loop.py scene.json out.mp4 [--seconds 30]")
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                          "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                          "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                           sys.argv[2]], stdin=subprocess.PIPE)
     for i in range(N):
         p.stdin.write(frame(i).tobytes())

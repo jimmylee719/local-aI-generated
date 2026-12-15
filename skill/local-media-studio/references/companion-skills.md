@@ -60,6 +60,19 @@ earshot doctor --load
 | real-sound | 從 Freesound 等網站找授權錄音做影片配樂（要上網下載，每個檔案都要查授權並記在 CREDITS） |
 | vidIQ、ElevenLabs、Runway、HeyGen／HyperFrames、Descript、OpusClip、Canva 連接器 | 雲端生成或剪輯，多半扣點數 |
 
+## 連接器（connector）現況：2026-12-15 檢查
+
+| 連接器 | 狀態 | 在本工具包的角色 |
+|---|---|---|
+| Hugging Face | 已連線 | §9 升級檢查用：查模型授權、檔案大小（只查不下載） |
+| Context7 | 已連線 | 查 ComfyUI、Remotion、ffmpeg 等最新文件 |
+| Blender（MCP for Blender） | 已設定；要先開 Blender 並在側邊欄按 Connect 才連得上 | 修 TripoSR 的 .glb、打光、轉台動畫。它的 generate_3d／generate_image／generate_video 是雲端、會扣點：預設不用 |
+| Figma、Canva | 已連線 | 版面、縮圖排版（素材先在本機生成再放進去）；Canva 生圖是雲端 |
+| vidIQ、ElevenLabs、HyperFrames by HeyGen、Descript、OpusClip、runway-dev、Speko、Abracadabrax | 已連線 | **雲端付費生成或剪輯**：預設不用；使用者指名才用，並先說明會扣點、素材會離開這台電腦。vidIQ 的關鍵字、頻道分析（不生成）可以在使用者要時用 |
+| Adobe、Cloudinary、TikTok、Canva（small-business 外掛版） | 需要登入 | 本工具包用不到，不必接 |
+
+結論：本機生成這條線**不需要任何連接器**；連接器只用在查資料（Hugging Face、Context7）和使用者指名的雲端服務。
+
 ## 發佈前的文案與包裝（純文字，不生成素材，可直接用）
 
 | skill | 用途 |

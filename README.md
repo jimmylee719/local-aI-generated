@@ -168,6 +168,7 @@ python3 -I scripts/gen-music.py examples/smoke-test/music_jobs.json
 ~/ai-studio/comfyui/.venv/bin/python -I scripts/gen-wan-i2v.py examples/smoke-test/video_jobs.json
 ```
 - 一段 81 格＝3.4 秒（24fps）。寫 `static camera`、一段只寫 1–2 個動作。
+- 預設 1280×704（模型原生解析度，約 10 分鐘／段，畫質優先、適合排在半夜）；白天急用改 `"w": 960, "h": 544`（約 4 分鐘）。用分塊解碼，16GB 不會記憶體不足。
 - 已知限制：後半段顏色會偏離原圖；畫面裡的字會變亂碼 → 用沒有字的圖做，字後製疊上。
 
 ### 英文配音＋雙語字幕的旁白影片
@@ -182,7 +183,7 @@ P=examples/narrated-video/project.json
 
 ### 超過 3.4 秒的影片（多段串接）
 ```bash
-~/ai-studio/comfyui/.venv/bin/python -I tools/video/chain_i2v.py chain.json   # 例：15 秒＝5 段，960×544 約 20 分鐘
+~/ai-studio/comfyui/.venv/bin/python -I tools/video/chain_i2v.py chain.json   # 例：15 秒＝5 段，1280×704 約 50 分鐘（960×544 約 20 分鐘）
 ```
 每段用上一段校色後的最後一格接下去。動作連貫，但越後面越偏離起始圖（飽和度變高、背景可能多出東西）。
 
@@ -214,6 +215,30 @@ zsh tools/subtitles/auto_subs.sh 影片.mp4 影片_字幕.mp4 zh          # 口�
 python3 -I tools/video/longplay.py examples/longplay/plan.json all   # 母帶 -14 LUFS、整張合輯＋時間軸、循環畫面＋音樂的 1 小時影片
 ```
 火焰、火星、熱氣、雨、黑膠、燈光、路燈掃光都用程式畫，不會變形；1 小時影片不重新編碼畫面，約 1 分鐘組好。
+
+### 夜間佇列：睡前排好，早上看報告
+```bash
+python3 -I tools/pipeline/night_queue.py queue.json --dry-run   # 先列出會跑什麼
+python3 -I tools/pipeline/night_queue.py queue.json             # 依序跑完
+python3 -I tools/pipeline/night_queue.py --preflight            # 只檢查記憶體
+```
+圖、音樂、音效、配音、影片排成一條依序跑（16GB 同時只跑一條）：換工作前讓 ComfyUI 釋放記憶體、每項有逾時、失敗就接著跑下一項、跑完前 Mac 不睡眠（不改系統設定）。開跑前檢查記憶體與 Ollama，只提醒、不關任何程式。報告在 `logs/queue_<名稱>_<時間>/report.md`。工作檔格式見 [`SKILL.md` §8b](skill/local-media-studio/SKILL.md)。
+
+### 跟其他 Claude skill 分工
+本工具包負責**本機生成**；剪接、動態字幕、動畫、音效拍點交給專門的 skill（有裝才用），規則寫在 [`SKILL.md` §7d](skill/local-media-studio/SKILL.md) 與 [`companion-skills.md`](skill/local-media-studio/references/companion-skills.md)：
+
+| 工作 | 交給 | 界線 |
+|---|---|---|
+| 剪接、直式、平台匯出 | ffmpeg-skill | — |
+| 口播剪接（停頓、嗯啊、重拍） | video-editing-skill | 只用本機聽打，不接自動發佈 |
+| 動態字幕 | ffmpeg-skill；樣式多時用 subtle | subtle 首次要下載套件與模型，先問 |
+| 數學／技術動畫、HTML 動畫 | manim、hyperframes、remotion | Remotion 公司規模大要付費授權 |
+| 音效拍點與混音 | sound-effects | 只用內附 CC0 音效 |
+| 參考影片節奏、解說剪輯 | video-reference、video-recap | 聽打與配音用本工具包 |
+
+聽打一律用本工具包的 whisper.cpp（Metal 加速），產生的 srt 再交給其他 skill。雲端付費的連接器（vidIQ、ElevenLabs、HeyGen、Runway…）預設不用。
+
+成品編碼用 x264 `medium`：2026-12-15 實測 1080p，`slow` 慢 3.6 倍、VMAF 只多 0.14。
 
 ---
 
@@ -262,6 +287,7 @@ tools/subtitles/          burn_subs.py（任意影片加中英字幕：硬字幕
 tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
+tools/pipeline/           night_queue.py（夜間佇列：依序生成、逾時、報告）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
 tools/3d/                 img2glb.py（圖轉 3D .glb）
 workflows/                ComfyUI 側邊欄工作流程

@@ -63,6 +63,6 @@ for k, text in enumerate(cfg["segments"]):
 video = np.concatenate(allf)[: int(round(cfg.get("seconds", 15) * FPS))].astype(np.uint8)
 out = os.path.join(outdir, f"{name}.mp4")
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                      "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+                      "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
 p.stdin.write(video.tobytes()); p.stdin.close(); p.wait()
 print("ok", out, f"{len(video) / FPS:.2f}s", flush=True)
