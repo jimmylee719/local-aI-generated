@@ -35,3 +35,17 @@
   - V2：比較亮，但開頭幾格臉偏洋紅，中後段臉又變成半邊陰影，背景的霧變成清楚的湖面（偏離起始圖）。
   - V3：臉從頭到尾都有光，背景的霧也保留下來，最貼近起始圖。
 - 還不夠：V3 中後段嘴唇變成很搶眼的橘紅色，下一版拿掉 `lips parting` 那句。後製改用 `bright` 調色（暗角較輕、暗部稍微提亮），比原本的 `film` 調色不悶。
+
+### 2026-12-15 女主角特寫：官方公式動作提示詞（使用者選這版：動作小、破綻少）
+- 起始圖同 v2（A+ 起始圖），seed 2、960×544、81 格。
+- 動作提示詞（Wan 官方 I2V 寫法：只寫動作＋運鏡）：
+  > She slowly lifts her gaze toward the sky and her eyes widen slightly in awe, while a few loose strands of hair drift in a light breeze. Her face stays softly lit from the front left by warm sunrise light, exactly as in the first frame, with a golden rim light on her hair. Fixed camera with a very slow, subtle push-in.
+- 和 V3 比：動作比較小、比較穩、沒有橘色嘴唇；但霧變成湖面，右半邊臉陰影較重（亮度 110 → 107）。
+- 使用者的判斷：選它不是因為官方寫法本身比較好，而是**動作小、破綻少**。動作多比較像電影，但需要更精細的微調。下一步：以這版為底，一次加一點動作做 A/B。
+- 後製建議加顏色拉回起始圖（強度 0.8）。
+
+## 配音（Qwen3-TTS）
+
+### 2026-12-15 溫度 0.7（使用者確認：聽起來舒服多了）
+- `temperature 0.7`、`top_p 0.9`，speaker Serena，instruct `用台灣口音、自然有精神的短影音旁白語氣說，語速稍快`。
+- 6 句貓窩稿：0.7 兩組 0 錯字；0.9 兩組各 1、5 個錯字（收容所→社容所、紙板→指板、貓→貌、縮→鎖）。

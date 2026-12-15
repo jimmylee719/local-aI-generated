@@ -5,11 +5,14 @@
 ab_video.json：
 {"out": "~/Desktop/AI素材/_ab/heroine/_compare.mp4",
  "start": 8, "n": 67, "crop_shift": -110, "aspect": 2.39,
- "clips":  [{"label": "V1 原版", "file": "/絕對路徑/clip1.mp4"}, {"label": "V2 …", "file": "…"}],
+ "clips":  [{"label": "V1 原版", "file": "/絕對路徑/clip1.mp4"},
+            {"label": "V1 顏色拉回", "file": "/絕對路徑/clip1.mp4", "match": "/絕對路徑/起始圖.png", "match_strength": 0.8}],
  "grades": ["film", "bright"]}
 
 - 每一列是一支片段，每一欄是一種調色；同一欄只差在片段本身。
 - 調色：none（不調）、film（預告用的柔和 S 曲線＋青橘＋重暗角）、bright（同色調、較亮、暗角較輕）。
+- match：把每一格的顏色（各色版的平均與對比）拉回起始圖，修後半段的色偏，不用重新生成；
+  match_strength 0–1（預設 0.8，1 是完全拉回）。動作、構圖不會變。
 - 另外輸出 _compare_frames.jpg（每支取開頭、中段、結尾三格）和每支片段的亮度變化，
   亮度一路往下掉代表影片後半段變暗，是常見的漂移。
 """
@@ -34,6 +37,19 @@ def read_frames(path):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
+
+
+def color_match(frames, ref, strength=0.8):
+    """逐格把顏色統計拉回參考圖（Reinhard 色彩轉移，在 RGB 各色版做平均與標準差對齊）。"""
+    r = ref.reshape(-1, 3).astype(np.float32)
+    mu_r, sd_r = r.mean(0), r.std(0) + 1e-6
+    out = []
+    for f in frames:
+        x = f.astype(np.float32)
+        mu, sd = x.reshape(-1, 3).mean(0), x.reshape(-1, 3).std(0) + 1e-6
+        y = (x - mu) / sd * sd_r + mu_r
+        out.append(np.clip(x + strength * (y - x), 0, 255).astype(np.uint8))
+    return np.stack(out)
 
 
 def make_grader(pw, ph, kind, rng):
@@ -72,6 +88,9 @@ def main():
     shots = []
     for c in clips:
         fr = read_frames(os.path.expanduser(c["file"]))[start:start + n]
+        if c.get("match"):
+            ref = Image.open(os.path.expanduser(c["match"])).convert("RGB").resize((fr.shape[2], fr.shape[1]), Image.LANCZOS)
+            fr = color_match(fr, np.asarray(ref), c.get("match_strength", 0.8))
         crops = []
         for f in fr:
             im = Image.fromarray(f).resize((pw, int(pw * f.shape[0] / f.shape[1])), Image.LANCZOS)

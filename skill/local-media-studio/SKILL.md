@@ -161,6 +161,7 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 ```
 - 聲音：Serena 溫柔女聲、Vivian 明亮女聲、Uncle_Fu 低沉男聲（Dylan 北京腔、Eric 四川腔）；英文 Ryan／Aiden。
 - **文字照寫繁體**：模型主要學簡體，繁體專用字（獵、導、縮、壓、裹…）會被唸成別的字（獵人→「迪安人」、包裹→「寶貨」）。腳本送進模型前會自動用 OpenCC（`tw2s`，只換字不換詞）轉簡體，字幕仍用繁體原稿；`"simplify": false` 可關掉。2026-12-14 實測一支 42 秒旁白：錯字從十幾處降到 0–1 處。
+- 取樣預設 `temperature 0.7`、`top_p 0.9`（官方是 0.9／1.0）：2026-12-15 實測錯字從 1–5 個降到 0，音高起伏沒變小，使用者聽了覺得舒服很多。要更有變化可在工作檔寫 `"gen": {"temperature": 0.9}`。
 - 做完一定用 §7b `transcribe --lang zh` 聽打回來比對；還有錯的那段換一次再生（每次取樣不同），通常 1–2 次就對。牠／他／它、導／倒這類同音字是 Whisper 的限制，不算錯。口音是否接受由使用者試聽決定。
 - 旁白影片（`tools/narrated-video/`）目前只接 Kokoro 英文；中文旁白先用本腳本做 wav，再用 ffmpeg 配圖、`auto_subs.sh` 上字幕。
 

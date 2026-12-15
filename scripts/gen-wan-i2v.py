@@ -37,7 +37,7 @@ def build(job):
         "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": job.get("unet", "FastWan2.2-TI2V-5B-Q6_K-comfy.gguf")}},
         "2": {"class_type": "CLIPLoaderGGUF", "inputs": {"clip_name": "umt5-xxl-encoder-Q4_K_M.gguf", "type": "wan"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": "wan2.2_vae.safetensors"}},
-        "4": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8}},
+        "4": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": job.get("shift", 8)}},
         "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": job["text"]}},
         "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": job.get("negative", NEG)}},
         "12": {"class_type": "LoadImage", "inputs": {"image": name}},

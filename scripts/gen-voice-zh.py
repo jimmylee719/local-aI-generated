@@ -3,7 +3,8 @@
 用法：~/ai-studio/tts-zh-env/bin/python -I ~/ai-studio/scripts/gen-voice-zh.py voice_jobs.json
 voice_jobs.json：
 {"folder": "專案", "jobs": [{"name": "intro", "text": "要念的文字（寫繁體即可，送進模型前會自動轉簡體以免唸錯；加 "simplify": false 可關掉）", "speaker": "Serena",
-  "instruct": "用台灣口音、自然平穩的旁白語氣說", "language": "Chinese"}]}
+  "instruct": "用台灣口音、自然平穩的旁白語氣說", "language": "Chinese"}],
+ "gen": {"temperature": 0.7, "top_p": 0.9}}   # gen 可省略：預設 0.7／0.9（2026-12-15 實測比官方 0.9／1.0 少錯字、聽起來較舒服），也可寫在單一 job 裡
 聲音（speaker）：Serena 溫柔女聲、Vivian 明亮女聲、Uncle_Fu 低沉男聲、Dylan 北京腔男聲、Eric 四川腔男聲、
   Ryan／Aiden 英文男聲、Ono_Anna 日文女聲、Sohee 韓文女聲。instruct 可省略。
 輸出：桌面「AI素材」/voice/<folder>/<name>.wav。實測（M6 16GB、MPS bf16）：約 1 秒做 1 秒語音。
@@ -47,6 +48,7 @@ for i, job in enumerate(cfg["jobs"], 1):
     kw = dict(text=text, language=job.get("language", "Chinese"), speaker=job.get("speaker", "Serena"))
     if instruct:
         kw["instruct"] = instruct
+    kw.update({"temperature": 0.7, "top_p": 0.9, **cfg.get("gen", {}), **job.get("gen", {})})  # 取樣設定：預設 0.7／0.9，工作檔可覆寫
     wavs, sr = model.generate_custom_voice(**kw)
     path = os.path.join(outdir, f"{job['name']}.wav")
     if os.path.exists(path) and not cfg.get("overwrite"):
