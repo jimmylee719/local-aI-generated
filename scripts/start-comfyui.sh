@@ -5,6 +5,11 @@
 
 set -e
 STUDIO="${AI_STUDIO:-$HOME/ai-studio}"
+# 成品資料夾：環境變數 AI_OUTPUT ＞ 控制台「⚙️ 設定」存的 settings.json ＞ 桌面「AI素材」
+if [[ -z "$AI_OUTPUT" && -f "$STUDIO/settings.json" ]]; then
+  AI_OUTPUT=$(/usr/bin/python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("output", ""))' "$STUDIO/settings.json" 2>/dev/null)
+  [[ -n "$AI_OUTPUT" ]] && export AI_OUTPUT
+fi
 cd "$STUDIO/comfyui"
 mkdir -p "${AI_OUTPUT:-$HOME/Desktop/AI素材}/images" "${AI_OUTPUT:-$HOME/Desktop/AI素材}/videos"
 

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI STUDIO · 本機生成控制台</title>
+<style>
+  :root {
+    --bg:#05070d; --panel:rgba(14,22,40,.72); --line:rgba(80,200,255,.18); --line2:rgba(80,200,255,.35);
+    --ink:#e6f1ff; --mute:#8193b2; --cyan:#3ee8ff; --violet:#9b7bff; --pink:#ff4fd8; --ok:#3dffa8; --warn:#ffb547; --bad:#ff5d73;
+    --mono: "SF Mono", ui-monospace, Menlo, monospace; --h:36px; --r:10px;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.55 -apple-system, "PingFang TC", sans-serif; }
+  body::before { content:""; position:fixed; inset:0; z-index:-2;
+    background: radial-gradient(1200px 600px at 10% -10%, rgba(62,232,255,.13), transparent 60%),
+                radial-gradient(900px 600px at 110% 10%, rgba(155,123,255,.16), transparent 60%),
+                radial-gradient(800px 500px at 50% 120%, rgba(255,79,216,.08), transparent 60%), var(--bg); }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+    background-image: linear-gradient(rgba(62,232,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(62,232,255,.06) 1px, transparent 1px);
+    background-size: 42px 42px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%); }
+
+  header { position:sticky; top:0; z-index:10; backdrop-filter: blur(14px); background:rgba(5,7,13,.72); border-bottom:1px solid var(--line);
+    padding:10px 22px; display:grid; grid-template-columns:auto 1fr; gap:10px 18px; align-items:center; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .logo { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; font:700 15px var(--mono); color:#001;
+    background: conic-gradient(from 200deg, var(--cyan), var(--violet), var(--pink), var(--cyan)); box-shadow:0 0 18px rgba(62,232,255,.45); }
+  .brand b { font:700 15px var(--mono); letter-spacing:.18em; }
+  .brand small { display:block; color:var(--mute); font-size:11.5px; letter-spacing:.08em; }
+  .status { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 12px; border-radius:99px; border:1px solid var(--line);
+    background:rgba(10,16,30,.7); font:12.5px var(--mono); color:var(--mute); white-space:nowrap; }
+  .chip b { color:var(--ink); font-weight:600; }
+  .led { width:8px; height:8px; border-radius:50%; background:var(--mute); }
+  .led.on { background:var(--ok); box-shadow:0 0 10px var(--ok); } .led.off { background:var(--bad); box-shadow:0 0 8px var(--bad); }
+  .led.busy { background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .warn { color:var(--warn) !important; }
+  .actions { grid-column:1 / -1; display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; }
+  @media (min-width:1900px) { header { grid-template-columns:auto 1fr auto; } .actions { grid-column:auto; grid-template-columns:repeat(7, 118px); } }
+  @media (max-width:820px) { .actions { grid-template-columns:repeat(4, 1fr); } }
+  .chip.ver { cursor:pointer; color:var(--violet); border-color:rgba(155,123,255,.4); }
+  #modal { position:fixed; inset:0; z-index:35; background:rgba(2,4,10,.82); display:none; align-items:flex-start; justify-content:center; padding:40px 20px; overflow:auto; }
+  #modal .box { max-width:860px; width:100%; background:#0b1224; border:1px solid var(--cyan); border-radius:18px; padding:24px 28px; box-shadow:0 0 40px rgba(62,232,255,.25); }
+  #modal h3 { font:700 14px var(--mono); color:var(--cyan); letter-spacing:.12em; margin:22px 0 8px; }
+  #modal h3:first-of-type { margin-top:6px; }
+  #modal li { margin:4px 0; color:#cfe3ff; } #modal b { color:#fff; }
+  .send { display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-top:4px; }
+  .send .btn { height:26px; font-size:11.5px; padding:0 6px; }
+  .recipes { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
+
+  .btn { height:var(--h); width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 12px;
+    border-radius:var(--r); border:1px solid var(--line2); background:rgba(62,232,255,.06); color:var(--ink);
+    font:500 13px -apple-system, "PingFang TC", sans-serif; cursor:pointer; transition:.15s; white-space:nowrap; text-decoration:none; }
+  .btn:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(62,232,255,.25); background:rgba(62,232,255,.12); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn.danger { border-color:rgba(255,93,115,.45); color:#ffc2cb; background:rgba(255,93,115,.07); }
+  .btn.danger:hover { border-color:var(--bad); box-shadow:0 0 14px rgba(255,93,115,.3); }
+  .btn.primary { height:48px; font-size:15px; font-weight:700; letter-spacing:.06em; border:0; color:#00131a;
+    background:linear-gradient(90deg, var(--cyan), var(--violet)); box-shadow:0 0 22px rgba(62,232,255,.35); }
+  .btn.primary:hover { filter:brightness(1.08); }
+  .btn.ghost { background:transparent; }
+  .btn.sm { height:30px; font-size:12.5px; }
+
+  #bgbar { display:none; text-align:center; padding:8px 20px; font-size:13.5px; color:#00131a; font-weight:600;
+    background:linear-gradient(90deg, var(--cyan), var(--violet)); }
+
+  main { max-width:1440px; margin:0 auto; padding:20px 22px 60px; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr); gap:20px; }
+  @media (max-width:1050px) { main { grid-template-columns:1fr; } }
+  .panel { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; backdrop-filter:blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 40px rgba(0,0,0,.35); }
+  .panel::before { content:""; position:absolute; left:18px; right:18px; top:-1px; height:1px; background:linear-gradient(90deg, transparent, var(--cyan), transparent); opacity:.7; }
+  .ptitle { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px; flex-wrap:wrap; }
+  .ptitle h2 { margin:0; font:700 13px var(--mono); letter-spacing:.2em; color:var(--cyan); text-transform:uppercase; }
+  .ptitle h2 span { color:var(--mute); letter-spacing:.05em; font-weight:500; margin-left:8px; font-family:-apple-system,"PingFang TC",sans-serif; }
+  .side { display:flex; flex-direction:column; gap:20px; min-width:0; }
+  .sticky { position:sticky; top:84px; }
+  .full { grid-column:1 / -1; }
+
+  .tabs { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-bottom:16px; }
+  .tab { height:58px; border-radius:12px; border:1px solid var(--line); background:rgba(10,16,30,.6); color:var(--mute); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:600 13.5px -apple-system,"PingFang TC",sans-serif; transition:.15s; }
+  .tab i { font-style:normal; font-size:18px; line-height:1; }
+  .tab:hover { color:var(--ink); border-color:var(--line2); }
+  .tab.on { color:var(--ink); border-color:var(--cyan); background:linear-gradient(180deg, rgba(62,232,255,.16), rgba(155,123,255,.10)); box-shadow:0 0 18px rgba(62,232,255,.2) inset; }
+
+  .sec { border:1px solid var(--line); border-radius:12px; margin:12px 0; background:rgba(5,8,16,.45); }
+  .sec > summary { list-style:none; cursor:pointer; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:600; }
+  .sec > summary::-webkit-details-marker { display:none; }
+  .sec > summary::after { content:"＋"; color:var(--cyan); font-family:var(--mono); }
+  .sec[open] > summary::after { content:"－"; }
+  .sec > summary small { color:var(--mute); font-weight:400; margin-left:8px; }
+  .sec .body { padding:0 14px 14px; }
+  label.f { display:block; font-size:12.5px; color:var(--mute); margin:12px 0 6px; letter-spacing:.03em; }
+  .body > label.f:first-child { margin-top:2px; }
+  textarea, input[type=text], input[type=number], select {
+    width:100%; font:inherit; color:var(--ink); background:rgba(3,6,12,.7); border:1px solid var(--line); border-radius:var(--r); padding:9px 12px; outline:none; }
+  input[type=text], input[type=number], select { height:var(--h); padding:0 12px; }
+  textarea { min-height:74px; resize:vertical; line-height:1.5; }
+  textarea:focus, input:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(62,232,255,.12); }
+  .grid2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  @media (max-width:700px) { .grid3, .grid4 { grid-template-columns:repeat(2, 1fr); } }
+  .hint { font-size:12.5px; color:var(--mute); margin-top:8px; }
+  .hint b { color:var(--ink); font-weight:600; }
+
+  .group { margin:12px 0 0; }
+  .group .gl { font-size:12px; color:var(--mute); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .group .gl em { font-style:normal; color:var(--violet); font-family:var(--mono); font-size:11px; }
+  .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:6px; }
+  .pick { height:32px; border-radius:8px; border:1px solid var(--line); background:rgba(10,16,30,.7); color:var(--mute); cursor:pointer;
+    font:12.5px -apple-system,"PingFang TC",sans-serif; padding:0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:.12s; }
+  .pick:hover { color:var(--ink); border-color:var(--line2); }
+  .pick.on { color:#00131a; font-weight:600; border-color:transparent; background:linear-gradient(90deg, var(--cyan), #8fe9ff); box-shadow:0 0 12px rgba(62,232,255,.35); }
+  .pick.multi.on { background:linear-gradient(90deg, var(--violet), #c3b1ff); box-shadow:0 0 12px rgba(155,123,255,.35); }
+
+  .filebox { display:grid; grid-template-columns:96px 1fr 120px; gap:10px; align-items:center; padding:10px; border:1px dashed var(--line2); border-radius:12px; }
+  .filebox .thumbm { width:96px; height:60px; border-radius:8px; background:#000 center/cover; border:1px solid var(--line); }
+  .filebox .name { font-size:12.5px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .filebox input { display:none; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  .scard { min-height:74px; border-radius:12px; border:1px solid var(--line); background:rgba(10,16,30,.7); padding:10px 12px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; }
+  .scard b { display:block; font-size:13.5px; } .scard small { color:var(--mute); font-size:11.5px; line-height:1.35; display:block; margin-top:3px; }
+  .scard:hover { border-color:var(--line2); }
+  .scard.on { border-color:var(--cyan); background:linear-gradient(160deg, rgba(62,232,255,.16), rgba(155,123,255,.12)); box-shadow:0 0 16px rgba(62,232,255,.2); }
+
+  .shot { border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; background:rgba(5,8,16,.5); }
+  .shot .sh { display:grid; grid-template-columns:auto 1fr 84px 84px 84px; gap:8px; align-items:center; margin-bottom:8px; }
+  .shot .no { font:700 12px var(--mono); color:#00131a; background:var(--cyan); border-radius:6px; padding:3px 8px; }
+  .shot .sh span { color:var(--mute); font-size:12px; }
+
+  .preview { font:12.5px/1.6 var(--mono); min-height:190px; color:#bfefff; background:rgba(0,10,20,.75); border-color:var(--line2); }
+  .pmeta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font:11.5px var(--mono); color:var(--mute); }
+
+  .job { border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:10px; background:rgba(5,8,16,.5); }
+  .job .top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .job .top b { font-size:13.5px; }
+  .st { font:11.5px var(--mono); padding:2px 9px; border-radius:99px; border:1px solid var(--line2); color:var(--mute); white-space:nowrap; }
+  .st.run { color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 10px rgba(62,232,255,.3); }
+  .st.done { color:var(--ok); border-color:var(--ok); } .st.fail { color:var(--bad); border-color:var(--bad); }
+  .bar { height:3px; border-radius:2px; background:rgba(62,232,255,.12); overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; width:40%; background:linear-gradient(90deg, transparent, var(--cyan), transparent); animation:scan 1.4s linear infinite; }
+  .pbar { position:relative; height:16px; border-radius:8px; background:rgba(62,232,255,.08); border:1px solid var(--line); overflow:hidden; margin-top:8px; }
+  .pbar > i { display:block; height:100%; background:linear-gradient(90deg, rgba(62,232,255,.35), var(--cyan)); box-shadow:0 0 12px rgba(62,232,255,.45); transition:width .8s ease; }
+  .pbar > i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); animation:scan 2s linear infinite; }
+  .pbar > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:11px var(--mono); color:#e8fbff; text-shadow:0 0 4px #000; }
+  .pinfo { font:11.5px var(--mono); color:var(--mute); margin-top:4px; display:flex; justify-content:space-between; gap:8px; }
+  @keyframes scan { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+  .jbtns { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; }
+  pre { background:rgba(0,8,16,.8); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:11.5px/1.5 var(--mono); color:#9fdcff;
+    white-space:pre-wrap; word-break:break-all; max-height:170px; overflow:auto; margin:8px 0 0; }
+  .outs { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:6px; margin-top:8px; }
+  .outs img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:zoom-in; }
+  .outs video { width:100%; grid-column:1 / -1; border-radius:8px; background:#000; }
+  .outs audio { width:100%; grid-column:1 / -1; }
+
+  .filters { display:grid; grid-template-columns:repeat(5, 110px); gap:6px; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+  .gitem { background:rgba(5,8,16,.55); border:1px solid var(--line); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .gitem.pickable { cursor:pointer; } .gitem.pickable:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(62,232,255,.2); }
+  .gitem .thumb { width:100%; aspect-ratio:16/10; border-radius:9px; overflow:hidden; background:#000; display:flex; align-items:center; justify-content:center; }
+  .gitem .thumb.audio { background:linear-gradient(160deg, rgba(62,232,255,.1), rgba(155,123,255,.1)); aspect-ratio:auto; padding:16px 8px; flex-direction:column; gap:8px; }
+  .gitem .thumb .icon { font-size:28px; }
+  .gitem .thumb.file { font-size:30px; background:rgba(62,232,255,.06); }
+  .gitem .thumb img { width:100%; height:100%; object-fit:cover; cursor:zoom-in; display:block; }
+  .gitem .thumb video { width:100%; height:100%; object-fit:contain; display:block; }
+  .gitem .thumb audio { width:100%; }
+  .gitem .meta { font-size:12px; color:var(--mute); line-height:1.4; }
+  .gitem .meta b { display:block; color:var(--ink); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gitem .meta span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none; align-items:center; justify-content:center; z-index:30; }
+  #lightbox img { max-width:94vw; max-height:94vh; border-radius:8px; box-shadow:0 0 40px rgba(62,232,255,.3); }
+  .toast { position:fixed; right:22px; bottom:22px; z-index:40; padding:12px 16px; border-radius:12px; background:rgba(10,16,30,.95);
+    border:1px solid var(--cyan); box-shadow:0 0 22px rgba(62,232,255,.35); font-size:13.5px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">AI</div><div><b>AI STUDIO</b><small>本機生成控制台 · 100% OFFLINE</small></div></div>
+  <div class="status">
+    <span class="chip"><span id="cled" class="led"></span>引擎 <b id="ctext">檢查中</b></span>
+    <span class="chip" id="mem">MEM —</span>
+    <span class="chip"><span id="qled" class="led"></span>佇列 <b id="qtext">0</b></span>
+    <span class="chip" id="top" title="目前最吃記憶體的前 3 名；AI 工作室的程式（ComfyUI、音效、配音、控制台…）合併算一項">TOP —</span>
+    <span class="chip ver" id="ver" title="版本紀錄">v—</span>
+  </div>
+  <div class="actions">
+    <button class="btn" id="cstart">⚡ 啟動引擎</button>
+    <button class="btn" id="cstop">⏸ 停止引擎</button>
+    <a class="btn" href="http://127.0.0.1:8188" target="_blank">ComfyUI ↗</a>
+    <button class="btn" id="openout">📁 AI素材</button>
+    <button class="btn" id="help">📖 使用說明</button>
+    <button class="btn" id="settings">⚙️ 設定</button>
+    <button class="btn danger" id="shutdown">⏻ 關閉工作室</button>
+  </div>
+</header>
+<div id="bgbar"></div>
+
+<main>
+  <section class="panel">
+    <div class="ptitle"><h2>Create<span>要做什麼？</span></h2></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="form"></div>
+    <button class="btn primary" id="go" style="margin-top:16px">▶ 加入生成佇列</button>
+    <div class="hint">一次只跑一項（16GB 記憶體），其餘依序排隊。可以排很多項，睡前按下去讓它跑。</div>
+  </section>
+
+  <div class="side">
+    <section class="panel">
+      <div class="ptitle"><h2>Prompt<span id="ptitle">自動組合的提示詞</span></h2></div>
+      <textarea id="preview" class="preview" spellcheck="false"></textarea>
+      <div class="pmeta"><span id="pinfo">—</span><button class="btn sm ghost" id="recompose" style="width:120px">↻ 重新組合</button></div>
+      <div class="hint" id="ptips"></div>
+    </section>
+    <section class="panel">
+      <div class="ptitle"><h2>Queue<span>工作佇列</span></h2></div>
+      <div id="jobs"><div class="hint">還沒有工作</div></div>
+    </section>
+  </div>
+
+  <section class="panel full">
+    <div class="ptitle"><h2>Library<span>最近的成品</span></h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="filters" id="filters"></div><button class="btn sm" id="refresh" style="width:110px">↻ 重新整理</button></div></div>
+    <div class="hint" id="pickhint" style="display:none;margin:-6px 0 12px">點一張成品，當作起始圖／來源檔。</div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+</main>
+<div id="lightbox"></div>
+<div class="toast" id="toast"></div>
+<div id="modal"><div class="box" id="modalbox"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let lastStatus = {};
+const api = (path, body) => fetch(path, body === undefined ? {} : {
+  method: "POST", headers: {"Content-Type": "application/json", "X-Studio": "1"}, body: JSON.stringify(body)
+}).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; });
+const fileUrl = p => "/file?p=" + encodeURIComponent(p);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 3500); };
+
+let P = null;
+const TABS = [
+  ["image", "🖼️", "圖片"], ["video", "🎬", "圖生影片"], ["film", "🎞️", "短片"],
+  ["anim", "🤸", "逐格動畫"], ["post", "🎚️", "後製合成"],
+  ["music", "🎵", "音樂"], ["voice", "🗣️", "配音"], ["sfx", "🔊", "音效"], ["subs", "💬", "自動字幕"], ["3d", "🧊", "圖轉 3D"],
+];
+let kind = "image";
+const state = {};
+const S = () => (state[kind] ||= {sel: {}, fields: {}, file: "", files: {}, manual: false});
+let film = null;
+
+/* ---------- 提示詞積木 ---------- */
+function groupsHTML(groups) {
+  return groups.map(g => `<div class="group"><div class="gl">${esc(g.label)}<em>${g.multi ? "可複選" : "單選"}</em></div>
+    <div class="chips">${g.items.map(([zh, en]) => `<button type="button" class="pick ${g.multi ? "multi" : ""}" data-g="${g.key}" data-en="${esc(en)}" title="${esc(en)}">${esc(zh)}</button>`).join("")}</div></div>`).join("");
+}
+const G = (cat, keys) => (P[cat + "_groups"] || []).filter(g => keys.includes(g.key));
+function findGroup(key) {
+  for (const k of ["image", "video", "music", "sfx"]) for (const g of (P[k + "_groups"] || [])) if (g.key === key) return g;
+  if (key === "tone") return {multi: true};
+}
+function bindPicks(root) {
+  const st = S();
+  root.querySelectorAll(".pick").forEach(b => {
+    const g = b.dataset.g, en = b.dataset.en;
+    b.classList.toggle("on", (st.sel[g] || []).includes(en));
+    b.onclick = () => {
+      const cur = st.sel[g] ||= [];
+      if (findGroup(g)?.multi) { const i = cur.indexOf(en); i >= 0 ? cur.splice(i, 1) : cur.push(en); }
+      else st.sel[g] = cur[0] === en ? [] : [en];
+      root.querySelectorAll(`.pick[data-g="${g}"]`).forEach(x => x.classList.toggle("on", st.sel[g].includes(x.dataset.en)));
+      st.manual = false; compose();
+    };
+  });
+}
+const pick = g => S().sel[g] || [];
+const one = g => pick(g)[0] || "";
+const field = n => String(S().fields[n] ?? "").trim();
+function bindFields(root) {
+  const st = S();
+  root.querySelectorAll("[data-field]").forEach(el => {
+    const n = el.dataset.field;
+    if (st.fields[n] !== undefined) el.value = st.fields[n]; else st.fields[n] = el.value;
+    el.oninput = el.onchange = () => { st.fields[n] = el.value; st.manual = false; compose(); };
+  });
+}
+const sentence = s => { s = (s || "").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[.。]+$/, "") + "." : ""; };
+const join = arr => arr.filter(Boolean).join(", ");
+const words = t => t.split(/\s+/).filter(Boolean).length;
+
+/* ---------- 檔案 ---------- */
+const getFile = slot => slot === "file" ? S().file : (S().files[slot] || "");
+function fileBox(accept, label, slot = "file") {
+  const f = getFile(slot);
+  return `<label class="f">${label}</label><div class="filebox" data-slot="${slot}">
+    <div class="thumbm" style="${f && /\.(png|jpe?g|webp)$/i.test(f) ? `background-image:url('${fileUrl(f)}')` : ""}"></div>
+    <div class="name">${f ? "已選：" + esc(f.split("/").pop()) : "上傳，或在下方成品庫按「送到」"}</div>
+    <label class="btn" style="margin:0">⬆ 上傳檔案<input type="file" accept="${accept}"></label></div>`;
+}
+function setFile(p, slot = "file") {
+  if (slot === "file") S().file = p; else S().files[slot] = p;
+  const box = document.querySelector(`.filebox[data-slot="${slot}"]`); if (!box) return;
+  box.querySelector(".name").textContent = "已選：" + p.split("/").pop();
+  box.querySelector(".thumbm").style.backgroundImage = /\.(png|jpe?g|webp)$/i.test(p) ? `url('${fileUrl(p)}')` : "";
+}
+function bindUpload() {
+  document.querySelectorAll(".filebox").forEach(box => {
+    const up = box.querySelector("input[type=file]"), slot = box.dataset.slot;
+    up.onchange = async () => {
+      const f = up.files[0]; if (!f) return;
+      box.querySelector(".name").textContent = "上傳中…";
+      const r = await fetch("/api/upload", {method: "POST", headers: {"X-Studio": "1", "X-Filename": encodeURIComponent(f.name)}, body: f}).then(r => r.json());
+      setFile(r.path, slot);
+    };
+  });
+}
+
+/* ---------- 表單 ---------- */
+const VOICES = [["Serena","Serena 溫柔女聲"],["Vivian","Vivian 明亮女聲"],["Uncle_Fu","Uncle_Fu 低沉男聲"],["Dylan","Dylan 北京腔男聲"],["Eric","Eric 四川腔男聲"],["Ryan","Ryan 英文男聲"],["Aiden","Aiden 英文男聲"],["Ono_Anna","Ono_Anna 日文女聲"],["Sohee","Sohee 韓文女聲"]];
+const opt = (arr, cur) => arr.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
+const sec = (title, sub, body, open = true) => `<details class="sec" ${open ? "open" : ""}><summary><span>${title}<small>${sub || ""}</small></span></summary><div class="body">${body}</div></details>`;
+
+const FORMS = {
+  image: () => sec("① 主體與場景", "寫越具體越好（英文最準，中文也看得懂）", `
+      <label class="f">主體：誰／什麼、長相、服裝、姿勢、表情</label>
+      <textarea data-field="subject" placeholder="a young woman in her late twenties with dark windswept hair and a weathered leather jacket, looking up at the sky in awe"></textarea>
+      <label class="f">場景：在哪裡、2–3 個具體物件</label>
+      <textarea data-field="scene" placeholder="standing on a stone temple terrace at dawn, misty mountains far behind her"></textarea>`)
+    + sec("② 風格與媒材", "整體長相", groupsHTML(G("image", ["style"])))
+    + sec("③ 鏡頭語言", "景別、角度、鏡頭、構圖", groupsHTML(G("image", ["shot", "angle", "lens", "composition"])), false)
+    + sec("④ 燈光與色彩", "光源、光質、時段、調色、氛圍", groupsHTML(G("image", ["lighting", "time", "color", "mood", "detail"])), false)
+    + sec("⑤ 輸出", "", `<div class="grid2"><div><label class="f">尺寸</label><select data-field="size">${opt([["1024x1024","正方形 1024²（約 65 秒）"],["1920x1088","橫式 16:9（約 130 秒）"],["1088x1920","直式 9:16（約 130 秒）"],["1152x864","橫式 4:3"],["864x1152","直式 3:4"]])}</select></div>
+      <div><label class="f">張數（不同隨機種子）</label><input type="number" data-field="count" value="2" min="1" max="8"></div></div>`),
+  video: () => fileBox("image/*", "起始圖（影片品質大半取決於它：清楚、單一主體、沒有文字）")
+    + sec("① 動作", "只寫一個主要動作；不要重寫圖裡已經有的長相", `
+      <textarea data-field="action" placeholder="the woman slowly lifts her gaze toward the sky in one smooth continuous motion"></textarea>
+      ${groupsHTML(G("video", ["speed", "physics"]))}`)
+    + sec("② 運鏡", "一段只用一種鏡頭運動", groupsHTML(G("video", ["camera"])))
+    + sec("③ 穩定鎖定", "防止光線、臉、背景跑掉（建議都開）", groupsHTML(G("video", ["lock"])))
+    + sec("④ 輸出", "", `<div class="grid2"><div><label class="f">畫質</label><select data-field="size">${opt([["1280x704","橫式 1280×704 高畫質（每 3.4 秒約 10 分鐘）"],["960x544","橫式 960×544 快速（約 4 分鐘）"],["704x1280","直式 704×1280（Shorts）"]])}</select></div>
+      <div><label class="f">長度</label><select data-field="seconds">${opt([["3.4","3.4 秒（一段）"],["7","7 秒（串 3 段）"],["10","10 秒（串 4 段）"],["15","15 秒（串 5 段）"]])}</select></div></div>`),
+  film: () => filmForm(),
+  anim: () => sec("① 動作", "關鍵格：先生幾張重點姿勢，再用 RIFE 補出中間的格子", `
+      <div class="grid2"><div><label class="f">動作</label><select data-field="preset">${opt([["backflip","🤸 後空翻（內建側面姿勢骨架）"],["","✍️ 自訂關鍵格（一行一格）"]])}</select></div>
+      <div><label class="f">後空翻細緻度</label><select data-field="detail">${opt([["9","9 格（每 90°，約 30 分鐘）"],["13","13 格（每 45°，較順，約 45 分鐘）"]])}</select></div></div>
+      <label class="f">自訂關鍵格（選「自訂」才用；一行描述一格的姿勢，依時間順序）</label>
+      <textarea data-field="keys" placeholder="standing still, arms at sides&#10;raising the right hand&#10;waving the right hand high above the head"></textarea>`)
+    + sec("② 角色與畫風", "每一格都用同一段角色描述和同一個 seed，角色才會一致", `
+      <label class="f">角色（越具體越一致：長相、服裝、顏色）</label>
+      <textarea data-field="subject" placeholder="a young athletic man with short black hair, wearing a bright red hoodie, black track pants and white sneakers, full body, plain light grey studio background"></textarea>
+      ${groupsHTML(G("image", ["style"]))}`)
+    + sec("③ 節奏與輸出", "", `<div class="grid4">
+      <div><label class="f">播放方式</label><select data-field="mode">${opt([["smooth","流暢（RIFE 補幀）"],["slowmo","慢動作（補幀後 30fps 播）"],["stop_motion","定格／手繪感（不補幀）"]])}</select></div>
+      <div><label class="f">幀率</label><select data-field="fps">${opt([["24","24 fps 電影"],["30","30 fps"],["60","60 fps 流暢"],["120","120 fps（配慢動作）"]])}</select></div>
+      <div><label class="f">動作長度（秒）</label><input type="number" data-field="duration" value="1.2" min="0.5" max="10" step="0.1"></div>
+      <div><label class="f">尺寸（自訂關鍵格才用）</label><select data-field="size">${opt([["1024x1024","正方形"],["1920x1088","橫式 16:9"],["1088x1920","直式 9:16"]])}</select></div></div>
+      <div class="hint">老實說：每格是獨立生成的，角色細節會些微跳動；兩格差太多時，補出來的中間格會像「變形過渡」。關鍵格越多越順，但每多一格多 2–4 分鐘。</div>`),
+  post: () => fileBox("video/*", "① 影片（任何影片：圖生影片、短片、逐格動畫或自己的影片）", "video")
+    + sec("② 旁白", "現在生成、或用現成音檔", `<div class="grid3">
+      <div><label class="f">旁白來源</label><select data-field="narr_mode">${opt([["none","不要旁白"],["tts","現在生成（用下面的稿）"],["file","用現成音檔"]])}</select></div>
+      <div><label class="f">配音語言</label><select data-field="lang">${opt([["zh","念中文稿"],["en","念英文稿"]])}</select></div>
+      <div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div></div>
+      <div class="grid2"><div><label class="f">中文稿（也當中文字幕）</label><textarea data-field="zh" placeholder="這是我們第一次看到這片森林。"></textarea></div>
+      <div><label class="f">English script (also English subtitles)</label><textarea data-field="en" placeholder="This is the first time we saw this forest."></textarea></div></div>
+      <label class="f">語氣（選填）</label><input type="text" data-field="instruct" placeholder="自然平穩的旁白語氣，語速稍慢">
+      ${fileBox("audio/*", "現成旁白音檔（選「用現成音檔」才用）", "narr")}`)
+    + sec("③ 配樂", "壓在旁白下面，有旁白時自動變小聲", `<div class="grid3">
+      <div><label class="f">配樂來源</label><select data-field="music_mode">${opt([["none","不要配樂"],["gen","自動生成（填曲風）"],["file","用現成音樂"]])}</select></div>
+      <div><label class="f">配樂音量</label><select data-field="music_volume">${opt([["0.5","標準"],["0.3","小聲"],["0.8","大聲"]])}</select></div>
+      <div><label class="f">原影片聲音</label><select data-field="keep_original">${opt([["0","不要"],["0.4","保留一點"],["1","保留原音量"]])}</select></div></div>
+      <label class="f">曲風（自動生成才用；可到「音樂」分頁挑範本複製過來）</label><input type="text" data-field="music_tags" placeholder="gentle documentary score, soft piano and ambient strings, warm and contemplative, instrumental">
+      ${fileBox("audio/*", "現成音樂（選「用現成音樂」才用）", "music")}`, false)
+    + sec("④ 字幕", "", `<div class="grid4">
+      <div><label class="f">字幕來源</label><select data-field="subs_mode">${opt([["script","照上面的稿（最準）"],["whisper","自動聽打"],["custom","自己寫／修改字幕"],["none","不要字幕"]])}</select></div>
+      <div><label class="f">字幕語言</label><select data-field="subs_langs">${opt([["both","中英雙語"],["zh","中文"],["en","英文"]])}</select></div>
+      <div><label class="f">聽打語言</label><select data-field="whisper_lang">${opt([["auto","自動"],["zh","中文"],["en","英文"],["ja","日文"]])}</select></div>
+      <div><label class="f">形式</label><select data-field="soft">${opt([["","燒進畫面"],["1","可開關字幕軌"]])}</select></div></div>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="loadsrt">📄 讀取這支影片原本的字幕來修改</button><span class="hint" style="align-self:center">讀到後字幕來源自動切到「自己寫／修改」</span></div>
+      <div class="grid2"><div><label class="f">中文字幕（SRT，或一行一句自動排時間）</label><textarea data-field="srt_zh" style="min-height:120px;font-family:var(--mono);font-size:12px"></textarea></div>
+      <div><label class="f">English subtitles (SRT or one line per cue)</label><textarea data-field="srt_en" style="min-height:120px;font-family:var(--mono);font-size:12px"></textarea></div></div>
+      <div class="hint">改錯字只要改文字、不要動「00:00:01,000 --> …」那行。雙語字幕要兩邊都有內容（沒有 AI 時不會自動翻譯）。旁白比影片長，影片會停在最後一格自動拉長。</div>`),
+  music: () => sec("⓪ 曲風範本", "點一下直接套用（Suno 式完整描述＋BPM＋調性），再微調", `<div class="recipes">${P.music_recipes.map((r, i) => `<button type="button" class="pick" data-recipe="${i}" title="${esc(r.tags)}">${esc(r.zh)}</button>`).join("")}</div>`)
+    + sec("① 曲風與編制", "依序：曲風年代 → 樂器 → 律動 → 情緒 → 錄音質感", groupsHTML(P.music_groups))
+    + sec("② 補充描述與歌詞", "", `<label class="f">補充（選填，英文）</label><input type="text" data-field="extra" placeholder="e.g. rainy night city, nostalgic">
+      <label class="f">歌詞（純音樂留空；有歌詞用 [Verse] [Chorus] 分段）</label><textarea data-field="lyrics" style="min-height:140px" placeholder="[Instrumental]"></textarea>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="lyrtpl">＋ 插入歌詞段落範本</button><button type="button" class="btn ghost" id="lyrclear">清空歌詞</button></div>`, false)
+    + sec("③ 參數", "", `<div class="grid4"><div><label class="f">長度（秒）</label><input type="number" data-field="seconds" value="60" min="10" max="240"></div>
+      <div><label class="f">BPM</label><input type="number" data-field="bpm" value="85" min="40" max="220"></div>
+      <div><label class="f">調性</label><select data-field="key">${opt(["C major","G major","D major","A major","E major","F major","Bb major","Eb major","A minor","E minor","B minor","D minor","G minor","C minor","F minor"].map(k => [k, k]))}</select></div>
+      <div><label class="f">歌詞語言</label><select data-field="language">${opt([["en","英文"],["zh","中文"],["ja","日文"],["ko","韓文"]])}</select></div></div>`),
+  voice: () => sec("① 台詞", "繁體即可；數字寫成要唸的樣子（3 隻→三隻）", `<textarea data-field="text" style="min-height:120px" placeholder="歡迎來到我的頻道，今天要介紹一個完全在本機跑的 AI 工作室。"></textarea>`)
+    + sec("② 聲音與語氣", "語氣會組成右邊的「語氣指示」", `<div class="grid2"><div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div>
+      <div><label class="f">語言</label><select data-field="language">${opt([["Chinese","中文"],["English","英文"],["Japanese","日文"],["Korean","韓文"]])}</select></div></div>
+      <div class="group"><div class="gl">語氣<em>可複選</em></div><div class="chips">${P.voice_tones.map(([zh, ins]) => `<button type="button" class="pick multi" data-g="tone" data-en="${esc(ins)}">${esc(zh)}</button>`).join("")}</div></div>`),
+  sfx: () => sec("① 聲音描述", "聲源＋動作＋材質（中英文都可）", `<textarea data-field="text" placeholder="heavy rain drumming on a tin roof"></textarea>${groupsHTML(P.sfx_groups)}`)
+    + sec("② 參數", "", `<div class="grid2"><div><label class="f">長度（秒）</label><input type="number" data-field="seconds" value="5" min="1" max="30"></div>
+      <div><label class="f">做幾個版本</label><input type="number" data-field="count" value="2" min="1" max="4"></div></div>`),
+  subs: () => fileBox("video/*", "來源影片")
+    + sec("設定", "", `<div class="grid2"><div><label class="f">口白語言</label><select data-field="language">${opt([["auto","自動判斷"],["zh","中文（輸出繁體）"],["en","英文"],["ja","日文"]])}</select></div>
+      <div><label class="f">字幕形式</label><select data-field="soft">${opt([["","燒進畫面（任何地方都看得到）"],["1","可開關的字幕軌"]])}</select></div></div>
+      <div class="hint">會另外存一份 .srt，可以先改錯字。</div>`),
+  "3d": () => fileBox("image/*", "物件圖（白底、單一物件效果最好）")
+    + sec("設定", "", `<div class="grid2"><div><label class="f">實際尺寸 寬x深x高（公尺）</label><input type="text" data-field="dims" value="1x1x1"></div>
+      <div><label class="f">面數上限（遊戲用 5000–15000）</label><input type="number" data-field="faces" value="8000" min="1000" max="50000"></div></div>
+      <div class="hint">約 8 秒。可先在「圖片」做：<b>white background, single object, centered</b>。</div>`),
+};
+
+/* ---------- 組合提示詞 ---------- */
+function compose() {
+  const st = S(); let text = "", info = "";
+  if (kind === "image") {
+    text = [sentence(one("style")), sentence(join([field("subject"), field("scene")])),
+            sentence(join([one("shot"), one("angle"), one("lens"), one("composition")])),
+            sentence(join([one("lighting"), one("time")])), sentence(join([one("color"), one("mood"), ...pick("detail")]))].filter(Boolean).join(" ");
+    const n = words(text); info = `${n} 個英文字（建議 60–180）` + (n && n < 50 ? " · 再多寫一點主體與場景" : "");
+  } else if (kind === "video") {
+    text = [sentence(join([field("action"), one("speed")])), sentence(join(pick("physics"))), ...pick("lock").map(sentence), sentence(one("camera"))].filter(Boolean).join(" ");
+    const n = words(text); info = `${n} 個英文字（建議 100 字以內）` + (n > 100 ? " · 太長了" : "");
+  } else if (kind === "music") {
+    text = join([...P.music_groups.flatMap(g => pick(g.key)), field("extra")]); info = "這段會當作 ACE-Step 的 tags";
+  } else if (kind === "sfx") {
+    text = join([field("text"), ...P.sfx_groups.flatMap(g => pick(g.key))]); info = "聲源＋動作＋材質＋空間＋距離";
+  } else if (kind === "voice") {
+    text = pick("tone").join("，"); info = "這是「語氣指示」；台詞在左邊";
+  } else if (kind === "post") {
+    text = ["【旁白】" + ({none: "不要", tts: "現在生成", file: "現成音檔"}[field("narr_mode")] || "不要"),
+            "【配樂】" + ({none: "不要", gen: "自動生成：" + field("music_tags"), file: "現成音樂"}[field("music_mode")] || "不要"),
+            "【字幕】" + ({script: "照稿", whisper: "自動聽打", custom: "自己寫／修改", none: "不要"}[field("subs_mode")] || "") + "（" + field("subs_langs") + "）"].join("\n\n");
+    info = "後製合成的設定摘要";
+  } else if (kind === "anim") {
+    const keys = field("preset") === "backflip" ? ["（內建後空翻：站立 → 下蹲 → 起跳 → 空中翻轉 × " + (field("detail") === "13" ? 7 : 3) + " → 落地 → 站好）"] : field("keys").split("\n").filter(x => x.trim());
+    text = `【畫風】\n${one("style") || "（未選）"}\n\n【角色（每格相同）】\n${field("subject")}\n\n【關鍵格】\n` + keys.map((k, i) => `${i + 1}. ${k}`).join("\n");
+    info = "預覽；每格＝畫風＋角色＋那一格的姿勢";
+  } else if (kind === "film") {
+    text = filmPreview(); info = "短片：每一鏡會各自組合（這裡顯示第 1 鏡）";
+  } else { info = "這個功能不需要提示詞"; }
+  $("#ptitle").textContent = {voice: "語氣指示", music: "曲風標籤 tags", film: "短片設定預覽"}[kind] || "自動組合的提示詞";
+  if (!st.manual) $("#preview").value = text;
+  $("#pinfo").textContent = st.manual ? "已手動修改（送出用你改的版本）" : info;
+  const tips = P.tips[kind] || [];
+  $("#ptips").innerHTML = tips.length ? tips.map(t => "💡 " + esc(t)).join("<br>") : "";
+}
+$("#preview").oninput = () => { if (["film", "anim"].includes(kind)) return; S().manual = true; $("#pinfo").textContent = "已手動修改（送出用你改的版本）"; };
+$("#recompose").onclick = () => { S().manual = false; compose(); };
+
+/* ---------- 短片 ---------- */
+const newFilm = () => ({style: P.film_styles[0].id, theme: "", shots: [], voice_lang: "zh", speaker: P.film_styles[0].speaker || "Serena",
+  subs: "both", size: "1280x704", music: true, letterbox: true, grade: "", template: ""});
+const filmStyle = () => P.film_styles.find(s => s.id === film.style) || P.film_styles[0];
+function shotSelect(cls, groupKey, cur) {
+  const g = findGroup(groupKey);
+  return `<select class="${cls}">${opt([["", groupKey === "shot" ? "景別（不指定）" : "運鏡（不指定）"], ...g.items.map(([zh, en]) => [en, zh])], cur)}</select>`;
+}
+function filmForm() {
+  film ||= newFilm();
+  const fs = filmStyle();
+  return sec("① 主題與片型", "選片型：畫風、燈光、調色、配樂、配音語氣會一起帶入", `
+      <label class="f">主題（一句話，套用模板時填進每一鏡；英文最準）</label>
+      <input type="text" id="f_theme" value="${esc(film.theme)}" placeholder="a lone astronaut discovering an ancient alien temple">
+      <label class="f">片型風格</label>
+      <div class="cards">${P.film_styles.map(s => `<button type="button" class="scard ${s.id === film.style ? "on" : ""}" data-style="${s.id}"><b>${esc(s.zh)}</b><small>${esc(s.desc)}</small></button>`).join("")}</div>
+      <label class="f">分鏡模板（會取代下面的分鏡）</label>
+      <div class="grid2"><select id="f_tpl">${opt([["", "選一個模板…"], ...P.film_templates.map(t => [t.id, `${t.zh}（${t.shots.length} 鏡）`])], film.template)}</select>
+      <button class="btn" id="f_apply">⤓ 套用模板</button></div>
+      <div class="hint" id="f_tpldesc"></div>`)
+    + sec("② 分鏡", "每鏡＝一張起始圖＋一段動作；旁白多長畫面就多長（3.4–10 秒）", `<div id="shots"></div>
+      <div class="grid2" style="margin-top:8px"><button class="btn" id="f_add">＋ 新增一鏡</button><button class="btn ghost" id="f_clear">清空分鏡</button></div>`)
+    + sec("③ 聲音與字幕", "", `<div class="grid4">
+      <div><label class="f">配音</label><select id="f_vl">${opt([["zh","中文旁白"],["en","英文旁白"],["none","不配音"]], film.voice_lang)}</select></div>
+      <div><label class="f">聲音</label><select id="f_sp">${opt(VOICES, film.speaker)}</select></div>
+      <div><label class="f">字幕</label><select id="f_subs">${opt([["both","中英雙語"],["zh","繁體中文"],["en","英文"],["none","不要字幕"]], film.subs)}</select></div>
+      <div><label class="f">配樂</label><select id="f_music">${opt([["1","自動配樂（依片型）"],["","不要配樂"]], film.music ? "1" : "")}</select></div></div>
+      <div class="hint">配音只念你選的語言那一欄；另一種語言的字幕會對齊同一句的時間。英文旁白請選 Ryan／Aiden。</div>`, false)
+    + sec("④ 畫面輸出", "", `<div class="grid3">
+      <div><label class="f">畫幅</label><select id="f_size">${opt([["1280x704","橫式 16:9 高畫質"],["960x544","橫式 16:9 快速"],["704x1280","直式 9:16（Shorts）"]], film.size)}</select></div>
+      <div><label class="f">調色</label><select id="f_grade">${opt([["","依片型"],["teal_orange","好萊塢青橘"],["warm","溫暖"],["cool","冷調"],["bw","黑白"],["none","不調色"]], film.grade)}</select></div>
+      <div><label class="f">電影遮幅 2.39:1</label><select id="f_lb">${opt([["1","加上下黑邊（橫式）"],["","不要"]], film.letterbox ? "1" : "")}</select></div></div>
+      <div class="hint" id="f_est"></div>`, false);
+}
+function renderShots() {
+  const box = $("#shots"); if (!box) return;
+  box.innerHTML = film.shots.map((s, i) => `<div class="shot" data-i="${i}">
+    <div class="sh"><span class="no">#${String(i + 1).padStart(2, "0")}</span><span>${esc(s.beat || "")}</span>
+      <button class="btn sm ghost" data-act="up">↑ 上移</button><button class="btn sm ghost" data-act="down">↓ 下移</button><button class="btn sm danger" data-act="del">✕ 刪除</button></div>
+    <div class="grid2">${shotSelect("s_shot", "shot", s.shot)}${shotSelect("s_cam", "camera", s.cam)}</div>
+    <label class="f">畫面（起始圖：誰、在哪、長相、光）</label><textarea class="s_image" style="min-height:58px">${esc(s.image)}</textarea>
+    <label class="f">動作（一個慢動作，不用重寫長相）</label><input type="text" class="s_motion" value="${esc(s.motion)}">
+    <div class="grid2"><div><label class="f">中文旁白／台詞</label><input type="text" class="s_zh" value="${esc(s.zh)}"></div>
+      <div><label class="f">English narration</label><input type="text" class="s_en" value="${esc(s.en)}"></div></div></div>`).join("")
+    || `<div class="hint">還沒有分鏡。上面選一個模板套用，或按「新增一鏡」。</div>`;
+  box.querySelectorAll(".shot").forEach(el => {
+    const s = film.shots[+el.dataset.i];
+    const bind = (sel, key) => { const x = el.querySelector(sel); x.oninput = x.onchange = () => { s[key] = x.value; compose(); est(); }; };
+    bind(".s_shot", "shot"); bind(".s_cam", "cam"); bind(".s_image", "image"); bind(".s_motion", "motion"); bind(".s_zh", "zh"); bind(".s_en", "en");
+    el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
+      const i = +el.dataset.i, a = b.dataset.act;
+      if (a === "del") film.shots.splice(i, 1);
+      if (a === "up" && i > 0) [film.shots[i - 1], film.shots[i]] = [film.shots[i], film.shots[i - 1]];
+      if (a === "down" && i < film.shots.length - 1) [film.shots[i + 1], film.shots[i]] = [film.shots[i], film.shots[i + 1]];
+      renderShots(); compose();
+    });
+  });
+  est();
+}
+function est() {
+  const e = $("#f_est"); if (!e) return;
+  const n = film.shots.length, hi = film.size !== "960x544";
+  const secs = film.shots.reduce((a, s) => {
+    const t = film.voice_lang === "en" ? s.en : film.voice_lang === "zh" ? s.zh : "";
+    return a + Math.min(10, Math.max(3.4, (t || "").length * (film.voice_lang === "en" ? 0.065 : 0.24) + 0.9));
+  }, 0);
+  const mins = Math.round(n * 2.2 + secs / 3.4 * (hi ? 10.5 : 4) + (film.music ? 3 : 0) + 2);
+  e.innerHTML = n ? `預估片長約 <b>${Math.round(secs)} 秒</b>（${n} 鏡）；生成約 <b>${mins} 分鐘</b>${mins > 40 ? "，建議睡前排" : ""}。` : "";
+}
+function bindFilm() {
+  const v = id => $(id);
+  v("#f_theme").oninput = e => { film.theme = e.target.value; compose(); };
+  const tplDesc = () => { const t = P.film_templates.find(t => t.id === v("#f_tpl").value); v("#f_tpldesc").textContent = t ? t.desc : ""; };
+  document.querySelectorAll(".scard").forEach(b => b.onclick = () => {
+    film.style = b.dataset.style; const fs = filmStyle();
+    if (fs.speaker) { film.speaker = fs.speaker; v("#f_sp").value = fs.speaker; }
+    if (fs.letterbox !== undefined) { film.letterbox = fs.letterbox; v("#f_lb").value = fs.letterbox ? "1" : ""; }
+    document.querySelectorAll(".scard").forEach(x => x.classList.toggle("on", x === b));
+    if (fs.template) { v("#f_tpl").value = fs.template; film.template = fs.template; tplDesc(); }
+    compose();
+  });
+  v("#f_tpl").onchange = () => { film.template = v("#f_tpl").value; tplDesc(); }; tplDesc();
+  v("#f_apply").onclick = () => {
+    const t = P.film_templates.find(t => t.id === v("#f_tpl").value);
+    if (!t) return toast("先選一個模板");
+    if (film.shots.length && !confirm("套用模板會取代目前的分鏡，確定？")) return;
+    const th = film.theme.trim() || t.default_theme;
+    const fill = s => (s || "").replaceAll("{theme}", th);
+    film.shots = t.shots.map(s => ({beat: s.beat, shot: s.shot || "", cam: s.cam || "", image: fill(s.image), motion: fill(s.motion), zh: fill(s.zh), en: fill(s.en)}));
+    if (!film.theme.trim()) { film.theme = t.default_theme; v("#f_theme").value = th; }
+    renderShots(); compose(); toast(`已套用「${t.zh}」，可以逐鏡修改`);
+  };
+  v("#f_add").onclick = () => { film.shots.push({beat: "", shot: "medium shot", cam: "fixed camera, the camera remains perfectly still", image: "", motion: "", zh: "", en: ""}); renderShots(); compose(); };
+  v("#f_clear").onclick = () => { if (confirm("清空所有分鏡？")) { film.shots = []; renderShots(); compose(); } };
+  const sel = (id, key, fn = x => x) => v(id).onchange = e => { film[key] = fn(e.target.value); compose(); est(); };
+  sel("#f_vl", "voice_lang"); sel("#f_sp", "speaker"); sel("#f_subs", "subs"); sel("#f_music", "music", x => !!x);
+  sel("#f_size", "size"); sel("#f_grade", "grade"); sel("#f_lb", "letterbox", x => !!x);
+  renderShots();
+}
+function filmShotPrompts(s) {
+  const fs = filmStyle();
+  return {image: [sentence(s.shot), sentence(s.image), sentence(fs.light)].filter(Boolean).join(" "),
+          motion: [sentence(s.motion), sentence(s.cam)].filter(Boolean).join(" ")};
+}
+function filmPreview() {
+  const fs = filmStyle(), s0 = film.shots[0];
+  let t = `【共用畫風】\n${fs.style}\n\n【每鏡動作後共用】\n${fs.motion_tail}`;
+  if (s0) { const p = filmShotPrompts(s0); t += `\n\n【第 1 鏡 起始圖】\n${p.image}\n\n【第 1 鏡 動作】\n${p.motion}`; }
+  if (film.music) t += `\n\n【配樂】\n${fs.music}`;
+  if (film.voice_lang !== "none") t += `\n\n【配音語氣】\n${fs.instruct || "自然"}`;
+  t += `\n\n【調色】${film.grade || fs.grade}　【遮幅】${film.letterbox && film.size !== "704x1280" ? "2.39:1" : "無"}`;
+  return t;
+}
+
+function bindPost() {
+  $("#loadsrt").onclick = async () => {
+    const v = S().files.video;
+    if (!v) return toast("先選影片（上傳或在成品庫按「→ 後製合成」）");
+    const r = await fetch("/api/srt?video=" + encodeURIComponent(v)).then(r => r.json());
+    if (!r.zh && !r.en) return toast("這支影片旁邊沒有字幕檔；可以直接在下面打字，一行一句");
+    const st = S(); st.fields.srt_zh = r.zh || ""; st.fields.srt_en = r.en || ""; st.fields.subs_mode = "custom";
+    renderForm(); toast("已讀入字幕，改完按「加入生成佇列」重燒");
+  };
+}
+function bindMusic() {
+  document.querySelectorAll("[data-recipe]").forEach(b => b.onclick = () => {
+    const r = P.music_recipes[+b.dataset.recipe], st = S();
+    st.sel = {}; st.fields.extra = r.tags; st.fields.bpm = r.bpm; st.fields.key = r.key; st.manual = false;
+    renderForm(); toast(`已套用「${r.zh}」：${r.bpm} BPM、${r.key}`);
+  });
+  const ly = document.querySelector("[data-field=lyrics]");
+  $("#lyrtpl").onclick = () => { ly.value = (ly.value ? ly.value + "\n\n" : "") + P.lyrics_template; S().fields.lyrics = ly.value; };
+  $("#lyrclear").onclick = () => { ly.value = ""; S().fields.lyrics = ""; };
+}
+
+/* ---------- 分頁 ---------- */
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([k, i, t]) => `<button class="tab ${k === kind ? "on" : ""}" data-k="${k}"><i>${i}</i>${t}</button>`).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { kind = b.dataset.k; renderTabs(); renderForm(); });
+}
+function renderForm() {
+  $("#form").innerHTML = FORMS[kind]();
+  bindFields($("#form")); bindPicks($("#form")); bindUpload();
+  if (kind === "film") bindFilm();
+  if (kind === "music") bindMusic();
+  if (kind === "post") bindPost();
+  $("#pickhint").style.display = ["video", "subs", "3d"].includes(kind) ? "block" : "none";
+  $("#preview").readOnly = ["film", "anim", "post"].includes(kind);
+  compose(); loadFiles();
+}
+
+/* ---------- 送出 ---------- */
+$("#go").onclick = async () => {
+  const st = S(), pv = $("#preview").value.trim(), f = st.fields;
+  let params = {};
+  if (kind === "image") params = {text: pv, size: f.size, count: f.count};
+  else if (kind === "video") params = {text: pv, file: st.file, size: f.size, seconds: f.seconds};
+  else if (kind === "music") params = {tags: pv, lyrics: f.lyrics, seconds: f.seconds, bpm: f.bpm, key: f.key, language: f.language};
+  else if (kind === "sfx") params = {text: pv, seconds: f.seconds, count: f.count};
+  else if (kind === "voice") params = {text: f.text, instruct: pv, speaker: f.speaker, language: f.language};
+  else if (kind === "subs") params = {file: st.file, language: f.language, soft: !!f.soft};
+  else if (kind === "3d") params = {file: st.file, dims: f.dims, faces: f.faces};
+  else if (kind === "post") params = {video: st.files.video, narr_file: st.files.narr, music_file: st.files.music, narr_mode: f.narr_mode,
+    lang: f.lang, speaker: f.speaker, zh: f.zh, en: f.en, instruct: f.instruct, music_mode: f.music_mode, music_tags: f.music_tags,
+    music_volume: f.music_volume, keep_original: f.keep_original, subs_mode: f.subs_mode, subs_langs: f.subs_langs,
+    whisper_lang: f.whisper_lang, soft: !!f.soft, srt_zh: f.srt_zh, srt_en: f.srt_en, text: (f.zh || f.en || "").slice(0, 60)};
+  else if (kind === "anim") params = {preset: f.preset, detail: f.detail, keys: f.keys, subject: f.subject, style: one("style"),
+    mode: f.mode, fps: f.fps, duration: f.duration, size: f.size, text: f.subject};
+  else if (kind === "film") {
+    const fs = filmStyle();
+    if (!film.shots.length) return toast("先套用模板或新增分鏡");
+    if (film.shots.some(s => !s.image.trim())) return toast("有分鏡還沒填「畫面」");
+    const needZh = ["both", "zh"].includes(film.subs) || film.voice_lang === "zh", needEn = ["both", "en"].includes(film.subs) || film.voice_lang === "en";
+    const miss = film.shots.filter(s => (needZh && !s.zh.trim()) || (needEn && !s.en.trim())).length;
+    if (miss && !confirm(`有 ${miss} 鏡缺少旁白（中文或英文），那幾鏡就沒有配音或字幕。要繼續嗎？`)) return;
+    params = {theme: film.theme, size: film.size, style: fs.style, motion_tail: fs.motion_tail,
+      voice_lang: film.voice_lang, speaker: film.speaker, instruct: fs.instruct || "", subs: film.subs,
+      music_tags: film.music ? fs.music : "", bpm: fs.bpm || 90, letterbox: film.letterbox, grade: film.grade || fs.grade,
+      shots: film.shots.map(s => ({...filmShotPrompts(s), zh: s.zh, en: s.en}))};
+  }
+  try { await api("/api/jobs", {kind, params}); toast("✔︎ 已加入佇列，可以繼續排下一項"); poll(); }
+  catch (e) { toast("⚠︎ " + e.message); }
+};
+
+/* ---------- 佇列 ---------- */
+function media(p) {
+  const ext = p.split(".").pop().toLowerCase(), u = fileUrl(p);
+  if (["png","jpg","jpeg","webp"].includes(ext)) return `<img src="${u}" loading="lazy" data-full="${u}">`;
+  if (["mp4","mov"].includes(ext)) return `<video src="${u}" controls preload="metadata"></video>`;
+  if (["mp3","wav","flac"].includes(ext)) return `<audio src="${u}" controls preload="none"></audio>`;
+  return `<a class="btn sm" href="${u}" download>⬇︎ ${esc(p.split("/").pop())}</a>`;
+}
+const rank = p => /(film|anim|post)_\d+\.mp4$/.test(p) ? 0 : /_nosub\.mp4$/.test(p) ? 1 : /\.(png|jpe?g|webp|mp3|wav|glb)$/i.test(p) ? 2 : /\.mp4$/.test(p) ? 3 : 4;
+const fmtMin = sec => sec == null ? "?" : sec < 60 ? "不到 1 分鐘" : Math.round(sec / 60) + " 分鐘";
+function progressBar(j) {
+  const p = j.progress;
+  if (!p) return `<div class="bar"><i></i></div>`;
+  return `<div class="pbar"><i style="width:${p.pct}%"></i><span>${p.pct}%</span></div>
+    <div class="pinfo"><span>已 ${fmtMin(p.elapsed)}</span><span>${p.pct >= 99 ? "收尾中…" : "約剩 " + fmtMin(p.remain)}${p.how === "time" ? "（照平均速度估）" : "（照完成的步驟估）"}</span></div>`;
+}
+function renderJobs(list) {
+  if (!list.length) return;
+  $("#jobs").innerHTML = list.slice(0, 15).map(j => {
+    const run = ["執行中", "取消中"].includes(j.status), cls = run ? "run" : j.status.startsWith("完成") ? "done" : j.status === "失敗" ? "fail" : "";
+    const outs = (j.outputs || []).filter(p => !/\.(srt|md|json)$/.test(p)).sort((a, b) => rank(a) - rank(b));
+    const showOuts = ["film", "anim", "post"].includes(j.kind) ? outs.filter(p => rank(p) === 0).slice(0, 1) : outs.slice(0, 6);
+    return `<div class="job">
+      <div class="top"><b>${esc(j.title)}</b><span class="st ${cls}">${esc(j.status)}</span></div>
+      <div class="hint" style="margin-top:2px">${esc(j.created)}${j.seconds ? "・" + Math.round(j.seconds / 6) / 10 + " 分鐘" : ""}${j.summary ? "・" + esc(j.summary) : ""}</div>
+      ${run ? `<div id="prog-${j.id}">${progressBar(j)}</div>` : j.status === "排隊中" ? `<div class="pinfo"><span>⏳ 排隊第 ${j.queue_pos || "?"} 位，前面做完就輪到</span><span>預估 ${fmtMin(j.est)}</span></div>` : ""}
+      ${j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : ""}
+      ${j.tail ? `<pre>${esc(j.tail.join("\n"))}</pre>` : ""}
+      ${showOuts.length ? `<div class="outs">${showOuts.map(media).join("")}</div>` : ""}
+      <div class="jbtns">
+        ${["排隊中","執行中"].includes(j.status) ? `<button class="btn sm danger" data-cancel="${j.id}">✕ 取消</button>` : `<span></span>`}
+        <button class="btn sm" data-log="${j.id}">📜 紀錄</button>
+        ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">📂 Finder</button>` : `<span></span>`}
+      </div></div>`;
+  }).join("");
+  bindMedia($("#jobs"));
+  $("#jobs").querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => confirm("確定取消？（已生成的檔案會留著）") && api("/api/cancel", {id: b.dataset.cancel}).then(poll));
+  $("#jobs").querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => api("/api/reveal", {path: b.dataset.reveal}));
+  $("#jobs").querySelectorAll("[data-log]").forEach(b => b.onclick = async () => {
+    const r = await fetch("/api/log?id=" + b.dataset.log).then(r => r.json());
+    const pre = document.createElement("pre"); pre.style.maxHeight = "360px"; pre.textContent = r.lines.join("\n") || "（沒有紀錄）";
+    b.closest(".job").appendChild(pre); b.disabled = true;
+  });
+}
+function bindMedia(root) {
+  root.querySelectorAll("img[data-full]").forEach(i => i.onclick = () => {
+    if (i.closest(".gitem.pickable")) return;
+    $("#lightbox").innerHTML = `<img src="${i.dataset.full}">`; $("#lightbox").style.display = "flex";
+  });
+}
+$("#lightbox").onclick = () => $("#lightbox").style.display = "none";
+
+let lastJobs = "";
+async function poll() {
+  try {
+    const s = await api("/api/status"); lastStatus = s;
+    $("#openout").textContent = "📁 " + (s.output || "").split("/").pop();
+    $("#cled").className = "led " + (s.comfy ? "on" : "off");
+    $("#ctext").textContent = s.comfy ? "ONLINE" : "OFFLINE";
+    const m = s.memory;
+    $("#mem").innerHTML = `MEM <b>${m.free_pct ?? "?"}%</b> 可用 · SWAP <b>${m.swap_gb ?? "?"}G</b>` + (m.ollama_loaded ? ` <span class="warn">· Ollama 佔用中</span>` : "");
+    $("#top").innerHTML = "TOP " + (m.top || []).map((x, i) => `<b>${i + 1}.</b> ${esc(x.name)} <b>${x.gb}G</b>` +
+      (x.parts && x.parts.length ? `<small style="opacity:.7">（${x.parts.map(q => esc(q.name) + " " + q.gb + "G").join("、")}）</small>` : "")).join("　");
+    const active = s.jobs.filter(j => ["排隊中", "執行中", "取消中"].includes(j.status)).length;
+    $("#qled").className = "led " + (active ? "busy" : "");
+    $("#qtext").textContent = active ? `${active} 項進行中` : "閒置";
+    $("#bgbar").style.display = active ? "block" : "none";
+    $("#bgbar").textContent = `⚡ 背景還有 ${active} 項在生成或排隊。關掉網頁也會繼續做完，完成會跳通知` + (s.auto_close ? "，全部完成後自動關閉引擎釋放記憶體。" : "。");
+    const js = JSON.stringify(s.jobs.map(j => ({...j, progress: undefined})));
+    s.jobs.forEach(j => { const el = document.getElementById("prog-" + j.id); if (el && j.progress) el.innerHTML = progressBar(j); });
+    if (js !== lastJobs) { const more = lastJobs && js.split("完成").length !== lastJobs.split("完成").length; lastJobs = js; renderJobs(s.jobs); if (more) loadFiles(); }
+  } catch (e) { $("#ctext").textContent = "控制台沒回應"; $("#cled").className = "led off"; }
+}
+
+/* ---------- 成品庫 ---------- */
+const FILTERS = {all: "全部", image: "🖼️ 圖片", video: "🎬 影片", audio: "🔊 聲音", other: "🧊 3D／其他"};
+let filter = "all";
+const typeOf = p => /\.(png|jpe?g|webp)$/i.test(p) ? "image" : /\.(mp4|mov)$/i.test(p) ? "video" : /\.(mp3|wav|flac)$/i.test(p) ? "audio" : "other";
+function thumb(p, t) {
+  const u = fileUrl(p);
+  if (t === "image") return `<div class="thumb"><img src="${u}" loading="lazy" data-full="${u}"></div>`;
+  if (t === "video") return `<div class="thumb"><video src="${u}" controls preload="metadata"></video></div>`;
+  if (t === "audio") return `<div class="thumb audio"><div class="icon">${p.includes("/voice/") ? "🗣️" : p.includes("/sfx/") ? "🔊" : "🎵"}</div><audio src="${u}" controls preload="none"></audio></div>`;
+  return `<div class="thumb file"><a href="${u}" download style="text-decoration:none">${p.endsWith(".glb") ? "🧊" : "📄"}</a></div>`;
+}
+async function loadFiles() {
+  const files = await fetch("/api/files").then(r => r.json());
+  const need = {video: "image", "3d": "image", subs: "video"}[kind];
+  const shown = files.filter(f => filter === "all" || typeOf(f.path) === filter);
+  $("#filters").innerHTML = Object.entries(FILTERS).map(([k, t]) => `<button class="btn sm ${k === filter ? "" : "ghost"}" data-f="${k}" style="${k === filter ? "border-color:var(--cyan);color:var(--cyan)" : ""}">${t}</button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; loadFiles(); });
+  $("#gallery").innerHTML = shown.map(f => {
+    const parts = f.name.split("/"), file = parts.pop(), t = typeOf(f.path);
+    const sends = t === "image" ? [["video", "file", "→ 圖生影片"], ["3d", "file", "→ 圖轉 3D"]]
+      : t === "video" ? [["post", "video", "→ 後製合成"], ["subs", "file", "→ 自動字幕"]]
+      : t === "audio" ? (f.path.includes("/voice/") ? [["post", "narr", "→ 當旁白"]] : f.path.includes("/music/") ? [["post", "music", "→ 當配樂"]] : [["post", "music", "→ 當背景聲"]]) : [];
+    return `<div class="gitem ${need === t ? "pickable" : ""}" data-p="${esc(f.path)}">${thumb(f.path, t)}
+      <div class="meta" title="${esc(f.name)}"><b>${esc(file)}</b><span>${esc(f.time)}・${esc(parts.join("/"))}</span></div>
+      ${sends.length ? `<div class="send">${sends.map(([k, slot, lab]) => `<button class="btn sm ghost" data-send="${k}" data-slot="${slot}">${lab}</button>`).join("")}</div>` : ""}</div>`;
+  }).join("") || `<div class="hint">這個分類還沒有檔案</div>`;
+  bindMedia($("#gallery"));
+  $("#gallery").querySelectorAll("[data-send]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const p = b.closest(".gitem").dataset.p, k = b.dataset.send, slot = b.dataset.slot;
+    kind = k; const st = S();
+    if (slot === "file") st.file = p; else st.files[slot] = p;
+    if (k === "post" && slot === "narr") st.fields.narr_mode = "file";
+    if (k === "post" && slot === "music") st.fields.music_mode = "file";
+    renderTabs(); renderForm(); window.scrollTo({top: 0, behavior: "smooth"}); toast("已送到「" + TABS.find(x => x[0] === k)[2] + "」");
+  });
+  $("#gallery").querySelectorAll(".gitem.pickable").forEach(d => d.onclick = e => {
+    if (["VIDEO", "AUDIO"].includes(e.target.tagName)) return;
+    setFile(d.dataset.p); toast("已選為" + (need === "video" ? "來源影片" : "起始圖")); window.scrollTo({top: 0, behavior: "smooth"});
+  });
+}
+$("#refresh").onclick = loadFiles;
+$("#cstart").onclick = async () => { $("#ctext").textContent = "啟動中…"; await api("/api/comfy/start", {}).catch(e => toast(e.message)); poll(); };
+$("#cstop").onclick = async () => { await api("/api/comfy/stop", {}).catch(e => toast(e.message)); poll(); };
+$("#openout").onclick = () => api("/api/reveal", {});
+function showGuide(only) {
+  const g = only === "ver" ? [] : P.guide;
+  $("#modalbox").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 16px var(--mono);letter-spacing:.15em">AI STUDIO 使用說明</b>
+    <button class="btn sm" style="width:90px" id="mclose">✕ 關閉</button></div>
+    <div class="hint">版本 v${P.version}（${P.updated}）· 全部離線 · 這份說明會跟著版本一起更新</div>`
+    + g.map(x => `<h3>${esc(x.t)}</h3>${x.h}`).join("")
+    + `<h3>🗒️ 版本紀錄</h3>` + P.changelog.map(c => `<p style="margin:10px 0 2px"><b>v${c.v}</b>　<span class="hint">${c.date}</span></p><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("");
+  $("#modal").style.display = "flex"; $("#mclose").onclick = () => $("#modal").style.display = "none";
+}
+$("#help").onclick = () => showGuide();
+$("#settings").onclick = () => {
+  $("#modalbox").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 16px var(--mono);letter-spacing:.15em">⚙️ 設定</b>
+    <button class="btn sm" style="width:90px" id="mclose">✕ 關閉</button></div>
+    <h3>📁 成品存放資料夾</h3>
+    <div class="hint">所有圖片、影片、音樂、配音、音效、3D 都存在這裡（底下自動分 images／videos／music…）。預設是桌面「AI素材」。</div>
+    <div class="grid2" style="grid-template-columns:1fr auto;margin-top:8px"><input type="text" id="outpath" value="${esc(lastStatus.output || "")}">
+      <button type="button" class="btn" id="choose" style="width:130px">📂 選擇資料夾…</button></div>
+    <div class="grid2" style="margin-top:10px"><button type="button" class="btn primary" id="saveout">💾 儲存</button><button type="button" class="btn ghost" id="defout">還原成桌面「AI素材」</button></div>
+    <div class="hint" style="margin-top:10px">・改了之後，新的成品存到新位置；舊成品留在原處不會搬動也不會刪除（成品庫只顯示新位置的檔案）。<br>・有工作在跑時不能改。ComfyUI 開著會自動關掉，下次生成時用新位置重開。<br>・要放外接硬碟也可以，但生成時硬碟要接著。<br>・設定存在 ~/ai-studio/settings.json，只在這台電腦，不會上傳。</div>`;
+  $("#modal").style.display = "flex"; $("#mclose").onclick = () => $("#modal").style.display = "none";
+  $("#choose").onclick = async () => { toast("請在跳出的視窗選資料夾"); const r = await api("/api/choose_folder", {}); if (r && r.path) $("#outpath").value = r.path; };
+  const save = async v => {
+    const r = await fetch("/api/settings", {method: "POST", headers: {"Content-Type": "application/json", "X-Studio": "1"}, body: JSON.stringify({output: v})}).then(r => r.json());
+    if (r.error) return toast("❌ " + r.error);
+    $("#outpath").value = r.output; toast("已改成：" + r.output); loadFiles();
+  };
+  $("#saveout").onclick = () => save($("#outpath").value);
+  $("#defout").onclick = () => save("");
+};
+$("#ver").onclick = () => showGuide("ver");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").style.display = "none"; };
+$("#shutdown").onclick = async () => {
+  if (!confirm("關閉引擎（ComfyUI）和這個控制台？")) return;
+  try { await api("/api/shutdown", {}); }
+  catch (e) {
+    if (!confirm(e.message + "。要取消所有工作並關閉嗎？（已生成的檔案會留著）")) return;
+    await api("/api/shutdown", {force: true}).catch(() => {});
+  }
+  document.body.innerHTML = "<div style='padding:60px;font-size:18px;color:#8193b2'>AI STUDIO 已關閉。要再用時，雙擊 ~/ai-studio 裡的「AI 工作室」。</div>";
+};
+
+fetch("/presets.json").then(r => r.json()).then(p => { P = p; $("#ver").textContent = "v" + P.version; renderTabs(); renderForm(); poll(); setInterval(poll, 3000); });
+</script>
+</body>
+</html>

@@ -38,6 +38,23 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 
 All generation models are Apache-2.0 or MIT. earshot's analysis model (AST) is BSD-3 and is used only for analysis. The line-up was chosen on 2026-11-30 and reviewed on 2026-12-14 under three conditions: 16GB, Apache/MIT only, fully local.
 
+## Studio console (no Claude needed)
+
+After installing, double-click **`~/ai-studio/AI 工作室.app`**. A local-only web console opens at `http://127.0.0.1:8790` and starts the engine for you.
+
+- **Tabs**: image, image-to-video, one-click short film, frame-by-frame animation, post-production, music, voice, sound effects, auto subtitles and image-to-3D.
+- **Short film**: 12 film styles × 5 storyboard templates, with voice-over, zh/en subtitles and music assembled automatically.
+- **Frame-by-frame animation**: pose-locked keyframes plus RIFE 4.26 interpolation to 24/30/60/120 fps.
+- **Post-production**: add narration, ducked music and subtitles to any video. Subtitles can come from the script, from Whisper, or be typed in or edited.
+- **Music**: 16 genre recipes and Suno-style prompt guidance.
+- **Send to**: buttons on every gallery card pass it to the next tool.
+- **Status bar**: live top-3 memory users.
+- **⚙️ Settings**: choose the output folder.
+- **Built-in help**: a guide and changelog inside the console.
+- **Auto shutdown**: the engine stops 3 minutes after the page is closed and all jobs are done.
+
+The UI is in Traditional Chinese; see [docs/CONSOLE.md](docs/CONSOLE.md).
+
 ## Quick start
 
 You need an Apple Silicon Mac with 16GB or more, about 65GB of free disk space, [Homebrew](https://brew.sh) (you install it; it asks for your password) and [Claude Code](https://claude.com/claude-code) (you sign in).

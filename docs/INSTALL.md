@@ -114,7 +114,12 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 # 3-6. 全流程測試
 zsh examples/smoke-test/run.sh
+
+# 3-7. 開啟控制台（install.sh 已建立 App；沒有的話先跑 zsh setup/make-console-app.sh）
+open ~/ai-studio/"AI 工作室.app"
 ```
+
+裝好之後完全不用 Claude 也能用：雙擊「AI 工作室.app」，在網頁表單裡操作全部功能。說明見 [控制台使用手冊](CONSOLE.md)。成品資料夾可以在控制台的「⚙️ 設定」改。
 
 ### 模型分組（`--only` 可用的名稱）
 
@@ -144,6 +149,8 @@ python3 -I setup/download_models.py --verify        # 最後一行「全部完�
 ```
 
 測試成品在 `~/Desktop/AI素材/{images,music,sfx,videos,voice}/toolkit-demo/`。
+
+再雙擊 `~/ai-studio/AI 工作室.app`。瀏覽器打開控制台、頂列「引擎」亮綠燈，就代表一切就緒。
 
 ---
 
@@ -175,8 +182,8 @@ Claude Code 每次對話開始時，會讀一份「已安裝 skill 清單」來�
 
 ## 6. 更新與移除
 
-- **更新**：在專案資料夾 `git pull`，再跑一次 `zsh setup/install.sh` 和 `python3 -I setup/download_models.py`（只會補新的部分），最後重新複製全域 skill（3-5）。
-- **移除**：刪除專案資料夾、`~/ai-studio` 捷徑、`~/.claude/skills/local-media-studio`，以及 earshot 的聆聽模型快取 `~/.cache/earshot`。成品在 `~/Desktop/AI素材`，要不要留由你決定。
+- **更新**：在專案資料夾 `git pull`，再跑一次 `zsh setup/install.sh` 和 `python3 -I setup/download_models.py`（只會補新的部分），最後重新複製全域 skill（3-5）。控制台開著的話，按「⏻ 關閉工作室」再重開，新功能就會生效；新功能列在控制台右上角版本號裡的版本紀錄。
+- **移除**：刪除專案資料夾（含「AI 工作室.app」與 settings.json）、`~/ai-studio` 捷徑、`~/.claude/skills/local-media-studio`，以及 earshot 的聆聽模型快取 `~/.cache/earshot`。成品在 `~/Desktop/AI素材`，要不要留由你決定。
 
 ## 7. 授權與規則摘要
 

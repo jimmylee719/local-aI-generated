@@ -29,3 +29,7 @@ __pycache__/
 .venv/
 *.glb
 *.ckpt
+# 每台電腦自己的設定與專案
+settings.json
+projects/
+*.app/

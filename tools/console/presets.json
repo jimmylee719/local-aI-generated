@@ -1,0 +1,1643 @@
+{
+ "_about": "AI 工作室的提示詞積木。來源：Alibaba Wan 官方提示詞公式與關鍵字表（★）、Wan2.2 官方改寫規則、Google Veo 3.1、Runway、Kling、OpenAI Sora 提示詞指南，加上本工作室實測（references/prompt-quality.md、prompt-recipes.md）。2026-12-15 整理。每項是 [中文標籤, 英文提示詞片段]。",
+ "image_groups": [
+  {
+   "key": "style",
+   "label": "風格／媒材",
+   "items": [
+    [
+     "好萊塢大片",
+     "cinematic film still from a Hollywood blockbuster, shot on a large-format digital cinema camera with an anamorphic lens, dramatic volumetric light and atmospheric haze, photorealistic, highly detailed"
+    ],
+    [
+     "寫實攝影",
+     "an award-winning photorealistic photograph, natural colors, true-to-life detail"
+    ],
+    [
+     "黑色電影",
+     "black-and-white film noir still, hard low-key light, venetian-blind shadows, wet reflective streets, drifting cigarette smoke, high contrast"
+    ],
+    [
+     "對稱粉彩",
+     "perfectly symmetrical centered composition, flat frontal framing, pastel pink and mint palette, dollhouse-like miniature set, whimsical and deadpan"
+    ],
+    [
+     "日系動畫",
+     "2D anime style, cel shading, clean line art, vibrant colors, beautifully painted sky background, hand-drawn animation look"
+    ],
+    [
+     "3D 動畫電影",
+     "3D animated feature film style, stylized characters with big expressive eyes, soft global illumination, subsurface skin, polished family-movie look"
+    ],
+    [
+     "黏土定格",
+     "claymation stop-motion style, handmade plasticine figures with visible fingerprints, miniature handcrafted set"
+    ],
+    [
+     "火柴人塗鴉",
+     "minimalist stick figure cartoon, simple black stick figures with round heads, dot eyes and thin line limbs, drawn with a thick black marker on plain white paper, hand-drawn doodle style"
+    ],
+    [
+     "水彩繪本",
+     "watercolor storybook illustration, soft paper texture, bleeding pastel washes, gentle pencil outlines"
+    ],
+    [
+     "賽博龐克",
+     "cyberpunk city at night, neon magenta and cyan signs, rain-soaked reflections, holograms and fog"
+    ],
+    [
+     "紀錄片",
+     "documentary footage still, natural available light, candid moment, 16mm film grain"
+    ],
+    [
+     "80 年代錄影帶",
+     "1980s VHS home video still, camcorder look, soft focus, color bleed and faint scan lines"
+    ],
+    [
+     "商品廣告",
+     "premium product commercial photo, studio lighting, seamless gradient backdrop, glossy reflections, macro detail, hero shot"
+    ],
+    [
+     "像素藝術",
+     "pixel art, 16-bit retro game style, limited color palette, crisp pixels"
+    ],
+    [
+     "水墨畫",
+     "Chinese ink wash painting, flowing brush strokes on rice paper, mostly monochrome with sparse touches of color, misty mountains"
+    ],
+    [
+     "蒸汽龐克",
+     "steampunk world, brass gears and Victorian machinery, warm sepia tones"
+    ]
+   ]
+  },
+  {
+   "key": "shot",
+   "label": "景別",
+   "items": [
+    [
+     "大遠景 定場",
+     "extreme wide establishing shot"
+    ],
+    [
+     "遠景",
+     "wide shot"
+    ],
+    [
+     "全身",
+     "full shot"
+    ],
+    [
+     "中景",
+     "medium shot"
+    ],
+    [
+     "中特寫",
+     "medium close-up"
+    ],
+    [
+     "特寫",
+     "close-up"
+    ],
+    [
+     "大特寫",
+     "extreme close-up"
+    ],
+    [
+     "過肩",
+     "over-the-shoulder shot"
+    ]
+   ]
+  },
+  {
+   "key": "angle",
+   "label": "角度",
+   "items": [
+    [
+     "平視",
+     "eye-level shot"
+    ],
+    [
+     "低角度仰拍",
+     "low-angle shot looking up"
+    ],
+    [
+     "高角度俯拍",
+     "high-angle shot looking down"
+    ],
+    [
+     "正上方俯視",
+     "top-down overhead shot"
+    ],
+    [
+     "空拍",
+     "aerial view"
+    ],
+    [
+     "傾斜荷蘭角",
+     "dutch angle, tilted frame"
+    ]
+   ]
+  },
+  {
+   "key": "lens",
+   "label": "鏡頭與景深",
+   "items": [
+    [
+     "廣角",
+     "wide-angle lens"
+    ],
+    [
+     "35mm 敘事",
+     "35mm lens"
+    ],
+    [
+     "50mm 人眼",
+     "50mm lens"
+    ],
+    [
+     "85mm 人像",
+     "85mm portrait lens"
+    ],
+    [
+     "長焦壓縮",
+     "telephoto lens with compressed background"
+    ],
+    [
+     "微距",
+     "macro lens, extreme detail"
+    ],
+    [
+     "淺景深",
+     "shallow depth of field with soft creamy bokeh"
+    ],
+    [
+     "深焦全清楚",
+     "deep focus, everything sharp"
+    ],
+    [
+     "移軸小人國",
+     "tilt-shift lens, miniature effect"
+    ],
+    [
+     "魚眼",
+     "ultra-wide fisheye lens"
+    ]
+   ]
+  },
+  {
+   "key": "composition",
+   "label": "構圖",
+   "items": [
+    [
+     "中心構圖",
+     "center composition"
+    ],
+    [
+     "三分法",
+     "rule of thirds composition"
+    ],
+    [
+     "對稱",
+     "symmetrical composition"
+    ],
+    [
+     "引導線",
+     "strong leading lines toward the subject"
+    ],
+    [
+     "大量留白",
+     "minimalist composition with generous negative space"
+    ],
+    [
+     "框中框",
+     "frame within a frame composition"
+    ]
+   ]
+  },
+  {
+   "key": "lighting",
+   "label": "光線",
+   "items": [
+    [
+     "臉部主光（影片推薦）",
+     "face clearly lit and well exposed by a soft warm key light from the front left, gentle fill in the shadows, bright catchlights in the eyes"
+    ],
+    [
+     "柔光",
+     "soft diffused light"
+    ],
+    [
+     "硬光",
+     "hard directional light with crisp shadows"
+    ],
+    [
+     "側光",
+     "dramatic side light"
+    ],
+    [
+     "輪廓光",
+     "strong golden rim light outlining the subject"
+    ],
+    [
+     "逆光剪影",
+     "backlight creating a glowing silhouette"
+    ],
+    [
+     "林布蘭光",
+     "Rembrandt lighting with a triangle of light on the cheek"
+    ],
+    [
+     "體積光",
+     "volumetric light rays cutting through haze"
+    ],
+    [
+     "單一聚光",
+     "single dramatic spotlight in darkness"
+    ],
+    [
+     "霓虹燈",
+     "neon glow lighting in magenta and cyan"
+    ],
+    [
+     "火光",
+     "warm flickering firelight"
+    ],
+    [
+     "陰天柔光",
+     "soft overcast daylight"
+    ]
+   ]
+  },
+  {
+   "key": "time",
+   "label": "時段",
+   "items": [
+    [
+     "日出",
+     "at sunrise"
+    ],
+    [
+     "黃金時刻",
+     "during golden hour"
+    ],
+    [
+     "正午",
+     "in bright midday sun"
+    ],
+    [
+     "黃昏",
+     "at dusk"
+    ],
+    [
+     "藍調時刻",
+     "during blue hour"
+    ],
+    [
+     "夜晚",
+     "at night"
+    ],
+    [
+     "雨夜",
+     "on a rainy night"
+    ]
+   ]
+  },
+  {
+   "key": "color",
+   "label": "調色",
+   "items": [
+    [
+     "好萊塢青橘",
+     "teal and orange color grade"
+    ],
+    [
+     "溫暖",
+     "warm golden tones"
+    ],
+    [
+     "冷調",
+     "cool blue tones"
+    ],
+    [
+     "低飽和",
+     "muted low-saturation colors"
+    ],
+    [
+     "高飽和",
+     "vivid high-saturation colors"
+    ],
+    [
+     "黑白",
+     "black and white"
+    ],
+    [
+     "復古底片",
+     "faded vintage film colors"
+    ],
+    [
+     "粉彩",
+     "soft pastel palette"
+    ],
+    [
+     "深藍天空",
+     "deep blue sky, rich but natural colors"
+    ]
+   ]
+  },
+  {
+   "key": "mood",
+   "label": "氛圍",
+   "items": [
+    [
+     "史詩壯闊",
+     "epic and awe-inspiring mood"
+    ],
+    [
+     "憂鬱",
+     "melancholic mood"
+    ],
+    [
+     "緊張懸疑",
+     "tense, suspenseful mood"
+    ],
+    [
+     "溫馨",
+     "warm and cozy mood"
+    ],
+    [
+     "夢幻",
+     "dreamy, ethereal mood"
+    ],
+    [
+     "詭異",
+     "eerie, unsettling mood"
+    ],
+    [
+     "歡樂",
+     "joyful, energetic mood"
+    ],
+    [
+     "神祕",
+     "mysterious mood"
+    ]
+   ]
+  },
+  {
+   "key": "detail",
+   "label": "質感細節",
+   "multi": true,
+   "items": [
+    [
+     "高細節清晰",
+     "highly detailed, sharp focus"
+    ],
+    [
+     "皮膚紋理",
+     "detailed natural skin texture"
+    ],
+    [
+     "底片顆粒",
+     "fine 35mm film grain"
+    ],
+    [
+     "大氣霧感",
+     "light atmospheric haze, bright hazy background"
+    ],
+    [
+     "空氣粒子",
+     "soft glowing dust particles in the air"
+    ],
+    [
+     "高動態範圍",
+     "luminous high dynamic range image"
+    ]
+   ]
+  }
+ ],
+ "video_groups": [
+  {
+   "key": "speed",
+   "label": "速度",
+   "items": [
+    [
+     "緩慢輕柔",
+     "slowly and gently"
+    ],
+    [
+     "自然速度",
+     "at a natural pace"
+    ],
+    [
+     "快速",
+     "quickly"
+    ],
+    [
+     "突然爆發",
+     "in a sudden, explosive burst"
+    ],
+    [
+     "慢動作",
+     "in slow motion"
+    ],
+    [
+     "縮時",
+     "as a time-lapse"
+    ]
+   ]
+  },
+  {
+   "key": "physics",
+   "label": "環境小動態（讓畫面活起來）",
+   "multi": true,
+   "items": [
+    [
+     "頭髮飄動",
+     "loose strands of hair drift gently in a light breeze"
+    ],
+    [
+     "衣服擺動",
+     "clothes ripple softly in the wind"
+    ],
+    [
+     "灰塵飄浮",
+     "fine dust particles float through the light"
+    ],
+    [
+     "煙霧繚繞",
+     "thin smoke curls slowly upward"
+    ],
+    [
+     "霧氣流動",
+     "mist rolls slowly across the ground"
+    ],
+    [
+     "下雨",
+     "rain falls steadily"
+    ],
+    [
+     "下雪",
+     "snowflakes drift down"
+    ],
+    [
+     "水面漣漪",
+     "the water surface ripples gently"
+    ],
+    [
+     "落葉",
+     "a few leaves drift down"
+    ],
+    [
+     "火星飄升",
+     "glowing embers float upward"
+    ]
+   ]
+  },
+  {
+   "key": "camera",
+   "label": "運鏡（一段只選一個）",
+   "items": [
+    [
+     "固定鏡頭（最穩）",
+     "fixed camera, the camera remains perfectly still"
+    ],
+    [
+     "極慢推近",
+     "static camera with a very subtle slow push in"
+    ],
+    [
+     "推近",
+     "the camera slowly pushes in"
+    ],
+    [
+     "拉遠",
+     "the camera slowly pulls out"
+    ],
+    [
+     "左搖",
+     "slow pan left"
+    ],
+    [
+     "右搖",
+     "slow pan right"
+    ],
+    [
+     "上搖",
+     "the camera slowly tilts up"
+    ],
+    [
+     "環繞",
+     "the camera slowly orbits around the subject"
+    ],
+    [
+     "跟拍",
+     "tracking shot following the subject"
+    ],
+    [
+     "搖臂升起",
+     "crane shot rising up"
+    ],
+    [
+     "無人機前飛",
+     "drone shot flying slowly forward over the landscape"
+    ],
+    [
+     "手持晃動",
+     "handheld camera with subtle natural shake"
+    ],
+    [
+     "第一人稱",
+     "POV shot"
+    ]
+   ]
+  },
+  {
+   "key": "lock",
+   "label": "穩定鎖定",
+   "multi": true,
+   "items": [
+    [
+     "光線不變",
+     "the lighting stays the same from start to end, exactly as in the first frame"
+    ],
+    [
+     "背景不動",
+     "the background stays still and softly blurred"
+    ],
+    [
+     "長相一致",
+     "the subject keeps the same face and appearance as in the first frame"
+    ],
+    [
+     "顏色一致",
+     "colors stay consistent with the first frame"
+    ],
+    [
+     "一鏡到底",
+     "smooth continuous shot without cuts"
+    ]
+   ]
+  }
+ ],
+ "music_groups": [
+  {
+   "key": "genre",
+   "label": "曲風",
+   "items": [
+    [
+     "電影預告管弦",
+     "epic cinematic orchestral trailer music"
+    ],
+    [
+     "電影配樂鋼琴",
+     "emotional cinematic piano score"
+    ],
+    [
+     "Lo-fi",
+     "lo-fi hip hop"
+    ],
+    [
+     "爵士",
+     "smooth jazz"
+    ],
+    [
+     "藍調",
+     "slow blues"
+    ],
+    [
+     "電子合成波",
+     "80s synthwave"
+    ],
+    [
+     "流行",
+     "modern pop"
+    ],
+    [
+     "搖滾",
+     "energetic rock"
+    ],
+    [
+     "Ambient 氛圍",
+     "ambient soundscape"
+    ],
+    [
+     "搞笑卡通",
+     "playful comedic cartoon music"
+    ],
+    [
+     "Chiptune 8-bit",
+     "8-bit chiptune video game music"
+    ],
+    [
+     "中國風",
+     "traditional Chinese instrumental music"
+    ],
+    [
+     "Bossa Nova",
+     "bossa nova"
+    ],
+    [
+     "史詩戰鬥",
+     "epic battle music with choir"
+    ]
+   ]
+  },
+  {
+   "key": "inst",
+   "label": "主奏樂器",
+   "multi": true,
+   "items": [
+    [
+     "鋼琴",
+     "piano"
+    ],
+    [
+     "弦樂",
+     "lush string section"
+    ],
+    [
+     "銅管",
+     "powerful brass"
+    ],
+    [
+     "大鼓 Taiko",
+     "deep taiko drums"
+    ],
+    [
+     "電吉他",
+     "electric guitar"
+    ],
+    [
+     "木吉他",
+     "acoustic guitar"
+    ],
+    [
+     "薩克斯風",
+     "tenor saxophone"
+    ],
+    [
+     "合成器",
+     "analog synthesizers"
+    ],
+    [
+     "烏克麗麗",
+     "ukulele"
+    ],
+    [
+     "口哨",
+     "whistling"
+    ],
+    [
+     "古箏",
+     "guzheng"
+    ],
+    [
+     "二胡",
+     "erhu"
+    ],
+    [
+     "合唱",
+     "epic choir"
+    ],
+    [
+     "Rhodes 電鋼琴",
+     "Rhodes electric piano"
+    ]
+   ]
+  },
+  {
+   "key": "groove",
+   "label": "律動",
+   "items": [
+    [
+     "慢板",
+     "slow tempo"
+    ],
+    [
+     "中板輕鬆",
+     "relaxed mid tempo groove"
+    ],
+    [
+     "輕快彈跳",
+     "bouncy upbeat rhythm"
+    ],
+    [
+     "強勁節拍",
+     "driving powerful beat"
+    ],
+    [
+     "搖擺",
+     "laid-back swing"
+    ],
+    [
+     "漸強到高潮",
+     "building tension to a powerful climax"
+    ]
+   ]
+  },
+  {
+   "key": "vocal",
+   "label": "人聲（純音樂不要選）",
+   "items": [
+    [
+     "純音樂",
+     "instrumental"
+    ],
+    [
+     "溫柔女聲",
+     "soft breathy female vocal"
+    ],
+    [
+     "明亮女聲",
+     "bright powerful female vocal"
+    ],
+    [
+     "溫暖男聲",
+     "warm male vocal"
+    ],
+    [
+     "沙啞男聲",
+     "raspy male vocal"
+    ],
+    [
+     "合唱團",
+     "choir vocals"
+    ],
+    [
+     "Rap",
+     "rap vocals"
+    ],
+    [
+     "低語旁白",
+     "whispered spoken word"
+    ]
+   ]
+  },
+  {
+   "key": "feel",
+   "label": "情緒",
+   "items": [
+    [
+     "史詩",
+     "epic and heroic"
+    ],
+    [
+     "溫暖療癒",
+     "warm and comforting"
+    ],
+    [
+     "懷舊",
+     "nostalgic"
+    ],
+    [
+     "神祕",
+     "mysterious"
+    ],
+    [
+     "悲傷",
+     "melancholic and sad"
+    ],
+    [
+     "歡樂",
+     "happy and playful"
+    ],
+    [
+     "緊張",
+     "dark and tense"
+    ],
+    [
+     "浪漫",
+     "romantic"
+    ]
+   ]
+  },
+  {
+   "key": "mixq",
+   "label": "錄音質感",
+   "items": [
+    [
+     "現代電影混音",
+     "modern film score mix, wide stereo"
+    ],
+    [
+     "溫暖類比",
+     "warm analog recording"
+    ],
+    [
+     "黑膠底噪",
+     "vinyl crackle, lo-fi texture"
+    ],
+    [
+     "大廳殘響",
+     "big concert hall reverb"
+    ],
+    [
+     "乾淨錄音室",
+     "clean studio production"
+    ]
+   ]
+  }
+ ],
+ "sfx_groups": [
+  {
+   "key": "space",
+   "label": "空間",
+   "items": [
+    [
+     "小房間內",
+     "recorded inside a small room"
+    ],
+    [
+     "大廳回音",
+     "in a large echoing hall"
+    ],
+    [
+     "戶外空曠",
+     "outdoors in an open field"
+    ],
+    [
+     "森林",
+     "in a forest"
+    ],
+    [
+     "城市街道",
+     "on a busy city street"
+    ],
+    [
+     "水下",
+     "underwater, muffled"
+    ],
+    [
+     "洞穴",
+     "inside a cave with long echoes"
+    ]
+   ]
+  },
+  {
+   "key": "dist",
+   "label": "距離",
+   "items": [
+    [
+     "近距離",
+     "close-up, very near the microphone"
+    ],
+    [
+     "中距離",
+     "at medium distance"
+    ],
+    [
+     "遠處",
+     "far in the distance"
+    ]
+   ]
+  },
+  {
+   "key": "char",
+   "label": "特性",
+   "multi": true,
+   "items": [
+    [
+     "重",
+     "heavy"
+    ],
+    [
+     "輕",
+     "light and delicate"
+    ],
+    [
+     "金屬感",
+     "metallic"
+    ],
+    [
+     "木頭感",
+     "wooden"
+    ],
+    [
+     "濕",
+     "wet"
+    ],
+    [
+     "電影感",
+     "cinematic, punchy"
+    ]
+   ]
+  }
+ ],
+ "voice_tones": [
+  [
+   "台灣口音",
+   "用台灣口音說"
+  ],
+  [
+   "自然旁白",
+   "自然平穩的旁白語氣"
+  ],
+  [
+   "電影預告",
+   "低沉、有張力的電影預告旁白語氣，句尾停頓"
+  ],
+  [
+   "說故事",
+   "像在說睡前故事一樣溫柔"
+  ],
+  [
+   "新聞主播",
+   "清楚專業的新聞主播語氣"
+  ],
+  [
+   "有精神",
+   "有精神、熱情的短影音語氣"
+  ],
+  [
+   "搞笑誇張",
+   "活潑誇張的搞笑語氣"
+  ],
+  [
+   "神祕低語",
+   "壓低聲音、神祕的語氣"
+  ],
+  [
+   "語速稍快",
+   "語速稍快"
+  ],
+  [
+   "語速慢",
+   "語速慢、每句之間有停頓"
+  ]
+ ],
+ "film_styles": [
+  {
+   "id": "hollywood",
+   "zh": "🎬 好萊塢預告",
+   "desc": "大片質感、青橘調色、2.39 遮幅、管弦配樂",
+   "style": "Cinematic film still from a Hollywood blockbuster, shot on a large-format digital cinema camera with an anamorphic lens, dramatic volumetric light and atmospheric haze, photorealistic, highly detailed, fine 35mm film grain",
+   "light": "faces clearly lit by a soft warm key light from the front, with a strong golden rim light from behind, teal and orange color grade",
+   "motion_tail": "The lighting stays the same from start to end, the background stays steady, smooth continuous cinematic shot",
+   "grade": "teal_orange",
+   "letterbox": true,
+   "bpm": 100,
+   "speaker": "Uncle_Fu",
+   "template": "hollywood_trailer",
+   "music": "epic cinematic orchestral trailer music, deep taiko drums, low brass hits, rising string ostinato, dark tension building to a powerful climax, modern film score mix, wide stereo",
+   "instruct": "低沉、有張力的電影預告旁白語氣，語速慢，句尾停頓"
+  },
+  {
+   "id": "stickman",
+   "zh": "✏️ 火柴人",
+   "desc": "白紙黑線塗鴉、搞笑配樂、不加遮幅",
+   "style": "Minimalist stick figure cartoon: simple black stick figures with round heads, dot eyes and thin line limbs, drawn with a thick black marker on plain white paper, hand-drawn doodle animation style, clean flat white background, crisp lines",
+   "light": "",
+   "motion_tail": "Simple hand-drawn doodle animation, the white paper background stays clean and still, the camera remains perfectly still",
+   "grade": "none",
+   "letterbox": false,
+   "bpm": 120,
+   "speaker": "Vivian",
+   "template": "stickman_skit",
+   "music": "playful comedic cartoon music, plucky pizzicato strings, ukulele and whistling, bouncy upbeat rhythm, light and silly, clean studio production",
+   "instruct": "活潑誇張的搞笑語氣，語速稍快"
+  },
+  {
+   "id": "noir",
+   "zh": "🕵️ 黑色電影",
+   "desc": "黑白高反差、雨夜、爵士",
+   "style": "Black-and-white film noir still, hard low-key light, venetian-blind shadows, wet reflective streets at night, drifting smoke, high contrast, 1940s detective film",
+   "light": "a single hard key light from the side carving deep shadows",
+   "motion_tail": "The hard lighting stays the same from start to end, smooth slow cinematic motion",
+   "grade": "bw",
+   "letterbox": true,
+   "bpm": 70,
+   "speaker": "Uncle_Fu",
+   "template": "hollywood_trailer",
+   "music": "smoky film noir jazz, muted trumpet, upright bass, brushed drums, slow tempo, mysterious and tense, warm analog recording",
+   "instruct": "低沉沙啞的偵探獨白語氣，語速慢"
+  },
+  {
+   "id": "anime",
+   "zh": "🌸 日系動畫",
+   "desc": "賽璐璐上色、晴空、青春感",
+   "style": "2D anime style, cel shading, clean line art, vibrant colors, beautifully painted sky with fluffy clouds, hand-drawn animation look",
+   "light": "bright soft sunlight with gentle anime-style highlights",
+   "motion_tail": "2D anime animation, smooth hand-drawn motion, the background painting stays still",
+   "grade": "none",
+   "letterbox": false,
+   "bpm": 110,
+   "speaker": "Vivian",
+   "template": "story",
+   "music": "uplifting anime soundtrack, bright piano and strings, light drums, hopeful and emotional, clean studio production",
+   "instruct": "明亮溫柔、充滿希望的語氣"
+  },
+  {
+   "id": "pixar",
+   "zh": "🧸 3D 動畫電影",
+   "desc": "可愛立體角色、溫暖全家觀賞",
+   "style": "3D animated feature film style, cute stylized characters with big expressive eyes, soft global illumination, subsurface skin, rich colorful set, polished family-movie look",
+   "light": "warm soft key light with gentle bounce light",
+   "motion_tail": "Smooth 3D animation, the lighting stays the same, the camera moves gently",
+   "grade": "warm",
+   "letterbox": false,
+   "bpm": 105,
+   "speaker": "Serena",
+   "template": "story",
+   "music": "whimsical orchestral animated film music, playful woodwinds, pizzicato strings, glockenspiel, warm and heartfelt",
+   "instruct": "溫暖、像說故事一樣的語氣"
+  },
+  {
+   "id": "documentary",
+   "zh": "🌍 紀錄片",
+   "desc": "自然光、16mm 顆粒、沉穩旁白",
+   "style": "Documentary footage still, natural available light, candid real moment, 16mm film grain, authentic textures",
+   "light": "soft natural daylight",
+   "motion_tail": "Natural documentary camera, the lighting stays the same, smooth continuous shot",
+   "grade": "warm",
+   "letterbox": false,
+   "bpm": 80,
+   "speaker": "Uncle_Fu",
+   "template": "documentary",
+   "music": "gentle documentary score, soft piano and ambient strings, warm and contemplative",
+   "instruct": "沉穩、清楚的紀錄片旁白語氣"
+  },
+  {
+   "id": "ad",
+   "zh": "✨ 商品廣告",
+   "desc": "棚拍光、反光質感、明快節奏",
+   "style": "Premium product commercial, studio lighting, seamless gradient backdrop, glossy reflections, macro detail, hero product shot, ultra clean",
+   "light": "soft studio key light with crisp specular highlights",
+   "motion_tail": "Smooth commercial camera motion, the studio lighting stays the same, clean continuous shot",
+   "grade": "cool",
+   "letterbox": false,
+   "bpm": 118,
+   "speaker": "Vivian",
+   "template": "product_ad",
+   "music": "modern upbeat commercial music, clean electronic beat, bright synth plucks, confident and fresh, clean studio production",
+   "instruct": "有精神、自信的廣告旁白語氣，語速稍快"
+  },
+  {
+   "id": "cyberpunk",
+   "zh": "🌃 賽博龐克",
+   "desc": "霓虹雨夜、合成器配樂",
+   "style": "Cyberpunk city at night, towering neon signs in magenta and cyan, rain-soaked reflective streets, holograms, fog, cinematic sci-fi film still, highly detailed",
+   "light": "neon glow lighting in magenta and cyan on wet surfaces",
+   "motion_tail": "The neon lighting stays the same, rain keeps falling, smooth cinematic motion",
+   "grade": "cool",
+   "letterbox": true,
+   "bpm": 95,
+   "speaker": "Dylan",
+   "template": "hollywood_trailer",
+   "music": "dark 80s synthwave, pulsing analog bass, driving beat, neon night atmosphere, wide stereo",
+   "instruct": "冷靜、帶點科幻感的旁白語氣"
+  },
+  {
+   "id": "storybook",
+   "zh": "📖 童話繪本",
+   "desc": "水彩紙感、溫柔說故事",
+   "style": "Watercolor storybook illustration, soft paper texture, bleeding pastel washes, gentle pencil outlines, whimsical children's book",
+   "light": "soft warm daylight",
+   "motion_tail": "Gentle storybook animation, the watercolor background stays still",
+   "grade": "warm",
+   "letterbox": false,
+   "bpm": 85,
+   "speaker": "Serena",
+   "template": "story",
+   "music": "gentle lullaby, music box, soft celesta and warm strings, dreamy and comforting",
+   "instruct": "像說睡前故事一樣溫柔，語速慢"
+  },
+  {
+   "id": "vhs",
+   "zh": "📼 80 年代錄影帶",
+   "desc": "家用攝影機、懷舊色偏",
+   "style": "1980s VHS home video still, camcorder footage look, soft focus, warm color bleed, faint scan lines, nostalgic family memories",
+   "light": "on-camera light and warm practical lamps",
+   "motion_tail": "Handheld camcorder footage with subtle natural shake, the lighting stays the same",
+   "grade": "warm",
+   "letterbox": false,
+   "bpm": 90,
+   "speaker": "Serena",
+   "template": "documentary",
+   "music": "nostalgic 80s soft rock ballad, warm analog synth pads, gentle drum machine, warm analog recording",
+   "instruct": "懷念、溫柔的回憶語氣"
+  },
+  {
+   "id": "ink",
+   "zh": "🖌️ 水墨武俠",
+   "desc": "水墨山水、古箏二胡",
+   "style": "Chinese ink wash painting, flowing brush strokes on rice paper, mostly monochrome with sparse touches of red, misty mountains, wuxia atmosphere",
+   "light": "soft diffused misty light",
+   "motion_tail": "Flowing ink painting animation, mist drifts slowly, the camera moves gently",
+   "grade": "none",
+   "letterbox": true,
+   "bpm": 75,
+   "speaker": "Uncle_Fu",
+   "template": "story",
+   "music": "traditional Chinese instrumental music, guzheng and erhu, bamboo flute, slow and poetic, big concert hall reverb",
+   "instruct": "沉穩、帶古風的說書語氣，語速慢"
+  },
+  {
+   "id": "clay",
+   "zh": "🧱 黏土定格",
+   "desc": "手作質感、俏皮",
+   "style": "Claymation stop-motion style, handmade plasticine characters with visible fingerprints, miniature handcrafted set, soft studio light",
+   "light": "soft warm studio light",
+   "motion_tail": "Stop-motion animation with slightly choppy handmade movement, the set stays still",
+   "grade": "warm",
+   "letterbox": false,
+   "bpm": 112,
+   "speaker": "Vivian",
+   "template": "stickman_skit",
+   "music": "quirky stop-motion film music, plucky strings, marimba, bouncy and playful",
+   "instruct": "俏皮可愛的語氣"
+  }
+ ],
+ "film_templates": [
+  {
+   "id": "hollywood_trailer",
+   "zh": "好萊塢預告",
+   "default_theme": "a lone astronaut discovering an ancient alien temple on a desert planet",
+   "desc": "定場 → 主角登場 → 危機 → 衝突 → 高潮 → 收尾。每鏡 3.4 秒起，旁白長就自動拉長。",
+   "shots": [
+    {
+     "beat": "定場：交代世界",
+     "shot": "extreme wide establishing shot",
+     "cam": "drone shot flying slowly forward over the landscape",
+     "image": "The world of this story: {theme}. A vast breathtaking landscape seen from far away at dawn, tiny human figure for scale, layers of mist",
+     "motion": "Mist drifts slowly across the land and the sky brightens",
+     "zh": "在一個沒有人到過的地方……",
+     "en": "In a place no one has ever been..."
+    },
+    {
+     "beat": "主角登場",
+     "shot": "medium close-up",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "The hero of this story ({theme}), a determined person seen from a low angle, face clearly lit, looking toward the horizon with a serious expression",
+     "motion": "The hero slowly lifts their gaze toward the horizon, loose hair drifting in the wind",
+     "zh": "有一個人，終於找到了答案。",
+     "en": "One person finally found the answer."
+    },
+    {
+     "beat": "危機出現",
+     "shot": "wide shot",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "In the story of {theme}, something ominous appears: a huge dark shape rises in the distance, dust and debris in the air",
+     "motion": "The dark shape slowly rises and dust swirls in the wind",
+     "zh": "但這個答案，喚醒了不該醒來的東西。",
+     "en": "But the answer awakened something that should have stayed asleep."
+    },
+    {
+     "beat": "衝突",
+     "shot": "full shot",
+     "cam": "tracking shot following the subject",
+     "image": "In the story of {theme}, the hero runs through a dramatic environment, glowing embers and smoke around them",
+     "motion": "The hero runs forward quickly while embers float upward",
+     "zh": "現在，沒有退路了。",
+     "en": "Now there is no turning back."
+    },
+    {
+     "beat": "高潮：情緒特寫",
+     "shot": "extreme close-up",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "Extreme close-up of the hero's eyes from the story of {theme}, reflecting a bright light, face clearly lit, intense emotion",
+     "motion": "The hero's eyes slowly widen as the reflected light grows brighter",
+     "zh": "這一次，他們要面對的，是自己。",
+     "en": "This time, what they must face is themselves."
+    },
+    {
+     "beat": "收尾",
+     "shot": "extreme wide establishing shot",
+     "cam": "the camera slowly pulls out",
+     "image": "Final shot of {theme}: the hero stands small and alone before an enormous glowing structure under a dramatic sky",
+     "motion": "The light of the structure pulses slowly as clouds move across the sky",
+     "zh": "即將上映。",
+     "en": "Coming soon."
+    }
+   ]
+  },
+  {
+   "id": "stickman_skit",
+   "zh": "火柴人搞笑短劇",
+   "default_theme": "a stick figure trying to do a perfect backflip",
+   "desc": "開場 → 嘗試 → 出包 → 反應 → 收尾笑點。同一個角色描述每鏡重複，角色比較一致。",
+   "shots": [
+    {
+     "beat": "開場",
+     "shot": "full shot",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "One stick figure standing in the middle of the white page, confident pose with hands on hips. Story: {theme}",
+     "motion": "The stick figure stretches its arms and nods confidently",
+     "zh": "今天，我要挑戰一件大事。",
+     "en": "Today, I take on a big challenge."
+    },
+    {
+     "beat": "嘗試",
+     "shot": "full shot",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "The same stick figure crouching low, ready to jump, small motion lines around its legs. Story: {theme}",
+     "motion": "The stick figure crouches and then jumps up quickly",
+     "zh": "準備好了……三、二、一！",
+     "en": "Ready... three, two, one!"
+    },
+    {
+     "beat": "出包",
+     "shot": "medium shot",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "The same stick figure upside down in mid-air, flailing arms, a few doodle stars around it. Story: {theme}",
+     "motion": "The stick figure tumbles awkwardly in the air and falls down",
+     "zh": "嗯……好像哪裡不太對。",
+     "en": "Hmm... something is not quite right."
+    },
+    {
+     "beat": "反應",
+     "shot": "close-up",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "Close-up of the same stick figure's round head lying on the ground, dizzy spiral eyes, little doodle stars circling above",
+     "motion": "The little doodle stars circle slowly above its head",
+     "zh": "沒事，我是故意的。",
+     "en": "It's fine. I meant to do that."
+    },
+    {
+     "beat": "收尾笑點",
+     "shot": "wide shot",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "The same stick figure giving a thumbs up while a tiny second stick figure nearby does a perfect backflip effortlessly",
+     "motion": "The tiny stick figure flips over once while the first one keeps smiling",
+     "zh": "……明天再練。",
+     "en": "...I'll practice tomorrow."
+    }
+   ]
+  },
+  {
+   "id": "product_ad",
+   "zh": "30 秒商品廣告",
+   "default_theme": "a sleek minimalist smartwatch",
+   "desc": "細節鉤子 → 痛點 → 商品登場 → 功能 → 生活情境 → 結尾定格。",
+   "shots": [
+    {
+     "beat": "鉤子：細節",
+     "shot": "extreme close-up",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "Macro detail of {theme}, light gliding across its polished surface, dark background",
+     "motion": "A soft highlight slowly glides across the surface",
+     "zh": "每一個細節，都為你而生。",
+     "en": "Every detail, made for you."
+    },
+    {
+     "beat": "痛點",
+     "shot": "medium shot",
+     "cam": "handheld camera with subtle natural shake",
+     "image": "A busy person in a cluttered home office looking tired and stressed, warm lamp light",
+     "motion": "The person sighs and rubs their forehead",
+     "zh": "生活太忙，總是手忙腳亂？",
+     "en": "Life too busy to keep up?"
+    },
+    {
+     "beat": "商品登場",
+     "shot": "medium close-up",
+     "cam": "the camera slowly orbits around the subject",
+     "image": "{theme} as the hero product, centered on a reflective pedestal, seamless gradient backdrop",
+     "motion": "The product turns slightly as reflections move across it",
+     "zh": "現在，有更好的選擇。",
+     "en": "Now there is a better way."
+    },
+    {
+     "beat": "功能示範",
+     "shot": "close-up",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "Close-up of hands using {theme} with ease, clean bright setting",
+     "motion": "The hands use the product smoothly with one simple gesture",
+     "zh": "一個動作，全部搞定。",
+     "en": "One move, and it's done."
+    },
+    {
+     "beat": "生活情境",
+     "shot": "wide shot",
+     "cam": "tracking shot following the subject",
+     "image": "A happy relaxed person enjoying their day outdoors with {theme}, golden hour sunlight",
+     "motion": "The person walks forward smiling in the warm sunlight",
+     "zh": "把時間，留給重要的事。",
+     "en": "Spend your time on what matters."
+    },
+    {
+     "beat": "結尾定格",
+     "shot": "medium shot",
+     "cam": "the camera slowly pulls out",
+     "image": "{theme} centered on a clean pedestal with empty space above it, elegant studio light",
+     "motion": "Soft light slowly brightens around the product",
+     "zh": "現在就開始。",
+     "en": "Start today."
+    }
+   ]
+  },
+  {
+   "id": "documentary",
+   "zh": "紀錄片／介紹片",
+   "default_theme": "an old tea farm in the misty mountains of Taiwan",
+   "desc": "地點 → 人物 → 細節 → 過程 → 回望。適合旅遊、品牌故事、教學介紹。",
+   "shots": [
+    {
+     "beat": "地點",
+     "shot": "extreme wide establishing shot",
+     "cam": "slow pan right",
+     "image": "{theme}, establishing view of the whole place in soft morning light",
+     "motion": "Morning mist drifts slowly across the scene",
+     "zh": "這裡，是一切開始的地方。",
+     "en": "This is where it all begins."
+    },
+    {
+     "beat": "人物",
+     "shot": "medium shot",
+     "cam": "handheld camera with subtle natural shake",
+     "image": "A person who works at {theme}, candid moment, natural light on their face",
+     "motion": "The person looks up from their work and smiles gently",
+     "zh": "他在這裡，已經工作了三十年。",
+     "en": "He has worked here for thirty years."
+    },
+    {
+     "beat": "細節",
+     "shot": "extreme close-up",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "Close detail of hands and materials at {theme}, textures in soft side light",
+     "motion": "The hands move slowly and carefully",
+     "zh": "每一個步驟，都不能急。",
+     "en": "No step can be rushed."
+    },
+    {
+     "beat": "過程",
+     "shot": "full shot",
+     "cam": "tracking shot following the subject",
+     "image": "The work process at {theme} in action, natural light",
+     "motion": "The person walks forward carrying their work",
+     "zh": "時間，是最重要的材料。",
+     "en": "Time is the most important ingredient."
+    },
+    {
+     "beat": "回望",
+     "shot": "wide shot",
+     "cam": "the camera slowly pulls out",
+     "image": "{theme} at golden hour, peaceful and warm, long soft shadows",
+     "motion": "The golden light glows softly as the scene stays calm",
+     "zh": "有些東西，值得慢慢來。",
+     "en": "Some things are worth taking slowly."
+    }
+   ]
+  },
+  {
+   "id": "story",
+   "zh": "小故事（起承轉合）",
+   "default_theme": "a little fox searching for its lost star",
+   "desc": "起：介紹 → 承：出發 → 轉：困難 → 合：解決 → 結尾。適合動畫、繪本、品牌故事。",
+   "shots": [
+    {
+     "beat": "起：介紹",
+     "shot": "wide shot",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "The beginning of the story: {theme}. The main character in their peaceful home world",
+     "motion": "The main character looks around curiously",
+     "zh": "從前從前，在一個安靜的地方……",
+     "en": "Once upon a time, in a quiet place..."
+    },
+    {
+     "beat": "承：出發",
+     "shot": "full shot",
+     "cam": "tracking shot following the subject",
+     "image": "The main character of {theme} setting off on a journey along a winding path",
+     "motion": "The main character walks forward along the path",
+     "zh": "牠決定出發，去找回最重要的東西。",
+     "en": "It decided to set off and find what mattered most."
+    },
+    {
+     "beat": "轉：困難",
+     "shot": "medium shot",
+     "cam": "fixed camera, the camera remains perfectly still",
+     "image": "The main character of {theme} facing a big obstacle, a dark stormy place",
+     "motion": "Wind blows and the character steps back hesitantly",
+     "zh": "可是，路上比想像中難多了。",
+     "en": "But the road was harder than it imagined."
+    },
+    {
+     "beat": "合：解決",
+     "shot": "close-up",
+     "cam": "static camera with a very subtle slow push in",
+     "image": "Close-up of the main character of {theme} finding a warm glowing light, face lit with joy",
+     "motion": "The glow grows brighter as the character smiles",
+     "zh": "原來，它一直都在身邊。",
+     "en": "It turned out, it had been close by all along."
+    },
+    {
+     "beat": "結尾",
+     "shot": "extreme wide establishing shot",
+     "cam": "the camera slowly pulls out",
+     "image": "Ending of {theme}: the main character resting peacefully under a sky full of stars",
+     "motion": "Stars twinkle softly in the sky",
+     "zh": "晚安。",
+     "en": "Good night."
+    }
+   ]
+  }
+ ],
+ "tips": {
+  "image": [
+   "英文提示詞最準（Z-Image 中文也看得懂）。寫成完整句子，60–180 個字。",
+   "不要寫 no text、no watermark 這類否定句，反而會畫出來；想要什麼就直接寫。",
+   "要做成影片的起始圖：選「臉部主光」＋淺景深，影片比較不會變暗、變形。",
+   "換 seed 變化很小：要不同的結果，改提示詞比多抽幾張有用。"
+  ],
+  "video": [
+   "只寫「會動的部分」，不要重寫圖裡已經有的長相、衣服（Wan 官方規則）。",
+   "一段 3.4 秒只放一個動作＋一種運鏡；寫「the woman」這種通稱就好。",
+   "用肯定句：寫 the camera remains perfectly still，不要寫 no camera movement。",
+   "動作越小越穩；大動作、多人、快速運鏡容易糊或變形。"
+  ],
+  "film": [
+   "先選片型（會帶入畫風、燈光、配樂、配音語氣），再套模板，最後逐鏡改。",
+   "主題用英文寫，畫面最準；旁白中英文都可以。",
+   "旁白越長，那一鏡就越長（最長 10 秒）；短片 5–6 鏡、30–40 秒最好看。",
+   "做完想換某一鏡：在 Finder 把那一鏡的 shotNN 檔改名，再按一次同樣的設定會只重做那一鏡（目前要請 Claude 協助重跑同一個工作檔）。"
+  ],
+  "music": [
+   "Suno 式寫法（ACE-Step 同樣適用）：曲風＋年代 → 主奏樂器與編制 → 人聲描述 → 律動與速度 → 情緒 → 錄音／混音質感。逗號分隔、英文最準。",
+   "不要寫歌手或樂團名字（也有版權疑慮），改用描述：例如不寫某歌手，寫「soft breathy female vocal, 2000s Mandarin pop ballad」。",
+   "純音樂：人聲選「純音樂」並把歌詞留空；有歌詞：用 [Verse] [Chorus] [Bridge] 分段，每段 2–4 行，副歌重複最好記的一句。",
+   "BPM、調性用下面欄位設定比寫在描述裡準；悲傷用小調、明亮用大調。",
+   "生成的曲子結尾常提早淡出：要 60 秒的成品，長度設 70–75 秒再剪。",
+   "同一段描述多做幾版（換 seed）挑最好的；Claude 聽不到聲音，一定要自己聽過。"
+  ],
+  "sfx": [
+   "寫成一句話：聲源＋動作＋材質＋空間＋距離。",
+   "例：heavy rain drumming on a tin roof, recorded from inside a small wooden cabin, distant thunder"
+  ],
+  "voice": [
+   "數字、英文縮寫寫成要唸出來的樣子。",
+   "做完聽一次；念錯的字改用同音字再生。"
+  ],
+  "anim": [
+   "生圖每張約 1–4 分鐘，比影片模型每格還慢；逐格適合短動作（1–2 秒）和想要手繪／定格感的時候。",
+   "角色描述寫得越具體（服裝顏色、髮型），每格越像同一個人；背景用單純的顏色最穩。",
+   "120 fps 建議配「慢動作」播放；一般播放 24–30 fps 就夠順。",
+   "做完先看關鍵格總覽（_keys.jpg），壞掉的那格可以重做。"
+  ],
+  "post": [
+   "任何影片都能加旁白、配樂、字幕：在成品庫把影片按「→ 後製合成」。",
+   "有旁白時配樂會自動壓低，不用自己調。",
+   "字幕最準是「照稿」；已經有字幕要改錯字，按「讀取這支影片原本的字幕」改完重燒。",
+   "雙語字幕中英兩邊都要有內容（沒有 AI 時不會自動翻譯）。"
+  ]
+ },
+ "version": "1.2.0",
+ "updated": "2026-12-15",
+ "changelog": [
+  {
+   "v": "1.2.0",
+   "date": "2026-12-15",
+   "items": [
+    "工作佇列加上進度條：百分比、已花時間、約剩多久（依完成的步驟或平均速度估計）",
+    "排隊中的工作顯示「排隊第幾位」和預估時間",
+    "頂列 TOP 把 AI 工作室的所有程式（ComfyUI、音效、配音、控制台…）合併成一項，括號列出各自佔用"
+   ]
+  },
+  {
+   "v": "1.1.0",
+   "date": "2026-12-15",
+   "items": [
+    "新增「逐格動畫」：關鍵格＋RIFE 補幀，24／30／60／120 fps，內建後空翻姿勢骨架",
+    "新增「後製合成」：任何影片＋旁白＋配樂＋字幕一次合成",
+    "成品庫每張卡片可「送到」其他功能（圖→影片、影片→後製／字幕、音樂→配樂…）",
+    "音樂：16 種曲風範本、人聲描述、歌詞段落範本、Suno 式提示詞教學",
+    "「⚙️ 設定」：自選成品存放資料夾；後製合成可讀取並修改既有字幕後重燒",
+    "頂列顯示記憶體用量前 3 名",
+    "內建使用說明與版本紀錄"
+   ]
+  },
+  {
+   "v": "1.0.0",
+   "date": "2026-12-15",
+   "items": [
+    "科幻風介面、提示詞積木（Wan／Veo／Runway／Kling／Sora 指南＋本機實測）",
+    "「短片」一條龍：12 種片型、5 套分鏡模板、配音＋中英字幕＋配樂自動接片",
+    "關掉網頁 3 分鐘、工作都做完後自動關閉引擎釋放記憶體；完成跳通知"
+   ]
+  }
+ ],
+ "music_recipes": [
+  {
+   "zh": "📚 Lo-fi 讀書",
+   "tags": "lo-fi hip hop, mellow Rhodes electric piano, dusty drum loop, warm bass, vinyl crackle, relaxing study mood, warm analog recording, instrumental",
+   "bpm": 80,
+   "key": "F major"
+  },
+  {
+   "zh": "🎬 電影預告",
+   "tags": "epic cinematic orchestral trailer music, deep taiko drums, low brass hits, rising string ostinato, dark tension building to a powerful climax, modern film score mix, wide stereo, instrumental",
+   "bpm": 100,
+   "key": "D minor"
+  },
+  {
+   "zh": "🎹 感人鋼琴",
+   "tags": "emotional cinematic piano score, solo piano with soft strings, slow and tender, hopeful and bittersweet, big concert hall reverb, instrumental",
+   "bpm": 70,
+   "key": "C major"
+  },
+  {
+   "zh": "🎷 爵士夜晚",
+   "tags": "smooth jazz ballad, tenor saxophone lead, piano trio with brushed drums and upright bass, laid-back swing, late-night smoky lounge, warm analog recording, instrumental",
+   "bpm": 72,
+   "key": "Bb major"
+  },
+  {
+   "zh": "🌆 City Pop",
+   "tags": "1980s Japanese city pop, funky slap bass, glossy synth brass, electric piano, groovy drums, female vocal, nostalgic summer night drive, bright clean production",
+   "bpm": 110,
+   "key": "E major"
+  },
+  {
+   "zh": "💃 K-pop 舞曲",
+   "tags": "modern K-pop dance track, punchy 808 bass, crisp claps, bright synth hooks, energetic female vocal group, catchy chorus, polished radio production",
+   "bpm": 124,
+   "key": "A minor"
+  },
+  {
+   "zh": "🎧 EDM 電音",
+   "tags": "festival EDM, big room house, massive synth lead drop, four-on-the-floor kick, risers and build-ups, euphoric energy, loud modern mix",
+   "bpm": 128,
+   "key": "F minor"
+  },
+  {
+   "zh": "🎸 搖滾國歌",
+   "tags": "anthemic arena rock, distorted electric guitars, powerful drums, raspy male vocal, big singalong chorus, energetic and rebellious, live stadium sound",
+   "bpm": 140,
+   "key": "E minor"
+  },
+  {
+   "zh": "🪕 民謠木吉他",
+   "tags": "acoustic folk, fingerpicked acoustic guitar, soft harmonica, warm male vocal, intimate and heartfelt, campfire mood, natural room recording",
+   "bpm": 92,
+   "key": "G major"
+  },
+  {
+   "zh": "🎤 華語抒情",
+   "tags": "Mandarin pop ballad, piano and lush strings, emotional female vocal, slow build to a powerful chorus, romantic and melancholic, polished studio production",
+   "bpm": 72,
+   "key": "Eb major"
+  },
+  {
+   "zh": "🔥 Trap",
+   "tags": "dark trap beat, heavy 808 bass, rapid hi-hats, eerie bell melody, rap vocals, aggressive and moody, modern hip hop mix",
+   "bpm": 140,
+   "key": "C minor"
+  },
+  {
+   "zh": "🌴 Bossa Nova",
+   "tags": "bossa nova, nylon-string guitar, soft brushed percussion, gentle flute, breezy and relaxed, seaside cafe, warm analog recording, instrumental",
+   "bpm": 100,
+   "key": "D major"
+  },
+  {
+   "zh": "🌃 Synthwave",
+   "tags": "80s synthwave, pulsing analog bass, gated reverb drums, shimmering synth pads, neon night drive, nostalgic and cool, wide stereo, instrumental",
+   "bpm": 105,
+   "key": "A minor"
+  },
+  {
+   "zh": "🐉 奇幻冒險",
+   "tags": "orchestral fantasy adventure music, soaring French horns, lush strings, celtic flute, heroic and magical, big concert hall reverb, instrumental",
+   "bpm": 110,
+   "key": "D major"
+  },
+  {
+   "zh": "👾 遊戲 8-bit",
+   "tags": "8-bit chiptune video game music, square wave lead, punchy noise drums, fast arpeggios, cheerful and adventurous, retro game console sound, instrumental",
+   "bpm": 150,
+   "key": "C major"
+  },
+  {
+   "zh": "🧘 冥想氛圍",
+   "tags": "ambient meditation soundscape, warm evolving synth pads, soft singing bowls, gentle nature textures, calm and spacious, slow, instrumental",
+   "bpm": 60,
+   "key": "C major"
+  }
+ ],
+ "lyrics_template": "[Intro]\n\n[Verse]\n（主歌第一段：4 行，交代故事）\n\n[Pre-Chorus]\n（導歌：2 行，情緒往上推）\n\n[Chorus]\n（副歌：4 行，最好記的一句重複兩次）\n\n[Verse]\n（主歌第二段：4 行）\n\n[Chorus]\n\n[Bridge]\n（橋段：2–4 行，換個角度）\n\n[Chorus]\n\n[Outro]",
+ "guide": [
+  {
+   "t": "🚀 快速開始",
+   "h": "<ol><li>雙擊 <b>~/ai-studio/AI 工作室.app</b>，引擎（ComfyUI）會自動開，網頁自動打開。</li><li>上面選一個功能分頁，填描述、點選積木，右邊會即時組好英文提示詞（可手改）。</li><li>按「加入生成佇列」。一次跑一項，其餘排隊；可以排很多項去睡覺。右邊工作佇列有進度條，看得到百分比和約剩多久。</li><li>做好的東西在下面「最近的成品」，每張卡片可以「送到」下一個功能繼續做。</li><li>關掉網頁也會繼續做完；全部做完 3 分鐘後自動關閉引擎、釋放記憶體。</li></ol>"
+  },
+  {
+   "t": "🧩 功能怎麼串（工作流程）",
+   "h": "<ul><li><b>有聲短片（自己控制每一步）</b>：圖片 →（送到）圖生影片 →（送到）後製合成：加旁白＋配樂＋中英字幕。</li><li><b>一鍵短片</b>：短片分頁選片型＋模板，填主題，一次做完分鏡、配音、字幕、配樂。</li><li><b>動作片段</b>（後空翻、揮手）：逐格動畫 → 後製合成加音效／配樂。</li><li><b>現成影片上字幕</b>：自動字幕（聽打）；或後製合成選「自動聽打」同時加配樂。</li><li><b>YouTube 配樂</b>：音樂分頁選曲風範本 → 做好後送到後製合成當配樂。</li><li><b>遊戲素材</b>：圖片（white background, single object）→ 送到圖轉 3D；音效分頁做 UI 音、腳步聲。</li></ul>"
+  },
+  {
+   "t": "✍️ 提示詞心法",
+   "h": "<ul><li>圖片：媒材 → 主體（長相、服裝、姿勢）→ 場景（2–3 個具體物件）→ 鏡頭 → 光線 → 調色。60–180 個英文字。</li><li>不要寫否定句（no text、no blur），想要什麼直接寫。</li><li>影片：只寫會動的部分；一段一個動作＋一種運鏡；開「穩定鎖定」。</li><li>要做影片的圖，選「臉部主光」＋淺景深最穩。</li><li>換 seed 變化很小，想要不同結果就改提示詞。</li></ul>"
+  },
+  {
+   "t": "⏱️ 速度與記憶體（16GB）",
+   "h": "<ul><li>圖片 1024²：約 65 秒；16:9 大圖約 130 秒。</li><li>影片 3.4 秒：960×544 約 4 分鐘、1280×704 約 10 分鐘。</li><li>音樂 30 秒約 75 秒；音效每個約 1.5 分鐘；配音約 1 秒做 1 秒。</li><li>逐格動畫：每張關鍵格 1–4 分鐘，補幀幾十秒。</li><li>頂列顯示記憶體前 3 名：生成前把其他吃記憶體的程式（Ollama 模型、大型 App）關掉。</li></ul>"
+  },
+  {
+   "t": "📁 檔案在哪",
+   "h": "<ul><li>成品：預設桌面「AI素材」/ 類別 / console / 日期；右上角「⚙️ 設定」可以改成任何資料夾（含外接硬碟）。</li><li>每次的工作檔與紀錄：~/ai-studio/projects/_console/。</li><li>新版本一律新檔名，不會覆蓋舊檔；工作室不會刪任何檔案。</li></ul>"
+  },
+  {
+   "t": "🛡️ 規則",
+   "h": "<ul><li>全部離線、只用 Apache-2.0／MIT 授權模型，成品可商用。</li><li>控制台只開在本機 127.0.0.1，別的網站和網路上的人連不到。</li><li>AI 看不到也聽不到成品的真實品質：每次都自己看、自己聽再用。</li></ul>"
+  }
+ ]
+}

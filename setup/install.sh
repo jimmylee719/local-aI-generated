@@ -147,7 +147,12 @@ else
 fi
 
 chmod +x scripts/*.sh
+
+# ---------- 6. 控制台 App ----------
+say "AI 工作室控制台 App（雙擊開啟，不用 Claude 也能操作全部功能）"
+zsh setup/make-console-app.sh || echo "  （App 沒建成也沒關係：zsh scripts/studio-console.sh 一樣能開）"
+
 say "軟體安裝完成。下一步下載模型："
 echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 48GB，含聆聽模型）"
 echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image image-control music video sfx voice voice-zh ears listen 3d"
-echo "然後啟動 ComfyUI： scripts/start-comfyui.sh（或 scripts/comfyui-open.sh 在背景開）"
+echo "然後雙擊 ~/ai-studio/「AI 工作室.app」開啟控制台（會自動啟動 ComfyUI）；使用說明見 docs/CONSOLE.md"

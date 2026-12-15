@@ -13,7 +13,7 @@
 ![License](https://img.shields.io/badge/%E7%A8%8B%E5%BC%8F%E7%A2%BC-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-%E4%B8%80%E5%8F%A5%E8%A9%B1%E5%AE%89%E8%A3%9D-d97757)
 
-**[English](README.en.md)** ・ **[安裝教學](docs/INSTALL.md)** ・ **[使用教學](docs/TUTORIAL.md)** ・ **[模型與實測速度](#搭載的模型與實測速度)** ・ **[授權](LICENSES.md)**
+**[English](README.en.md)** ・ **[安裝教學](docs/INSTALL.md)** ・ **[🛰️ 控制台（不用 Claude）](docs/CONSOLE.md)** ・ **[使用教學](docs/TUTORIAL.md)** ・ **[模型與實測速度](#搭載的模型與實測速度)** ・ **[授權](LICENSES.md)**
 
 </div>
 
@@ -50,6 +50,30 @@
 > 🛠 **安裝：看 [完整安裝教學](docs/INSTALL.md)**（哪些步驟要自己做、哪些交給 AI、全部手動的指令）。
 > 📘 **第一次使用？請看 [完整教學](docs/TUTORIAL.md)**：安裝、各功能怎麼跟 Claude 說、成品在哪、商用規則、常見問題。
 
+## 🛰️ 不用 Claude：本機控制台 App
+
+裝好之後雙擊 **`~/ai-studio/AI 工作室.app`**，瀏覽器會打開一個只在你電腦上跑的控制台（`http://127.0.0.1:8790`），引擎自動啟動。用表單和按鈕就能操作全部功能：
+
+| 分頁 | 做什麼 |
+|---|---|
+| 🖼️ 圖片 | 風格、景別、角度、鏡頭、構圖、光線、時段、調色、情緒積木，即時組成英文提示詞 |
+| 🎬 圖生影片 | 動作＋運鏡＋物理＋穩定鎖定，3.4–15 秒（自動串接） |
+| 🎞️ 短片 | 12 種片型 × 5 套分鏡模板：分鏡圖 → 影片 → 配音 → 中英字幕 → 配樂 → 調色 → 接片，一鍵做完 |
+| 🤸 逐格動畫 | 關鍵格（姿勢骨架固定動作）＋ RIFE 補幀 → 24／30／60／120 fps，內建後空翻 |
+| 🎚️ 後製合成 | 任何影片加旁白、配樂（自動壓低）、字幕（照稿／聽打／自己改） |
+| 🎵 音樂 | 16 種曲風範本、Suno 式提示詞教學、歌詞段落範本 |
+| 🗣️ 配音・🔊 音效・💬 自動字幕・🧊 圖轉 3D | 各自的表單與提示 |
+
+另外還有這些設計：
+
+- 成品庫每張卡片都能「送到」下一個功能，例如圖 → 影片 → 後製。
+- 頂列即時顯示記憶體用量前 3 名。
+- 「⚙️ 設定」可以自選成品資料夾。
+- 內建使用說明與版本紀錄。
+- 關掉網頁、工作做完 3 分鐘後自動關閉引擎，釋放記憶體。
+
+完整說明見 **[docs/CONSOLE.md](docs/CONSOLE.md)**。
+
 ## 快速開始（新用戶）
 
 需要：Apple Silicon Mac（16GB 以上）、約 65GB 硬碟空間、[Homebrew](https://brew.sh)（要你自己裝，需輸入密碼）、[Claude Code](https://claude.com/claude-code)（要你自己登入）。其餘交給 AI，詳見 [安裝教學](docs/INSTALL.md)。
@@ -79,9 +103,10 @@ python3 -I setup/download_models.py --list    # 看模型清單與大小
 python3 -I setup/download_models.py           # 下載全部模型（約 47GB，可續傳、會驗證 SHA-256）
 cp -R skill/local-media-studio ~/.claude/skills/   # Claude Code 全域 skill
 zsh examples/smoke-test/run.sh                # 全流程測試（約 12 分鐘）
+open ~/ai-studio/"AI 工作室.app"              # 開控制台（install.sh 已建立；沒有的話 zsh setup/make-console-app.sh）
 ```
 
-clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑指過去（所有腳本預設找 `~/ai-studio`，也可用環境變數 `AI_STUDIO`、`AI_OUTPUT` 改）。成品預設存在 `~/Desktop/AI素材/`。
+clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑指過去（所有腳本預設找 `~/ai-studio`，也可用環境變數 `AI_STUDIO`、`AI_OUTPUT` 改）。成品預設存在 `~/Desktop/AI素材/`，可以在控制台「⚙️ 設定」改。
 
 ---
 
@@ -289,6 +314,8 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 ```
 CLAUDE.md                 給 Claude Code 的安裝與使用說明
 docs/TUTORIAL.md          給使用者的完整教學（中文）
+docs/CONSOLE.md           控制台 App 使用手冊（不用 Claude）＋版本紀錄
+tools/console/            控制台：studio_console.py（本機伺服器）、index.html（介面）、presets.json（提示詞積木、範本、說明）
 LICENSES.md               模型與軟體授權紀錄
 setup/                    install.sh、download_models.py、models.json、fastwan_comfy_shapes.json、套件版本
 scripts/                  ComfyUI 啟停、生圖／音樂／音效／影片批次腳本、FastWan 格式轉換
@@ -297,7 +324,7 @@ tools/subtitles/          burn_subs.py（任意影片加中英字幕：硬字幕
 tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
-tools/pipeline/           night_queue.py（夜間佇列：依序生成、逾時、報告）
+tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、frame_anim.py（逐格動畫＋RIFE）、post_mix.py（後製合成）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
 tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）
 workflows/                ComfyUI 側邊欄工作流程

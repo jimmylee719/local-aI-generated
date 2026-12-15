@@ -250,6 +250,19 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
 
 **聽打統一用本工具包的 whisper.cpp（Metal 加速、large-v3-turbo）**：其他 skill 能吃 srt 的（video-editing-skill、yt-chapters、ffmpeg-skill caption）都先跑 §7b `listen.py transcribe --subs` 再交給它們，不要讓各 skill 各自下載自己的 whisper 模型。
 
+## 7e. 本機控制台與一條龍管線（不用 Claude 也能用）
+
+- **控制台**：`zsh ~/ai-studio/scripts/studio-console.sh`（或雙擊 `~/ai-studio/AI 工作室.app`，用 `setup/make-console-app.sh` 建立），網址 `http://127.0.0.1:8790`。程式在 `tools/console/`（`studio_console.py`、`index.html`、`presets.json`），使用手冊 `docs/CONSOLE.md`。
+  - 單一佇列，一次跑一件。需要 ComfyUI 的工作會自動開引擎；其他工作會先 `/free` 釋放記憶體。關掉網頁、工作做完 180 秒後自動關閉。
+  - 控制台開著時，大工作優先用 `POST /api/jobs`（標頭 `X-Studio: 1`，body `{"kind": ..., "params": {...}}`）排進去，避免兩條管線並行。
+  - 成品資料夾的決定順序：`AI_OUTPUT` → `~/ai-studio/settings.json` 的 `output` → `~/Desktop/AI素材`。控制台「⚙️ 設定」會寫入 settings.json，改的時候也會重開 ComfyUI。
+- **一鍵短片** `tools/pipeline/short_film.py job.json`：分鏡圖 → 每鏡影片（≤3.4 秒用 gen-wan-i2v，更長用 chain_i2v）→ Qwen3 配音 → ACE-Step 配樂 → 調色、黑邊、淡入淡出 → 接片＋旁白＋配樂壓低 → 依旁白時間產生中英 srt 並燒進影片。已完成的步驟會跳過，可以續跑。
+- **逐格動畫** `tools/pipeline/frame_anim.py job.json`（用 ComfyUI 的 venv 執行）：
+  - 關鍵格用同一個 seed、同一段角色描述；`preset: backflip` 會自動畫側面姿勢骨架並用 ControlNet 固定。
+  - 補幀用 ComfyUI 內建的 `FrameInterpolate` 節點，模型 RIFE 4.26（`models/frame_interpolation/rife_v4.26.safetensors`，MIT，22.7MB）。
+  - 模式有 smooth、slowmo、stop_motion。輸出影片和 `_keys.jpg` 關鍵格總覽。
+- **後製合成** `tools/pipeline/post_mix.py job.json`：任何影片＋旁白（tts 或檔案）＋配樂（gen 或檔案，自動壓低）＋字幕（script、whisper、custom：SRT 或一行一句）。旁白較長時，影片會停在最後一格拉長。
+
 ## 8. 驗收與交付
 
 - 每批做總覽圖自己看過再傳：方向、背景、角色一致、怪東西、假文字、中文錯字。
