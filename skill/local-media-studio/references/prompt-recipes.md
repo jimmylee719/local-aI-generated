@@ -5,7 +5,7 @@
 
 ## 圖片（Z-Image-Turbo）
 
-### 2026-12-15 野生動物寫實照：非洲野貓在岩縫（A/B 勝出，待使用者確認）
+### 2026-12-15 野生動物寫實照：非洲野貓在岩縫（使用者確認：品質不錯）
 - 864×1536，seed 1001／2001 都好
 - A（原稿）：`a wild african wildcat crouching hidden inside a narrow rock crevice in a dry savanna at golden hour, eyes glowing, watchful`。結果品種畫成豹紋的藪貓，看不到草原，也沒有金色光。
 - A+：
@@ -13,7 +13,7 @@
 - 為什麼好：寫出品種外觀，物種就對了；寫出背景的具體物件（金合歡、草原），場景就出現了；光的方向寫清楚，岩石就有金色輪廓光。
 - 還不夠：貓是坐著，不是伏低；也沒有躲在岩縫裡面。姿勢要再加強（例如 `belly close to the ground`）。
 
-### 2026-12-15 居家寫實照：多隻貓坐在紙箱裡（A/B 勝出，待使用者確認）
+### 2026-12-15 居家寫實照：多隻貓坐在紙箱裡（使用者確認：品質不錯）
 - 864×1536，seed 1005 最好
 - A（原稿）用了 `illustration-like lighting`，整張變成扁平插畫，跟同一支影片的其他寫實照片不搭。
 - A+：
@@ -25,7 +25,7 @@
 
 - 2026-12-14 預告第二幕：女主角特寫，使用者評為最佳（但覺得光線不足）。原配方在 `video.md`「電影感鏡頭配方」。
 
-### 2026-12-15 女主角特寫 v2：補臉部主光＋光線／背景不變（A/B 勝出，待使用者確認）
+### 2026-12-15 女主角特寫 v2：補臉部主光＋光線／背景不變（使用者確認 V3 較好，目前影片的最佳配方）
 - 起始圖 1920×1088 seed 7202；影片 960×544、81 格、seed 2；後製取第 8 格起 67 格。
 - 起始圖 A+（畫風同原配方）：
   > dramatic close-up portrait of a young woman in her late twenties with dark windswept hair and a weathered leather jacket, standing on a stone temple terrace at dawn, looking up at the sky in awe. Her face is clearly lit and well exposed by a soft warm key light from the front left, like low sunrise light bouncing off pale stone, with gentle fill in the shadows and bright catchlights in her eyes. A strong golden rim light from behind outlines her hair and shoulders. Soft dust particles glow in the air, shallow depth of field, misty mountains blurred in a bright hazy background, face centered in frame, serious determined expression, luminous high dynamic range image with detailed skin texture
