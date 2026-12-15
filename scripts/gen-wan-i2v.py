@@ -7,6 +7,7 @@ jobs.json：{"jobs": [{"image": "/絕對路徑/start.png", "text": "英文動作
 - 16GB 實測（2026-11-30）：640x352、81 格 80 秒（舊版 Wan2.2 要 616 秒）；960x544、81 格 227 秒；768x768、81 格 469 秒。
 - 注意：後半段顏色與細節會偏離起始圖；畫面裡的文字會被重畫成亂碼，文字請在影片做好後用程式疊上去。
 - 寬高需為 32 的倍數；frames 需為 4 的倍數 + 1；24fps。
+- 選項："shift"（實測對 ManualSigmas 無作用）、"tiled" 分塊解碼（預設開；2026-12-15 實測 1280×704 一般解碼會記憶體不足、退回分塊但已拖到 14 分鐘，分塊直接做 3 分鐘、畫面一樣）、"timeout_min" 單段上限（預設 30，超過就中止並繼續下一段）。
 - 輸出：桌面「AI素材」/videos/<folder>/<name>_00001_.mp4
 """
 import json, os, sys, time, urllib.request
@@ -22,7 +23,8 @@ NEG = ("色调艳丽，过曝，静态，细节模糊不清，字幕，风格，
 
 def post(path, data):
     req = urllib.request.Request(URL + path, json.dumps(data).encode(), {"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req))
+    body = urllib.request.urlopen(req).read()
+    return json.loads(body) if body.strip() else {}  # /interrupt 回空內容
 
 
 def get(path):
@@ -30,7 +32,7 @@ def get(path):
 
 
 def build(job):
-    w, h = job.get("w", 640), job.get("h", 352)
+    w, h = job.get("w", 1280), job.get("h", 704)  # 預設原生解析度（畫質優先；趕時間用 960×544）
     name = f"wan_start_{job['name']}.png"
     Image.open(os.path.expanduser(job["image"])).convert("RGB").resize((w, h), Image.LANCZOS).save(os.path.join(INPUT_DIR, name))
     return {
@@ -51,7 +53,9 @@ def build(job):
               "latent_image": ["7", 0]}},
         "13": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": job.get("sampler", "lcm")}},
         "14": {"class_type": "ManualSigmas", "inputs": {"sigmas": job.get("sigmas", "1, 0.757, 0.522, 0")}},
-        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+        "9": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["8", 0], "vae": ["3", 0], "tile_size": job.get("tile_size", 512),
+              "overlap": 64, "temporal_size": job.get("temporal_size", 32), "temporal_overlap": 8}} if job.get("tiled", True) else
+             {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
         "10": {"class_type": "CreateVideo", "inputs": {"images": ["9", 0], "fps": 24}},
         "11": {"class_type": "SaveVideo", "inputs": {"video": ["10", 0], "filename_prefix": f"videos/{job['folder']}/{job['name']}",
                "format": "auto", "codec": "auto"}},
@@ -59,8 +63,10 @@ def build(job):
 
 
 def main():
-    jobs = json.load(open(sys.argv[1]))["jobs"]
+    cfg = json.load(open(sys.argv[1]))
+    jobs, failed = cfg["jobs"], []
     for i, job in enumerate(jobs, 1):
+        limit = job.get("timeout_min", cfg.get("timeout_min", 30)) * 60  # 單段上限，預設 30 分鐘
         pid = post("/prompt", {"prompt": build(job)})["prompt_id"]
         t = time.time()
         while True:
@@ -68,18 +74,26 @@ def main():
             if h:
                 h = h[pid]
                 break
-            if time.time() - t > 3600:
-                post("/interrupt", {})
-                print(f"[{i}/{len(jobs)}] {job['name']} 超過 60 分鐘，已中止", flush=True)
-                return 1
+            if time.time() - t > limit:
+                post("/interrupt", {})  # 只在步驟之間生效；卡在 VAE 解碼等單一長步驟時要等它做完
+                print(f"[{i}/{len(jobs)}] {job['name']} 超過 {limit // 60:.0f} 分鐘，已送出中止，等它停下來…", flush=True)
+                while not get(f"/history/{pid}"):
+                    time.sleep(5)
+                h = None
+                break
             time.sleep(2)
+        if h is None:
+            failed.append(job["name"])
+            continue
         st = h["status"]["status_str"]
         files = [o2["subfolder"] + "/" + o2["filename"] for o in h["outputs"].values() for k in ("images", "videos", "gifs") for o2 in o.get(k, [])]
         print(f"[{i}/{len(jobs)}] {job['name']} {st} {time.time()-t:.0f}s {files}", flush=True)
         if st != "success":
             print(json.dumps(h["status"].get("messages", [])[-1:], ensure_ascii=False)[:2000], flush=True)
-            return 1
-    return 0
+            failed.append(job["name"])
+    if failed:
+        print("失敗或中止：" + "、".join(failed), flush=True)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

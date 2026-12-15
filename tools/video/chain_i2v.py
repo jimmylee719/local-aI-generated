@@ -7,7 +7,7 @@
   ~/ai-studio/comfyui/.venv/bin/python -I chain_i2v.py chain.json
 chain.json：
   {"name": "cat_forest", "folder": "cat-grooming", "image": "~/Desktop/AI素材/images/x/start.png",
-   "w": 960, "h": 544, "frames": 81, "seed": 100, "seconds": 15, "color_match": 0.75,
+   "w": 1280, "h": 704, "frames": 81, "seed": 100, "seconds": 15, "color_match": 0.75,
    "style": "（選填）每段共用的描述，接在前面",
    "segments": ["第 1 段動作", "第 2 段動作", ...]}
 - 每段 81 格＝3.4 秒（24fps）；15 秒需要 5 段（第 2 段起每段多 80 格）。
@@ -21,7 +21,7 @@ from PIL import Image
 STUDIO = os.environ.get("AI_STUDIO", os.path.expanduser("~/ai-studio"))
 OUTPUT = os.environ.get("AI_OUTPUT", os.path.expanduser("~/Desktop/AI素材"))
 cfg = json.load(open(sys.argv[1]))
-W, H, F = cfg.get("w", 960), cfg.get("h", 544), cfg.get("frames", 81)
+W, H, F = cfg.get("w", 1280), cfg.get("h", 704), cfg.get("frames", 81)
 FPS = 24
 K = cfg.get("color_match", 0.75)
 name, folder = cfg["name"], cfg["folder"]
