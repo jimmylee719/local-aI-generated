@@ -23,4 +23,15 @@
 
 ## 影片（FastWan2.2）
 
-- 2026-12-14 預告第二幕：女主角特寫，使用者評為最佳。配方在 `video.md`「電影感鏡頭配方」。
+- 2026-12-14 預告第二幕：女主角特寫，使用者評為最佳（但覺得光線不足）。原配方在 `video.md`「電影感鏡頭配方」。
+
+### 2026-12-15 女主角特寫 v2：補臉部主光＋光線／背景不變（A/B 勝出，待使用者確認）
+- 起始圖 1920×1088 seed 7202；影片 960×544、81 格、seed 2；後製取第 8 格起 67 格。
+- 起始圖 A+（畫風同原配方）：
+  > dramatic close-up portrait of a young woman in her late twenties with dark windswept hair and a weathered leather jacket, standing on a stone temple terrace at dawn, looking up at the sky in awe. Her face is clearly lit and well exposed by a soft warm key light from the front left, like low sunrise light bouncing off pale stone, with gentle fill in the shadows and bright catchlights in her eyes. A strong golden rim light from behind outlines her hair and shoulders. Soft dust particles glow in the air, shallow depth of field, misty mountains blurred in a bright hazy background, face centered in frame, serious determined expression, luminous high dynamic range image with detailed skin texture
+- 動作 A+：
+  > She slowly lifts her gaze toward the sky in one smooth continuous motion across the whole shot, her lips parting slightly in awe. Loose strands of her dark hair drift gently in a light breeze and fine dust particles float through the warm sunlight. Her face stays evenly lit by the same soft golden morning light from start to end, the misty background stays still and softly blurred. Static camera with a very subtle slow push in, smooth cinematic motion.
+- 結果（後製後畫面平均亮度，0–255）：V1 原版 92 → V2 只換起始圖 111～113 → V3 起始圖＋動作都換 110～111。
+  - V2：比較亮，但開頭幾格臉偏洋紅，中後段臉又變成半邊陰影，背景的霧變成清楚的湖面（偏離起始圖）。
+  - V3：臉從頭到尾都有光，背景的霧也保留下來，最貼近起始圖。
+- 還不夠：V3 中後段嘴唇變成很搶眼的橘紅色，下一版拿掉 `lips parting` 那句。後製改用 `bright` 調色（暗角較輕、暗部稍微提亮），比原本的 `film` 調色不悶。

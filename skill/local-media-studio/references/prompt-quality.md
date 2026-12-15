@@ -42,16 +42,25 @@ Z-Image 的文字編碼器是大型語言模型，**看得懂完整的英文句�
 
 ## 影片：FastWan2.2（圖生影片）
 
-影片的品質大半取決於**起始圖**，所以起始圖先照上一節做到 A+。影片提示詞只寫「會動的部分」：
+影片的品質大半取決於**起始圖**，所以起始圖先照上一節做到 A+。影片提示詞只寫「會動的部分」和「要保持不變的部分」。CFG 1 時反向提示無效，跟圖片一樣不要寫否定句。
 
-| 項目 | 寫什麼 |
-|---|---|
-| 一個動作 | 一個鏡頭只寫一個主要動作，慢的比快的穩：`slowly turns her head toward the window` |
-| 鏡頭 | 預設 `static camera`；要動就只用很慢的推近 `subtle slow push in` |
-| 保持不變的 | `the background stays still`、`lighting stays consistent` |
-| 物理細節 | 頭髮、布料、灰塵、煙這類小動作讓畫面活起來 |
+**起始圖（給影片用的）要多寫的**：
+- **臉上要有主光**：只寫逆光金邊，臉會有一半在陰影裡，影片模型還會把側光加重。寫 `face clearly lit and well exposed by a soft warm key light from the front left, gentle fill in the shadows, bright catchlights in her eyes`，再保留 `golden rim light from behind`。
+- 背景寫明亮的霧或空氣感（`bright hazy background`），整體不會悶。
 
-特寫、單一主體、淺景深最穩；大場景、多人、快動作容易糊。實測配方見 `video.md`「電影感鏡頭配方」。
+**動作提示詞**寫成完整句子，依序：
+
+| 項目 | 寫什麼 | 例子 |
+|---|---|---|
+| 一個主要動作＋節奏 | 只一個，慢，貫穿整段 | `She slowly lifts her gaze toward the sky in one smooth continuous motion across the whole shot` |
+| 小的物理細節 | 頭髮、布料、灰塵 | `loose strands of her dark hair drift gently in a light breeze and fine dust particles float through the warm sunlight` |
+| **光線保持不變** | 明寫同一種光從頭到尾 | `her face stays evenly lit by the same soft golden morning light from start to end` |
+| **背景保持不變** | 明寫背景不動、保持模糊 | `the misty background stays still and softly blurred` |
+| 鏡頭 | 預設不動，最多很慢的推近 | `static camera with a very subtle slow push in, smooth cinematic motion` |
+
+**不要寫**：`light flickers across her face` 這類「光在變」的描述（模型會把臉的一半打暗）；也不要特別寫嘴唇、妝（實測寫 `lips parting` 後嘴唇顏色變得很搶眼）。
+
+特寫、單一主體、淺景深最穩；大場景、多人、快動作容易糊。對照工具：`tools/video/ab_video.py`（多支片段套同一套後製排成對照影片，並列出每支的亮度變化）。實測紀錄見 `prompt-recipes.md`、`video.md`「電影感鏡頭配方」。
 
 ## 音樂：ACE-Step 1.5
 

@@ -122,6 +122,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 {"jobs": [{"image": "~/Desktop/AI素材/images/x/start.png", "text": "英文動作描述＋static camera", "name": "clip01",
            "folder": "專案", "w": 960, "h": 544, "frames": 81, "seed": 1}]}
 ```
+- **品質加強**：起始圖和動作提示詞都照 `references/prompt-quality.md` 的影片段寫（臉上要有主光、明寫光線與背景保持不變、不要寫「光在閃」）；重要鏡頭用 `tools/video/ab_video.py` 做對照。
 - 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
 - 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
