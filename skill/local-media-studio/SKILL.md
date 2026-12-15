@@ -200,6 +200,18 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 
 它的規則照它自己的 SKILL.md（例如不直接跑 ffmpeg、先 `--dry-run`、做完用 `look.py` 看畫面）。沒有安裝時就用 ffmpeg 直接做，並如實說明。
 
+### 其他影片類 skill 的界線（2026-12-15 檢查）
+
+這些 skill 可以拿來剪接、排版、做動畫，但**生成素材一律走本工具包**，它們內建的生成路線會違反 §2 規則：
+
+| skill | 可以用 | 不要用／先問 |
+|---|---|---|
+| cut-silences、cut-mistakes | 本機 ffmpeg 剪空白、口誤（需逐字時間軸，可用 §7b 耳朵產生） | — |
+| hyperframes、hyperframes-cli、remotion-to-hyperframes | HTML 動畫轉影片、字幕、標題卡、圖表 | 啟動時會傳使用紀錄（usage note）回它們的伺服器：先問使用者，使用者說不要就跳過 |
+| media-use | 本機 Kokoro 配音、LUT 調色、混音 | **不要讓它自己生圖／影片**：本機後備是 LTX-2（授權 other）與 FLUX.2 Klein（禁用），預設先走 HeyGen 雲端（扣點、素材外傳）。圖、影片、音樂、音效改用 §3–§6 生成後再放進專案 |
+| video-shotcraft | 鏡頭配方卡、Remotion 範本（skill 本身 Apache-2.0） | Freesound 音效只抓 CC0（CC BY 要附署名，先問）；Remotion 有自己的授權，個人和小團隊免費，公司規模大要付費授權，商用前提醒使用者 |
+| threejs-* | 程式 3D 動畫 | — |
+
 ## 8. 驗收與交付
 
 - 每批做總覽圖自己看過再傳：方向、背景、角色一致、怪東西、假文字、中文錯字。
