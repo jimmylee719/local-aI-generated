@@ -66,6 +66,7 @@ python3 -I ~/ai-studio/scripts/gen-batch.py jobs.json
 ```
 - 輸出 `AI_OUTPUT/<root>/<folder>/<name>_00001_.png`。約 65 秒／張（1024²），1920×1088 約 130 秒。
 - 寬高用 16 的倍數；16:9 影片背景用 1920×1088 再裁成 1080。
+- **品質加強（A→A+）**：使用者給的一句話，先照 `references/prompt-quality.md` 擴寫成完整提示詞；同類素材先查 `references/prompt-recipes.md`。新題材或重要素材用 `tools/images/ab_prompt.py` 做 A/B 對照（同 seed 只換提示詞）。Z-Image 換 seed 變化很小，要變好只能改提示詞。
 - **寫提示詞前讀 `references/image-prompts.md`**（反向提示無效、寫 "no text" 反而出字、背面圖會轉回正面…）。
 - 局部重繪：`scripts/gen-inpaint.py`（遮罩白色＝重畫，會羽化貼回原圖）。圖生圖：`scripts/img2img.py`。
 - 姿勢骨架：`tools/images/poses.py`。總覽圖驗收：`tools/images/contact_sheet.py OUT.jpg "<glob>"`。
@@ -236,6 +237,9 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 5. 換完更新 `LICENSES.md`、`setup/models.json`、`references/model-watch.md` 的日期與表格，以及本 SKILL 的速度數字。
 
 ## 參考檔
+
+- `references/prompt-quality.md`：各模型的提示詞擴寫規則（A→A+）與 A/B 對照流程
+- `references/prompt-recipes.md`：實測勝出的提示詞配方庫
 
 - `references/image-prompts.md`：Z-Image 提示詞特性與踩過的坑
 - `references/chinese-text.md`：圖上的中文字怎麼做才不會錯

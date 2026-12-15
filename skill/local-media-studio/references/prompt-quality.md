@@ -1,0 +1,75 @@
+# 提示詞加強：從 A 到 A+
+
+同一個模型，提示詞寫得具體，品質通常會明顯變好。使用者給的往往是一句話（「貓躲在紙箱裡」）；照下面的規則把它**擴寫**成完整的提示詞，再用 A/B 對照確認真的變好，好的結果記進 `prompt-recipes.md`。
+
+## 流程（每次生成都照做）
+
+1. **擴寫**：照該模型的清單把缺的項目補齊。使用者原本的意思不能改，只補細節。
+2. **A/B 對照**（新題材、重要素材、或品質不穩時做；例行批次可省略）：
+   ```bash
+   ~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/images/ab_prompt.py ab.json
+   ```
+   同樣的 seed 只換提示詞，做出「列 = 版本、欄 = seed」的對照圖。至少 2 個 seed，才分得出是提示詞的功勞還是 seed 運氣好。
+   - **實測發現：Z-Image-Turbo 換 seed 變化很小**（同一句提示詞、兩個 seed 幾乎是同一張圖）。所以「多抽幾次碰運氣」沒什麼用，**要變好、要不同，只能改提示詞**。
+3. **自己先看**：逐格對照使用者的需求（主體對不對、光線、構圖、有沒有假文字或怪東西），寫下哪一版好、好在哪。
+4. **使用者決定**：把對照圖傳給使用者。使用者評為好的，記進 `prompt-recipes.md`（提示詞全文、seed、尺寸、日期、為什麼好）。
+5. **下次先查配方庫**：同類素材從配方開始改，不要從零寫。
+
+## 圖片：Z-Image-Turbo
+
+Z-Image 的文字編碼器是大型語言模型，**看得懂完整的英文句子**。寫成一段自然的描述，比一串逗號關鍵字效果好。長度大約 60–130 個英文字。
+
+依序補齊這幾項（缺哪項補哪項）：
+
+| 項目 | 寫什麼 | 例子 |
+|---|---|---|
+| 媒材 | 照片、插畫、像素…說清楚，跟同系列一致 | `An award-winning wildlife photograph of…`、`A warm photorealistic interior photograph of…` |
+| 主體 | 具體到品種、毛色、體型、姿勢、表情、視線 | `a slender sandy-grey wild cat with faint tabby stripes on its legs, a ringed tail…, crouched low and alert` |
+| 場景 | 2–3 個具體的物件，不要只寫地名 | `narrow crevice between weathered granite boulders… dry golden savanna with sparse acacia trees` |
+| 光線 | 方向＋性質＋時間＋色溫 | `low golden-hour sun from behind and to the left rims its fur with warm light` |
+| 鏡頭 | 景別、高度、焦距、光圈／景深 | `shot at eye level with a 300mm telephoto lens, shallow depth of field` |
+| 構圖 | 主體放在畫面哪裡、直式或橫式 | `vertical composition with the cat in the lower third of the frame` |
+| 色調質感 | 整體調色、細節 | `natural warm color grade, fine fur detail` |
+
+**不要寫**：
+- `no text`、`no letters`、`no watermark` 這類否定句（CFG 1 時反向無效，寫了反而會出字）。要避免文字，就把會引出字的東西換成不會有字的寫法，例如紙箱寫 `plain brown cardboard box`。
+- 品牌、雜誌、遊戲名稱（容易畫出 logo 或標題字）。
+- 互相打架的描述（例如 `illustration-like lighting` 放在寫實照片系列裡，會整張變插畫）。
+
+**一系列圖要一致**：媒材、光線、調色寫成共用的一句，每張都用；只有主體和場景換。
+
+更多 Z-Image 的特性與踩過的坑見 `image-prompts.md`。
+
+## 影片：FastWan2.2（圖生影片）
+
+影片的品質大半取決於**起始圖**，所以起始圖先照上一節做到 A+。影片提示詞只寫「會動的部分」：
+
+| 項目 | 寫什麼 |
+|---|---|
+| 一個動作 | 一個鏡頭只寫一個主要動作，慢的比快的穩：`slowly turns her head toward the window` |
+| 鏡頭 | 預設 `static camera`；要動就只用很慢的推近 `subtle slow push in` |
+| 保持不變的 | `the background stays still`、`lighting stays consistent` |
+| 物理細節 | 頭髮、布料、灰塵、煙這類小動作讓畫面活起來 |
+
+特寫、單一主體、淺景深最穩；大場景、多人、快動作容易糊。實測配方見 `video.md`「電影感鏡頭配方」。
+
+## 音樂：ACE-Step 1.5
+
+`tags` 依序寫：曲風與年代 → 主奏樂器與編制 → 速度與律動 → 情緒 → 錄音／混音質感。
+例：`slow blues, 1960s Chicago, tenor saxophone lead with piano trio, brushed drums, 70 bpm laid-back swing, smoky late-night mood, warm analog recording, room reverb`。
+`bpm`、`key` 用欄位給，不要只寫在 tags。純音樂歌詞欄寫 `[Instrumental]`。更多見 `audio.md`。
+
+## 音效：MOSS-SoundEffect
+
+寫成一句完整的描述：**聲源＋動作＋材質＋空間＋距離**。
+例：`heavy rain drumming on a tin roof, recorded from inside a small wooden cabin, distant thunder rolling`。
+
+## 中文配音：Qwen3-TTS
+
+- `instruct` 寫語氣、口音、速度、情緒，例如 `用台灣口音、自然有精神的短影音旁白語氣說，語速稍快`。
+- 文字寫繁體即可（腳本會自動轉簡體以免唸錯，見 SKILL.md）。數字、英文縮寫寫成要唸出來的樣子（「3 隻」→「三隻」）。
+- 做完用耳朵（§7b）聽打回來核對。
+
+## 實測紀錄
+
+- 2026-12-15 貓紙箱影片 b01、b05：見 `prompt-recipes.md`。
