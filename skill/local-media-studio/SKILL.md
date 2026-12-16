@@ -22,6 +22,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
 | 3D 動畫影片：商品轉台、環繞、推鏡、片頭；「用 Blender 做影片」 | §7c-2 Blender 鏡頭腳本 |
+| 遊戲角色動作（走路、跑步）要像真的動物、要放進遊戲測試 | `references/blender.md`「動作要量化」「逐關節擬合」「放進遊戲引擎驗收」 |
 | 已有影片要上字幕、自動字幕、中英雙語字幕 | §7「字幕」＋ `references/subtitles.md` |
 | 長時間播放的背景音樂影片、合輯（YouTube 頻道） | §6「長播放影片」＋ `references/video.md` |
 | 剪接、裁切、直式、調音量、各平台匯出、Shorts 動態字幕 | §7d 與 ffmpeg-skill 分工 |

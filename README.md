@@ -338,7 +338,7 @@ tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、frame_anim.py（逐格動畫＋RIFE）、post_mix.py（後製合成）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
-tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）
+tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill
