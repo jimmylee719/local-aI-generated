@@ -151,8 +151,8 @@ def grade(img):                      # img: H×W×3 uint8
 
 ## FastWan 會「重畫」風格化的圖（2026-12-17 實測 10 支）
 
-- 第 0 格是原圖，第 1 格起模型用自己的畫風重畫一次：**寫實場景**（山城、聖誕樹、手錶）0→8 格差 18–30（0–255），之後很穩；**風格化或大片淺景深**的圖（水彩、黏土、前景模糊的桃花）差 37–46：水彩變成飽和卡通、海龜從粉綠變成寫實褐色，遠處的小騎士變成近景大騎士。
-- 黏土小丑魚會轉頭面向鏡頭、大眼睛變小、底下長出腳（和「動物會被拉回正常樣子」同一個問題）；龍的鱗片到後段變成彩虹色。
+- 第 0 格是原圖，第 1 格起模型用自己的畫風重畫一次：**寫實場景**（山城、聖誕樹、手錶）0→8 格差 18–30（0–255），之後很穩；**風格化或大片淺景深**的圖（水彩、前景模糊的桃花）差 37–46（這些是原始檔的數字，有一部分是開頭的亮度跳動，要 color_lock 後再判斷）：水彩變成飽和卡通、海龜從粉綠變成寫實褐色，遠處的小騎士變成近景大騎士。
+- 黏土小丑魚第一版（只寫 swims forward）會轉頭面向鏡頭、大眼睛變小（和「動物會被拉回正常樣子」同一個問題）；第二版寫明「保持側面、形狀不變」＋ color_lock 就成功了，見下方「黏土小丑魚 AI 影片」。龍的鱗片到後段變成彩虹色。
 - `color_lock.py --ref 起始圖` 能把亮度、飽和拉回（0→8 差降到 2–14），但**改不回畫風**。
 - **提高解析度沒用**：同一張水彩圖用 1280×704 做，重畫得更嚴重（0→8 差 51.5，544p 是 46），時間還多一倍。
 - 量法：`tools/video/i2v_drift.py 影片.mp4`（0→8 格與 8 格→最後一格的差、飽和度變化）。
@@ -163,7 +163,12 @@ def grade(img):                      # img: H×W×3 uint8
   - 龍：寫 `The dragon head stays in place ... keeps its jade green and gold colors, only the long mane strands ripple gently` 之後，頭不亂動、顏色不再變彩虹（8 格→最後一格的差 53 → 16）。**動作提示裡寫出「哪裡不動、顏色保持什麼」有用**。
   - **做不出來的動作用程式疊上去**：`tools/video/fx_overlay.py 輸入.mp4 輸出.mp4 fx.json`，有 `fog`（一層霧在指定高度橫向飄）、`meteor`（流星在指定秒數從 A 劃到 B，尾巴漸淡）、`petals`（花瓣飄落，前景大顆模糊）。原片不動只疊上去，先 color_lock 再疊。山城疊兩層霧（alpha 0.6 與 0.35、速度 0.05 與 0.08）才看得出在飄；alpha 0.35 幾乎看不見。花瓣要有亮的中心和深色根部，單色橢圓看起來像貼紙。
   - 要用程式畫流星，生圖時就**不要**寫 shooting star：圖上畫好的流星會被 FastWan 變成停住的彗星，再疊一顆就重複了。
-  - 黏土小丑魚：寫 `Stop-motion claymation, ... stays in side profile ... its big round cartoon eyes and shape stay the same` 還是會轉向、身體變形（0→8 差 31），改用程式動畫。
+  - **黏土小丑魚 AI 影片（使用者 2026-12-17 評為「非常好」，3D 魚在水中游的感覺）**：一開始我看原始檔 0→8 差 31 就誤判成變形，其實那是開頭幾格亮度、飽和跳一下（飽和 72.6→84.6），`color_lock.py --ref 起始圖` 之後 0→8 差 5.0、8 格→最後 9.2、最後一格對起始圖 91.1%，魚全程保持側面、大眼睛和形狀不變、鰭在擺、身體上下浮動。**教訓：判斷變形前先 color_lock 再量，不要看原始檔的數字就下結論。**
+    - 起始圖（Z-Image，seed 1001，1280×720）：`Claymation stop-motion film still, a round chubby handmade plasticine orange clownfish with huge glossy cartoon eyes and white stripes swimming over a colorful clay coral reef with purple and red anemones, a pink jellyfish on the right, visible fingerprint texture on the clay, bright turquoise water, soft studio lighting, shallow depth of field, charming`
+    - 動作（FastWan，seed 2，960×544，81 格）：`Stop-motion claymation, the round plasticine clownfish stays in side profile facing right and gently bobs up and down in place, flapping its small fins, its big round cartoon eyes and shape stay the same, the pink jellyfish pulses slowly, static camera, steady lighting, colors remain stable`
+    - 後製：`color_lock.py 原片.mp4 新片.mp4 --ref 起始圖.png`（去掉開頭 6 格，3.1 秒）。
+    - 對照：第一版 `The clay clownfish swims slowly forward wiggling its fins and tail, ...`（seed 1）會轉向，校色後最後一格只剩 82%。差別在第二版**說出姿勢要保持（stays in side profile facing right）、動作只在原地（bobs up and down in place）、外形不變（eyes and shape stay the same）**。
+    - 寫實／3D 黏土質感的圖可以用 FastWan；畫在紙上的水彩才需要改用程式動畫。魚還是不會游過畫面。
 
 ## 程式動畫（不用 AI 影片模型、不會變形）
 
