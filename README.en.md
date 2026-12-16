@@ -96,6 +96,10 @@ You can clone elsewhere: `install.sh` links `~/ai-studio` to your clone (overrid
 - **Companion skills**: this kit generates; editing and packaging go to other Claude skills when installed: ffmpeg-skill (cuts, reframing, exports), video-editing-skill (talking-head cuts, local transcription only), subtle (styled captions), manim / HyperFrames / Remotion (programmatic animation), sound-effects (beat-synced SFX, bundled CC0 only), video-reference and video-recap. Transcription always uses this kit's whisper.cpp and the `.srt` is handed over. Rules: `SKILL.md` §7d and §8b.
 - **Video defaults**: 1280×704 (the model's native size, ~10 min per clip, meant for overnight runs) with tiled VAE decoding; 960×544 when you need it fast. Final encodes use x264 `medium` (measured: `slow` is 3.6× slower for +0.14 VMAF).
 
+- **Colour lock**: FastWan clips jump in contrast and saturation for the first ~0.25 s. `tools/video/color_lock.py in out [--ref start-image]` drops those frames and locks the colour (the console's short-film flow does it automatically). Vertical shorts use 704×1280.
+- **Prompt recipes that keep improving**: tested recipes are written back into the skill's `references/`. Example: the realistic cat walk and petting shots rated distortion-free are in `references/video.md` with full prompts. The method: same start image and seed, change one thing per round, compare side by side. FastWan ignores speed words, so slow-downs are done in post with `minterpolate` (1.5× for gentle petting).
+- **Keep it current**: after `git pull`, copy `skill/local-media-studio` to `~/.claude/skills/` again. To make every media task use these recipes, add a rule to `~/.claude/CLAUDE.md` that all image, video, music, sound and voice generation goes through the local-media-studio skill.
+
 Every model file, its source URL, size and SHA-256 is listed in [`setup/models.json`](setup/models.json).
 
 ## Rules and safety

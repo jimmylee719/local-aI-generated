@@ -196,6 +196,10 @@ python3 -I scripts/gen-music.py examples/smoke-test/music_jobs.json
 - 一段 81 格＝3.4 秒（24fps）。寫 `static camera`、一段只寫 1–2 個動作。
 - 預設 1280×704（模型原生解析度，約 10 分鐘／段，畫質優先、適合排在半夜）；白天急用改 `"w": 960, "h": 544`（約 4 分鐘）。用分塊解碼，16GB 不會記憶體不足。
 - 已知限制：後半段顏色會偏離原圖；畫面裡的字會變亂碼 → 用沒有字的圖做，字後製疊上。
+- **顏色鎖定**：每段開頭約 0.25 秒會跳色，`tools/video/color_lock.py 輸入 輸出 [--ref 起始圖]` 去掉並鎖回穩定的顏色（控制台的短片流程會自動做）。
+- **直式短影音**用 704×1280，細節比 544×960 好很多（約 2.2 倍時間）。
+- **寫實動物的實測配方**（走路貓、摸貓，評為「每一幀不失真、跟真貓一樣」）：完整提示詞與寫法在 [`references/video.md`](skill/local-media-studio/references/video.md)「貓走路完美版」「摸貓完美版」。重點是動作提示照「生成出來的起始圖」寫、會動的部位幅度小且跟著身體走、加一句鎖住長相、結尾固定寫鏡頭與光線穩定。
+- 這個 3 步模型不理會「慢一點」這類字；要慢就後製：`ffmpeg -i in.mp4 -vf "minterpolate=fps=36:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=1.5*PTS,fps=24" out.mp4`（放慢 1.5 倍，摸貓鏡頭最自然）。
 
 ### 英文配音＋雙語字幕的旁白影片
 ```bash
@@ -286,6 +290,13 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 ```
 
 裝好後在任何資料夾跟 Claude 說要做什麼素材，它就會照這套規則做。
+
+### 提示詞會越練越好
+
+這套 skill 不是寫完就不動：每次實測出更好的寫法，就寫回 `references/`（例如 `video.md` 的寫實動物配方、`image-prompts.md` 的坑）。練法是固定的：同一張起始圖、同一個 seed，**每輪只改一個地方**，做成左右並排的對照影片，加上逐格總覽與動作量數據，看過再決定留哪個寫法。
+
+- **更新到最新的寫法**：`git pull` 之後重新複製一次 skill（`cp -R skill/local-media-studio ~/.claude/skills/`）。
+- **讓所有素材都走這套**：其他 skill（廣告、Shorts、剪輯…）或雲端生成工具也可能幫你做素材，就用不到練好的寫法。想統一的話，在 `~/.claude/CLAUDE.md` 加一條規則，例如：「圖片、影片、音樂、音效、配音、字幕的生成一律用 skill local-media-studio；其他 skill 只負責企劃與剪輯；雲端生成服務只有我點名時才用。」
 
 ## 升級：有更好的模型時
 
