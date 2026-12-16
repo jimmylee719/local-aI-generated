@@ -64,9 +64,11 @@
 | 🎚️ 後製合成 | 任何影片加旁白、配樂（自動壓低）、字幕（照稿／聽打／自己改） |
 | 🎵 音樂 | 16 種曲風範本、Suno 式提示詞教學、歌詞段落範本 |
 | 🗣️ 配音・🔊 音效・💬 自動字幕・🧊 圖轉 3D | 各自的表單與提示 |
+| 🧊 Blender | 選 .blend／.glb 自動讀出骨架、動作、面數；一鍵轉台、渲染動作分格、匯出／驗收 .glb、量測動作；Python 指令（沙盒） |
 
 另外還有這些設計：
 
+- **⏺ 錄影模式**：每次 AI 生成（圖片、影片）和 Blender 指令都自動錄下每一步的畫面和**當次用的提示詞與參數**，隨時回放（1×／2×／4×、拖拉進度）。不會自己存檔；想留的那段按「💾 存到 AI素材」才做成 MP4（附同名 .txt 提示詞）。用來對照「這樣寫提示詞會得到什麼」。
 - 成品庫每張卡片都能「送到」下一個功能，例如圖 → 影片 → 後製。
 - 頂列即時顯示記憶體用量前 3 名。
 - 「⚙️ 設定」可以自選成品資料夾。
@@ -239,6 +241,16 @@ python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json
 python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json             # 出片
 ```
 一個 JSON 寫主體（內建香水瓶／馬克杯，或自己的 .glb，例如 TripoSR 轉出來的）、攝影機運動（轉台、環繞、推近、升降）、燈光風格（白棚、暖色、夜色、夕陽）和背景顏色，Blender 不開視窗在背景渲染，再用 ffmpeg 合成 MP4。形狀和顏色從頭到尾不會飄、長度不受限、畫面裡的字是清楚的。需要先從 [blender.org](https://www.blender.org/download/) 安裝 Blender（實測 5.3.1）。速度（1080p）：寫實 Cycles 約 15 秒／格（6 秒影片 35 分鐘，建議排夜間佇列），快速 Eevee 約 0.7 秒／格。
+
+### 會動的 3D 角色：先找現成模型，再跟 YouTube 比動作
+做遊戲角色動作時，**先找已經有骨架和動作的現成模型來改**（GitHub、BlendSwap、Quaternius、Sketchfab…），比從零做快得多也準得多。流程：
+1. 找模型＋現成動作（授權：CC0 最好；CC BY 要標註作者；CC BY-NC 只能用在不賺錢的作品。**改過不等於沒有版權**，原作授權條件照樣要遵守）。
+2. YouTube 找同一個動作的側面影片，抓格當參考（不下載影片）。
+3. `tools/3d/motion/` 算動作相似度（剪影、著地、背線），逐關節擬合到不再進步。
+4. `tools/3d/ground_to_origin.py`：每個動作的腳底對齊原點，放進遊戲才不會陷進地裡或浮空。
+5. `zsh tools/3d/godot_glb_test/run.sh 模型.glb 輸出資料夾`：自動丟進 Godot 4 跑走路、跑步、10 隻同時播，輸出截圖、FPS 報告、影片。
+
+詳細做法與踩過的坑：[`references/blender.md`](skill/local-media-studio/references/blender.md)
 
 ### 字幕：自動聽打、中英雙語
 ```bash

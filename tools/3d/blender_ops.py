@@ -591,7 +591,11 @@ def main():
     say(f"Blender {bpy.app.version_string} · 指令 {op} · 檔案 {os.path.basename(tgt)}")
     if op == "inspect":
         return op_inspect(spec)
-    lv = Live(spec.get("title") or op)
+    pr = {k: v for k, v in (spec.get("params") or {}).items() if k != "code"}
+    prompt = f"指令：{op}\n檔案：{tgt}" + (f"\n參數：{json.dumps(pr, ensure_ascii=False)}" if pr else "")
+    if (spec.get("params") or {}).get("code"):
+        prompt += "\n\nPython：\n" + spec["params"]["code"][:8000]
+    lv = Live(spec.get("title") or op, prompt=prompt)
     try:
         OPS[op](spec, lv)
     except SystemExit as e:

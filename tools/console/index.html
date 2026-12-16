@@ -112,6 +112,8 @@
   .pick { height:32px; border-radius:8px; border:1px solid var(--line); background:rgba(10,16,30,.7); color:var(--mute); cursor:pointer;
     font:12.5px -apple-system,"PingFang TC",sans-serif; padding:0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:.12s; }
   .pick:hover { color:var(--ink); border-color:var(--line2); }
+  .pick.wide { grid-column:span 2; } .pick.wider { grid-column:span 3; }
+  .pick.wrap { white-space:normal; height:auto; min-height:32px; padding:4px 8px; line-height:1.3; }
   .pick.on { color:#00131a; font-weight:600; border-color:transparent; background:linear-gradient(90deg, var(--cyan), #8fe9ff); box-shadow:0 0 12px rgba(62,232,255,.35); }
   .pick.multi.on { background:linear-gradient(90deg, var(--violet), #c3b1ff); box-shadow:0 0 12px rgba(155,123,255,.35); }
 
@@ -194,6 +196,39 @@
   .lpane:fullscreen h3, .lpane:fullscreen .lbar, .lpane:fullscreen .lstrip, .lpane:fullscreen .lmeta { display:none; }
   .lpane:fullscreen .lscreen { aspect-ratio:auto; height:100vh; border-radius:0; }
   .lpane:fullscreen .cap { font-size:22px; padding:18px 28px; }
+  /* 錄影模式 */
+  #rec { position:fixed; inset:0; z-index:40; background:#02040a; display:none; flex-direction:column; }
+  #rec .rbar { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); }
+  #rec .rbar b { font:700 14px var(--mono); letter-spacing:.12em; color:var(--cyan); white-space:nowrap; }
+  #rec .rbar .seg { display:flex; gap:6px; } #rec .rbar .seg .btn { width:auto; min-width:118px; }
+  #rec .rbar .sp { flex:1; }
+  #rec .rbar .seg .btn.on { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 12px rgba(62,232,255,.35); }
+  #rec .rmain { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 380px; }
+  #rec .rstage { position:relative; display:flex; align-items:center; justify-content:center; min-height:0; background:#000; }
+  #rec .rstage img { max-width:100%; max-height:100%; object-fit:contain; }
+  #rec .rstage .idle { color:var(--mute); }
+  #rec .rcap { position:absolute; left:0; right:0; bottom:0; padding:14px 20px; font-size:16px; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.8)); }
+  #rec .rbadge { position:absolute; top:14px; left:16px; font:700 12px var(--mono); letter-spacing:.1em; padding:4px 10px; border-radius:99px; background:rgba(0,0,0,.6); border:1px solid var(--line2); }
+  #rec .rbadge.live { color:#fff; background:rgba(255,40,70,.85); border-color:transparent; }
+  #rec aside { border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:14px; gap:10px; background:#060a14; }
+  #rec aside h4 { margin:0; font:700 12px var(--mono); letter-spacing:.12em; color:var(--cyan); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #rec aside h4 .btn { width:auto; padding:0 10px; }
+  #rec pre { margin:0; flex:0 0 auto; max-height:42vh; overflow:auto; white-space:pre-wrap; word-break:break-word; font:12.5px/1.6 var(--mono); color:#bfefff; background:rgba(0,10,20,.75); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  #rec .rlist { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:6px; }
+  #rec .ritem { text-align:left; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:rgba(14,22,40,.6); color:var(--ink); cursor:pointer; font:inherit; font-size:12.5px; }
+  #rec .ritem:hover { border-color:var(--line2); } #rec .ritem.on { border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) inset; }
+  #rec .ritem .t { font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #rec .ritem .m { color:var(--mute); font-size:11.5px; }
+  #rec .rctl { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--line); }
+  #rec .rctl .btn { width:auto; min-width:44px; height:34px; padding:0 12px; }
+  #rec .rctl .btn.on { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 12px rgba(62,232,255,.35); }
+  #rec .rctl input[type=range] { flex:1; accent-color:var(--cyan); }
+  #rec .rctl .tm { font:12px var(--mono); color:var(--mute); min-width:120px; text-align:center; }
+  @media (max-width: 900px) { #rec .rmain { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) 40%; } #rec aside { border-left:0; border-top:1px solid var(--line); } }
+  /* 設定視窗：同一排的輸入框和按鈕一樣高、左右對齊 */
+  .frow { display:grid; grid-template-columns:minmax(0,1fr) 168px; gap:10px; align-items:stretch; margin-top:8px; }
+  .frow > * { height:var(--h); } .frow .btn { width:100%; }
+  .frow .btn.primary { height:var(--h); font-size:14px; }
 
   /* ---- 🧊 Blender ---- */
   .blbar { display:flex; gap:10px; align-items:center; margin-bottom:4px; } .blbar .btn { width:150px; flex:none; }
@@ -254,17 +289,17 @@
   <section class="panel full" id="livepanel">
     <div class="ptitle"><h2>Live<span>即時監看：AI 生成過程與 Blender 3D</span></h2>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <label class="hint" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lv-pv"> 生成圖片時自動存「過程影片」</label>
+        <span class="hint" style="margin:0">每次生成都會自動錄影（含提示詞）；按「⏺ 錄影模式」回放，想留再存</span>
         <button class="btn sm" id="lv-toggle" style="width:96px">收起</button></div></div>
     <div class="live" id="livebody">
       <div class="lpane" id="lv-a">
-        <h3><span>🎨 AI 生成（圖片／影片）</span><button class="btn sm ghost" data-rec="lv-a" style="width:110px">⛶ 錄影模式</button></h3>
+        <h3><span>🎨 AI 生成（圖片／影片）</span><button class="btn sm ghost" data-rec="ai" style="width:118px">⏺ 錄影模式</button></h3>
         <div class="lscreen" id="lv-cs"><div class="idle">待命中。開始生成時，這裡會即時顯示每一步的畫面（由模糊到清楚）。</div></div>
         <div class="lbar"><i id="lv-cbar"></i></div>
         <div class="hint lmeta" id="lv-cmeta" style="margin:0">—</div>
       </div>
       <div class="lpane" id="lv-b">
-        <h3><span>🧊 Blender 3D</span><span style="display:flex;gap:6px"><button class="btn sm" id="lv-tobl" style="width:124px" title="到「🧊 Blender」分頁下指令">🧊 Blender 指令</button><button class="btn sm ghost" data-rec="lv-b" style="width:110px">⛶ 錄影模式</button></span></h3>
+        <h3><span>🧊 Blender 3D</span><span style="display:flex;gap:6px"><button class="btn sm" id="lv-tobl" style="width:124px" title="到「🧊 Blender」分頁下指令">🧊 Blender 指令</button><button class="btn sm ghost" data-rec="blender" style="width:118px">⏺ 錄影模式</button></span></h3>
         <div class="lscreen" id="lv-bs"><div class="idle">待命中。Blender 建模、改模型、做動作時，每一步的畫面會出現在這裡；轉一圈的預覽可以用滑鼠拖著轉。</div></div>
         <div class="lstrip" id="lv-bstrip"></div>
         <div class="hint lmeta" id="lv-bmeta" style="margin:0">—</div>
@@ -302,6 +337,30 @@
 <div id="lightbox"></div>
 <div class="toast" id="toast"></div>
 <div id="modal"><div class="box" id="modalbox"></div></div>
+<div id="rec">
+  <div class="rbar"><b>⏺ 錄影模式</b>
+    <div class="seg"><button class="btn sm" data-rk="ai">🎨 AI 生成</button><button class="btn sm" data-rk="blender">🧊 Blender 3D</button></div>
+    <span class="sp"></span><span class="hint" style="margin:0">每次生成自動錄下，不會自己存檔；Esc 關閉</span>
+    <button class="btn sm" id="r-close" style="width:96px">✕ 關閉</button></div>
+  <div class="rmain">
+    <div class="rstage" id="r-stage"><div class="idle">還沒有錄影。開始生成後，這裡會自動錄下每一步。</div></div>
+    <aside>
+      <h4><span>提示詞 PROMPT</span><button class="btn sm ghost" id="r-copy">📋 複製</button></h4>
+      <pre id="r-prompt">—</pre>
+      <h4><span>自動錄下的紀錄</span><span class="hint" style="margin:0;font:11px var(--mono)" id="r-count"></span></h4>
+      <div class="rlist" id="r-list"></div>
+    </aside>
+  </div>
+  <div class="rctl">
+    <button class="btn" id="r-start" title="從頭播放">⏮ 從頭</button>
+    <button class="btn" id="r-play" style="min-width:96px">▶ 播放</button>
+    <button class="btn" data-rs="1">1×</button><button class="btn" data-rs="2">2×</button><button class="btn" data-rs="4">4×</button>
+    <input type="range" id="r-seek" min="0" max="0" value="0">
+    <span class="tm" id="r-tm">—</span>
+    <button class="btn" id="r-live" title="回到正在進行的這一次">🔴 即時</button>
+    <button class="btn primary" id="r-save" style="height:34px;font-size:13.5px;min-width:150px">💾 存到 AI素材</button>
+  </div>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -311,6 +370,15 @@ const api = (path, body) => fetch(path, body === undefined ? {} : {
 }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; });
 const fileUrl = p => "/file?p=" + encodeURIComponent(p);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 標籤太長被截斷的選項按鈕，改成佔兩格，字才看得完整
+function fitPicks(round = 0) { requestAnimationFrame(() => { let more = false;
+  document.querySelectorAll(".chips .pick, .recipes .pick").forEach(b => {
+    if (b.scrollWidth <= b.clientWidth + 2) return;
+    const c = b.classList; more = true;
+    if (!c.contains("wide")) c.add("wide"); else if (!c.contains("wider")) c.add("wider"); else c.add("wrap");
+  });
+  if (more && round < 3) fitPicks(round + 1); }); }
+new MutationObserver(() => fitPicks()).observe(document.documentElement, {childList: true, subtree: true});
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 3500); };
 
 let P = null;
@@ -697,7 +765,7 @@ function blForm() {
       <div class="recipes">${BL_SNIPS.map((s, i) => `<button type="button" class="pick" data-snip="${i}">${esc(s[0])}</button>`).join("")}</div>
       <label class="f">Python 指令（⌘＋Enter 執行）</label>
       <textarea id="bl-code" spellcheck="false" style="min-height:180px;font:12.5px/1.55 var(--mono)" placeholder="for o in bpy.data.objects:\n    print(o.name, o.type)">${esc(BL.code || "")}</textarea>
-      <div class="grid2" style="margin-top:8px"><button type="button" class="btn primary" id="bl-run" style="height:40px">▶ 執行</button><button type="button" class="btn ghost" id="bl-clear">清空</button></div>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn primary" id="bl-run" style="height:40px">▶ 執行</button><button type="button" class="btn ghost" id="bl-clear" style="height:40px">清空</button></div>
       <div id="bl-pyout"></div>
       <label class="f">最近的指令（最多 50 筆，點一下載入）</label><div class="blhist" id="bl-hist"></div>`)
     + sec("④ Blender 工作佇列與紀錄", "一次只跑一個；ComfyUI 在生成時會等它做完", `<div id="bl-gate" class="hint"></div><div id="bl-jobs"><div class="hint">還沒有 Blender 工作</div></div>`);
@@ -1137,9 +1205,10 @@ $("#settings").onclick = () => {
     <button class="btn sm" style="width:90px" id="mclose">✕ 關閉</button></div>
     <h3>📁 成品存放資料夾</h3>
     <div class="hint">所有圖片、影片、音樂、配音、音效、3D 都存在這裡（底下自動分 images／videos／music…）。預設是桌面「AI素材」。</div>
-    <div class="grid2" style="grid-template-columns:1fr auto;margin-top:8px"><input type="text" id="outpath" value="${esc(lastStatus.output || "")}">
-      <button type="button" class="btn" id="choose" style="width:130px">📂 選擇資料夾…</button></div>
-    <div class="grid2" style="margin-top:10px"><button type="button" class="btn primary" id="saveout">💾 儲存</button><button type="button" class="btn ghost" id="defout">還原成桌面「AI素材」</button></div>
+    <div class="frow"><input type="text" id="outpath" value="${esc(lastStatus.output || "")}" spellcheck="false">
+      <button type="button" class="btn" id="choose">📂 選擇資料夾…</button></div>
+    <div class="frow"><button type="button" class="btn ghost" id="defout">還原成桌面「AI素材」</button>
+      <button type="button" class="btn primary" id="saveout">💾 儲存</button></div>
     <div class="hint" style="margin-top:10px">・改了之後，新的成品存到新位置；舊成品留在原處不會搬動也不會刪除（成品庫只顯示新位置的檔案）。<br>・有工作在跑時不能改。ComfyUI 開著會自動關掉，下次生成時用新位置重開。<br>・要放外接硬碟也可以，但生成時硬碟要接著。<br>・設定存在 ~/ai-studio/settings.json，只在這台電腦，不會上傳。</div>`;
   $("#modal").style.display = "flex"; $("#mclose").onclick = () => $("#modal").style.display = "none";
   $("#choose").onclick = async () => { toast("請在跳出的視窗選資料夾"); const r = await api("/api/choose_folder", {}); if (r && r.path) $("#outpath").value = r.path; };
@@ -1171,7 +1240,6 @@ function lvDur(s) { s = Math.max(0, s | 0); return s >= 60 ? `${(s / 60) | 0} �
 async function livePoll() {
   if ($("#livebody").style.display === "none") return;
   let s; try { s = await api("/api/live"); } catch (e) { return; }
-  $("#lv-pv").checked = !!s.settings.process_video;
   const c = s.comfy, scr = $("#lv-cs");
   const label = s.job ? s.job.title : "ComfyUI";
   if (c.state === "running" || (c.pv_n > 0 && c.pv_n !== LV.pv && c.state !== "idle")) {
@@ -1227,13 +1295,114 @@ function lvShowB(b) {
   setInterval(() => { if (!LV.auto || down || !LV.frames.length) return; LV.fi = (LV.fi + 1) % LV.frames.length;
     const im = $("#lv-turn"); if (im) im.src = fileUrl(LV.frames[LV.fi]); }, 110);
   bs.addEventListener("dblclick", () => { LV.auto = !LV.auto; });
-  document.querySelectorAll("[data-rec]").forEach(btn => btn.onclick = () => document.getElementById(btn.dataset.rec).requestFullscreen());
+  document.querySelectorAll("[data-rec]").forEach(btn => btn.onclick = () => recOpen(btn.dataset.rec));
   $("#lv-tobl").onclick = () => { kind = "blender"; renderTabs(); renderForm(); document.querySelector("#tabs").scrollIntoView({behavior: "smooth", block: "start"}); };
-  $("#lv-pv").onchange = e => api("/api/live/settings", {process_video: e.target.checked});
   const hide = localStorage.getItem("live_hidden") === "1";
   const setHide = h => { $("#livebody").style.display = h ? "none" : ""; $("#lv-toggle").textContent = h ? "展開" : "收起"; localStorage.setItem("live_hidden", h ? "1" : "0"); };
   setHide(hide); $("#lv-toggle").onclick = () => { setHide($("#livebody").style.display !== "none"); livePoll(); };
   setInterval(livePoll, 800); livePoll();
+})();
+
+// ---------- 錄影模式：自動錄下的每一次生成，1／2／4 倍速回放，想留才存 ----------
+const R = {kind: "ai", id: null, rec: null, i: 0, speed: 1, playing: false, timer: null, follow: false, poll: null, imgs: {}};
+const recUrl = (id, i) => `/api/rec/frame?id=${encodeURIComponent(id)}&i=${i}`;
+function recFmt(s) { s = Math.max(0, s || 0); const m = (s / 60) | 0, x = Math.floor(s % 60); return `${m}:${String(x).padStart(2, "0")}`; }
+async function recOpen(kind) {
+  R.kind = kind; $("#rec").style.display = "flex"; document.body.style.overflow = "hidden";
+  try { if (!document.fullscreenElement) await $("#rec").requestFullscreen(); } catch (e) {}
+  document.querySelectorAll("[data-rk]").forEach(b => b.classList.toggle("on", b.dataset.rk === kind));
+  await recLoadList(true);
+}
+function recClose() { recStop(); clearInterval(R.poll); R.poll = null; $("#rec").style.display = "none"; document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+async function recLoadList(pickFirst) {
+  let list = []; try { list = await api("/api/rec/list?kind=" + R.kind); } catch (e) {}
+  $("#r-count").textContent = list.length ? `${list.length} 次` : "";
+  $("#r-list").innerHTML = list.length ? list.map(r => `<button class="ritem${r.id === R.id ? " on" : ""}" data-id="${esc(r.id)}">
+      <span class="t">${r.state === "錄影中" ? "🔴 " : ""}${esc(r.title)}</span>
+      <span class="m">${esc(r.time)} · ${recFmt(r.dur)} · ${r.n} 格 · ${esc(r.state)}</span></button>`).join("")
+    : `<div class="hint">還沒有${R.kind === "ai" ? " AI 生成" : " Blender"}的錄影。</div>`;
+  $("#r-list").querySelectorAll(".ritem").forEach(b => b.onclick = () => recSelect(b.dataset.id, false));
+  if (pickFirst && list.length) {
+    const liveOne = list.find(r => r.state === "錄影中");
+    await recSelect((liveOne || list[0]).id, !!liveOne);
+  } else if (pickFirst) { R.id = null; R.rec = null; $("#r-stage").innerHTML = `<div class="idle">還沒有錄影。開始生成後，這裡會自動錄下每一步。</div>`; $("#r-prompt").textContent = "—"; recUi(); }
+  clearInterval(R.poll); R.poll = setInterval(recTick, 1000);
+}
+async function recFetch(id) { try { return await api("/api/rec/get?id=" + encodeURIComponent(id)); } catch (e) { return null; } }
+async function recSelect(id, follow) {
+  recStop(); const r = await recFetch(id); if (!r) return toast("找不到這段錄影");
+  R.id = id; R.rec = r; R.follow = follow && r.live; R.i = R.follow ? r.frames.length - 1 : 0;
+  $("#r-prompt").textContent = r.prompt || "（這次沒有記到提示詞）";
+  $("#r-list").querySelectorAll(".ritem").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  recShow(); if (!R.follow) recPlay();
+}
+function recShow() {
+  const r = R.rec; if (!r || !r.frames.length) return;
+  const f = r.frames[R.i], st = $("#r-stage");
+  let img = st.querySelector("img");
+  if (!img) { st.innerHTML = `<img alt=""><div class="rbadge"></div><div class="rcap"></div>`; img = st.querySelector("img"); }
+  img.src = recUrl(r.id, f.i);
+  for (let k = 1; k <= 3 && R.i + k < r.frames.length; k++) { const n = r.frames[R.i + k].i; if (!R.imgs[r.id + n]) { const im = new Image(); im.src = recUrl(r.id, n); R.imgs[r.id + n] = 1; } }
+  st.querySelector(".rcap").textContent = `${r.title}${f.msg ? " · " + f.msg : ""}`;
+  const b = st.querySelector(".rbadge"); b.className = "rbadge" + (R.follow ? " live" : "");
+  b.textContent = R.follow ? "● 即時" : `回放 ${R.speed}×`;
+  recUi();
+}
+function recUi() {
+  const r = R.rec, n = r ? r.frames.length : 0;
+  $("#r-seek").max = Math.max(0, n - 1); $("#r-seek").value = R.i;
+  const t = r && n ? r.frames[R.i].t : 0, T = r && n ? r.frames[n - 1].t : 0;
+  $("#r-tm").textContent = n ? `${recFmt(t)} / ${recFmt(T)} · ${R.i + 1}/${n}` : "—";
+  $("#r-play").textContent = R.playing ? "⏸ 暫停" : "▶ 播放";
+  document.querySelectorAll("[data-rs]").forEach(b => b.classList.toggle("on", +b.dataset.rs === R.speed));
+  $("#r-live").classList.toggle("on", R.follow); $("#r-live").disabled = !(r && r.live);
+  $("#r-save").textContent = `💾 存到 AI素材（${R.speed}×）`; $("#r-save").disabled = !n;
+}
+function recStop() { R.playing = false; clearTimeout(R.timer); }
+function recPlay() {
+  const r = R.rec; if (!r || !r.frames.length) return;
+  R.follow = false; R.playing = true;
+  if (R.i >= r.frames.length - 1) R.i = 0;
+  recShow(); recNext();
+}
+function recNext() {
+  clearTimeout(R.timer); const r = R.rec; if (!R.playing || !r) return;
+  if (R.i >= r.frames.length - 1) {
+    if (r.live) { R.timer = setTimeout(recNext, 500); return; }   // 還在錄：等下一格
+    R.playing = false; recUi(); return;
+  }
+  const dt = Math.min(3, Math.max(0.03, r.frames[R.i + 1].t - r.frames[R.i].t)) / R.speed;
+  R.timer = setTimeout(() => { R.i++; recShow(); recNext(); }, dt * 1000);
+}
+async function recTick() {
+  if ($("#rec").style.display === "none") return;
+  const r = R.rec;
+  if (r && r.live) {
+    const nr = await recFetch(r.id); if (!nr) return;
+    R.rec = nr;
+    if (R.follow) { R.i = nr.frames.length - 1; recShow(); } else recUi();
+    if (nr.prompt && nr.prompt !== $("#r-prompt").textContent) $("#r-prompt").textContent = nr.prompt;
+    if (!nr.live) recLoadList(false);
+  } else if (!r) { const list = await api("/api/rec/list?kind=" + R.kind).catch(() => []); if (list.length) recLoadList(true); }
+}
+(function () {
+  $("#r-close").onclick = recClose;
+  document.addEventListener("keydown", e => { if ($("#rec").style.display === "none") return;
+    if (e.key === "Escape") recClose(); else if (e.key === " " && e.target.tagName !== "INPUT") { e.preventDefault(); $("#r-play").click(); } });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && $("#rec").style.display !== "none") {} });
+  document.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => recOpen(b.dataset.rk));
+  $("#r-start").onclick = () => { if (!R.rec) return; recStop(); R.follow = false; R.i = 0; recShow(); R.playing = true; recNext(); recUi(); };
+  $("#r-play").onclick = () => { if (R.playing) { recStop(); recUi(); } else recPlay(); };
+  document.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { R.speed = +b.dataset.rs; recShow(); if (R.playing) recNext(); });
+  $("#r-seek").oninput = e => { if (!R.rec) return; R.follow = false; R.i = +e.target.value; recShow(); if (R.playing) recNext(); };
+  $("#r-live").onclick = () => { if (!R.rec || !R.rec.live) return; recStop(); R.follow = true; R.i = R.rec.frames.length - 1; recShow(); };
+  $("#r-copy").onclick = () => navigator.clipboard.writeText($("#r-prompt").textContent).then(() => toast("已複製提示詞"));
+  $("#r-save").onclick = async () => {
+    if (!R.rec) return; const b = $("#r-save"); b.disabled = true; b.textContent = "製作影片中…";
+    try { const r = await api("/api/rec/save", {id: R.rec.id, speed: R.speed}); toast("已存到：" + r.path.replace(/^.*?(videos\/)/, "AI素材/$1")); loadFiles(); }
+    catch (e) { toast("❌ " + e.message); }
+    recUi();
+  };
 })();
 </script>
 </body>

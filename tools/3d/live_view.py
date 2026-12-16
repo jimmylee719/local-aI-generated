@@ -3,12 +3,13 @@
 用法（在 Blender -b -P 的腳本裡）：
     import sys, os; sys.path.insert(0, os.path.expanduser("~/ai-studio/tools/3d"))
     from live_view import Live
-    lv = Live("真實家貓 第 3 輪")
+    lv = Live("真實家貓 第 3 輪", prompt="這一輪要做什麼、用了哪些參數（控制台錄影模式會顯示）")
     lv.snap("載入底模")            # 用 Workbench 快速拍一張（約 1 秒），控制台馬上看得到
     ...
     lv.turntable(36)               # 拍一圈 36 張，控制台可以用滑鼠拖著轉
     lv.done("完成")
 
+控制台會把每一次 Live 自動錄下來（錄影模式可 1／2／4 倍速回放、按存檔才存成 MP4），prompt 會一起顯示。
 快照存在 AI素材/3d/_live/<時間_標題>/（不進成品庫，不會刪），狀態寫 ~/ai-studio/logs/live/blender.json。
 只用 Blender 內建功能，不連網路。
 """
@@ -28,8 +29,9 @@ def _output():
 
 
 class Live:
-    def __init__(self, title, res=(960, 600)):
+    def __init__(self, title, res=(960, 600), prompt=""):
         self.title, self.res, self.n, self.history = title, res, 0, []
+        self.prompt, self.t0 = prompt, time.time()
         slug = re.sub(r"[^\w\-]+", "_", title)[:40]
         self.dir = os.path.join(_output(), "3d", "_live", f"{datetime.now():%Y%m%d_%H%M%S}_{slug}")
         os.makedirs(self.dir, exist_ok=True)
@@ -38,7 +40,8 @@ class Live:
         self._write(state="running", msg="開始", image=None, frames=[])
 
     def _write(self, **kw):
-        st = {"title": self.title, "step": self.n, "t": time.time(), "dir": self.dir, "history": self.history[-40:]}
+        st = {"title": self.title, "step": self.n, "t": time.time(), "t0": self.t0, "prompt": self.prompt,
+              "dir": self.dir, "history": self.history[-40:]}
         st.update(kw)
         tmp = self.status + ".tmp"
         with open(tmp, "w") as f:
@@ -98,7 +101,7 @@ class Live:
         """拍一張目前的樣子並更新控制台。direction 是相機從物體中心看過去的方向。"""
         self.n += 1
         p = self._render(os.path.join(self.dir, f"step_{self.n:03d}.png"), Vector(direction), objs)
-        self.history.append({"image": p, "msg": msg, "step": self.n})
+        self.history.append({"image": p, "msg": msg, "step": self.n, "t": time.time()})
         self._write(state="running", msg=msg, image=p, frames=[])
         return p
 

@@ -40,7 +40,7 @@ PY_COMFY = os.path.join(STUDIO, "comfyui/.venv/bin/python")
 PY = {"sfx": os.path.join(STUDIO, "sfx-env/bin/python"), "tts": os.path.join(STUDIO, "tts-zh-env/bin/python"),
       "3d": os.path.join(STUDIO, "3d-env/bin/python")}
 S = os.path.join(STUDIO, "scripts")
-PORT = 8790
+PORT = int(os.environ.get("STUDIO_PORT", "8790"))
 AUTO_CLOSE = "--auto-close" in sys.argv
 for d in (JOBDIR, UPLOADS, LOGDIR):
     os.makedirs(d, exist_ok=True)
@@ -679,7 +679,7 @@ live = {"state": "idle", "prompt_id": None, "value": 0, "max": 0, "t0": 0, "t_en
 
 
 def live_settings():
-    return {"process_video": load_settings().get("process_video", True)}
+    return {"process_video": load_settings().get("process_video", False)}
 
 
 def ws_open():
@@ -789,12 +789,53 @@ def make_process_video(frames, finals):
 def live_finish():
     frames, finals = list(live["frames"]), list(live["finals"])
     live.update(state="done", t_end=time.time())
+    rec_comfy_end("完成")
     if live_settings()["process_video"] and len(frames) >= 2:
         def job():
             v = make_process_video(frames, finals)
             if v:
                 live["last_video"] = v
         threading.Thread(target=job, daemon=True).start()
+
+
+def comfy_begin(pid):
+    if live["state"] == "running" and (not pid or pid == live["prompt_id"]):
+        return
+    if live["state"] == "running":
+        live_finish()
+    live.update(state="running", prompt_id=pid, value=0, max=0, t0=time.time(), frames=[], finals=[], last_ev=time.time())
+    rec_comfy_start(pid)
+
+
+def comfy_finish_watch():
+    """用 ComfyUI 的佇列判斷這次生成結束了沒（結束訊息收不到時的備案），並從歷史紀錄補上成品檔。"""
+    while True:
+        time.sleep(1)
+        pid = live["prompt_id"]
+        if live["state"] != "running" or time.time() - live.get("last_ev", 0) < 2.5:
+            continue
+        try:
+            q = json.loads(urllib.request.urlopen(COMFY + "/queue", timeout=5).read())
+            if any(len(it) > 1 and it[1] == pid for it in q.get("queue_running", [])):
+                continue
+            h = json.loads(urllib.request.urlopen(f"{COMFY}/history/{pid}", timeout=5).read()).get(pid) or {}
+        except Exception:
+            continue
+        if live["state"] != "running" or live["prompt_id"] != pid:
+            continue
+        for node in (h.get("outputs") or {}).values():
+            for k in ("images", "gifs", "video", "videos"):
+                for it in node.get(k) or []:
+                    if isinstance(it, dict) and it.get("type") == "output" and it.get("filename"):
+                        fp = os.path.join(OUTPUT, it.get("subfolder") or "", it["filename"])
+                        if fp not in live["finals"]:
+                            live["finals"].append(fp)
+                            rec_comfy_final(fp)
+        if (h.get("status") or {}).get("status_str", "success") == "success":
+            live_finish()
+        else:
+            live.update(state="done", t_end=time.time())
+            rec_comfy_end("失敗")
 
 
 def comfy_watch():
@@ -815,13 +856,14 @@ def comfy_watch():
                         ml = struct.unpack(">I", data[4:8])[0]; img = data[8 + ml:]
                     else:
                         continue
-                    live["pv"] = img; live["pv_n"] += 1
+                    live["pv"] = img; live["pv_n"] += 1; live["last_ev"] = time.time()
                     if live["state"] == "running":
                         d = live_frame_dir(live["prompt_id"]); os.makedirs(d, exist_ok=True)
                         p = os.path.join(d, f"{len(live['frames']):04d}.{'png' if img[:4] == b'\x89PNG' else 'jpg'}")
                         with open(p, "wb") as f:
                             f.write(img)
                         live["frames"].append(p)
+                        rec_comfy_frame(p)
                     continue
                 try:
                     m = json.loads(data)
@@ -831,18 +873,21 @@ def comfy_watch():
                 if t == "status":
                     live["queue"] = ((d.get("status") or {}).get("exec_info") or {}).get("queue_remaining", 0)
                 elif t == "execution_start":
-                    live.update(state="running", prompt_id=d.get("prompt_id"), value=0, max=0, t0=time.time(),
-                                frames=[], finals=[])
+                    comfy_begin(d.get("prompt_id"))
                 elif t == "progress":
-                    live.update(value=d.get("value", 0), max=d.get("max", 0))
+                    # 開始／結束訊息只送給送出工作的那個連線（腳本送的看不到），所以用「進度」判斷開始
+                    comfy_begin(d.get("prompt_id"))
+                    live.update(value=d.get("value", 0), max=d.get("max", 0), last_ev=time.time())
                 elif t == "executed":
                     for k in ("images", "gifs", "video", "videos"):
                         for it in (d.get("output") or {}).get(k) or []:
                             if isinstance(it, dict) and it.get("type") == "output" and it.get("filename"):
                                 live["finals"].append(os.path.join(OUTPUT, it.get("subfolder") or "", it["filename"]))
+                                rec_comfy_final(live["finals"][-1])
                 elif t in ("execution_success", "execution_error", "execution_interrupted") and live["state"] == "running":
                     if t != "execution_success":
                         live.update(state="done", t_end=time.time())
+                        rec_comfy_end("失敗" if t == "execution_error" else "中斷")
                     else:
                         live_finish()
                 elif t == "executing" and d.get("node") is None and live["state"] == "running":
@@ -864,6 +909,232 @@ def blender_live():
     st["history"] = [h for h in st.get("history", []) if keep(h.get("image"))][-40:]
     st["frames"] = [p for p in st.get("frames") or [] if keep(p)]
     return st
+
+
+# ---------- 錄影模式：每次生成都自動錄（畫面＋當次用的提示詞），只放在 logs/live/recordings，不進 AI素材 ----------
+# 想留下來才按「💾 存到 AI素材」，做成 MP4（附同名 .txt 提示詞）存到 AI素材/videos/錄影/日期/。
+REC_DIR = os.path.join(LIVE_DIR, "recordings")
+os.makedirs(REC_DIR, exist_ok=True)
+rec_lock = threading.Lock()
+recs = {}                       # 錄製中或最近讀過的錄影
+rec_cur = {"ai": None}          # 目前 ComfyUI 這次執行的錄影 id
+PROMPT_KEYS = ("text", "prompt", "tags", "lyrics", "positive", "negative", "text_g", "text_l", "caption")
+PARAM_KEYS = ("seed", "noise_seed", "steps", "cfg", "width", "height", "length", "batch_size", "seconds", "bpm",
+              "sampler_name", "scheduler", "denoise", "fps", "frame_rate", "unet_name", "ckpt_name", "model_name")
+
+
+def rec_file(rid):
+    return os.path.join(REC_DIR, re.sub(r"[^\w\-]", "_", rid)[:80] + ".json")
+
+
+def rec_save(r):
+    tmp = rec_file(r["id"]) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(r, f, ensure_ascii=False)
+    os.replace(tmp, rec_file(r["id"]))
+
+
+def rec_load(rid):
+    with rec_lock:
+        if rid in recs:
+            return recs[rid]
+    try:
+        return json.load(open(rec_file(rid)))
+    except (OSError, ValueError):
+        return None
+
+
+def graph_text(g):
+    """從 ComfyUI 的工作流程抓出提示詞與主要參數，讓使用者知道「這樣寫會得到什麼」。"""
+    texts, params = [], {}
+    for nid, n in sorted((g or {}).items(), key=lambda kv: str(kv[0])):
+        if not isinstance(n, dict):
+            continue
+        ct = n.get("class_type", "")
+        for k, v in (n.get("inputs") or {}).items():
+            if isinstance(v, str) and k in PROMPT_KEYS and len(v.strip()) > 1:
+                texts.append(f"【{ct} · {k}】\n{v.strip()}")
+            elif k in PARAM_KEYS and isinstance(v, (int, float, str)) and not isinstance(v, bool) and str(v).strip():
+                params.setdefault(k, v)
+    out = "\n\n".join(texts) or "（這次沒有文字提示詞，例如只有圖生圖或後製）"
+    if params:
+        out += "\n\n【參數】\n" + "\n".join(f"{k} = {v}" for k, v in params.items())
+    return out
+
+
+def rec_comfy_prompt(rid, pid):
+    for _ in range(15):
+        try:
+            q = json.loads(urllib.request.urlopen(COMFY + "/queue", timeout=5).read())
+            g = next((it[2] for it in q.get("queue_running", []) + q.get("queue_pending", [])
+                      if len(it) > 2 and it[1] == pid), None)
+            if g is None:
+                h = json.loads(urllib.request.urlopen(f"{COMFY}/history/{pid}", timeout=5).read())
+                g = (h.get(pid) or {}).get("prompt", [None, None, None])[2]
+            if g:
+                with rec_lock:
+                    r = recs.get(rid)
+                    if r is not None:
+                        r["prompt"] = graph_text(g)
+                        if r["title"].startswith("ComfyUI 生成"):   # 腳本送的工作：用提示詞開頭當標題
+                            first = next((ln for ln in r["prompt"].splitlines()[1:] if ln.strip()), "")
+                            if first and not first.startswith("（"):
+                                r["title"] = "生成：" + (first[:36] + "…" if len(first) > 36 else first)
+                        rec_save(r)
+                return
+        except Exception:
+            pass
+        time.sleep(1)
+
+
+def rec_comfy_start(pid):
+    with lock:
+        j = current["job"]
+        title = j["title"] if j else "ComfyUI 生成（腳本或 ComfyUI 網頁送出的）"
+    rid = f"ai_{datetime.now():%Y%m%d_%H%M%S}_{(pid or 'x')[:8]}"
+    r = {"id": rid, "kind": "ai", "title": title, "prompt": "（讀取中…）", "t0": time.time(), "t_end": None,
+         "state": "錄影中", "frames": [], "finals": []}
+    with rec_lock:
+        recs[rid] = r
+        rec_cur["ai"] = rid
+        rec_save(r)
+    threading.Thread(target=rec_comfy_prompt, args=(rid, pid), daemon=True).start()
+
+
+def rec_comfy_frame(p):
+    with rec_lock:
+        r = recs.get(rec_cur["ai"] or "")
+        if r is None:
+            return
+        r["frames"].append({"p": p, "t": round(time.time() - r["t0"], 2), "msg": f"第 {live['value']}/{live['max']} 步" if live["max"] else ""})
+        if len(r["frames"]) % 10 == 0:
+            rec_save(r)
+
+
+def rec_comfy_final(p):
+    with rec_lock:
+        r = recs.get(rec_cur["ai"] or "")
+        if r is not None and p not in r["finals"]:
+            r["finals"].append(p)
+
+
+def rec_comfy_end(state):
+    with rec_lock:
+        r = recs.get(rec_cur["ai"] or "")
+        if r is None or r["state"] != "錄影中":
+            return
+        r.update(state=state, t_end=time.time())
+        for f in r["finals"]:   # 最後停在成品（預覽圖解析度低）
+            if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) and os.path.isfile(f):
+                r["frames"].append({"p": f, "t": round(r["t_end"] - r["t0"], 2), "msg": "成品：" + os.path.basename(f)})
+        rec_save(r)
+
+
+def rec_blender_watch():
+    """Blender 腳本每拍一張（tools/3d/live_view.py），就記進那一次的錄影。"""
+    status, last = os.path.join(LIVE_DIR, "blender.json"), 0
+    while True:
+        time.sleep(0.5)
+        try:
+            m = os.path.getmtime(status)
+            if m == last:
+                continue
+            last = m
+            st = json.load(open(status))
+        except (OSError, ValueError):
+            continue
+        d = st.get("dir") or ""
+        if not d:
+            continue
+        rid = "bl_" + os.path.basename(d.rstrip("/"))
+        r = rec_load(rid) or {"id": rid, "kind": "blender", "title": st.get("title") or "Blender",
+                              "prompt": st.get("prompt") or "", "t0": st.get("t0") or st.get("t") or time.time(),
+                              "t_end": None, "state": "錄影中", "frames": [], "finals": []}
+        seen = {f["p"] for f in r["frames"]}
+        for h in st.get("history") or []:
+            p = h.get("image")
+            if p and p not in seen and os.path.isfile(p):
+                r["frames"].append({"p": p, "t": round((h.get("t") or st.get("t", time.time())) - r["t0"], 2),
+                                    "msg": f"{h.get('step', '')}. {h.get('msg', '')}"})
+                seen.add(p)
+        p = st.get("image")
+        if p and p not in seen and os.path.isfile(p):
+            r["frames"].append({"p": p, "t": round(st.get("t", time.time()) - r["t0"], 2), "msg": st.get("msg", "")})
+        turn = [f for f in st.get("frames") or [] if f not in seen and os.path.isfile(f)]
+        for k, f in enumerate(turn):   # 轉一圈的格子拍得很快，輪詢會漏，用完整清單補上（每格約 0.12 秒）
+            r["frames"].append({"p": f, "t": round(st.get("t", time.time()) - r["t0"] - (len(turn) - 1 - k) * 0.12, 2),
+                                "msg": f"轉一圈（{k + 1}/{len(turn)}）"})
+            seen.add(f)
+        if st.get("prompt"):
+            r["prompt"] = st["prompt"]
+        r["frames"].sort(key=lambda f: f["t"])
+        if st.get("state") == "done":
+            r.update(state="完成", t_end=st.get("t"))
+        with rec_lock:
+            recs[rid] = r
+            rec_save(r)
+
+
+def rec_list(kind):
+    out = []
+    for p in sorted((os.path.join(REC_DIR, f) for f in os.listdir(REC_DIR) if f.endswith(".json")),
+                    key=os.path.getmtime, reverse=True):
+        try:
+            r = json.load(open(p))
+        except (OSError, ValueError):
+            continue
+        if kind and r.get("kind") != kind or not r.get("frames"):
+            continue
+        end = r.get("t_end") or (r["t0"] + (r["frames"][-1]["t"] if r["frames"] else 0))
+        out.append({"id": r["id"], "kind": r["kind"], "title": r["title"], "state": r["state"], "n": len(r["frames"]),
+                    "time": datetime.fromtimestamp(r["t0"]).strftime("%m-%d %H:%M"), "dur": int(max(0, end - r["t0"])),
+                    "prompt": (r.get("prompt") or "")[:160]})
+        if len(out) >= 60:
+            break
+    return out
+
+
+def rec_frame_ok(p):
+    rp = os.path.realpath(p)
+    return os.path.isfile(rp) and any(rp.startswith(os.path.realpath(b) + os.sep) for b in (LIVE_DIR, OUTPUT))
+
+
+def rec_export(rid, speed=1.0):
+    """把一次錄影做成 MP4：照真實時間播（每格最長 3 秒），最後停在成品 2 秒；提示詞存成同名 .txt。"""
+    r = rec_load(rid)
+    if not r or not r.get("frames"):
+        raise ValueError("找不到這段錄影")
+    ff = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
+    if not os.path.exists(ff):
+        raise ValueError("找不到 ffmpeg")
+    speed = speed if speed in (1, 2, 4) else 1
+    fr = [f for f in r["frames"] if rec_frame_ok(f["p"])]
+    finals = [f for f in r.get("finals", []) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) and rec_frame_ok(f)]
+    if not fr:
+        raise ValueError("錄影的畫面檔已經不在了")
+    last = finals[0] if finals else fr[-1]["p"]
+    w, h = png_size(last) or png_size(fr[-1]["p"]) or (1280, 720)
+    w, h = min(w, 1920) // 2 * 2, min(h, 1920) // 2 * 2
+    tmpd = os.path.join(REC_DIR, "_export"); os.makedirs(tmpd, exist_ok=True)
+    lst = os.path.join(tmpd, rid + ".txt")
+    with open(lst, "w") as f:
+        for i, x in enumerate(fr):
+            nxt = fr[i + 1]["t"] if i + 1 < len(fr) else x["t"] + 1.0
+            f.write(f"file '{x['p']}'\nduration {min(3.0, max(0.05, nxt - x['t'])) / speed:.3f}\n")
+        f.write(f"file '{last}'\nduration 2.0\nfile '{last}'\n")
+    slug = re.sub(r"[^\w\-]+", "_", r["title"])[:40].strip("_") or "錄影"
+    outdir = os.path.join(OUTPUT, "videos", "錄影", f"{datetime.now():%Y-%m-%d}")
+    os.makedirs(outdir, exist_ok=True)
+    out = os.path.join(outdir, f"{slug}_{datetime.now():%H%M%S}{'' if speed == 1 else f'_{speed}x'}.mp4")
+    vf = (f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,"
+          "fps=30,format=yuv420p")
+    p = subprocess.run([ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-vf", vf,
+                        "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", out], capture_output=True, timeout=900)
+    if p.returncode != 0 or not os.path.isfile(out):
+        raise ValueError("影片製作失敗：" + p.stderr.decode("utf-8", "replace")[-300:])
+    with open(out[:-4] + ".txt", "w") as f:
+        f.write(f"{r['title']}\n錄於 {datetime.fromtimestamp(r['t0']):%Y-%m-%d %H:%M:%S}，{len(fr)} 格\n\n{r.get('prompt') or ''}\n")
+    return out
 
 
 def live_status():
@@ -1439,6 +1710,24 @@ class H(BaseHTTPRequestHandler):
             if not live["pv"]:
                 return self.send(404, {"error": "還沒有預覽"})
             return self.send(200, live["pv"], "image/png" if live["pv"][:4] == b"\x89PNG" else "image/jpeg")
+        if u.path == "/api/rec/list":
+            return self.send(200, rec_list(parse_qs(u.query).get("kind", [""])[0]))
+        if u.path == "/api/rec/get":
+            r = rec_load(parse_qs(u.query).get("id", [""])[0])
+            if not r:
+                return self.send(404, {"error": "找不到這段錄影"})
+            return self.send(200, {**r, "frames": [{"i": i, "t": f["t"], "msg": f.get("msg", "")} for i, f in enumerate(r["frames"])],
+                                   "live": r["state"] == "錄影中"})
+        if u.path == "/api/rec/frame":
+            q = parse_qs(u.query)
+            r = rec_load(q.get("id", [""])[0])
+            try:
+                f = r["frames"][int(q.get("i", ["0"])[0])]["p"]
+            except (TypeError, ValueError, IndexError, KeyError):
+                return self.send(404, {"error": "沒有這一格"})
+            if not rec_frame_ok(f):
+                return self.send(404, {"error": "畫面檔不在了"})
+            return self.serve_file(os.path.realpath(f))
         if u.path == "/api/files":
             return self.send(200, recent_files())
         if u.path == "/api/blender/files":
@@ -1524,6 +1813,12 @@ class H(BaseHTTPRequestHandler):
                     left -= len(chunk)
             return self.send(200, {"path": p})
         body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+        if u.path == "/api/rec/save":
+            try:
+                out = rec_export(str(body.get("id") or ""), int(body.get("speed") or 1))
+            except (ValueError, subprocess.TimeoutExpired) as e:
+                return self.send(400, {"error": str(e)})
+            return self.send(200, {"path": out})
         if u.path == "/api/jobs":
             jid = uuid.uuid4().hex[:8]
             try:
@@ -1655,6 +1950,8 @@ def main():
     bl_load()
     threading.Thread(target=bl_worker, daemon=True).start()
     threading.Thread(target=comfy_watch, daemon=True).start()
+    threading.Thread(target=rec_blender_watch, daemon=True).start()
+    threading.Thread(target=comfy_finish_watch, daemon=True).start()
     if AUTO_CLOSE:
         threading.Thread(target=auto_close, daemon=True).start()
     if "--start-comfy" in sys.argv:
