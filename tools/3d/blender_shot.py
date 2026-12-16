@@ -13,12 +13,16 @@ shot.json 範例：
   "engine": "cycles",            # cycles＝寫實（慢）；eevee＝快
   "samples": 96,                 # cycles 取樣數（有降噪，64–128 就夠）
   "subject": {"builtin": "perfume"},          # 或 {"model": "/路徑/物件.glb"}（.glb/.gltf/.obj/.fbx）
+                                 # 有骨架動作的模型可加 "action": "walk"（循環播放）、"action_speed": 1.0；
+                                 # 不知道有哪些動作：blender_shot.py --actions 物件.glb
   "move": "turntable",           # turntable 物件自轉｜orbit 攝影機繞｜push 慢慢推近｜crane 由低升高
   "degrees": 360,                # turntable/orbit 轉幾度（360＝可無縫循環）
   "light": "studio",             # studio 白棚｜warm 暖色｜night 冷色暗調｜sunset 夕陽
   "backdrop": [0.82, 0.80, 0.78],# 無接縫背景牆顏色（RGB 0–1）；"none" 則只有地板陰影
-  "lens": 70, "elev": 12         # 鏡頭焦段 mm、攝影機仰角（度）
+  "lens": 70, "elev": 12,        # 鏡頭焦段 mm、攝影機仰角（度）
+  "fit": 1.0                     # 直式（h > w）取景鬆緊：大於 1 拉遠、小於 1 拉近
 }
+直式 9:16（例如 "w": 1080, "h": 1920）會依「寬度是窄邊」重新算攝影機距離，整個主體都在畫面裡。
 
 流程：系統 python3 讀 JSON → 呼叫 Blender -b 執行本檔（在 Blender 裡建場景、渲染 PNG 序列）→ ffmpeg x264 medium crf18 合成 MP4。
 先渲成 PNG 再合成，中途當掉也不會整支壞掉；重跑時已存在的格子會跳過。
@@ -46,7 +50,16 @@ def launcher():
     ap = argparse.ArgumentParser()
     ap.add_argument("spec")
     ap.add_argument("--still", type=int, help="只渲染這一格，存成 PNG 看構圖")
+    ap.add_argument("--actions", action="store_true", help="spec 改給模型檔，列出裡面的動作名稱與長度（JSON）")
     a = ap.parse_args()
+    if a.actions:
+        r = subprocess.run([BLENDER, "-b", "--factory-startup", "-noaudio", "-P", os.path.abspath(__file__), "--",
+                            "--actions", os.path.abspath(os.path.expanduser(a.spec))], capture_output=True, text=True)
+        line = next((x for x in r.stdout.splitlines() if x.startswith("ACTIONS ")), None)
+        if not line:
+            sys.exit("讀不到動作：" + (r.stderr or r.stdout)[-500:])
+        print(line[len("ACTIONS "):])
+        return
     spec = json.load(open(a.spec))
     root = os.path.expanduser(os.environ.get("AI_OUTPUT", "~/Desktop/AI素材"))
     out = os.path.expanduser(spec.get("out", "videos/blender/shot.mp4"))
@@ -80,7 +93,16 @@ def blender_main():
     import bpy
     from mathutils import Vector
 
-    spec = json.load(open(sys.argv[sys.argv.index("--") + 1]))
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    if argv[0] == "--actions":  # 只列動作
+        for ob in list(bpy.data.objects):
+            bpy.data.objects.remove(ob, do_unlink=True)
+        bpy.context.scene.render.fps = 24
+        bpy.ops.import_scene.gltf(filepath=argv[1])
+        print("ACTIONS " + json.dumps({a.name: {"frames_24fps": round(a.frame_range[1] - a.frame_range[0])} for a in bpy.data.actions},
+                                      ensure_ascii=False))
+        return
+    spec = json.load(open(argv[0]))
     sc = bpy.context.scene
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob, do_unlink=True)
@@ -148,6 +170,29 @@ def blender_main():
         holder.parent = root
         top = (hi.z - lo.z) * s
         width = max(hi.x - lo.x, hi.y - lo.y) * s
+        act = sub.get("action")
+        if act:  # 指定動作：清掉匯入時帶的動作軌，用 NLA 循環播放到影片結束
+            A = bpy.data.actions.get(act)
+            if not A:
+                raise SystemExit(f"模型裡沒有動作「{act}」；有：{', '.join(a.name for a in bpy.data.actions)}")
+            speed = max(0.1, float(sub.get("action_speed", 1.0)))
+            ln = max(1.0, A.frame_range[1] - A.frame_range[0])
+            arms = [o for o in new if o.animation_data]
+            if not arms:
+                raise SystemExit("這個模型沒有骨架動作，不能指定 action")
+            for o in arms:
+                ad = o.animation_data
+                for t in list(ad.nla_tracks):
+                    ad.nla_tracks.remove(t)
+                ad.action = None
+                strip = ad.nla_tracks.new().strips.new(act, 1, A)
+                try:
+                    if getattr(A, "slots", None) and len(A.slots):
+                        strip.action_slot = A.slots[0]
+                except (AttributeError, TypeError):
+                    pass
+                strip.scale = 1.0 / speed
+                strip.repeat = n / (ln / speed) + 1
     else:
         kind = sub.get("builtin", "perfume")
         if kind == "perfume":
@@ -285,8 +330,16 @@ def blender_main():
     aim.location = (0, 0, top * 0.45)
     tr = cam.constraints.new("TRACK_TO")
     tr.target, tr.track_axis, tr.up_axis = aim, "TRACK_NEGATIVE_Z", "UP_Y"
-    fov_v = 2 * math.atan(cam_d.sensor_width * sc.render.resolution_y / sc.render.resolution_x / 2 / cam_d.lens)
-    dist = float(spec.get("distance", 0)) or (max(top, width * 0.9) * 1.55) / (2 * math.tan(fov_v / 2))
+    rx, ry = sc.render.resolution_x, sc.render.resolution_y
+    if rx >= ry:  # 橫式：sensor_width 套在寬度上
+        fov_v = 2 * math.atan(cam_d.sensor_width * ry / rx / 2 / cam_d.lens)
+        dist = (max(top, width * 0.9) * 1.55) / (2 * math.tan(fov_v / 2))
+    else:  # 直式：sensor_width 套在高度上，寬度才是窄邊；兩邊都要放得下
+        fov_v = 2 * math.atan(cam_d.sensor_width / 2 / cam_d.lens)
+        fov_h = 2 * math.atan(cam_d.sensor_width * rx / ry / 2 / cam_d.lens)
+        dist = max(top * 1.35 / (2 * math.tan(fov_v / 2)), width * 1.15 / (2 * math.tan(fov_h / 2)))
+        dist *= float(spec.get("fit", 1.0))
+    dist = float(spec.get("distance", 0)) or dist
     elev = math.radians(float(spec.get("elev", 12)))
     move = spec.get("move", "turntable")
     deg = float(spec.get("degrees", 360))

@@ -34,7 +34,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 💬 | Automatic transcription, English + Traditional Chinese subtitles, narrated slide videos | Whisper large-v3-turbo | under 2 s for 36 s of speech |
 | 🎮 | Game assets: asset lists, directional sprites, portraits, cards, floor tiles, game sounds | combinations of the above | — |
 | 🧊 | Single image to a game-ready 3D model (.glb) | TripoSR | ~8 s per object |
-| 🎥 | 3D animation to MP4: product turntables, orbits, push-ins (headless Blender, `tools/3d/blender_shot.py`) | Blender (GPL app, not a model) | Cycles ~15 s/frame, Eevee ~0.7 s/frame at 1080p |
+| 🎥 | 3D animation to MP4: product turntables, orbits, push-ins, rigged characters playing a looped action, 16:9 or 9:16 (headless Blender, `tools/3d/blender_shot.py`) | Blender (GPL app, not a model) | Cycles ~15 s/frame, Eevee ~0.7 s/frame at 1080p |
 | 👂 | "Ears": music analysis, speech-to-text, does this sound match its description | librosa, earshot listening models | seconds |
 
 All generation models are Apache-2.0 or MIT. earshot's analysis model (AST) is BSD-3 and is used only for analysis. The line-up was chosen on 2026-11-30 and reviewed on 2026-12-14 under three conditions: 16GB, Apache/MIT only, fully local.

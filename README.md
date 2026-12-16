@@ -240,7 +240,7 @@ Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓�
 python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json --still 30   # 先看構圖
 python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json             # 出片
 ```
-一個 JSON 寫主體（內建香水瓶／馬克杯，或自己的 .glb，例如 TripoSR 轉出來的）、攝影機運動（轉台、環繞、推近、升降）、燈光風格（白棚、暖色、夜色、夕陽）和背景顏色，Blender 不開視窗在背景渲染，再用 ffmpeg 合成 MP4。形狀和顏色從頭到尾不會飄、長度不受限、畫面裡的字是清楚的。需要先從 [blender.org](https://www.blender.org/download/) 安裝 Blender（實測 5.3.1）。速度（1080p）：寫實 Cycles 約 15 秒／格（6 秒影片 35 分鐘，建議排夜間佇列），快速 Eevee 約 0.7 秒／格。
+一個 JSON 寫主體（內建香水瓶／馬克杯，或自己的 .glb，例如 TripoSR 轉出來的）、攝影機運動（轉台、環繞、推近、升降）、燈光風格（白棚、暖色、夜色、夕陽）和背景顏色，有骨架動作的模型可以指定播哪個動作（例如走路，循環到片尾；`--actions 模型.glb` 列出動作），也能出直式 9:16（1080×1920，會自動把整個主體框進畫面）。Blender 不開視窗在背景渲染，再用 ffmpeg 合成 MP4。形狀和顏色從頭到尾不會飄、長度不受限、畫面裡的字是清楚的。需要先從 [blender.org](https://www.blender.org/download/) 安裝 Blender（實測 5.3.1）。速度（1080p）：寫實 Cycles 約 15 秒／格（6 秒影片 35 分鐘，建議排夜間佇列），快速 Eevee 約 0.7 秒／格。
 
 ### 會動的 3D 角色：先找現成模型，再跟 YouTube 比動作
 做遊戲角色動作時，**先找已經有骨架和動作的現成模型來改**（GitHub、BlendSwap、Quaternius、Sketchfab…），比從零做快得多也準得多。流程：
