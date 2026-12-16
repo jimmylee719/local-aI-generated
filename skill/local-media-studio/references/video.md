@@ -74,7 +74,7 @@ def grade(img):                      # img: H×W×3 uint8
 - 之後還會慢慢變暗、變飽和（knock 片實測 8 段：亮度 -2～-19%、飽和 -1～+19%）。
 - 解法：`tools/video/color_lock.py 輸入.mp4 輸出.mp4`。丟掉開頭 6 格，其餘每格的亮度、對比、飽和度鎖定在第一個穩定格，修正量做時間平滑。只用 numpy 和 ffmpeg，一支約 5 秒。
   - 控制台的「短片」流程與 shorts-pilot 都已自動套用，原片保留。
-  - 不要用 `--ref 起始圖` 硬拉回原圖：暗部會發灰，看起來比原片差。
+  - `--ref 起始圖` 要看起始圖：曝光正常、照明單純的圖（例如月光走路貓）鎖得很準；暗部很多的圖用了會發灰，那就不加 `--ref`。
 - 解析度：直式 704×1280 和 544×960 比，細節更清楚，全像疊合這類特效也保留得比較久，但時間約 2.2 倍（81 格：9 分鐘比 4 分鐘）。
 
 ## 動作提示詞寫法（2026-12-16 A/B 實測）
@@ -91,10 +91,31 @@ def grade(img):                      # img: H×W×3 uint8
 - 單獨漂浮的物體（例如器官模型）做成影片時，模型可能會補一隻手拿著它，還會加出滴下來的液體。動作提示請加上 `It floats alone in empty dark space and nothing else enters the frame.`；「air streams flow upward」這種寫法容易變成噴霧。
 - **真實動物鏡頭的精細配方**（2026-12-16 實測，畫面最穩，亮度飄移 ≤2%）：
   - 畫面描述：品種／毛色花紋／眼睛顏色＋一個好認的特徵（白腳掌、白下巴），姿勢停在「影片要接著做的動作中途」（跨步中抬起一隻前腳、手已經放在貓背上），只寫一個光源和方向（窗外月光從背後打、左邊一盞檯燈），最後寫鏡頭（平視、50mm 感、淺景深、對焦在臉）。
-  - 動作提示：延續同一個動作，依身體部位寫（`paws placed one after another, head level and steady, tail swaying low`），加 `Its face and markings stay the same.`，結尾 `Fixed camera, the moonlight stays soft and steady, colors remain stable.`。
+  - 動作提示：延續同一個動作，依身體部位寫（`paws placed one after another, head level and steady`），加 `Its face and markings stay the same.`，結尾 `Fixed camera, the moonlight stays soft and steady, colors remain stable.`。完整範例見下一節。
   - 讓動物橫越畫面或只走幾步，不要直直朝鏡頭走：走到後面會塞滿畫面、對焦變軟。
   - 寫 `in slow motion` 沒有變慢，反而走更近更糊；耳朵抖一下這種小反應模型會忽略；摸貓的手只會輕微動，要明顯的撫摸動作得另外測。
 - 動作或畫面描述寫了「sound waves」，模型會把主體變成麥克風，背景還會多出喇叭。改寫成 `soft amber rings ripple outward`，不要出現 sound、audio 這類字。
+
+## 貓走路完美版：完整提示詞與優化方法（2026-12-16，使用者評「每一幀都沒失真、各角度動作跟真貓一樣、顏色很準」）
+
+**優化方法**（每輪只改一個變因，同一張起始圖、同一個 seed，左右並排對照）：
+1. 先用起始圖做一支，逐格拼成一張看，找出唯一的毛病（這次是尾巴不自然）。
+2. **對照起始圖本身**，不是對照當初的畫面提示詞：圖片提示詞寫 `tail held low`，實際生成的圖尾巴卻是豎直的；動作提示照抄 `tail swaying low`，兩者矛盾，尾巴就亂動。動作提示要描述「圖裡真的長什麼樣」。
+3. 動的部位寫成小幅度、跟著身體自然動（`swaying slowly and only a little`、`follows the body naturally ... like a soft rope`）。尾巴區域的畫面抖動量從 8.4 降到 5.2–5.5。
+4. 成品用 `color_lock.py 輸入 輸出 --ref 起始圖` 鎖色（這一組照明正常的起始圖用 `--ref` 顏色很準）。
+5. 每輪的結論寫回這份文件與控制台的提示小技巧。
+
+**起始圖**（Z-Image-Turbo，864×1536，seed 2001；前綴 `Vertical 9:16 frame, photorealistic cinematic photograph, true-to-life colors, subtle film grain`）：
+> A real adult brown tabby domestic shorthair cat with clear dark mackerel stripes, a white chin and white front paws, amber-green eyes, walking toward the camera across a dark polished wooden living room floor at night, caught mid-stride with one front paw lifted, body low and relaxed, tail held low behind it. The only light is cool pale blue moonlight from a window behind the cat, rim-lighting its fur and ears and reflecting softly on the floorboards; the room behind is dim and softly out of focus. Eye-level camera close to the floor, 50mm lens look, shallow depth of field, sharp focus on the cat's face
+
+（生成出來尾巴是豎直的，所以動作提示寫 upright。）
+
+**影片**（FastWan，704×1280，97 格，seed 8）兩版都通過：
+- D：`The tabby cat walks slowly toward the camera with a smooth natural cat gait, paws placed one after another, shoulders rolling gently, head level and steady. Its tail stays held upright behind it with a soft relaxed curve at the tip, swaying slowly and only a little from side to side in rhythm with its steps. Its face, stripes and white paws stay the same. Fixed camera, the moonlight stays soft and steady, colors remain stable.`
+- E：`The tabby cat walks slowly toward the camera with a smooth natural cat gait, paws placed one after another, head level and steady. Its upright tail follows the body naturally, the tip bending loosely and swaying gently like a soft rope. Its face, stripes and white paws stay the same. Fixed camera, the moonlight stays soft and steady, colors remain stable.`
+
+**速度**：這個 3 步模型不理會提示詞裡的速度字（`calm, unhurried pace`、`never lifts or pats` 都沒讓摸貓的手變慢，手部動作量 11.2 → 12.8）。要慢就後製：
+`ffmpeg -i 輸入.mp4 -vf "minterpolate=fps=36:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=1.5*PTS,fps=24" -an -c:v libx264 -crf 18 輸出_slow1.5x.mp4`（慢 1.5 倍，使用者評「不錯」，抽格沒看到變形）。
 
 ## 程式動畫（不用 AI 影片模型、不會變形）
 
