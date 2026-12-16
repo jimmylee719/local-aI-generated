@@ -208,6 +208,7 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
 範例：`examples/blender-shot/perfume_turntable.json`（內建香水瓶）、`model_orbit.json`（自己的 .glb）。欄位說明在腳本開頭。
 - **主體**：`{"builtin": "perfume"|"mug"|"monkey"}` 或 `{"model": "x.glb", "height": 1.0}`（.glb/.gltf/.obj/.fbx；自動縮放、放到展示台上置中）。TripoSR 轉出的 .glb 可以直接用。
 - **會動的角色**：有骨架動作的 .glb 在主體加 `"action": "walk"`（循環播到影片結束）、`"action_speed": 1.0`；先用 `blender_shot.py --actions 模型.glb` 列出有哪些動作。動作是原地播放，配 `turntable`／`orbit` 最自然。
+- **即時監看**：spec 加 `"live": {"title": "…", "prompt": "這段要做什麼、參數、理由"}`，渲染前先拍主體快照、渲染中每格更新控制台「📡 即時監看」，控制台會自動錄影並顯示 prompt（照 references/blender.md「即時監看」規則；其他程式呼叫時也要帶）。
 - **直式 9:16**（Shorts／Reels）：`"w": 1080, "h": 1920`，腳本會依寬度重算距離，整個主體都在畫面裡；`"fit"` 大於 1 拉遠、小於 1 拉近。實測 CC0 Vuena 貓 540×960、Eevee 3 秒約 38 秒。
 - **運動** `move`：`turntable` 物件自轉（360 度可無縫循環）、`orbit` 攝影機繞、`push` 推近、`crane` 由低升高。背景牆會跟著攝影機轉，不會穿幫。
 - **燈光** `light`：studio／warm／night／sunset；`backdrop` 背景牆 RGB，`"none"` 只留地板陰影；`exposure` 整體亮度。

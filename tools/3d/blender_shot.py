@@ -20,7 +20,8 @@ shot.json 範例：
   "light": "studio",             # studio 白棚｜warm 暖色｜night 冷色暗調｜sunset 夕陽
   "backdrop": [0.82, 0.80, 0.78],# 無接縫背景牆顏色（RGB 0–1）；"none" 則只有地板陰影
   "lens": 70, "elev": 12,        # 鏡頭焦段 mm、攝影機仰角（度）
-  "fit": 1.0                     # 直式（h > w）取景鬆緊：大於 1 拉遠、小於 1 拉近
+  "fit": 1.0,                    # 直式（h > w）取景鬆緊：大於 1 拉遠、小於 1 拉近
+  "live": {"title": "標題", "prompt": "這一段要做什麼、用了哪些參數"}   # 選用：送到控制台「即時監看」（會自動錄影）
 }
 直式 9:16（例如 "w": 1080, "h": 1920）會依「寬度是窄邊」重新算攝影機距離，整個主體都在畫面裡。
 
@@ -432,7 +433,41 @@ def blender_main():
     sc.render.filepath = os.path.join(fd, "f_####")
     sc.render.use_overwrite = False  # 重跑時跳過已渲染的格子
     sc.render.use_placeholder = False
+    lv = _live(spec, root, sc, n)
     bpy.ops.render.render(animation=True)
+    if lv:
+        lv.done(f"渲染完成：{n} 格")
+
+
+def _live(spec, root, sc, n):
+    """spec 有 live 時：先拍一張主體快照，渲染中每寫完一格就更新控制台「即時監看」（控制台會自動錄下來）。"""
+    cfg = spec.get("live")
+    if not cfg:
+        return None
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from live_view import Live
+    except Exception as e:  # 監看失敗不影響出片
+        print("即時監看無法啟動：", e)
+        return None
+    import bpy
+    lv = Live(cfg.get("title", "Blender 鏡頭"), prompt=cfg.get("prompt", ""))
+    objs, todo = [], list(root.children)
+    while todo:
+        o = todo.pop()
+        todo += list(o.children)
+        if o.type == "MESH" and not any(c.name == "glTF_not_exported" for c in o.users_collection):
+            objs.append(o)
+    try:
+        lv.snap("場景搭好：主體、燈光、攝影機", objs=objs or None)
+    except Exception as e:
+        print("即時監看快照失敗：", e)
+
+    def on_write(scene, *_):
+        path = scene.render.frame_path(frame=scene.frame_current)
+        lv._write(state="running", msg=f"渲染中 {scene.frame_current}/{n} 格", image=path, frames=[])
+    bpy.app.handlers.render_write.append(on_write)
+    return lv
 
 
 if __name__ == "__main__":
