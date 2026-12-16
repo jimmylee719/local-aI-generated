@@ -212,6 +212,7 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
 - 跟 AI 影片比：形狀、顏色不會飄，長度不受限，畫面裡的字清楚。限制：會走路、有表情的角色要骨架（TripoSR 模型沒有）；寫實度取決於模型與材質。
 - 夜間佇列用 `cmd` 類型：`{"kind": "cmd", "args": ["python3", "-I", ".../blender_shot.py", "shot.json"], "timeout_min": 90}`。跑之前 ComfyUI 先 `/free`（佇列會自動做）。
 - 中途當掉重跑會跳過已渲染的格子；PNG 序列留在 `<輸出>_frames/`，確認影片沒問題後問使用者要不要刪。
+- **3D 需求先上網找可商用（CC0 優先）的現成模型或範本來改**，找不到才從零做；下載前列檔名、大小、授權給使用者核准。建遊戲用模型（bpy 腳本、匯出 .glb）的規則與實測配方見 `references/blender.md`。
 - 不用 Blender connector 的 generate_3d／generate_image／generate_video（雲端付費）。素材庫（Poly Haven 等）要上網下載，先問使用者。
 
 ## 7d. 剪接與平台匯出：跟 ffmpeg-skill 分工

@@ -511,7 +511,7 @@ def worker():
                 if j["status"] == "排隊中":
                     job = j
                     break
-        if not job:
+        if not job or bl_running():   # Blender 工作在跑時先等（16GB 一次只跑一個大程式）
             time.sleep(1)
             continue
         run(job)
@@ -613,7 +613,7 @@ def notify(title, msg):
 
 def busy():
     with lock:
-        return any(j["status"] in ("排隊中", "執行中", "取消中") for j in jobs)
+        return any(j["status"] in ("排隊中", "執行中", "取消中") for j in jobs + bjobs)
 
 
 def comfy_busy():
@@ -655,6 +655,7 @@ def recent_files(limit=60):
         base = os.path.join(OUTPUT, sub)
         for root, dirs, files in os.walk(base):
             dirs[:] = [d for d in dirs if not d.startswith(".")]
+            dirs[:] = [d for d in dirs if d != "_live"]   # Blender 即時快照不放進成品庫
             for f in files:
                 if f.lower().endswith(exts) and not f.startswith("."):
                     p = os.path.join(root, f)
@@ -667,11 +668,720 @@ def recent_files(limit=60):
             for t, p in found[:limit]]
 
 
+# ---------- 即時監看（Live）：ComfyUI 生成過程 + Blender 3D 快照 ----------
+# ComfyUI：控制台自己連 ComfyUI 的 websocket（ComfyUI 會擋不同埠的網頁直連），收進度與預覽圖。
+# Blender：腳本用 tools/3d/live_view.py 把每一步的快照寫到 AI素材/3d/_live/，狀態寫 logs/live/blender.json。
+import base64, socket, struct
+LIVE_DIR = os.path.join(STUDIO, "logs", "live")
+os.makedirs(LIVE_DIR, exist_ok=True)
+live = {"state": "idle", "prompt_id": None, "value": 0, "max": 0, "t0": 0, "t_end": 0, "queue": 0,
+        "pv": None, "pv_n": 0, "frames": [], "finals": [], "last_video": None, "connected": False}
+
+
+def live_settings():
+    return {"process_video": load_settings().get("process_video", True)}
+
+
+def ws_open():
+    s = socket.create_connection(("127.0.0.1", 8188), timeout=10)
+    key = base64.b64encode(os.urandom(16)).decode()
+    s.sendall((f"GET /ws?clientId=studio-live-{uuid.uuid4().hex[:8]} HTTP/1.1\r\nHost: 127.0.0.1:8188\r\n"
+               f"Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+    buf = b""
+    while b"\r\n\r\n" not in buf:
+        c = s.recv(4096)
+        if not c:
+            raise OSError("closed")
+        buf += c
+    head, rest = buf.split(b"\r\n\r\n", 1)
+    if b" 101" not in head.split(b"\r\n")[0]:
+        raise OSError("websocket 升級失敗")
+    s.settimeout(60)
+    return s, bytearray(rest)
+
+
+def ws_send(s, op, payload=b""):  # 用戶端送出的框要加遮罩
+    mask = os.urandom(4)
+    head = bytes([0x80 | op, 0x80 | len(payload)]) + mask  # 只送 pong/close，長度一定 < 126
+    s.sendall(head + bytes(b ^ mask[i % 4] for i, b in enumerate(payload)))
+
+
+def ws_messages(s, buf):
+    def need(n):
+        while len(buf) < n:
+            try:
+                c = s.recv(1 << 16)
+            except socket.timeout:
+                continue
+            if not c:
+                raise EOFError
+            buf.extend(c)
+    parts, first_op = [], None
+    while True:
+        need(2)
+        b0, b1 = buf[0], buf[1]
+        op, fin, ln, off = b0 & 15, b0 >> 7, b1 & 127, 2
+        if ln == 126:
+            need(4); ln = struct.unpack(">H", bytes(buf[2:4]))[0]; off = 4
+        elif ln == 127:
+            need(10); ln = struct.unpack(">Q", bytes(buf[2:10]))[0]; off = 10
+        mk = None
+        if b1 & 128:
+            need(off + 4); mk = bytes(buf[off:off + 4]); off += 4
+        need(off + ln)
+        payload = bytes(buf[off:off + ln]); del buf[:off + ln]
+        if mk:
+            payload = bytes(b ^ mk[i % 4] for i, b in enumerate(payload))
+        if op == 9:
+            ws_send(s, 10, payload[:120]); continue
+        if op == 8:
+            raise EOFError
+        if op in (1, 2):
+            first_op, parts = op, [payload]
+        elif op == 0:
+            parts.append(payload)
+        if fin and first_op:
+            yield first_op, b"".join(parts)
+            first_op, parts = None, []
+
+
+def live_frame_dir(pid):
+    return os.path.join(LIVE_DIR, "comfy", f"{datetime.now():%Y%m%d}", (pid or "x")[:12])
+
+
+def png_size(p):
+    try:
+        with open(p, "rb") as f:
+            h = f.read(24)
+        if h[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", h[16:24])
+    except OSError:
+        pass
+    return None
+
+
+def make_process_video(frames, finals):
+    """把預覽圖（由模糊到清楚）接成短片，最後停在成品上。存到 AI素材/videos/process/日期/。"""
+    imgs = [f for f in finals if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) and os.path.isfile(f)]
+    if len(frames) < 2 or not shutil.which("ffmpeg") and not os.path.exists("/opt/homebrew/bin/ffmpeg"):
+        return None
+    ff = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
+    final = imgs[0] if imgs else None
+    w, h = (png_size(final) or (1024, 1024)) if final else (1024, 1024)
+    w, h = min(w, 1920) // 2 * 2, min(h, 1920) // 2 * 2
+    lst = os.path.join(os.path.dirname(frames[0]), "list.txt")
+    with open(lst, "w") as f:
+        for i, fr in enumerate(frames):
+            f.write(f"file '{fr}'\nduration {0.45 if i else 0.6}\n")
+        if final:
+            f.write(f"file '{final}'\nduration 2.0\nfile '{final}'\n")
+        else:
+            f.write(f"file '{frames[-1]}'\nduration 1.2\nfile '{frames[-1]}'\n")
+    outdir = os.path.join(OUTPUT, "videos", "process", f"{datetime.now():%Y-%m-%d}")
+    os.makedirs(outdir, exist_ok=True)
+    out = os.path.join(outdir, f"過程_{datetime.now():%H%M%S}.mp4")
+    vf = f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p"
+    r = subprocess.run([ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-vf", vf,
+                        "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", out], capture_output=True, timeout=300)
+    return out if r.returncode == 0 and os.path.isfile(out) else None
+
+
+def live_finish():
+    frames, finals = list(live["frames"]), list(live["finals"])
+    live.update(state="done", t_end=time.time())
+    if live_settings()["process_video"] and len(frames) >= 2:
+        def job():
+            v = make_process_video(frames, finals)
+            if v:
+                live["last_video"] = v
+        threading.Thread(target=job, daemon=True).start()
+
+
+def comfy_watch():
+    while True:
+        if not comfy_up():
+            live["connected"] = False
+            time.sleep(3)
+            continue
+        try:
+            s, buf = ws_open()
+            live["connected"] = True
+            for op, data in ws_messages(s, buf):
+                if op == 2 and len(data) > 8:
+                    ev = struct.unpack(">I", data[:4])[0]
+                    if ev == 1:
+                        img = data[8:]
+                    elif ev == 4:
+                        ml = struct.unpack(">I", data[4:8])[0]; img = data[8 + ml:]
+                    else:
+                        continue
+                    live["pv"] = img; live["pv_n"] += 1
+                    if live["state"] == "running":
+                        d = live_frame_dir(live["prompt_id"]); os.makedirs(d, exist_ok=True)
+                        p = os.path.join(d, f"{len(live['frames']):04d}.{'png' if img[:4] == b'\x89PNG' else 'jpg'}")
+                        with open(p, "wb") as f:
+                            f.write(img)
+                        live["frames"].append(p)
+                    continue
+                try:
+                    m = json.loads(data)
+                except ValueError:
+                    continue
+                t, d = m.get("type"), m.get("data") or {}
+                if t == "status":
+                    live["queue"] = ((d.get("status") or {}).get("exec_info") or {}).get("queue_remaining", 0)
+                elif t == "execution_start":
+                    live.update(state="running", prompt_id=d.get("prompt_id"), value=0, max=0, t0=time.time(),
+                                frames=[], finals=[])
+                elif t == "progress":
+                    live.update(value=d.get("value", 0), max=d.get("max", 0))
+                elif t == "executed":
+                    for k in ("images", "gifs", "video", "videos"):
+                        for it in (d.get("output") or {}).get(k) or []:
+                            if isinstance(it, dict) and it.get("type") == "output" and it.get("filename"):
+                                live["finals"].append(os.path.join(OUTPUT, it.get("subfolder") or "", it["filename"]))
+                elif t in ("execution_success", "execution_error", "execution_interrupted") and live["state"] == "running":
+                    if t != "execution_success":
+                        live.update(state="done", t_end=time.time())
+                    else:
+                        live_finish()
+                elif t == "executing" and d.get("node") is None and live["state"] == "running":
+                    live_finish()
+        except (OSError, EOFError, ValueError):
+            pass
+        live["connected"] = False
+        time.sleep(2)
+
+
+def blender_live():
+    try:
+        st = json.load(open(os.path.join(LIVE_DIR, "blender.json")))
+    except (OSError, ValueError):
+        return None
+    st["age"] = int(time.time() - st.get("t", 0))
+    keep = lambda p: p and allowed_path(p) and os.path.isfile(p)
+    st["image"] = st.get("image") if keep(st.get("image")) else None
+    st["history"] = [h for h in st.get("history", []) if keep(h.get("image"))][-40:]
+    st["frames"] = [p for p in st.get("frames") or [] if keep(p)]
+    return st
+
+
+def live_status():
+    with lock:
+        j = current["job"]
+        job = {"title": j["title"], "kind": j["kind"], "progress": progress(j)} if j else None
+    el = (live["t_end"] if live["state"] == "done" else time.time()) - live["t0"] if live["t0"] else 0
+    return {"comfy": {k: live[k] for k in ("state", "value", "max", "queue", "pv_n", "connected", "last_video")}
+            | {"elapsed": int(el), "frames": len(live["frames"])}, "job": job, "blender": blender_live(),
+            "settings": live_settings()}
+
+
+# ---------- 🧊 Blender 指令（背景 Blender 工作佇列＋連到 Blender 視窗的 MCP 外掛） ----------
+# 背景工作：系統的 Blender -b --factory-startup --disable-autoexec 執行 tools/3d/blender_ops.py；
+# 用 macOS sandbox-exec 包起來：家目錄裡只准寫成品資料夾 3d/blender-console、3d/_live 和即時監看狀態，不准連網路，
+# 所以就算是下載來的 .blend 或自己打的 Python，也改不到、蓋不掉原本的檔案。
+BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+BLENDER_APP = BLENDER.split(".app/")[0] + ".app" if ".app/" in BLENDER else "Blender"
+BL_OPS = os.path.join(STUDIO, "tools", "3d", "blender_ops.py")
+BL_LOG = os.path.join(STUDIO, "logs", "blender_console")
+BL_HIST = os.path.join(STUDIO, "logs", "blender_console_history.json")
+BL_JOBS = os.path.join(BL_LOG, "jobs.json")
+BL_EXTS = (".blend", ".glb")
+SANDBOX = "/usr/bin/sandbox-exec"
+MCP_PORT = int(os.environ.get("BLENDER_MCP_PORT", "9876"))
+os.makedirs(os.path.join(BL_LOG, "specs"), exist_ok=True)
+bjobs = []
+bcur = {"proc": None, "job": None}
+bl_lock = threading.Lock()          # 同一時間只跑一個 Blender（背景工作或讀取檔案資訊）
+bl_cache = {}                       # 檔案資訊快取：(路徑, 修改時間, 大小) → 結果
+BL_NOISE = re.compile(r"^\s*\||Dependency cycle|dependency cycles|^\s*$|^Fra:\d+|^Read prefs|^Color management|"
+                      r"^\d\d:\d\d\.\d+\s+(depsgraph|blend|render|eevee|gpu)\s|\.thumbnails/|^Blender quit")
+BL_OPS_ZH = {"turntable": "轉台預覽", "render_action": "渲染動作分格", "export_glb": "匯出 .glb", "verify_glb": "驗收 .glb",
+             "measure": "量測動作", "python": "Python 指令（背景）"}
+BL_RES = ["640x480", "960x640", "1280x720", "1920x1080", "1080x1920"]
+BL_VIEWS = {"side": "側面", "front": "正面", "34": "3/4 斜角", "back": "背面", "top": "俯視"}
+
+
+def bl_roots():
+    return [(os.path.realpath(os.path.join(STUDIO, "projects")), "專案"), (os.path.realpath(os.path.join(OUTPUT, "3d")), "AI素材/3d")]
+
+
+def bl_out():
+    return os.path.join(OUTPUT, "3d", "blender-console", datetime.now().strftime("%Y-%m-%d"))
+
+
+def bl_target(p):
+    """目標檔案只能是允許的資料夾裡的 .blend／.glb（解開捷徑與 .. 之後再檢查）。不合格回傳 None。"""
+    if not isinstance(p, str) or not p or "\x00" in p:
+        return None
+    rp = os.path.realpath(os.path.expanduser(p))
+    if not rp.lower().endswith(BL_EXTS) or not os.path.isfile(rp):
+        return None
+    return rp if any(rp.startswith(r + os.sep) for r, _ in bl_roots()) else None
+
+
+def bl_files(limit=400):
+    found = []
+    for root, label in bl_roots():
+        for d, dirs, files in os.walk(root):
+            dirs[:] = [x for x in dirs if not x.startswith(".") and x not in ("_live", "_console", "node_modules")]
+            for f in files:
+                if f.lower().endswith(BL_EXTS) and not f.startswith("."):
+                    p = os.path.join(d, f)
+                    try:
+                        st = os.stat(p)
+                    except OSError:
+                        continue
+                    found.append({"path": p, "name": os.path.relpath(p, root), "root": label, "bytes": st.st_size,
+                                  "mtime": st.st_mtime, "time": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M"),
+                                  "ext": os.path.splitext(f)[1].lower()})
+    found.sort(key=lambda x: -x["mtime"])
+    return found[:limit]
+
+
+def bl_sandbox_profile():
+    """產生沙盒規則：家目錄裡只准寫這幾個地方；全部不准連網路。"""
+    home = os.path.realpath(os.path.expanduser("~"))
+    allow = [os.path.join(OUTPUT, "3d", "blender-console"), os.path.join(OUTPUT, "3d", "_live"), LIVE_DIR,
+             os.path.join(home, "Library", "Caches")]
+    for a in allow:
+        os.makedirs(a, exist_ok=True)
+    q = lambda s: '"' + os.path.realpath(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+    rules = ["(version 1)", "(allow default)", "(deny network*)", "(allow network* (local unix))",
+             f"(deny file-write* (subpath {q(home)}))"] + [f"(allow file-write* (subpath {q(a)}))" for a in allow]
+    out = os.path.realpath(OUTPUT)
+    if not (out + os.sep).startswith(home + os.sep):   # 成品放在外接硬碟：那顆硬碟上也只准寫這兩個資料夾
+        rules.insert(4, f"(deny file-write* (subpath {q(out)}))")
+    path = os.path.join(BL_LOG, "sandbox.sb")
+    with open(path, "w") as f:
+        f.write("\n".join(rules) + "\n")
+    return path
+
+
+def bl_argv(op, target, spec_path):
+    argv = [BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-noaudio", "--python-exit-code", "1"]
+    if target.lower().endswith(".blend"):
+        argv.append(target)
+    argv += ["-P", BL_OPS, "--", op, spec_path]
+    if os.path.exists(SANDBOX):
+        argv = [SANDBOX, "-f", bl_sandbox_profile()] + argv
+    return argv
+
+
+def bl_env():
+    env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", AI_OUTPUT=OUTPUT, AI_STUDIO=STUDIO)
+    env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + env.get("PATH", "")
+    return env
+
+
+def bl_spec(jid, op, target, params, title):
+    spec = {"target": target, "out_dir": bl_out(), "stamp": datetime.now().strftime("%Y%m%d_%H%M%S"), "title": title,
+            "params": params, "op": op}
+    p = os.path.join(BL_LOG, "specs", f"{datetime.now():%Y%m%d_%H%M%S}_{op}_{jid}.json")
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(spec, f, ensure_ascii=False, indent=1)
+    return p, spec
+
+
+def read_text(path, limit=400000):
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - limit))
+            return f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+
+def bl_lines(path, n=200):
+    """紀錄的最後 n 行，濾掉 Blender 一大堆「依賴循環」之類的雜訊和內部標記。"""
+    out = []
+    for l in re.split(r"[\r\n]+", read_text(path)):
+        if BL_NOISE.search(l) or l.startswith("@@RESULT@@"):
+            continue
+        if l.startswith("@@PROGRESS@@"):
+            continue
+        out.append(l[:600])
+    return out[-n:]
+
+
+def bl_parse(path):
+    """從紀錄找最後的結果 JSON 與進度。"""
+    res, prog = None, None
+    for l in re.split(r"[\r\n]+", read_text(path, 4_000_000)):
+        if l.startswith("@@RESULT@@ "):
+            try:
+                res = json.loads(l[11:])
+            except ValueError:
+                pass
+        elif l.startswith("@@PROGRESS@@ "):
+            m = re.match(r"@@PROGRESS@@ (\d+)/(\d+) ?(.*)", l)
+            if m:
+                prog = {"i": int(m.group(1)), "n": int(m.group(2)), "msg": m.group(3)}
+    return res, prog
+
+
+def other_blender_bg():
+    """有沒有別的背景 Blender（例如在終端機或 Claude 跑的 Blender -b）正在跑。"""
+    mine = bcur["proc"].pid if bcur["proc"] else -1
+    for line in sh(["ps", "-axo", "pid=,args="]).splitlines():
+        bits = line.strip().split(None, 1)
+        if len(bits) == 2 and "MacOS/Blender" in bits[1] and re.search(r"\s(-b|--background)(\s|$)", bits[1]) \
+                and int(bits[0]) != mine and "sandbox-exec" not in bits[1]:
+            return int(bits[0])
+    return None
+
+
+def bl_gate(check_queue=True):
+    """回傳「現在不能跑 Blender」的原因；可以跑就回傳 None。"""
+    if comfy_up() and comfy_busy():
+        return "ComfyUI 正在生成（16GB 記憶體不夠同時跑 Blender）"
+    with lock:
+        if current["job"] is not None:
+            return "控制台有其他生成工作在跑（" + current["job"]["title"] + "）"
+    if check_queue and bcur["job"] is not None:
+        return "已經有一個 Blender 工作在跑"
+    pid = other_blender_bg()
+    if pid:
+        return f"已經有另一個背景 Blender 在跑（PID {pid}）"
+    return None
+
+
+def bl_running():
+    return bcur["job"] is not None
+
+
+def bl_save():
+    with lock:
+        data = [{k: v for k, v in j.items() if k not in ("argv",)} for j in bjobs[-100:]]
+    tmp = BL_JOBS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, BL_JOBS)
+
+
+def bl_load():
+    try:
+        for j in json.load(open(BL_JOBS, encoding="utf-8")):
+            if j.get("status") in ("排隊中", "執行中", "取消中"):
+                j["status"] = "已中斷"
+            bjobs.append(j)
+    except Exception:
+        pass
+
+
+def hist_load():
+    try:
+        h = json.load(open(BL_HIST, encoding="utf-8"))
+        return h if isinstance(h, list) else []
+    except Exception:
+        return []
+
+
+def hist_add(entry):
+    with lock:
+        h = [x for x in hist_load() if x.get("id") != entry.get("id")]
+        h.insert(0, entry)
+        h = h[:50]
+        tmp = BL_HIST + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(h, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, BL_HIST)
+
+
+def hist_update(hid, **kw):
+    with lock:
+        h = hist_load()
+        for x in h:
+            if x.get("id") == hid:
+                x.update(kw)
+        with open(BL_HIST, "w", encoding="utf-8") as f:
+            json.dump(h[:50], f, ensure_ascii=False, indent=1)
+
+
+def bl_make_job(op, target, p):
+    """檢查參數、組成工作。回傳 job 或丟出 ValueError（中文訊息）。"""
+    if op not in BL_OPS_ZH:
+        raise ValueError("不認得的 Blender 指令")
+    name = os.path.basename(target)
+    params = {}
+    if op == "turntable":
+        params["frames"] = clamp(p.get("frames"), 8, 120, 36)
+        title = f"轉台預覽 · {name}（{params['frames']} 張）"
+    elif op in ("render_action", "measure"):
+        act = str(p.get("action") or "").strip()[:120]
+        if not act:
+            raise ValueError("請選一個動作")
+        params["action"] = act
+        if op == "render_action":
+            params["view"] = p.get("view") if p.get("view") in BL_VIEWS else "side"
+            params["res"] = p.get("res") if p.get("res") in BL_RES else "960x640"
+            params["engine"] = "workbench" if p.get("engine") == "workbench" else "eevee"
+            title = f"渲染動作分格 · {act} · {BL_VIEWS[params['view']]}（{params['res']}）"
+        else:
+            bones = str(p.get("bones") or "").strip()[:600]
+            if bones and not re.fullmatch(r"[\w.\-\s,:]+", bones):
+                raise ValueError("骨頭名稱只能有英數字、點、底線、減號，用逗號分開")
+            params["bones"] = bones
+            title = f"量測動作 · {act}"
+    elif op == "export_glb":
+        acts = p.get("actions") or []
+        if not isinstance(acts, list) or not all(isinstance(a, str) and len(a) <= 120 for a in acts):
+            raise ValueError("動作清單格式不對")
+        params["actions"] = acts[:100]
+        params["deform_only"] = bool(p.get("deform_only", True))
+        title = f"匯出 .glb · {name}（{'、'.join(acts) if acts else '全部動作'}）"
+    elif op == "verify_glb":
+        if not target.lower().endswith(".glb"):
+            raise ValueError("驗收只能選 .glb 檔")
+        params["frames"] = clamp(p.get("frames"), 2, 12, 6)
+        title = f"驗收 .glb · {name}"
+    else:  # python
+        code = p.get("code")
+        if not isinstance(code, str) or not code.strip():
+            raise ValueError("請輸入 Python 指令")
+        if len(code) > 100_000:
+            raise ValueError("指令太長（上限 10 萬字）")
+        params["code"] = code
+        title = f"Python 指令（背景）· {name}"
+    jid = uuid.uuid4().hex[:8]
+    spec_path, spec = bl_spec(jid, op, target, params, title)
+    return {"id": jid, "op": op, "title": title, "target": target, "params": {k: v for k, v in params.items() if k != "code"},
+            "status": "排隊中", "created": now(), "spec": spec_path, "out_dir": spec["out_dir"],
+            "log": os.path.join(BL_LOG, f"{datetime.now():%Y%m%d_%H%M%S}_{op}_{jid}.log"), "outputs": [], "result": None,
+            "argv": bl_argv(op, target, spec_path)}
+
+
+def bl_worker():
+    while True:
+        with lock:
+            job = next((j for j in bjobs if j["status"] == "排隊中"), None)
+        if not job:
+            time.sleep(1)
+            continue
+        why = bl_gate()
+        if why:
+            job["wait"] = why + "，做完會自動開始"
+            time.sleep(3)
+            continue
+        job.pop("wait", None)
+        bl_run(job)
+        bl_save()
+
+
+def bl_run(job):
+    start = time.time()
+    with open(job["log"], "a", encoding="utf-8") as log:
+        def note(msg):
+            log.write(f"[指揮台 {now()}] {msg}\n")
+            log.flush()
+        comfy_free()   # 先請 ComfyUI 釋放模型，讓出記憶體
+        try:           # 檔名的時間和日期資料夾用「開始執行」的時間
+            spec = json.load(open(job["spec"], encoding="utf-8"))
+            spec.update(stamp=datetime.now().strftime("%Y%m%d_%H%M%S"), out_dir=bl_out())
+            with open(job["spec"], "w", encoding="utf-8") as f:
+                json.dump(spec, f, ensure_ascii=False, indent=1)
+            job["out_dir"] = spec["out_dir"]
+        except (OSError, ValueError):
+            pass
+        note("開始：" + job["title"] + ("（沙盒：只准寫成品資料夾、不連網路）" if os.path.exists(SANDBOX) else "（沒有 sandbox-exec，未加沙盒）"))
+        with bl_lock:
+            with lock:
+                job.update(status="執行中", started=now())
+            try:
+                proc = subprocess.Popen(job["argv"], stdout=log, stderr=subprocess.STDOUT, cwd=BL_LOG, env=bl_env(),
+                                        start_new_session=True)
+            except Exception as e:
+                with lock:
+                    job.update(status="失敗", ended=now(), error=str(e))
+                return
+            with lock:
+                job["pid"] = proc.pid
+                bcur.update(proc=proc, job=job)
+            rc = proc.wait()
+            with lock:
+                bcur.update(proc=None, job=None)
+    res, _ = bl_parse(job["log"])
+    if res is not None:   # 指令自己回報的成品（最準）
+        outs = [p for p in (res.get("outputs") or []) if isinstance(p, str) and allowed_path(p) and os.path.isfile(p)]
+    else:                 # 沒有回報（失敗或使用者的 Python）：列出這段時間在日期資料夾裡新出現的檔案
+        outs = [p for p in collect(job["out_dir"], start + 1) if not p.endswith(".txt")]
+    with lock:
+        cancelled = job["status"] == "取消中"
+        job.update(outputs=outs[:400], result=res, rc=rc, ended=now(), seconds=round(time.time() - start, 1))
+        if cancelled:
+            job["status"] = "已取消"
+        elif rc == 0 and res is not None:
+            job["status"] = "完成"
+        else:
+            job.update(status="失敗", error=f"結束代碼 {rc}，看下方紀錄")
+    if job.get("hist"):
+        hist_update(job["hist"], status=job["status"], rc=rc, seconds=job["seconds"])
+    if job["status"] != "完成":   # 被取消或當掉時 Blender 來不及寫「結束」，幫即時監看收尾
+        try:
+            lp = os.path.join(LIVE_DIR, "blender.json")
+            st = json.load(open(lp, encoding="utf-8"))
+            if st.get("state") == "running" and st.get("title") == job["title"]:
+                st.update(state="done", msg=job["status"], t=time.time())
+                with open(lp + ".tmp", "w", encoding="utf-8") as f:
+                    json.dump(st, f, ensure_ascii=False)
+                os.replace(lp + ".tmp", lp)
+        except (OSError, ValueError):
+            pass
+    with open(job["log"], "a", encoding="utf-8") as log:
+        log.write(f"[指揮台 {now()}] 結束：{job['status']}，結束代碼 {rc}，{job['seconds']} 秒，{len(outs)} 個檔案\n")
+    notify("AI 工作室 · Blender", f"{job['title']}：{job['status']}")
+
+
+def bl_cancel(jid):
+    with lock:
+        job = next((j for j in bjobs if j["id"] == jid), None)
+        if not job:
+            return "找不到"
+        if job["status"] == "排隊中":
+            job["status"] = "已取消"
+            return "已取消"
+        if job["status"] != "執行中" or bcur["job"] is not job:
+            return "已結束，不用取消"
+        job["status"] = "取消中"
+        proc = bcur["proc"]
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)   # 只停這項工作自己開的 Blender（和它叫的 ffmpeg）
+    except Exception:
+        pass
+    def hard():
+        time.sleep(8)
+        if proc.poll() is None:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except Exception:
+                pass
+    threading.Thread(target=hard, daemon=True).start()
+    return "取消中"
+
+
+def bl_inspect(target):
+    st = os.stat(target)
+    key = (target, st.st_mtime, st.st_size)
+    if key in bl_cache:
+        return 200, bl_cache[key]
+    why = bl_gate()
+    if why:
+        return 409, {"error": why + "，等一下再讀取檔案資訊"}
+    if not bl_lock.acquire(blocking=False):
+        return 409, {"error": "Blender 正在忙，等一下再讀取"}
+    try:
+        jid = uuid.uuid4().hex[:8]
+        spec_path, _ = bl_spec(jid, "inspect", target, {}, "inspect")
+        spec = json.load(open(spec_path, encoding="utf-8"))
+        spec["out_dir"] = ""
+        json.dump(spec, open(spec_path, "w", encoding="utf-8"), ensure_ascii=False)
+        logp = os.path.join(BL_LOG, "inspect_last.log")
+        t0 = time.time()
+        with open(logp, "w", encoding="utf-8") as log:
+            proc = subprocess.Popen(bl_argv("inspect", target, spec_path), stdout=log, stderr=subprocess.STDOUT, cwd=BL_LOG,
+                                    env=bl_env(), start_new_session=True)
+            with lock:
+                bcur["inspect"] = proc
+            try:
+                rc = proc.wait(timeout=180)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
+                return 500, {"error": "讀取超過 3 分鐘，已停止"}
+            finally:
+                bcur.pop("inspect", None)
+        res, _ = bl_parse(logp)
+        if rc != 0 or not res:
+            return 500, {"error": f"讀取失敗（結束代碼 {rc}）", "log": bl_lines(logp, 40)}
+        res["seconds"] = round(time.time() - t0, 1)
+        bl_cache[key] = res
+        return 200, res
+    finally:
+        bl_lock.release()
+
+
+def bl_status():
+    with lock:
+        lst = [{k: v for k, v in j.items() if k not in ("argv",)} for j in bjobs[-30:]]
+    qpos = 0
+    for j in lst:
+        if j["status"] in ("執行中", "取消中"):
+            j["tail"] = bl_lines(j["log"], 14)
+            _, prog = bl_parse(j["log"])
+            j["progress"] = prog
+            try:
+                j["elapsed"] = int(time.time() - datetime.strptime(j["started"], "%Y-%m-%d %H:%M:%S").timestamp())
+            except Exception:
+                j["elapsed"] = None
+        elif j["status"] == "失敗":
+            j["tail"] = bl_lines(j["log"], 14)
+        if j["status"] == "排隊中":
+            qpos += 1
+            j["queue_pos"] = qpos
+    return {"jobs": lst[::-1], "blender": os.path.exists(BLENDER), "sandbox": os.path.exists(SANDBOX),
+            "out_dir": bl_out(), "gate": None if bl_running() else bl_gate(), "running": bl_running()}
+
+
+# ---- 連到開著的 Blender 視窗（Blender MCP 外掛，127.0.0.1:9876，一個 JSON 送過去、一個 JSON 回來）----
+def mcp_call(cmd, timeout=120):
+    try:
+        s = socket.create_connection(("127.0.0.1", MCP_PORT), timeout=2)
+    except OSError:
+        gui = any("MacOS/Blender" in l and not re.search(r"\s(-b|--background)(\s|$)", l)
+                  for l in sh(["ps", "-axo", "args="]).splitlines())
+        return {"running": False, "gui": gui, "message":
+                ("Blender 視窗開著，但 MCP 外掛的伺服器沒啟動：在 Blender 的 3D 視窗按 N 開側邊欄 →「MCP for Blender」分頁 →"
+                 "「Connect to MCP server」，再按一次「檢查連線」。") if gui else
+                "Blender 視窗沒有開（或沒裝 Blender MCP 外掛）。可以先用「背景執行」模式，或按「開啟到 Blender 視窗」。"}
+    try:
+        s.settimeout(timeout)
+        s.sendall(json.dumps(cmd).encode())
+        buf = b""
+        while True:
+            c = s.recv(1 << 16)
+            if not c:
+                break
+            buf += c
+            try:
+                return {"running": True, "reply": json.loads(buf.decode("utf-8"))}
+            except (ValueError, UnicodeDecodeError):
+                continue
+        return {"running": True, "error": "Blender 沒有回應就斷線了"}
+    except socket.timeout:
+        return {"running": True, "error": f"等了 {timeout} 秒 Blender 都沒回應（可能還在算，或卡住了）"}
+    except OSError as e:
+        return {"running": True, "error": str(e)}
+    finally:
+        s.close()
+
+
+def mcp_exec(code):
+    pre = (f"import os, sys\nOUT_DIR = {json.dumps(bl_out())}\nos.makedirs(OUT_DIR, exist_ok=True)\n"
+           f"SAVE_AS = os.path.join(OUT_DIR, 'gui_' + __import__('time').strftime('%Y%m%d_%H%M%S') + '.blend')\n"
+           f"sys.path.insert(0, {json.dumps(os.path.join(STUDIO, 'tools', '3d'))})\n")
+    t0 = time.time()
+    r = mcp_call({"type": "execute_code", "params": {"code": pre + code}})
+    r["seconds"] = round(time.time() - t0, 2)
+    rep = r.pop("reply", None)
+    if rep is not None:
+        if rep.get("status") == "success":
+            res = rep.get("result") or {}
+            r.update(ok=True, stdout=res.get("result", "") if isinstance(res, dict) else str(res))
+        else:
+            msg = rep.get("message", "")
+            try:
+                d = json.loads(msg)
+                r.update(ok=False, stderr=d.get("traceback") or d.get("message"), error=f"{d.get('exception_type', '錯誤')}：{d.get('message', '')}")
+            except (ValueError, TypeError, AttributeError):
+                r.update(ok=False, error=msg or "Blender 回報錯誤")
+    return r
+
+
 # ---------- 網頁伺服器 ----------
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png",
         ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav",
         ".flac": "audio/flac", ".mp4": "video/mp4", ".mov": "video/quicktime", ".glb": "model/gltf-binary",
-        ".srt": "text/plain; charset=utf-8", ".json": "application/json"}
+        ".srt": "text/plain; charset=utf-8", ".json": "application/json", ".csv": "text/csv; charset=utf-8"}
 
 
 class H(BaseHTTPRequestHandler):
@@ -680,6 +1390,12 @@ class H(BaseHTTPRequestHandler):
 
     def host_ok(self):  # 擋 DNS rebinding：只接受本機網址
         return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")
+
+    def same_origin(self):  # 會執行程式碼的請求：還要求瀏覽器標明是從控制台頁面本身送出的
+        o, host = self.headers.get("Origin") or "", self.headers.get("Host") or ""
+        sfs = self.headers.get("Sec-Fetch-Site")
+        return bool(o) and o == "http://" + host and urlparse(o).hostname in ("127.0.0.1", "localhost") \
+            and (sfs is None or sfs == "same-origin")
 
     def send(self, code, body, ctype="application/json; charset=utf-8"):
         if isinstance(body, (dict, list)):
@@ -716,8 +1432,27 @@ class H(BaseHTTPRequestHandler):
                     j["queue_pos"] = qpos
             return self.send(200, {"comfy": comfy_up(), "memory": memory(), "jobs": lst[::-1], "output": OUTPUT,
                                    "auto_close": AUTO_CLOSE})
+        if u.path == "/api/live":
+            seen["t"] = time.time()
+            return self.send(200, live_status())
+        if u.path == "/api/live/preview":
+            if not live["pv"]:
+                return self.send(404, {"error": "還沒有預覽"})
+            return self.send(200, live["pv"], "image/png" if live["pv"][:4] == b"\x89PNG" else "image/jpeg")
         if u.path == "/api/files":
             return self.send(200, recent_files())
+        if u.path == "/api/blender/files":
+            return self.send(200, bl_files())
+        if u.path == "/api/blender/status":
+            seen["t"] = time.time()
+            return self.send(200, bl_status())
+        if u.path == "/api/blender/log":
+            jid = parse_qs(u.query).get("id", [""])[0]
+            with lock:
+                j = next((x for x in bjobs if x["id"] == jid), None)
+            return self.send(200, {"lines": bl_lines(j["log"], 200) if j else []})
+        if u.path == "/api/blender/history":
+            return self.send(200, hist_load())
         if u.path == "/api/log":
             jid = parse_qs(u.query).get("id", [""])[0]
             with lock:
@@ -803,6 +1538,8 @@ class H(BaseHTTPRequestHandler):
                 jobs.append(job)
             save_history()
             return self.send(200, {"id": jid})
+        if u.path.startswith("/api/blender/"):
+            return self.blender_post(u.path, body)
         if u.path == "/api/cancel":
             r = cancel(body.get("id"))
             save_history()
@@ -815,6 +1552,11 @@ class H(BaseHTTPRequestHandler):
             if busy:
                 return self.send(409, {"error": "有工作正在用 ComfyUI，先取消或等它跑完"})
             return self.send(200, {"result": comfy_stop()})
+        if u.path == "/api/live/settings":
+            cfg = load_settings(); cfg["process_video"] = bool(body.get("process_video"))
+            with open(SETTINGS, "w") as f:
+                json.dump(cfg, f, ensure_ascii=False, indent=1)
+            return self.send(200, live_settings())
         if u.path == "/api/settings":
             return self.send(*set_output(body.get("output")))
         if u.path == "/api/choose_folder":
@@ -828,19 +1570,80 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         if u.path == "/api/shutdown":
             with lock:
-                busy = any(j["status"] in ("排隊中", "執行中", "取消中") for j in jobs)
+                busy = any(j["status"] in ("排隊中", "執行中", "取消中") for j in jobs + bjobs)
             if busy and not body.get("force"):
                 return self.send(409, {"error": "還有工作在跑或排隊"})
             if busy:
                 for j in list(jobs):
                     if j["status"] in ("排隊中", "執行中"):
                         cancel(j["id"])
+                for j in list(bjobs):
+                    if j["status"] in ("排隊中", "執行中"):
+                        bl_cancel(j["id"])
+                bl_save()
             r = comfy_stop()
             save_history()
             self.send(200, {"result": r})
             threading.Thread(target=lambda: (time.sleep(0.5), os._exit(0)), daemon=True).start()
             return
         self.send(404, {"error": "not found"})
+
+    def blender_post(self, path, body):
+        if path == "/api/blender/inspect":
+            t = bl_target(body.get("target"))
+            if not t:
+                return self.send(400, {"error": "只能選 ~/ai-studio/projects 或 AI素材/3d 裡的 .blend／.glb"})
+            return self.send(*bl_inspect(t))
+        if path == "/api/blender/jobs":
+            op = body.get("op")
+            if op == "python" and not self.same_origin():
+                return self.send(403, {"error": "Python 指令只接受從控制台頁面送出"})
+            t = bl_target(body.get("target"))
+            if not t:
+                return self.send(400, {"error": "請先選一個 .blend／.glb（只能是 ~/ai-studio/projects 或 AI素材/3d 裡的）"})
+            if not os.path.exists(BLENDER):
+                return self.send(500, {"error": "找不到 Blender：" + BLENDER})
+            if comfy_up() and comfy_busy():
+                return self.send(409, {"error": "ComfyUI 正在生成，16GB 記憶體不夠同時跑 Blender，等它做完再按"})
+            try:
+                job = bl_make_job(op, t, body.get("params") or {})
+            except ValueError as e:
+                return self.send(400, {"error": str(e)})
+            if op == "python":
+                job["hist"] = job["id"]
+                hist_add({"id": job["id"], "t": now(), "mode": "背景", "target": t, "code": body["params"]["code"][:20000],
+                          "status": "排隊中"})
+            with lock:
+                bjobs.append(job)
+            bl_save()
+            return self.send(200, {"id": job["id"], "title": job["title"]})
+        if path == "/api/blender/cancel":
+            r = bl_cancel(body.get("id"))
+            bl_save()
+            return self.send(200, {"result": r})
+        if path == "/api/blender/open":
+            t = bl_target(body.get("target"))
+            if not t:
+                return self.send(400, {"error": "不允許的檔案"})
+            r = subprocess.run(["open", "-a", BLENDER_APP, t], capture_output=True, text=True, timeout=30)
+            return self.send(200 if r.returncode == 0 else 500, {"ok": r.returncode == 0, "error": r.stderr.strip()})
+        if path == "/api/blender/mcp/ping":
+            r = mcp_call({"type": "ping"}, timeout=5)
+            if r.get("running") and "reply" in r:
+                r["ok"] = (r.pop("reply") or {}).get("status") == "success"
+            return self.send(200, r)
+        if path == "/api/blender/mcp":
+            if not self.same_origin():
+                return self.send(403, {"error": "Python 指令只接受從控制台頁面送出"})
+            code = body.get("code")
+            if not isinstance(code, str) or not code.strip() or len(code) > 100_000:
+                return self.send(400, {"error": "請輸入 Python 指令（上限 10 萬字）"})
+            r = mcp_exec(code)
+            if r.get("running"):
+                hist_add({"id": uuid.uuid4().hex[:8], "t": now(), "mode": "Blender 視窗", "target": "", "code": code[:20000],
+                          "status": "完成" if r.get("ok") else "失敗", "seconds": r.get("seconds")})
+            return self.send(200, r)
+        return self.send(404, {"error": "not found"})
 
 
 def main():
@@ -849,6 +1652,9 @@ def main():
         PORT = int(sys.argv[sys.argv.index("--port") + 1])
     load_history()
     threading.Thread(target=worker, daemon=True).start()
+    bl_load()
+    threading.Thread(target=bl_worker, daemon=True).start()
+    threading.Thread(target=comfy_watch, daemon=True).start()
     if AUTO_CLOSE:
         threading.Thread(target=auto_close, daemon=True).start()
     if "--start-comfy" in sys.argv:

@@ -131,7 +131,7 @@ def blender_main():
         else:
             raise SystemExit(f"不支援的模型格式：{ext}")
         new = [o for o in bpy.data.objects if o not in before]
-        meshes = [o for o in new if o.type == "MESH"]
+        meshes = [o for o in new if o.type == "MESH" and not any(c.name == "glTF_not_exported" for c in o.users_collection)]  # glTF 匯入會多帶骨頭顯示球（放在 glTF_not_exported），不算尺寸
         bpy.context.view_layer.update()
         pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
         lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))

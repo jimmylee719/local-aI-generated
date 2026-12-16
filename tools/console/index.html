@@ -77,7 +77,7 @@
   .sticky { position:sticky; top:84px; }
   .full { grid-column:1 / -1; }
 
-  .tabs { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-bottom:16px; }
+  .tabs { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:16px; }
   .tab { height:58px; border-radius:12px; border:1px solid var(--line); background:rgba(10,16,30,.6); color:var(--mute); cursor:pointer;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:600 13.5px -apple-system,"PingFang TC",sans-serif; transition:.15s; }
   .tab i { font-style:normal; font-size:18px; line-height:1; }
@@ -174,6 +174,58 @@
   #lightbox img { max-width:94vw; max-height:94vh; border-radius:8px; box-shadow:0 0 40px rgba(62,232,255,.3); }
   .toast { position:fixed; right:22px; bottom:22px; z-index:40; padding:12px 16px; border-radius:12px; background:rgba(10,16,30,.95);
     border:1px solid var(--cyan); box-shadow:0 0 22px rgba(62,232,255,.35); font-size:13.5px; display:none; }
+
+  /* ---- 即時監看 ---- */
+  .live { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:1050px) { .live { grid-template-columns:1fr; } }
+  .lpane { background:rgba(4,8,16,.55); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .lpane h3 { margin:0; font-size:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .lscreen { position:relative; aspect-ratio:16/10; background:#02040a; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; user-select:none; }
+  .lscreen img, .lscreen video { max-width:100%; max-height:100%; object-fit:contain; }
+  .lscreen.drag { cursor:grab; } .lscreen.drag:active { cursor:grabbing; }
+  .lscreen .cap { position:absolute; left:0; right:0; bottom:0; padding:8px 12px; font-size:13px; background:linear-gradient(transparent, rgba(0,0,0,.75)); color:#fff; }
+  .lscreen .idle { color:var(--mute); font-size:13px; text-align:center; padding:20px; }
+  .lbar { height:6px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .lbar i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--cyan), #9b7bff); transition:width .3s; }
+  .lstrip { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
+  .lstrip img { height:54px; border-radius:6px; border:1px solid var(--line); cursor:pointer; opacity:.75; }
+  .lstrip img.on, .lstrip img:hover { opacity:1; border-color:var(--cyan); }
+  .lpane:fullscreen { background:#000; padding:0; border:0; border-radius:0; }
+  .lpane:fullscreen h3, .lpane:fullscreen .lbar, .lpane:fullscreen .lstrip, .lpane:fullscreen .lmeta { display:none; }
+  .lpane:fullscreen .lscreen { aspect-ratio:auto; height:100vh; border-radius:0; }
+  .lpane:fullscreen .cap { font-size:22px; padding:18px 28px; }
+
+  /* ---- 🧊 Blender ---- */
+  .blbar { display:flex; gap:10px; align-items:center; margin-bottom:4px; } .blbar .btn { width:150px; flex:none; }
+  .bllist { max-height:260px; overflow:auto; margin-top:10px; border:1px solid var(--line); border-radius:10px; background:rgba(3,6,12,.5); }
+  .blfile { display:grid; grid-template-columns:52px minmax(0,1fr) 78px 70px 118px; gap:8px; align-items:center; padding:6px 10px; cursor:pointer; border-bottom:1px solid rgba(80,200,255,.08); font-size:12.5px; }
+  .blfile:hover { background:rgba(62,232,255,.07); } .blfile.on { background:linear-gradient(90deg, rgba(62,232,255,.18), rgba(155,123,255,.12)); }
+  .blfile b { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .blfile small { color:var(--mute); font:11px var(--mono); }
+  .blfile .ext { font:700 10px var(--mono); color:#00131a; background:var(--violet); border-radius:5px; padding:2px 0; text-align:center; }
+  .blinfo { margin-top:12px; padding:12px; border:1px solid var(--line2); border-radius:12px; background:rgba(5,8,16,.55); }
+  .blchips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; } .blchips .chip { height:26px; font-size:11.5px; }
+  .bltab { width:100%; border-collapse:collapse; font:12px var(--mono); margin-top:6px; }
+  .bltab th, .bltab td { text-align:left; padding:4px 8px; border-bottom:1px solid rgba(80,200,255,.1); white-space:nowrap; }
+  .bltab th { color:var(--cyan); font-weight:600; position:sticky; top:0; background:#0a1224; } .bltab tr.dim td { color:var(--mute); opacity:.6; }
+  .bltab.num td { text-align:right; } .bltab tr.stat td { color:var(--warn); }
+  .bltscroll { max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+  .blcards { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; }
+  .blcard { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(10,16,30,.6); }
+  .blcard > b { font-size:14px; } .blcard > small { color:var(--mute); font-size:12px; line-height:1.4; margin-bottom:2px; }
+  .blcard label.f { margin:6px 0 3px; } .blcard > .btn { margin-top:auto; } .blcard > .btn:not(:disabled) { border-color:var(--cyan); }
+  .blcard .grid2 { gap:8px; } .blcard > div[style*="flex:1"] { min-height:8px; }
+  .blchecks { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px; }
+  .blwarn { border:1px solid rgba(255,181,71,.5); background:rgba(255,181,71,.08); color:#ffe2b3; border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.6; }
+  .blwarn b { color:#fff; } code { font:12px var(--mono); color:#9fdcff; }
+  .btn.on2 { border-color:var(--cyan); background:linear-gradient(90deg, rgba(62,232,255,.22), rgba(155,123,255,.16)); color:#fff; }
+  .blout { margin-top:10px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; background:rgba(0,8,16,.6); }
+  .blout .top { display:flex; gap:10px; align-items:center; }
+  .blhist { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
+  .blh { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:8px; align-items:center; padding:5px 8px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  .blh:hover { border-color:var(--cyan); } .blh small { color:var(--mute); font-size:11px; white-space:nowrap; }
+  .blh code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .outs a.btn { grid-column:1 / -1; overflow:hidden; text-overflow:ellipsis; justify-content:flex-start; }
+  .blsum { margin-top:8px; font-size:12.5px; color:#cfe3ff; line-height:1.6; }
 </style>
 </head>
 <body>
@@ -199,6 +251,26 @@
 <div id="bgbar"></div>
 
 <main>
+  <section class="panel full" id="livepanel">
+    <div class="ptitle"><h2>Live<span>即時監看：AI 生成過程與 Blender 3D</span></h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="hint" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lv-pv"> 生成圖片時自動存「過程影片」</label>
+        <button class="btn sm" id="lv-toggle" style="width:96px">收起</button></div></div>
+    <div class="live" id="livebody">
+      <div class="lpane" id="lv-a">
+        <h3><span>🎨 AI 生成（圖片／影片）</span><button class="btn sm ghost" data-rec="lv-a" style="width:110px">⛶ 錄影模式</button></h3>
+        <div class="lscreen" id="lv-cs"><div class="idle">待命中。開始生成時，這裡會即時顯示每一步的畫面（由模糊到清楚）。</div></div>
+        <div class="lbar"><i id="lv-cbar"></i></div>
+        <div class="hint lmeta" id="lv-cmeta" style="margin:0">—</div>
+      </div>
+      <div class="lpane" id="lv-b">
+        <h3><span>🧊 Blender 3D</span><span style="display:flex;gap:6px"><button class="btn sm" id="lv-tobl" style="width:124px" title="到「🧊 Blender」分頁下指令">🧊 Blender 指令</button><button class="btn sm ghost" data-rec="lv-b" style="width:110px">⛶ 錄影模式</button></span></h3>
+        <div class="lscreen" id="lv-bs"><div class="idle">待命中。Blender 建模、改模型、做動作時，每一步的畫面會出現在這裡；轉一圈的預覽可以用滑鼠拖著轉。</div></div>
+        <div class="lstrip" id="lv-bstrip"></div>
+        <div class="hint lmeta" id="lv-bmeta" style="margin:0">—</div>
+      </div>
+    </div>
+  </section>
   <section class="panel">
     <div class="ptitle"><h2>Create<span>要做什麼？</span></h2></div>
     <div class="tabs" id="tabs"></div>
@@ -245,7 +317,7 @@ let P = null;
 const TABS = [
   ["image", "🖼️", "圖片"], ["video", "🎬", "圖生影片"], ["film", "🎞️", "短片"],
   ["anim", "🤸", "逐格動畫"], ["post", "🎚️", "後製合成"],
-  ["music", "🎵", "音樂"], ["voice", "🗣️", "配音"], ["sfx", "🔊", "音效"], ["subs", "💬", "自動字幕"], ["3d", "🧊", "圖轉 3D"],
+  ["music", "🎵", "音樂"], ["voice", "🗣️", "配音"], ["sfx", "🔊", "音效"], ["subs", "💬", "自動字幕"], ["3d", "🧊", "圖轉 3D"], ["blender", "🧊", "Blender"],
 ];
 let kind = "image";
 const state = {};
@@ -402,6 +474,7 @@ const FORMS = {
     + sec("設定", "", `<div class="grid2"><div><label class="f">口白語言</label><select data-field="language">${opt([["auto","自動判斷"],["zh","中文（輸出繁體）"],["en","英文"],["ja","日文"]])}</select></div>
       <div><label class="f">字幕形式</label><select data-field="soft">${opt([["","燒進畫面（任何地方都看得到）"],["1","可開關的字幕軌"]])}</select></div></div>
       <div class="hint">會另外存一份 .srt，可以先改錯字。</div>`),
+  blender: () => blForm(),
   "3d": () => fileBox("image/*", "物件圖（白底、單一物件效果最好）")
     + sec("設定", "", `<div class="grid2"><div><label class="f">實際尺寸 寬x深x高（公尺）</label><input type="text" data-field="dims" value="1x1x1"></div>
       <div><label class="f">面數上限（遊戲用 5000–15000）</label><input type="number" data-field="faces" value="8000" min="1000" max="50000"></div></div>
@@ -436,14 +509,16 @@ function compose() {
     info = "預覽；每格＝畫風＋角色＋那一格的姿勢";
   } else if (kind === "film") {
     text = filmPreview(); info = "短片：每一鏡會各自組合（這裡顯示第 1 鏡）";
+  } else if (kind === "blender") {
+    text = blSummary(); info = "選的檔案摘要（唯讀）";
   } else { info = "這個功能不需要提示詞"; }
-  $("#ptitle").textContent = {voice: "語氣指示", music: "曲風標籤 tags", film: "短片設定預覽"}[kind] || "自動組合的提示詞";
+  $("#ptitle").textContent = {voice: "語氣指示", music: "曲風標籤 tags", film: "短片設定預覽", blender: "Blender 檔案摘要"}[kind] || "自動組合的提示詞";
   if (!st.manual) $("#preview").value = text;
   $("#pinfo").textContent = st.manual ? "已手動修改（送出用你改的版本）" : info;
   const tips = P.tips[kind] || [];
   $("#ptips").innerHTML = tips.length ? tips.map(t => "💡 " + esc(t)).join("<br>") : "";
 }
-$("#preview").oninput = () => { if (["film", "anim"].includes(kind)) return; S().manual = true; $("#pinfo").textContent = "已手動修改（送出用你改的版本）"; };
+$("#preview").oninput = () => { if (["film", "anim", "blender"].includes(kind)) return; S().manual = true; $("#pinfo").textContent = "已手動修改（送出用你改的版本）"; };
 $("#recompose").onclick = () => { S().manual = false; compose(); };
 
 /* ---------- 短片 ---------- */
@@ -584,6 +659,299 @@ function bindMusic() {
   $("#lyrclear").onclick = () => { ly.value = ""; S().fields.lyrics = ""; };
 }
 
+/* ---------- 🧊 Blender 指令 ---------- */
+const BL = {files: [], q: "", root: "", target: "", info: null, infoErr: "", loading: false, mode: "bg", pyJob: "", hist: [], jobsKey: "", status: null, timer: null};
+const fmtB = n => n == null ? "?" : n > 1e9 ? (n / 1e9).toFixed(2) + " GB" : n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+const fmtN = n => n == null ? "—" : Number(n).toLocaleString("en-US");
+const BL_SNIPS = [
+  ["📋 列出物件", `for o in bpy.data.objects:\n    print(f"{o.name:30s} {o.type:10s} 父物件={o.parent.name if o.parent else '-'}")`],
+  ["🎬 列出動作與格數", `for a in bpy.data.actions:\n    f0, f1 = (int(x) for x in a.frame_range)\n    print(f"{a.name:20s} 第 {f0}–{f1} 格（{f1 - f0 + 1} 格） 使用者 {a.users}")`],
+  ["⏭ 跳到第 10 格", `sc = bpy.context.scene\nsc.frame_set(10)   # 改成想看的格數\nprint("目前第", sc.frame_current, "格")`],
+  ["🦴 選取骨架", `arm = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE"), None)\nif arm:\n    for o in bpy.context.view_layer.objects:\n        o.select_set(False)\n    arm.select_set(True)\n    bpy.context.view_layer.objects.active = arm\n    print("已選取", arm.name, "，", len(arm.data.bones), "根骨頭")\nelse:\n    print("這個場景沒有骨架")`],
+  ["📷 用目前攝影機渲染 PNG", `import os, time\nsc = bpy.context.scene\nif sc.camera is None:\n    print("場景沒有攝影機；改用「即時監看快照」")\nelse:\n    # 注意：場景若用 Cycles 可能要很久；只想看構圖可以先改成 Workbench\n    im = sc.render.image_settings\n    if hasattr(im, "media_type"):\n        im.media_type = "IMAGE"\n    im.file_format = "PNG"\n    sc.render.filepath = os.path.join(OUT_DIR, "render_" + time.strftime("%H%M%S") + ".png")\n    bpy.ops.render.render(write_still=True)\n    print("已存：", sc.render.filepath)`],
+  ["📡 即時監看快照", `from live_view import Live\nlv = Live("指令快照")\nlv.snap("目前的樣子")   # Workbench 快速拍一張，馬上出現在「即時監看」\nlv.done("完成")`],
+  ["🔺 三角面統計", `tot = 0\nfor o in bpy.context.scene.objects:\n    if o.type == "MESH":\n        t = sum(len(p.vertices) - 2 for p in o.data.polygons)\n        tot += t\n        print(f"{o.name:30s} {t:>9,} 三角面")\nprint("合計", f"{tot:,}", "（未含細分等修改器）")`],
+  ["💾 另存新檔（不覆蓋原檔）", `bpy.ops.wm.save_as_mainfile(filepath=SAVE_AS, copy=True)\nprint("已另存：", SAVE_AS)`],
+];
+
+function blForm() {
+  return `<div class="blbar"><button type="button" class="btn sm" id="bl-golive">📡 看即時監看</button>
+      <span class="hint" style="margin:0">每個指令都在背景開 Blender（不開視窗）、一次只跑一個；進度會出現在上方「即時監看」的 🧊 畫面。</span></div>`
+    + sec("① 選擇檔案", "~/ai-studio/projects 與 AI素材/3d 裡的 .blend／.glb（只讀，不會改原檔）", `
+      <div class="grid2" style="grid-template-columns:1fr 160px 110px"><input type="text" id="bl-q" placeholder="搜尋檔名，例如 cat v6" value="${esc(BL.q)}">
+        <select id="bl-root">${opt([["", "全部位置"], ["專案", "專案"], ["AI素材/3d", "AI素材/3d"]], BL.root)}</select>
+        <button type="button" class="btn" id="bl-reload">↻ 重新整理</button></div>
+      <div class="bllist" id="bl-files"><div class="hint">讀取中…</div></div>
+      <div id="bl-info"></div>`)
+    + sec("② 一鍵指令", "填好參數按下去，背景執行；成品存在 AI素材/3d/blender-console/日期/，一律新檔名", `<div class="blcards" id="bl-presets"></div>`)
+    + sec("③ 進階：Blender Python 指令", "直接下 bpy 指令", `
+      <div class="blwarn">⚠︎ 這裡的程式碼會<b>在你的電腦上真的執行</b>。只貼你看得懂、信任的程式碼。<br>
+        「背景執行」：開一個不開視窗的 Blender 讀選的檔案，跑在沙盒裡（只准寫 AI素材/3d/blender-console，不准連網路），<b>原檔不會被改</b>；要存檔請用 <code>SAVE_AS</code>（新檔名）。<br>
+        「Blender 視窗」：送到你開著的 Blender（MCP 外掛），會<b>直接改那個視窗裡的場景</b>，沒有沙盒，存檔前請想清楚。</div>
+      <div class="grid3" style="margin-top:10px">
+        <button type="button" class="btn ${BL.mode === "bg" ? "on2" : "ghost"}" data-blmode="bg">🖥️ 背景執行（選的檔案）</button>
+        <button type="button" class="btn ${BL.mode === "mcp" ? "on2" : "ghost"}" data-blmode="mcp">🧊 送到 Blender 視窗</button>
+        <button type="button" class="btn ghost" id="bl-ping">🔌 檢查視窗連線</button></div>
+      <div class="hint" id="bl-mcpst">可用的變數：<code>bpy</code>、<code>OUT_DIR</code>（成品資料夾）、<code>SAVE_AS</code>（另存新檔的檔名）、<code>Live</code>（即時監看）。</div>
+      <label class="f">常用片段（點一下放進輸入框）</label>
+      <div class="recipes">${BL_SNIPS.map((s, i) => `<button type="button" class="pick" data-snip="${i}">${esc(s[0])}</button>`).join("")}</div>
+      <label class="f">Python 指令（⌘＋Enter 執行）</label>
+      <textarea id="bl-code" spellcheck="false" style="min-height:180px;font:12.5px/1.55 var(--mono)" placeholder="for o in bpy.data.objects:\n    print(o.name, o.type)">${esc(BL.code || "")}</textarea>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn primary" id="bl-run" style="height:40px">▶ 執行</button><button type="button" class="btn ghost" id="bl-clear">清空</button></div>
+      <div id="bl-pyout"></div>
+      <label class="f">最近的指令（最多 50 筆，點一下載入）</label><div class="blhist" id="bl-hist"></div>`)
+    + sec("④ Blender 工作佇列與紀錄", "一次只跑一個；ComfyUI 在生成時會等它做完", `<div id="bl-gate" class="hint"></div><div id="bl-jobs"><div class="hint">還沒有 Blender 工作</div></div>`);
+}
+
+function blFilesRender() {
+  const box = $("#bl-files"); if (!box) return;
+  const q = BL.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = BL.files.filter(f => (!BL.root || f.root === BL.root) && q.every(w => f.name.toLowerCase().includes(w)));
+  box.innerHTML = list.slice(0, 200).map(f => `<div class="blfile ${f.path === BL.target ? "on" : ""}" data-p="${esc(f.path)}">
+      <span class="ext">${f.ext === ".glb" ? "GLB" : "BLEND"}</span><b title="${esc(f.name)}">${esc(f.name)}</b>
+      <small>${esc(f.root)}</small><small>${fmtB(f.bytes)}</small><small>${esc(f.time)}</small></div>`).join("")
+    || `<div class="hint">找不到符合的檔案</div>`;
+  box.querySelectorAll(".blfile").forEach(d => d.onclick = () => blPick(d.dataset.p));
+}
+async function blLoadFiles() {
+  try { BL.files = await fetch("/api/blender/files").then(r => r.json()); } catch (e) { BL.files = []; }
+  blFilesRender();
+}
+async function blPick(p) {
+  BL.target = p; BL.info = null; BL.infoErr = ""; BL.loading = true;
+  blFilesRender(); blInfoRender(); blPresets(); compose();
+  try { BL.info = await api("/api/blender/inspect", {target: p}); }
+  catch (e) { BL.infoErr = e.message; }
+  BL.loading = false; if (BL.target === p) { blInfoRender(); blPresets(); compose(); }
+}
+function blInfoRender() {
+  const box = $("#bl-info"); if (!box) return;
+  if (!BL.target) { box.innerHTML = `<div class="hint">在上面點一個檔案，會讀出物件、骨架、動作、材質和面數（約 1–5 秒）。</div>`; return; }
+  const name = BL.target.split("/").pop();
+  if (BL.loading) { box.innerHTML = `<div class="blinfo"><b>${esc(name)}</b><div class="bar"><i></i></div><div class="hint">背景 Blender 讀取中…</div></div>`; return; }
+  if (BL.infoErr) { box.innerHTML = `<div class="blinfo"><b>${esc(name)}</b><div class="hint" style="color:var(--bad)">讀取失敗：${esc(BL.infoErr)}</div><button type="button" class="btn sm" id="bl-reinfo" style="width:120px;margin-top:6px">↻ 再試一次</button></div>`;
+    $("#bl-reinfo").onclick = () => blPick(BL.target); return; }
+  const d = BL.info, arms = d.armatures || [], acts = d.actions || [], objs = d.objects || [];
+  box.innerHTML = `<div class="blinfo">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(name)}</b>
+      <span style="display:flex;gap:6px"><button type="button" class="btn sm" id="bl-open" style="width:150px">🧊 開啟到 Blender 視窗</button><button type="button" class="btn sm ghost" id="bl-reveal" style="width:96px">📂 Finder</button></span></div>
+    <div class="blchips">
+      <span class="chip">檔案 <b>${fmtB(d.bytes)}</b></span><span class="chip">Blender <b>${esc(d.blender)}</b></span>
+      <span class="chip">物件 <b>${objs.length}</b></span><span class="chip">三角面 <b>${fmtN(d.total_tris)}</b>${d.eval_tris != null && d.eval_tris !== d.total_tris ? `（含細分 <b>${fmtN(d.eval_tris)}</b>）` : ""}</span>
+      <span class="chip">骨架 <b>${arms.length}</b>${arms.length ? "・骨頭 <b>" + arms.reduce((a, x) => a + x.bones, 0) + "</b>" : ""}</span>
+      <span class="chip">動作 <b>${acts.length}</b></span><span class="chip">材質 <b>${(d.materials || []).length}</b></span>
+      <span class="chip">場景 <b>${d.scene.start}–${d.scene.end}</b> 格・${d.scene.fps} fps・${esc(d.scene.engine)}</span></div>
+    ${acts.length ? `<table class="bltab"><tr><th>動作</th><th>格數範圍</th><th>格數</th><th>曲線</th></tr>${acts.map(a => `<tr><td>${esc(a.name)}</td><td>${a.start}–${a.end}</td><td>${a.frames}</td><td>${a.fcurves}</td></tr>`).join("")}</table>` : `<div class="hint">這個檔案沒有動作。</div>`}
+    ${arms.length ? `<div class="hint">骨架：${arms.map(a => `<b>${esc(a.name)}</b>（${a.bones} 根骨頭${a.action ? "，目前動作 " + esc(a.action) : ""}${a.nla.length ? "，NLA：" + a.nla.map(esc).join("、") : ""}）`).join("；")}</div>` : ""}
+    <details class="sec" style="margin:8px 0 0"><summary><span>物件清單<small>${objs.length} 個</small></span></summary><div class="body">
+      <table class="bltab"><tr><th>名稱</th><th>類型</th><th>父物件</th><th>三角面</th><th>材質／修改器</th></tr>${objs.map(o => `<tr class="${o.helper || o.hidden ? "dim" : ""}"><td>${esc(o.name)}</td><td>${o.type}</td><td>${esc(o.parent)}</td><td>${o.tris != null ? fmtN(o.tris) : ""}</td><td>${esc([...(o.materials || []), ...(o.modifiers || []).map(m => "〔" + m + "〕")].join("、"))}</td></tr>`).join("")}</table>
+      <div class="hint">灰色＝隱藏或匯入時的輔助物件（不算面數）。</div></div></details>
+    <details class="sec" style="margin:8px 0 0"><summary><span>材質<small>${(d.materials || []).length} 個</small></span></summary><div class="body">
+      ${(d.materials || []).map(m => `<div class="hint" style="margin:3px 0"><b>${esc(m.name)}</b>${m.images.length ? "：" + m.images.map(esc).join("、") : ""}</div>`).join("") || `<div class="hint">沒有材質</div>`}</div></details>
+  </div>`;
+  $("#bl-open").onclick = blOpen;
+  $("#bl-reveal").onclick = () => api("/api/reveal", {path: BL.target}).catch(() => toast("Finder 只能開成品資料夾裡的檔案"));
+}
+async function blOpen() {
+  if (!BL.target) return toast("先選一個檔案");
+  if (!confirm("在 Blender 視窗打開「" + BL.target.split("/").pop() + "」？\n\n如果 Blender 已經開著，會在那個視窗打開這個檔案；目前場景沒存的東西請先存。")) return;
+  try { await api("/api/blender/open", {target: BL.target}); toast("已叫 Blender 打開檔案"); } catch (e) { toast("⚠︎ " + e.message); }
+}
+
+const actOpts = () => (BL.info?.actions || []).map(a => [a.name, `${a.name}（${a.frames} 格）`]);
+function blPresets() {
+  const box = $("#bl-presets"); if (!box) return;
+  const has = !!BL.target, isGlb = /\.glb$/i.test(BL.target), acts = actOpts();
+  const actSel = id => acts.length ? `<select id="${id}">${opt(acts)}</select>` : `<select id="${id}" disabled><option>${has ? (BL.loading ? "讀取中…" : "沒有動作") : "先選檔案"}</option></select>`;
+  const card = (op, icon, t, desc, body, ok = has, why = "先選檔案") => `<div class="blcard"><b>${icon} ${t}</b><small>${desc}</small>${body}
+      <button type="button" class="btn sm" data-blop="${op}" ${ok ? "" : "disabled"} title="${ok ? "" : esc(why)}">▶ ${t}</button></div>`;
+  box.innerHTML =
+    card("turntable", "🔄", "轉台預覽", "繞物體拍一圈（Workbench，很快），即時監看可拖著轉，另存 MP4",
+      `<label class="f">張數</label><select id="bp-frames">${opt([["24", "24 張（快）"], ["36", "36 張"], ["72", "72 張（順）"]], "36")}</select>`)
+    + card("render_action", "🎞️", "渲染動作分格", "動作的每一格（固定相機）→ 分格圖 PNG＋MP4",
+      `<label class="f">動作</label>${actSel("bp-ra-act")}
+       <div class="grid2"><div><label class="f">角度</label><select id="bp-view">${opt([["side", "側面"], ["front", "正面"], ["34", "3/4 斜角"], ["back", "背面"], ["top", "俯視"]])}</select></div>
+       <div><label class="f">解析度</label><select id="bp-res">${opt([["640x480", "640×480（快）"], ["960x640", "960×640"], ["1280x720", "1280×720"], ["1920x1080", "1920×1080"], ["1080x1920", "直式 1080×1920"]], "960x640")}</select></div></div>
+       <label class="f">算圖</label><select id="bp-eng">${opt([["eevee", "EEVEE（有材質光影）"], ["workbench", "Workbench（最快，看動作用）"]])}</select>`, has && acts.length, "先選有動作的檔案")
+    + card("export_glb", "📦", "匯出 .glb", "從 .blend 匯出遊戲用 .glb；一律存成新檔名（加時間），不覆蓋",
+      `<label class="f">要匯出的動作</label><div class="blchecks" id="bp-acts">${acts.length ? acts.map(([v, t]) => `<label><input type="checkbox" value="${esc(v)}" checked> ${esc(t)}</label>`).join("") : `<span class="hint">${has ? "沒有動作（只匯出模型）" : "先選檔案"}</span>`}</div>
+       <label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bp-deform" checked> 只匯出會變形的骨頭（遊戲用，檔案小）</label>`, has && !isGlb, "請選 .blend 檔")
+    + card("verify_glb", "✅", "驗收 .glb", "重新匯入 .glb：網格、骨頭、動作、大小，渲染靜止三視角＋每個動作的分格",
+      `<label class="f">每個動作拍幾格</label><select id="bp-vframes">${opt([["4", "4 格"], ["6", "6 格"], ["8", "8 格"], ["12", "12 格"]], "6")}</select>`, isGlb, "請選 .glb 檔（或先匯出）")
+    + card("measure", "📏", "量測動作", "每一格的寬深高、最低點、中心、指定骨頭的高度 → 表格＋CSV",
+      `<label class="f">動作</label>${actSel("bp-me-act")}
+       <label class="f">骨頭（選填，逗號分開；空白＝自動挑髖、頭、腳）</label><input type="text" id="bp-bones" placeholder="Hip, Head, Foot_front_L">`, has && acts.length, "先選有動作的檔案")
+    + `<div class="blcard"><b>🧊 開啟到 Blender 視窗</b><small>用 Blender 應用程式打開這個檔案（只是開啟，不跑任何指令）</small>
+        <div style="flex:1"></div><button type="button" class="btn sm" id="bp-open" ${has ? "" : "disabled"}>🧊 開啟</button></div>`;
+  box.querySelectorAll("[data-blop]").forEach(b => b.onclick = () => blSubmit(b.dataset.blop));
+  $("#bp-open").onclick = blOpen;
+}
+async function blSubmit(op, target, extra) {
+  const v = id => (document.getElementById(id) || {}).value;
+  let params = extra || {};
+  if (!extra) {
+    if (op === "turntable") params = {frames: +v("bp-frames")};
+    if (op === "render_action") params = {action: v("bp-ra-act"), view: v("bp-view"), res: v("bp-res"), engine: v("bp-eng")};
+    if (op === "export_glb") params = {actions: [...document.querySelectorAll("#bp-acts input:checked")].map(x => x.value), deform_only: $("#bp-deform").checked};
+    if (op === "verify_glb") params = {frames: +v("bp-vframes")};
+    if (op === "measure") params = {action: v("bp-me-act"), bones: v("bp-bones")};
+    if (op === "export_glb" && (BL.info?.actions || []).length && !params.actions.length && !confirm("沒有勾任何動作，只匯出模型？")) return;
+  }
+  try { const r = await api("/api/blender/jobs", {op, target: target || BL.target, params}); toast("✔︎ 已排入：" + r.title); blPoll(); return r; }
+  catch (e) { toast("⚠︎ " + e.message); }
+}
+
+function blHistRender() {
+  const box = $("#bl-hist"); if (!box) return;
+  box.innerHTML = BL.hist.map((h, i) => `<div class="blh" data-i="${i}"><span class="st ${h.status === "完成" ? "done" : h.status === "失敗" ? "fail" : ""}">${esc(h.status || "")}</span>
+      <small>${esc(h.t)}・${esc(h.mode)}${h.target ? "・" + esc(h.target.split("/").pop()) : ""}${h.seconds != null ? "・" + h.seconds + " 秒" : ""}</small>
+      <code>${esc((h.code || "").split("\n").find(l => l.trim()) || "")}</code></div>`).join("") || `<div class="hint">還沒有紀錄</div>`;
+  box.querySelectorAll(".blh").forEach(d => d.onclick = () => { const h = BL.hist[+d.dataset.i]; $("#bl-code").value = BL.code = h.code; toast("已載入指令"); });
+}
+async function blLoadHist() { try { BL.hist = await fetch("/api/blender/history").then(r => r.json()); } catch (e) {} blHistRender(); }
+function blPyOut(html) { const b = $("#bl-pyout"); if (b) b.innerHTML = html; }
+async function blPing() {
+  const st = $("#bl-mcpst"); st.textContent = "檢查中…";
+  try {
+    const r = await api("/api/blender/mcp/ping", {});
+    st.innerHTML = r.running && r.ok ? `<span style="color:var(--ok)">● 已連上 Blender 視窗（MCP 外掛，本機 9876 埠）</span>` : `<span style="color:var(--warn)">● 沒連上：</span>${esc(r.message || r.error || "沒有回應")}`;
+    return r;
+  } catch (e) { st.textContent = "檢查失敗：" + e.message; }
+}
+async function blRun() {
+  const code = $("#bl-code").value; BL.code = code;
+  if (!code.trim()) return toast("先輸入指令");
+  if (BL.mode === "bg") {
+    if (!BL.target) return toast("背景執行要先在 ① 選一個檔案");
+    const r = await blSubmit("python", BL.target, {code});
+    if (r) { BL.pyJob = r.id; blPyOut(`<div class="blout"><div class="hint">已排入背景佇列（${esc(r.title)}），跑完結果會顯示在這裡…</div><div class="bar"><i></i></div></div>`); blLoadHist(); }
+    return;
+  }
+  if (!confirm("送到你開著的 Blender 視窗執行？這會直接改那個視窗裡的場景（沒有沙盒）。")) return;
+  blPyOut(`<div class="blout"><div class="hint">送到 Blender 視窗執行中…</div><div class="bar"><i></i></div></div>`);
+  try {
+    const r = await api("/api/blender/mcp", {code});
+    if (!r.running) { blPyOut(`<div class="blout"><div class="st fail" style="display:inline-block">沒有連上</div><div class="hint">${esc(r.message)}</div></div>`); return; }
+    blPyOut(`<div class="blout"><div class="top"><span class="st ${r.ok ? "done" : "fail"}">${r.ok ? "成功" : "失敗"}</span><span class="hint" style="margin:0">Blender 視窗・${r.seconds} 秒</span></div>
+      <label class="f">輸出 stdout</label><pre>${esc(r.stdout || "（沒有輸出）")}</pre>
+      ${r.error ? `<label class="f">錯誤 stderr</label><pre style="color:#ffc2cb">${esc(r.error + (r.stderr ? "\n\n" + r.stderr : ""))}</pre>` : ""}</div>`);
+    blLoadHist();
+  } catch (e) { blPyOut(`<div class="blout"><span class="st fail">失敗</span> ${esc(e.message)}</div>`); }
+}
+async function blShowPyResult(j) {
+  const r = await fetch("/api/blender/log?id=" + j.id).then(r => r.json());
+  blPyOut(`<div class="blout"><div class="top"><span class="st ${j.status === "完成" ? "done" : "fail"}">${esc(j.status)}</span>
+    <span class="hint" style="margin:0">背景・結束代碼 ${j.rc ?? "?"}・${j.seconds ?? "?"} 秒</span></div>
+    <label class="f">輸出（stdout＋stderr，已濾掉 Blender 雜訊）</label><pre style="max-height:320px">${esc(r.lines.join("\n"))}</pre>
+    ${(j.outputs || []).length ? `<div class="outs">${j.outputs.slice(0, 8).map(media).join("")}</div>` : ""}</div>`);
+  bindMedia($("#bl-pyout"));
+}
+
+function blResult(j, open) {
+  const r = j.result; if (!r) return "";
+  if (j.op === "measure" && r.rows) return `<details class="sec" ${open ? "open" : ""} style="margin:8px 0 0"><summary><span>📏 量測表<small>${r.rows.length} 格・單位：${esc(r.unit)}・自動挑的骨頭：${esc(r.bones.join("、"))}</small></span></summary><div class="body">
+      <div class="bltscroll"><table class="bltab num"><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr>
+      ${r.rows.map(row => `<tr>${row.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}
+      <tr class="stat"><td>最小</td>${r.stats.map(s => `<td>${s.min}</td>`).join("")}</tr><tr class="stat"><td>最大</td>${r.stats.map(s => `<td>${s.max}</td>`).join("")}</tr><tr class="stat"><td>變化量</td>${r.stats.map(s => `<td>${s.range}</td>`).join("")}</tr></table></div></div></details>`;
+  if (j.op === "verify_glb") return `<div class="blsum">檔案 <b>${fmtB(r.bytes)}</b>・網格 <b>${r.meshes.length}</b>（${fmtN(r.meshes.reduce((a, m) => a + m.tris, 0))} 三角面）・骨頭 <b>${r.bones}</b>・靜止尺寸 ${r.rest_size.join(" × ")} 公尺<br>
+      動作：${r.actions.map(a => `<b>${esc(a.name)}</b> ${a.start}–${a.end}（${a.frames} 格，最大 ${a.size.join("×")}）`).join("；") || "沒有"}</div>`;
+  if (j.op === "export_glb") return `<div class="blsum">已匯出 <b>${esc(r.glb.split("/").pop())}</b>（${fmtB(r.bytes)}）・動作：${r.actions.map(esc).join("、") || "無"}・物件 ${r.objects.length} 個
+      <button type="button" class="btn sm" data-verify="${esc(r.glb)}" style="width:150px;margin-left:8px">✅ 驗收這個 .glb</button></div>`;
+  if (j.op === "render_action") return `<div class="blsum">動作 <b>${esc(r.action)}</b>・${r.frames} 格（${r.range.join("–")}）・逐格 PNG 在資料夾 <code>${esc(r.folder.split("/").pop())}/</code></div>`;
+  if (j.op === "python" && r.saved) return `<div class="blsum">已另存：<b>${esc(r.saved.split("/").pop())}</b></div>`;
+  return "";
+}
+function blJobsRender(s) {
+  const box = $("#bl-jobs"); if (!box) return;
+  $("#bl-gate").innerHTML = !s.blender ? `<span style="color:var(--bad)">找不到 Blender（/Applications/Blender.app）</span>` :
+    (s.gate ? `⏳ 現在不能開始新的 Blender 工作：${esc(s.gate)}` : "") + (s.sandbox ? "" : "　⚠︎ 這台沒有 sandbox-exec，背景 Blender 沒有沙盒保護");
+  if (!s.jobs.length) { box.innerHTML = `<div class="hint">還沒有 Blender 工作</div>`; return; }
+  const firstMeasure = (s.jobs.find(j => j.op === "measure" && j.result) || {}).id;
+  box.innerHTML = s.jobs.slice(0, 15).map(j => {
+    const run = ["執行中", "取消中"].includes(j.status), cls = run ? "run" : j.status === "完成" ? "done" : j.status === "失敗" ? "fail" : "";
+    const p = j.progress, pct = p && p.n ? Math.round(100 * p.i / p.n) : null;
+    const outs = (j.outputs || []).filter(x => !/\.(txt|json)$/.test(x));
+    return `<div class="job">
+      <div class="top"><b>${esc(j.title)}</b><span class="st ${cls}">${esc(j.status)}</span></div>
+      <div class="hint" style="margin-top:2px">${esc(j.created)}${j.seconds != null ? "・花了 " + j.seconds + " 秒" : ""}・${esc((j.target || "").split("/").pop())}</div>
+      ${run ? `<div id="blprog-${j.id}">${pct != null ? `<div class="pbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>` : `<div class="bar"><i></i></div>`}
+        <div class="pinfo"><span>已 ${j.elapsed ?? 0} 秒</span><span>${p ? esc(p.msg) + " " + p.i + "/" + p.n : "啟動 Blender…"}</span></div></div>` : ""}
+      ${j.status === "排隊中" ? `<div class="pinfo"><span>⏳ 排隊第 ${j.queue_pos || "?"} 位</span><span>${esc(j.wait || "")}</span></div>` : ""}
+      ${j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : ""}
+      ${j.tail && j.tail.length ? `<pre>${esc(j.tail.join("\n"))}</pre>` : ""}
+      ${blResult(j, j.id === firstMeasure)}
+      ${outs.length ? `<div class="outs">${outs.slice(0, 8).map(media).join("")}</div>` : ""}
+      <div class="jbtns">
+        ${["排隊中", "執行中"].includes(j.status) ? `<button class="btn sm danger" data-blcancel="${j.id}">✕ 取消</button>` : run ? `<span></span>` : `<button class="btn sm ghost" data-golive="1">📡 即時監看</button>`}
+        <button class="btn sm" data-bllog="${j.id}">📜 紀錄（200 行）</button>
+        ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">📂 Finder</button>` : `<span></span>`}
+      </div></div>`;
+  }).join("");
+  bindMedia(box);
+  box.querySelectorAll("[data-blcancel]").forEach(b => b.onclick = () => confirm("確定取消這個 Blender 工作？（只停這一項，已產生的檔案會留著）") && api("/api/blender/cancel", {id: b.dataset.blcancel}).then(blPoll));
+  box.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => api("/api/reveal", {path: b.dataset.reveal}));
+  box.querySelectorAll("[data-golive]").forEach(b => b.onclick = goLive);
+  box.querySelectorAll("[data-verify]").forEach(b => b.onclick = () => blSubmit("verify_glb", b.dataset.verify, {frames: 6}));
+  box.querySelectorAll("[data-bllog]").forEach(b => b.onclick = async () => {
+    const r = await fetch("/api/blender/log?id=" + b.dataset.bllog).then(r => r.json());
+    const pre = document.createElement("pre"); pre.style.maxHeight = "420px"; pre.textContent = r.lines.join("\n") || "（沒有紀錄）";
+    b.closest(".job").appendChild(pre); b.disabled = true;
+  });
+}
+async function blPoll() {
+  if (kind !== "blender") return;
+  let s; try { s = await api("/api/blender/status"); } catch (e) { return; }
+  BL.status = s;
+  const key = JSON.stringify(s.jobs.map(j => [j.id, j.status, j.wait, (j.tail || []).length, j.seconds])) + s.gate;
+  if (key !== BL.jobsKey) { BL.jobsKey = key; blJobsRender(s); }
+  else s.jobs.forEach(j => { const el = document.getElementById("blprog-" + j.id); if (!el) return;
+    const p = j.progress, pct = p && p.n ? Math.round(100 * p.i / p.n) : null;
+    el.innerHTML = `${pct != null ? `<div class="pbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>` : `<div class="bar"><i></i></div>`}<div class="pinfo"><span>已 ${j.elapsed ?? 0} 秒</span><span>${p ? esc(p.msg) + " " + p.i + "/" + p.n : "啟動 Blender…"}</span></div>`;
+    const pre = el.parentElement.querySelector("pre"); if (pre && j.tail) pre.textContent = j.tail.join("\n"); });
+  const pj = BL.pyJob && s.jobs.find(j => j.id === BL.pyJob);
+  if (pj && !["排隊中", "執行中", "取消中"].includes(pj.status)) { BL.pyJob = ""; blShowPyResult(pj); blLoadHist(); }
+}
+function goLive() {
+  const lb = $("#livebody");
+  if (lb.style.display === "none") $("#lv-toggle").click();
+  $("#livepanel").scrollIntoView({behavior: "smooth", block: "start"});
+}
+function bindBlender() {
+  $("#bl-golive").onclick = goLive;
+  $("#bl-q").oninput = e => { BL.q = e.target.value; blFilesRender(); };
+  $("#bl-root").onchange = e => { BL.root = e.target.value; blFilesRender(); };
+  $("#bl-reload").onclick = blLoadFiles;
+  document.querySelectorAll("[data-blmode]").forEach(b => b.onclick = () => {
+    BL.mode = b.dataset.blmode; BL.code = $("#bl-code").value;
+    document.querySelectorAll("[data-blmode]").forEach(x => x.className = "btn " + (x === b ? "on2" : "ghost"));
+    if (BL.mode === "mcp") blPing();
+  });
+  $("#bl-ping").onclick = blPing;
+  document.querySelectorAll("[data-snip]").forEach(b => b.onclick = () => { const t = $("#bl-code"); t.value = BL.code = BL_SNIPS[+b.dataset.snip][1]; t.focus(); });
+  $("#bl-code").oninput = e => BL.code = e.target.value;
+  $("#bl-code").onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); blRun(); }
+    if (e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText("    ", a, t.selectionEnd, "end"); BL.code = t.value; } };
+  $("#bl-run").onclick = blRun;
+  $("#bl-clear").onclick = () => { $("#bl-code").value = BL.code = ""; blPyOut(""); };
+  blFilesRender(); blInfoRender(); blPresets(); blLoadFiles(); blLoadHist();
+  BL.jobsKey = ""; blPoll();
+  clearInterval(BL.timer); BL.timer = setInterval(blPoll, 1500);
+}
+function blSummary() {
+  if (!BL.target) return "還沒選檔案。\n\n在左邊「① 選擇檔案」點一個 .blend 或 .glb。";
+  const d = BL.info, t = [`【檔案】\n${BL.target}`];
+  if (BL.loading) t.push("讀取中…");
+  if (d) {
+    t.push(`【大小】${fmtB(d.bytes)}　【Blender】${d.blender}`);
+    t.push(`【面數】${fmtN(d.total_tris)} 三角面` + (d.eval_tris != null ? `（含修改器 ${fmtN(d.eval_tris)}）` : ""));
+    t.push("【骨架】" + ((d.armatures || []).map(a => `${a.name}（${a.bones} 根骨頭）`).join("、") || "沒有"));
+    t.push("【動作】\n" + ((d.actions || []).map(a => `・${a.name}：第 ${a.start}–${a.end} 格（${a.frames} 格）`).join("\n") || "沒有"));
+    t.push("【物件】" + Object.entries(d.counts || {}).map(([k, v]) => `${k} ×${v}`).join("、"));
+  }
+  t.push(`【成品存到】\n${BL.status?.out_dir || "AI素材/3d/blender-console/日期/"}`);
+  return t.join("\n\n");
+}
+
 /* ---------- 分頁 ---------- */
 function renderTabs() {
   $("#tabs").innerHTML = TABS.map(([k, i, t]) => `<button class="tab ${k === kind ? "on" : ""}" data-k="${k}"><i>${i}</i>${t}</button>`).join("");
@@ -595,8 +963,10 @@ function renderForm() {
   if (kind === "film") bindFilm();
   if (kind === "music") bindMusic();
   if (kind === "post") bindPost();
+  if (kind === "blender") bindBlender(); else clearInterval(BL.timer);
+  $("#go").style.display = $("#go").nextElementSibling.style.display = kind === "blender" ? "none" : "";
   $("#pickhint").style.display = ["video", "subs", "3d"].includes(kind) ? "block" : "none";
-  $("#preview").readOnly = ["film", "anim", "post"].includes(kind);
+  $("#preview").readOnly = ["film", "anim", "post", "blender"].includes(kind);
   compose(); loadFiles();
 }
 
@@ -794,6 +1164,77 @@ $("#shutdown").onclick = async () => {
 };
 
 fetch("/presets.json").then(r => r.json()).then(p => { P = p; $("#ver").textContent = "v" + P.version; renderTabs(); renderForm(); poll(); setInterval(poll, 3000); });
+
+// ---------- 即時監看 ----------
+const LV = {pv: -1, bkey: "", frames: [], fi: 0, pick: null, auto: true, vid: ""};
+function lvDur(s) { s = Math.max(0, s | 0); return s >= 60 ? `${(s / 60) | 0} 分 ${s % 60} 秒` : `${s} 秒`; }
+async function livePoll() {
+  if ($("#livebody").style.display === "none") return;
+  let s; try { s = await api("/api/live"); } catch (e) { return; }
+  $("#lv-pv").checked = !!s.settings.process_video;
+  const c = s.comfy, scr = $("#lv-cs");
+  const label = s.job ? s.job.title : "ComfyUI";
+  if (c.state === "running" || (c.pv_n > 0 && c.pv_n !== LV.pv && c.state !== "idle")) {
+    if (c.pv_n !== LV.pv && c.pv_n > 0) {
+      LV.pv = c.pv_n; LV.vid = "";
+      scr.innerHTML = `<img src="/api/live/preview?n=${c.pv_n}"><div class="cap">${esc(label)}${c.max ? ` · 第 ${c.value}/${c.max} 步` : ""}</div>`;
+    } else if (c.state === "running" && !scr.querySelector("img")) {
+      scr.innerHTML = `<div class="idle">${esc(label)}：準備中…（載入模型）</div>`;
+    }
+    const cap = scr.querySelector(".cap"); if (cap) cap.textContent = `${label}${c.max ? ` · 第 ${c.value}/${c.max} 步` : ""}`;
+  }
+  if (c.state === "done" && c.last_video && LV.vid !== c.last_video) {
+    LV.vid = c.last_video;
+    scr.innerHTML = `<video src="${fileUrl(c.last_video)}" autoplay loop muted playsinline></video><div class="cap">生成過程影片（已存到 videos/process）</div>`;
+  }
+  $("#lv-cbar").style.width = (c.max ? Math.round(100 * c.value / c.max) : (c.state === "done" ? 100 : 0)) + "%";
+  $("#lv-cmeta").textContent = !c.connected ? "引擎未開（開始生成時會自動開）" :
+    c.state === "running" ? `生成中 · 已 ${lvDur(c.elapsed)} · 預覽 ${c.frames} 張` + (c.queue > 1 ? ` · ComfyUI 還有 ${c.queue - 1} 個排隊` : "") :
+    c.state === "done" ? `上一個完成，花了 ${lvDur(c.elapsed)}` + (s.settings.process_video && c.frames >= 2 && !c.last_video ? " · 過程影片製作中…" : "") : "待命中";
+  // Blender
+  const b = s.blender, bs = $("#lv-bs");
+  if (!b) return;
+  const key = `${b.t}|${b.image}|${(b.frames || []).length}`;
+  if (key !== LV.bkey) {
+    LV.bkey = key; LV.frames = b.frames || []; LV.fi = 0; LV.pick = null;
+    lvShowB(b);
+    $("#lv-bstrip").innerHTML = (b.history || []).slice().reverse().map(h =>
+      `<img src="${fileUrl(h.image)}" title="${esc(h.step + ". " + h.msg)}" data-p="${esc(h.image)}" data-m="${esc(h.step + ". " + h.msg)}">`).join("");
+    $("#lv-bstrip").querySelectorAll("img").forEach(i => i.onclick = () => { LV.pick = i.dataset.p; LV.frames = [];
+      bs.innerHTML = `<img src="${fileUrl(i.dataset.p)}"><div class="cap">${esc(i.dataset.m)}（點最新一張回到即時）</div>`; });
+  }
+  $("#lv-bmeta").textContent = `${b.title} · 第 ${b.step} 步 · ${b.state === "done" ? "完成" : "進行中"} · ${b.age < 60 ? b.age + " 秒前更新" : lvDur(b.age) + "前更新"}`;
+}
+function lvShowB(b) {
+  const bs = $("#lv-bs");
+  if (LV.frames.length) {
+    bs.className = "lscreen drag";
+    bs.innerHTML = `<img id="lv-turn" src="${fileUrl(LV.frames[0])}"><div class="cap">${esc(b.title)}：${esc(b.msg)}（滑鼠左右拖動旋轉）</div>`;
+    LV.frames.forEach(f => { const im = new Image(); im.src = fileUrl(f); });
+  } else {
+    bs.className = "lscreen";
+    bs.innerHTML = b.image ? `<img src="${fileUrl(b.image)}"><div class="cap">${esc(b.title)} · ${b.step}. ${esc(b.msg)}</div>`
+                           : `<div class="idle">${esc(b.title)}：${esc(b.msg)}</div>`;
+  }
+}
+(function () {
+  let down = null;
+  const bs = $("#lv-bs");
+  bs.addEventListener("pointerdown", e => { if (LV.frames.length) { down = {x: e.clientX, i: LV.fi}; LV.auto = false; bs.setPointerCapture(e.pointerId); } });
+  bs.addEventListener("pointermove", e => { if (!down) return; const n = LV.frames.length;
+    LV.fi = ((down.i - Math.round((e.clientX - down.x) / 8)) % n + n) % n; const im = $("#lv-turn"); if (im) im.src = fileUrl(LV.frames[LV.fi]); });
+  bs.addEventListener("pointerup", () => { down = null; });
+  setInterval(() => { if (!LV.auto || down || !LV.frames.length) return; LV.fi = (LV.fi + 1) % LV.frames.length;
+    const im = $("#lv-turn"); if (im) im.src = fileUrl(LV.frames[LV.fi]); }, 110);
+  bs.addEventListener("dblclick", () => { LV.auto = !LV.auto; });
+  document.querySelectorAll("[data-rec]").forEach(btn => btn.onclick = () => document.getElementById(btn.dataset.rec).requestFullscreen());
+  $("#lv-tobl").onclick = () => { kind = "blender"; renderTabs(); renderForm(); document.querySelector("#tabs").scrollIntoView({behavior: "smooth", block: "start"}); };
+  $("#lv-pv").onchange = e => api("/api/live/settings", {process_video: e.target.checked});
+  const hide = localStorage.getItem("live_hidden") === "1";
+  const setHide = h => { $("#livebody").style.display = h ? "none" : ""; $("#lv-toggle").textContent = h ? "展開" : "收起"; localStorage.setItem("live_hidden", h ? "1" : "0"); };
+  setHide(hide); $("#lv-toggle").onclick = () => { setHide($("#livebody").style.display !== "none"); livePoll(); };
+  setInterval(livePoll, 800); livePoll();
+})();
 </script>
 </body>
 </html>

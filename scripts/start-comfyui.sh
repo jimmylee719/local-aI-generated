@@ -29,6 +29,7 @@ ARGS=(
 
 # 記憶體相關選項（官方文件未針對 Mac 推薦特定參數，以下依 16GB 實測結果決定）
 ARGS+=(--disable-smart-memory)     # 模型用完就從記憶體卸載：避免文字編碼器與主模型同時佔用記憶體（實測開啟後大幅減少 swap）
+ARGS+=(--preview-method auto)     # 生成時送出每一步的預覽圖（控制台「即時監看」用；沒裝 TAESD 時用 latent2rgb，幾乎不拖慢）
 # ARGS+=(--cache-none)             # 不快取節點結果。實測在本機沒有幫助（反而更慢），預設關閉
 
 exec "$STUDIO/comfyui/.venv/bin/python" main.py "${ARGS[@]}" "$@"
