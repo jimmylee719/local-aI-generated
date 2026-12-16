@@ -19,6 +19,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 音效、環境聲 | §5 音效（UI 音整組、循環環境聲、佔位音用 earshot；照描述的特定音效用 MOSS） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
 | 產品爆炸圖（零件分層浮起）、拆解動畫、「照這支 YouTube 的效果做」 | `references/video.md`「爆炸圖動畫」「FastWan 會重畫風格化的圖」＋ `image-prompts.md`「照 YouTube 範例重現畫面」 |
+| 「練到跟參考一樣」、新題材要反覆調提示詞、品質一直不穩 | `references/training-method.md`（一輪只改一件事、量化、換種子驗證、做不到就換方法、記錄後 commit） |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
@@ -337,6 +338,7 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 
 - `references/prompt-quality.md`：各模型的提示詞擴寫規則（A→A+）與 A/B 對照流程
 - `references/prompt-recipes.md`：實測勝出的提示詞配方庫
+- `references/training-method.md`：訓練流程（參考截圖→檢查清單→一輪只改一件事→量化→換種子驗證→記錄），以及提示詞怎麼疊加才有效
 
 - `references/image-prompts.md`：Z-Image 提示詞特性與踩過的坑
 - `references/chinese-text.md`：圖上的中文字怎麼做才不會錯
