@@ -19,6 +19,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 - **Commercially usable.** Only Apache-2.0 and MIT models. The licence check for each model is recorded in [`LICENSES.md`](LICENSES.md).
 - **Driven by plain requests.** With the bundled Claude Code skill you can say "make ten lo-fi tracks" or "make a set of coin sound effects for my game", and it runs the tested settings and checks the output.
 - **Checks its own output.** Audio is turned into numbers (tempo, key, clipping, mispronounced words, how well a sound matches its description) and images are reviewed on contact sheets. Good numbers do not guarantee a good result, so the final call is yours.
+- **Prompts that keep improving.** Prompts are refined one change per round and compared side by side. The winners become tested recipes (for example realistic cat walking and petting clips with no distorted frames), and Claude writes new prompts from them. The recipes live in [`references/video.md`](skill/local-media-studio/references/video.md) and the other `references/` files.
 - **Reviewed over time.** New models on Hugging Face are checked periodically (most recently on 2026-12-14). A model is replaced only when a better one fits in 16GB.
 
 ## What it can make
