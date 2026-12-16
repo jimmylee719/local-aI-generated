@@ -488,13 +488,14 @@ function renderShots() {
     <div class="grid2">${shotSelect("s_shot", "shot", s.shot)}${shotSelect("s_cam", "camera", s.cam)}</div>
     <label class="f">畫面（起始圖：誰、在哪、長相、光）</label><textarea class="s_image" style="min-height:58px">${esc(s.image)}</textarea>
     <label class="f">動作（一個慢動作，不用重寫長相）</label><input type="text" class="s_motion" value="${esc(s.motion)}">
+    <label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="s_still" ${s.still ? "checked" : ""}> 這一鏡不做 AI 動態，用靜態圖慢慢推近（玻璃、X 光、全像疊合的動物會被影片模型變回普通動物時勾）</label>
     <div class="grid2"><div><label class="f">中文旁白／台詞</label><input type="text" class="s_zh" value="${esc(s.zh)}"></div>
       <div><label class="f">English narration</label><input type="text" class="s_en" value="${esc(s.en)}"></div></div></div>`).join("")
     || `<div class="hint">還沒有分鏡。上面選一個模板套用，或按「新增一鏡」。</div>`;
   box.querySelectorAll(".shot").forEach(el => {
     const s = film.shots[+el.dataset.i];
     const bind = (sel, key) => { const x = el.querySelector(sel); x.oninput = x.onchange = () => { s[key] = x.value; compose(); est(); }; };
-    bind(".s_shot", "shot"); bind(".s_cam", "cam"); bind(".s_image", "image"); bind(".s_motion", "motion"); bind(".s_zh", "zh"); bind(".s_en", "en");
+    bind(".s_shot", "shot"); bind(".s_cam", "cam"); { const c = el.querySelector(".s_still"); c.onchange = () => { s.still = c.checked; est(); }; } bind(".s_image", "image"); bind(".s_motion", "motion"); bind(".s_zh", "zh"); bind(".s_en", "en");
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
       const i = +el.dataset.i, a = b.dataset.act;
       if (a === "del") film.shots.splice(i, 1);
@@ -523,6 +524,8 @@ function bindFilm() {
     film.style = b.dataset.style; const fs = filmStyle();
     if (fs.speaker) { film.speaker = fs.speaker; v("#f_sp").value = fs.speaker; }
     if (fs.letterbox !== undefined) { film.letterbox = fs.letterbox; v("#f_lb").value = fs.letterbox ? "1" : ""; }
+    if (fs.size) { film.size = fs.size; v("#f_size").value = fs.size; }
+    if (fs.voice_lang) { film.voice_lang = fs.voice_lang; v("#f_vl").value = fs.voice_lang; }
     document.querySelectorAll(".scard").forEach(x => x.classList.toggle("on", x === b));
     if (fs.template) { v("#f_tpl").value = fs.template; film.template = fs.template; tplDesc(); }
     compose();
@@ -534,7 +537,7 @@ function bindFilm() {
     if (film.shots.length && !confirm("套用模板會取代目前的分鏡，確定？")) return;
     const th = film.theme.trim() || t.default_theme;
     const fill = s => (s || "").replaceAll("{theme}", th);
-    film.shots = t.shots.map(s => ({beat: s.beat, shot: s.shot || "", cam: s.cam || "", image: fill(s.image), motion: fill(s.motion), zh: fill(s.zh), en: fill(s.en)}));
+    film.shots = t.shots.map(s => ({beat: s.beat, shot: s.shot || "", cam: s.cam || "", image: fill(s.image), motion: fill(s.motion), zh: fill(s.zh), en: fill(s.en), still: !!s.still}));
     if (!film.theme.trim()) { film.theme = t.default_theme; v("#f_theme").value = th; }
     renderShots(); compose(); toast(`已套用「${t.zh}」，可以逐鏡修改`);
   };
@@ -624,7 +627,7 @@ $("#go").onclick = async () => {
     params = {theme: film.theme, size: film.size, style: fs.style, motion_tail: fs.motion_tail,
       voice_lang: film.voice_lang, speaker: film.speaker, instruct: fs.instruct || "", subs: film.subs,
       music_tags: film.music ? fs.music : "", bpm: fs.bpm || 90, letterbox: film.letterbox, grade: film.grade || fs.grade,
-      shots: film.shots.map(s => ({...filmShotPrompts(s), zh: s.zh, en: s.en}))};
+      shots: film.shots.map(s => ({...filmShotPrompts(s), zh: s.zh, en: s.en, still: !!s.still}))};
   }
   try { await api("/api/jobs", {kind, params}); toast("✔︎ 已加入佇列，可以繼續排下一項"); poll(); }
   catch (e) { toast("⚠︎ " + e.message); }

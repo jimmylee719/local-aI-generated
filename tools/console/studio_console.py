@@ -321,7 +321,7 @@ def build(kind, p, jid):
             if not img:
                 continue
             shots.append({"image": img, "motion": (sh.get("motion") or "").strip(), "zh": (sh.get("zh") or "").strip(),
-                          "en": (sh.get("en") or "").strip(), "seconds": 3.4})
+                          "en": (sh.get("en") or "").strip(), "seconds": 3.4, "still": bool(sh.get("still"))})
         if not shots:
             raise ValueError("至少要有一鏡（填畫面描述）")
         w, h = size(p.get("size"), VID_SIZES, "1280x704")

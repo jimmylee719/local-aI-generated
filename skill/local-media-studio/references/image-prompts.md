@@ -64,3 +64,14 @@
 
 - 網頁遊戲裡的卡牌、頭像如果只需要 72px，就用 PIL 縮成 webp。再打包進遊戲。
 - 本機能生的，就不用 Hugging Face 的線上額度。
+
+## 科普 Shorts 畫風（2026-12-16 實測，貓咪呼嚕機轉）
+
+- **寫實貓＋全像 X 光疊合**效果最好，看起來寫實，又一眼看得出是科普。寫法：`Photorealistic cinematic photograph of a real cat ..., with a glowing semi-transparent holographic x-ray overlay revealing the anatomy inside its body in cyan and amber light lines, documentary science film look`。
+- **3D 醫學透視**：`High-end 3D medical animation still, photorealistic biological render, subsurface scattering on tissue, translucent anatomy, volumetric light, dark deep-teal background with soft floating particles`。玻璃透明貓、喉頭剖面都很穩。
+- **畫動物的腦、神經時要寫物種特徵**（`feline skull, pointed ears, whiskers`），否則解剖圖會畫成人頭。
+- **不要寫相機器材**：寫 `shot on a full-frame camera with an 85mm lens` 時，畫面裡出現了一台相機。只寫 `85mm lens look, f/1.8 shallow depth of field`。
+- **同一支片的共用畫風前綴要「主體中立」**：前綴裡放了 `fine fur strands, realistic eyes`，結果所有微距、組織鏡頭都長出有大眼睛的毛茸茸生物；寫「cells」也容易變成有臉的小生物。毛髮、眼睛這類主體細節寫在每一張自己的描述裡，前綴只放光線、色調、鏡頭感。
+- **只寫器官名稱會畫錯**：喉頭會變成腰子、湯匙。要直接描述形狀，例如 `a short pale tube of ring-shaped cartilage bands`。
+- **喉嚨、發聲類的描述會讓貓張嘴**（opening and closing、meow）：要閉嘴就直接寫 `mouth closed`。
+- 研究：爆紅的人體機轉 Shorts（10–44 秒，觀看數十萬到數千萬）都是單一主角、單色或暗色背景、一個發亮的器官，鏡頭跟著一樣東西走。貓的體內機轉幾乎沒人做，是可以切入的缺口。

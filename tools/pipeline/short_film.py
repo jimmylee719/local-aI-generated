@@ -165,6 +165,15 @@ for i, s in enumerate(SHOTS):
     if os.path.exists(final):
         clips.append(final)
         continue
+    if s.get("still"):  # 靜態圖慢慢推近（不用影片模型；玻璃、X 光、全像疊合的動物會被模型變回普通動物）
+        n = int(round(lengths[i] * FPS))
+        run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", images[i], "-vf",
+             f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
+             f"zoompan=z='1+0.10*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS}",
+             "-frames:v", str(n), "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", final])
+        log(f"3/6 第 {i + 1}/{len(SHOTS)} 鏡用靜態推鏡（{lengths[i]} 秒）")
+        clips.append(final)
+        continue
     if lengths[i] <= 81 / FPS + 0.05:
         if not single:
             comfy_need()
@@ -173,6 +182,15 @@ for i, s in enumerate(SHOTS):
                  write(f"video_{sid(i)}.json", {"jobs": [{"image": images[i], "text": motion, "name": sid(i), "folder": FOLDER,
                                                          "w": W, "h": H, "frames": 81, "seed": s.get("seed", 2)}]})])
             single = first(vid_dir, sid(i) + "_00001", ".mp4")
+        # 顏色鎖定：丟掉開頭 0.25 秒的「跳色」，其餘每格鎖在第一個穩定格的亮度與飽和度（2026-12-16 加入）
+        locked = os.path.join(vid_dir, sid(i) + "_lock.mp4")
+        if single and F.get("color_lock", True) and not os.path.exists(locked):
+            r = subprocess.run([PY_COMFY, "-I", os.path.join(STUDIO, "tools/video/color_lock.py"), single, locked],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                log(f"顏色鎖定失敗，用原片：{r.stderr.strip()[-200:]}")
+        if single and os.path.exists(locked):
+            single = locked
         clips.append(single)
     else:
         segs = max(2, math.ceil((lengths[i] * FPS - 81) / 80) + 1)

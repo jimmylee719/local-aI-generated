@@ -68,6 +68,14 @@
     [
      "蒸汽龐克",
      "steampunk world, brass gears and Victorian machinery, warm sepia tones"
+    ],
+    [
+     "🧬 3D 醫學透視",
+     "high-end 3D medical animation still, photorealistic biological render, subsurface scattering on tissue, translucent anatomy, volumetric light, dark deep-teal background with soft floating particles, cinematic macro lens, glowing cyan and warm amber accents"
+    ],
+    [
+     "🩻 全像 X 光疊合",
+     "photorealistic cinematic photograph with a glowing semi-transparent holographic x-ray overlay revealing the anatomy inside the body in cyan and amber light lines, documentary science film look, shallow depth of field, moody contrast"
     ]
    ]
   },
@@ -1145,6 +1153,23 @@
    "template": "stickman_skit",
    "music": "quirky stop-motion film music, plucky strings, marimba, bouncy and playful",
    "instruct": "俏皮可愛的語氣"
+  },
+  {
+   "id": "bioscience",
+   "zh": "🧬 生物機轉透視",
+   "desc": "爆款科普 Shorts 畫風：寫實動物＋全像 X 光疊合、3D 醫學剖面，深青＋琥珀色。選了會自動切成直式 9:16、英文旁白",
+   "style": "Vertical science documentary still, cinematic science explainer look, deep teal and warm amber color palette, soft volumetric light, high detail, clean uncluttered background",
+   "light": "soft cyan key light with a warm amber rim light, subject clearly lit and centered",
+   "motion_tail": "Fixed camera, steady lighting, colors remain stable",
+   "grade": "none",
+   "letterbox": false,
+   "bpm": 84,
+   "speaker": "Ryan",
+   "template": "science_short",
+   "music": "ambient cinematic science documentary, soft warm synth pads, gentle pulsing low bass, delicate plucked notes, curious and calm, instrumental",
+   "instruct": "Warm, curious American English science narrator, clear and slightly fast",
+   "size": "704x1280",
+   "voice_lang": "en"
   }
  ],
  "film_templates": [
@@ -1430,6 +1455,89 @@
      "en": "Good night."
     }
    ]
+  },
+  {
+   "id": "science_short",
+   "zh": "科普機轉 Shorts（體內發生什麼事）",
+   "default_theme": "a domestic cat purring",
+   "desc": "爆款公式：第一鏡就是最強的透視畫面 → 舊說法 → 機制特寫 → 轉折 → 證據 → 關鍵構造 → 比喻 → 回扣開頭。8 鏡約 40–50 秒，每鏡一個動作、固定鏡頭。動物要寫明物種特徵（尖耳、鬍鬚），否則解剖圖會畫成人。 第 1、2、7 鏡預設勾「靜態推鏡」：玻璃、X 光、全像疊合的動物做成 AI 影片會被變回普通動物（實測）。",
+   "shots": [
+    {
+     "beat": "鉤子：最強透視畫面",
+     "shot": "medium shot",
+     "cam": "fixed camera",
+     "image": "High-end 3D medical animation still of {theme}: the animal rendered as translucent glass with its skeleton and organs glowing inside, species features clearly visible, dark teal background with soft floating particles",
+     "motion": "A warm glow pulses slowly and rhythmically inside the body, tiny particles drift",
+     "zh": "你以為你懂牠，其實身體裡正在發生另一件事。",
+     "en": "You think you know what's happening. Look inside.",
+     "still": true
+    },
+    {
+     "beat": "舊說法",
+     "shot": "medium shot, side profile",
+     "cam": "fixed camera",
+     "image": "Photorealistic photograph of {theme} in a dim cozy room, with a glowing semi-transparent holographic x-ray overlay revealing the brain and a bright nerve line inside its body in cyan and amber",
+     "motion": "A glowing blue signal pulses slowly along the nerve, the animal stays still and breathes gently",
+     "zh": "幾十年來，教科書都是這樣解釋的。",
+     "en": "For decades, textbooks explained it like this.",
+     "still": true
+    },
+    {
+     "beat": "機制特寫",
+     "shot": "macro close-up",
+     "cam": "fixed camera",
+     "image": "High-end 3D medical animation still, cutaway view of the key organ involved in {theme}, glossy pink tissue with fine blood vessels, dark teal background",
+     "motion": "The tissue pulses gently and rhythmically",
+     "zh": "關鍵就在這個小小的構造裡。",
+     "en": "It all happens inside this tiny structure."
+    },
+    {
+     "beat": "轉折",
+     "shot": "medium shot",
+     "cam": "fixed camera",
+     "image": "High-end 3D medical animation still, the key organ of {theme} isolated and floating in a dark laboratory space, cool cyan rim light, soft mist",
+     "motion": "Soft mist drifts slowly upward around the floating organ",
+     "zh": "但後來，科學家做了一個實驗。",
+     "en": "Then scientists ran an experiment."
+    },
+    {
+     "beat": "證據",
+     "shot": "close-up",
+     "cam": "the camera slowly pushes in",
+     "image": "High-end 3D medical animation still, close-up of the key organ of {theme} in action, soft concentric amber waves rippling outward, floating particles",
+     "motion": "Soft amber waves ripple outward in rings",
+     "zh": "結果完全出乎意料。",
+     "en": "The result surprised everyone."
+    },
+    {
+     "beat": "關鍵構造",
+     "shot": "macro cross-section",
+     "cam": "the camera slowly pushes in",
+     "image": "Macro cross-section of the tissue involved in {theme}, revealing a small glowing amber structure embedded inside, cyan key light, black background",
+     "motion": "The small amber structure glows softly and the tissue pulses gently",
+     "zh": "原來答案藏在這裡。",
+     "en": "The answer was hiding right here."
+    },
+    {
+     "beat": "比喻",
+     "shot": "medium shot",
+     "cam": "fixed camera",
+     "image": "Photorealistic photograph of {theme} resting calmly, with a glowing holographic x-ray overlay and gentle light ripples spreading from the key body part",
+     "motion": "Gentle glowing ripples spread slowly, the animal breathes calmly",
+     "zh": "就像一條粗吉他弦，振動得慢，聲音就低。",
+     "en": "Think of it like a thick guitar string.",
+     "still": true
+    },
+    {
+     "beat": "回扣開頭",
+     "shot": "medium shot",
+     "cam": "fixed camera",
+     "image": "Photorealistic photograph of {theme} in a warm cozy home, warm lamp light, soft bokeh, peaceful",
+     "motion": "The animal breathes slowly and peacefully",
+     "zh": "下次再看到牠這樣，你就知道裡面發生了什麼。",
+     "en": "Next time you see it, you'll know what's happening inside."
+    }
+   ]
   }
  ],
  "tips": {
@@ -1437,19 +1545,27 @@
    "英文提示詞最準（Z-Image 中文也看得懂）。寫成完整句子，60–180 個字。",
    "不要寫 no text、no watermark 這類否定句，反而會畫出來；想要什麼就直接寫。",
    "要做成影片的起始圖：選「臉部主光」＋淺景深，影片比較不會變暗、變形。",
-   "換 seed 變化很小：要不同的結果，改提示詞比多抽幾張有用。"
+   "換 seed 變化很小：要不同的結果，改提示詞比多抽幾張有用。",
+   "提示詞裡不要寫相機型號或「用相機拍」（例如 shot on a full-frame camera），畫面裡真的會出現一台相機；寫 85mm lens look、f/1.8 shallow depth of field 就好。（2026-12-16 實測）",
+   "畫動物的解剖、大腦、神經時，要寫明物種特徵（cat head with pointed ears and whiskers, feline skull），不然會畫成人頭。",
+   "寫「喉嚨開合、發聲」容易畫出張大嘴：要閉嘴就直接寫 mouth closed。",
+   "一支片共用的畫風只放光線、色調、鏡頭感；毛髮、眼睛這類主體細節寫在每一鏡自己的畫面描述裡，不然微距鏡頭也會長出眼睛和毛（2026-12-16 實測）。寫 cells（細胞）也容易變成有臉的小生物。"
   ],
   "video": [
    "只寫「會動的部分」，不要重寫圖裡已經有的長相、衣服（Wan 官方規則）。",
    "一段 3.4 秒只放一個動作＋一種運鏡；寫「the woman」這種通稱就好。",
    "用肯定句：寫 the camera remains perfectly still，不要寫 no camera movement。",
-   "動作越小越穩；大動作、多人、快速運鏡容易糊或變形。"
+   "動作越小越穩；大動作、多人、快速運鏡容易糊或變形。",
+   "最穩的寫法（2026-12-16 實測）：一句主體動作＋slowly/gently＋一個運鏡＋「steady lighting, colors remain stable」，20–40 個英文字。",
+   "AI 影片後半段會變暗、變飽和：短片流程已自動做「顏色鎖定」，把每格拉回起始圖的亮度與飽和度。",
+   "真實動物最穩：畫面描述寫品種、花紋、一個特徵（白腳掌），姿勢停在動作中途（跨步中、手已放在貓背），只寫一個光源；動作提示延續同一動作、依身體部位寫，加「Its face and markings stay the same.」。不要讓動物直直朝鏡頭走（會變大變糊），也不要寫 in slow motion。"
   ],
   "film": [
    "先選片型（會帶入畫風、燈光、配樂、配音語氣），再套模板，最後逐鏡改。",
    "主題用英文寫，畫面最準；旁白中英文都可以。",
    "旁白越長，那一鏡就越長（最長 10 秒）；短片 5–6 鏡、30–40 秒最好看。",
-   "做完想換某一鏡：在 Finder 把那一鏡的 shotNN 檔改名，再按一次同樣的設定會只重做那一鏡（目前要請 Claude 協助重跑同一個工作檔）。"
+   "做完想換某一鏡：在 Finder 把那一鏡的 shotNN 檔改名，再按一次同樣的設定會只重做那一鏡（目前要請 Claude 協助重跑同一個工作檔）。",
+   "Shorts 長度：爆紅的科普短片多在 20–45 秒，40–50 秒內講完最好；第一鏡就放最強的畫面，最後一句回扣開頭。"
   ],
   "music": [
    "Suno 式寫法（ACE-Step 同樣適用）：曲風＋年代 → 主奏樂器與編制 → 人聲描述 → 律動與速度 → 情緒 → 錄音／混音質感。逗號分隔、英文最準。",
@@ -1480,9 +1596,20 @@
    "雙語字幕中英兩邊都要有內容（沒有 AI 時不會自動翻譯）。"
   ]
  },
- "version": "1.2.0",
- "updated": "2026-12-15",
+ "version": "1.3.0",
+ "updated": "2026-12-16",
  "changelog": [
+  {
+   "v": "1.3.0",
+   "date": "2026-12-16",
+   "items": [
+    "新片型「🧬 生物機轉透視」＋模板「科普機轉 Shorts」：寫實動物＋全像 X 光疊合、3D 醫學剖面，8 鏡約 40–55 秒（參考爆紅的體內機轉 Shorts 做法）",
+    "生圖畫風積木新增「🧬 3D 醫學透視」「🩻 全像 X 光疊合」",
+    "短片每一鏡自動「顏色鎖定」：去掉 AI 影片開頭 0.25 秒的跳色，並修正後半段變暗、變飽和",
+    "提示小技巧新增夜間實測結論：不要寫相機器材、動物解剖要寫物種特徵、動作提示的穩定寫法、Shorts 長度",
+    "短片每一鏡可勾「用靜態圖慢慢推近」，不經過影片模型（適合玻璃、X 光、全像疊合的動物）"
+   ]
+  },
   {
    "v": "1.2.0",
    "date": "2026-12-15",
