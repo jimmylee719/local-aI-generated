@@ -93,7 +93,7 @@ def grade(img):                      # img: H×W×3 uint8
   - 畫面描述：品種／毛色花紋／眼睛顏色＋一個好認的特徵（白腳掌、白下巴），姿勢停在「影片要接著做的動作中途」（跨步中抬起一隻前腳、手已經放在貓背上），只寫一個光源和方向（窗外月光從背後打、左邊一盞檯燈），最後寫鏡頭（平視、50mm 感、淺景深、對焦在臉）。
   - 動作提示：延續同一個動作，依身體部位寫（`paws placed one after another, head level and steady`），加 `Its face and markings stay the same.`，結尾 `Fixed camera, the moonlight stays soft and steady, colors remain stable.`。完整範例見下一節。
   - 讓動物橫越畫面或只走幾步，不要直直朝鏡頭走：走到後面會塞滿畫面、對焦變軟。
-  - 寫 `in slow motion` 沒有變慢，反而走更近更糊；耳朵抖一下這種小反應模型會忽略；摸貓的手只會輕微動，要明顯的撫摸動作得另外測。
+  - 寫 `in slow motion` 沒有變慢，反而走更近更糊；耳朵抖一下這種小反應模型會忽略。摸貓的寫法見下方「摸貓完美版」。
 - 動作或畫面描述寫了「sound waves」，模型會把主體變成麥克風，背景還會多出喇叭。改寫成 `soft amber rings ripple outward`，不要出現 sound、audio 這類字。
 
 ## 貓走路完美版：完整提示詞與優化方法（2026-12-16，使用者評「每一幀都沒失真、各角度動作跟真貓一樣、顏色很準」）
@@ -116,6 +116,18 @@ def grade(img):                      # img: H×W×3 uint8
 
 **速度**：這個 3 步模型不理會提示詞裡的速度字（`calm, unhurried pace`、`never lifts or pats` 都沒讓摸貓的手變慢，手部動作量 11.2 → 12.8）。要慢就後製：
 `ffmpeg -i 輸入.mp4 -vf "minterpolate=fps=36:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=1.5*PTS,fps=24" -an -c:v libx264 -crf 18 輸出_slow1.5x.mp4`（慢 1.5 倍，使用者評「不錯」，抽格沒看到變形）。
+
+## 摸貓完美版：F＋後製慢放 1.5 倍（2026-12-16 第 3 輪，使用者評最好）
+
+使用者的理由：「貓被撫摸時，頭也會因為撫摸的力道稍微移動，最自然」。第 2 輪只加速度字（D、E）沒用；第 3 輪改成走路的寫法才成功。
+- 寫法重點：先寫手「已經放在」貓身上（和起始圖一致），再寫一個具體、幅度小的撫摸路徑（從肩膀往背滑一小段），加上手和毛的接觸細節（毛在指間分開、手腕放鬆）。模型會自己補出貓身體被推動的反應。
+- 手部動作量：B 11.2 → E 9.6 → **F 7.5**（G 8.0）。之後再用上面的 minterpolate 指令慢放 1.5 倍。
+
+**起始圖**（864×1536，seed 2002，同一個前綴）：
+> A real orange tabby domestic cat with soft fluffy fur, curled up asleep in a round ball on the lap of a person in a dark green knit sweater, eyes gently closed, mouth closed, chin tucked onto its front paws, tail wrapped around its body. The person's relaxed hand rests flat on the cat's back, fingers slightly spread in the fur. Framed from the person's chest down, face not visible, sitting on a charcoal grey fabric sofa. One warm table lamp on the left is the only light, a soft warm glow from the side; the living room behind falls into soft bokeh. Camera at chest height looking slightly down, 50mm lens look, shallow depth of field, focus on the cat
+
+**影片 F**（704×1280，97 格，seed 8）：
+`The person's hand rests on the sleeping ginger cat's shoulder, fingers relaxed and spread in the fur. It slides slowly a short way down the cat's back in one smooth natural stroke, the soft fur parting under the fingers, the wrist relaxed. The cat stays curled up asleep on the lap with eyes closed, its body rising and falling gently with each breath. The cat's face, stripes and the green sweater stay the same. Fixed camera, the lamp light stays soft and steady, colors remain stable.`
 
 ## 程式動畫（不用 AI 影片模型、不會變形）
 
