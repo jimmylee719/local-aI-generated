@@ -129,6 +129,42 @@ def grade(img):                      # img: H×W×3 uint8
 **影片 F**（704×1280，97 格，seed 8）：
 `The person's hand rests on the sleeping ginger cat's shoulder, fingers relaxed and spread in the fur. It slides slowly a short way down the cat's back in one smooth natural stroke, the soft fur parting under the fingers, the wrist relaxed. The cat stays curled up asleep on the lap with eyes closed, its body rising and falling gently with each breath. The cat's face, stripes and the green sweater stay the same. Fixed camera, the lamp light stays soft and steady, colors remain stable.`
 
+## 爆炸圖動畫（2026-12-17 重現 YouTube「AI 爆炸圖」效果）
+
+影片裡的做法是：產品圖 → 生一張爆炸圖當結束格 → 影片模型用起訖兩格做「組合 → 爆開」動畫 → 接一段鏡頭鑽進內部特寫 → 倒轉接回去。本機 FastWan 沒有起訖格模式，零件也會融化、變色，所以改成「AI 只生圖，動畫用程式」，結果更穩（零件形狀、顏色從頭到尾一樣）。
+
+1. **爆炸圖（結束格）提示詞**（Z-Image 一次就很好，1280×720）：
+   `Premium product photography exploded view of a modern silver vinyl turntable on a white matte cube pedestal, three-quarter view from slightly above, every component separated and floating in evenly spaced horizontal layers stacked straight up above the base: black vinyl record at the top, then the aluminum platter, rubber mat, tonearm assembly, green circuit board, small motor, and the brushed aluminum chassis resting on the pedestal, all layers perfectly aligned on one vertical axis, clean white seamless studio background, soft diffused light, photorealistic, crisp technical detail`
+   - 換產品只改「零件清單」，依由上到下的順序寫；白色無縫背景＋展示台是動畫能切層的前提。
+   - 鍵盤也一次成功（`its layers separated and floating straight up in evenly spaced horizontal slices: keycaps, switches, aluminum plate, PCB, case with RGB strip`），但深色桌面背景沒辦法用下面的程式補背景，只能當靜態圖。要有影片裡的 RGB 燈，加 `bright rainbow RGB underglow spilling onto the dark wooden desk, ... a large monitor glowing softly behind`。
+   - 寫 `every part appears only once` 反而多出一張唱片；同 seed 不同句子結果差很多，多生 2 張挑。
+2. **不要另外生「組合好的起始格」**：兩次生圖是兩台不同的機器（外型、鏡頭高度都不同）。用局部重繪從爆炸圖改出組合圖也失敗（在底座上又長出一台唱盤）。
+3. **動畫**：`tools/video/exploded_anim.py 爆炸圖.png out.mp4 --base-y 底座頂端y --land-y 轉盤中心y [--cut y] [--keep 框] [--pingpong]`
+   - 程式把底座線以上的零件依空白列切層，挖掉的地方用同一列左右背景內插補回；起始格＝各層往下收合疊在底座上（下層先畫），看起來就是組好的機器。
+   - 先在圖上畫 y 座標網格再填數字。兩層被唱臂連在一起切不開時用 `--cut`；底座上本來就有、不該飛起來的東西（底座的唱臂）用 `--keep x0,y0,x1,y1` 框住。
+   - 補背景要用外擴 15px 的遮罩，否則起始格會留下零件的淡淡輪廓。
+   - 上層先動、三次方減速＋最後一點回彈＝影片裡說的「機械感」。
+   - 驗證（新種子再生一張爆炸圖重跑）：同一個提示詞這次底座上本來就放著一台完整唱盤，三片唱片之間又被陰影連住，要加兩個 `--cut`（可重複寫）才切得開；收合後的起始格比較厚，像唱盤上疊了一疊唱片，比第一張差一點。所以每張新圖都要先看層數（程式會印出 `layers:`），每層應該只有一個零件。
+4. **鏡頭鑽進內部**：另外生一張同風格的內部特寫（`Macro close-up product photography of the inside of a disassembled ... floating just above ..., clean white seamless studio background`），從爆炸圖放大到 2.6 倍、後 1/3 交叉淡化到特寫。淡化太早會看到兩張疊在一起。
+5. 完整片＝組合 → 爆開 → 鑽進特寫 → 退回 → 倒回組合，約 15 秒：用 ffmpeg 把爆開片、放大推進片、停 1 秒接起來，後兩段再倒轉接回去（`reverse` 濾鏡）。
+6. 對照：直接叫 FastWan 做（起始圖＋`The turntable slowly comes apart into an exploded view, the record, platter, circuit board and motor rise straight up and separate into evenly spaced floating layers`），**完全沒有分開**，反而多長出一個防塵蓋。爆炸圖一定要走程式動畫。
+
+## FastWan 會「重畫」風格化的圖（2026-12-17 實測 10 支）
+
+- 第 0 格是原圖，第 1 格起模型用自己的畫風重畫一次：**寫實場景**（山城、聖誕樹、手錶）0→8 格差 18–30（0–255），之後很穩；**風格化或大片淺景深**的圖（水彩、黏土、前景模糊的桃花）差 37–46：水彩變成飽和卡通、海龜從粉綠變成寫實褐色，遠處的小騎士變成近景大騎士。
+- 黏土小丑魚會轉頭面向鏡頭、大眼睛變小、底下長出腳（和「動物會被拉回正常樣子」同一個問題）；龍的鱗片到後段變成彩虹色。
+- `color_lock.py --ref 起始圖` 能把亮度、飽和拉回（0→8 差降到 2–14），但**改不回畫風**。
+- **提高解析度沒用**：同一張水彩圖用 1280×704 做，重畫得更嚴重（0→8 差 51.5，544p 是 46），時間還多一倍。
+- 量法：`tools/video/i2v_drift.py 影片.mp4`（0→8 格與 8 格→最後一格的差、飽和度變化）。
+- **風格化的圖改用程式動畫**：`scene_loop.py` 的 `tail`（尾巴、魚鰭、海龜鰭、珊瑚、水母觸手繞根部擺）＋`breath`（身體呼吸），畫風 100% 不變（漂移 0.9 對 AI 的 37–46）。缺點是魚只在原地擺動、不會游過畫面。
+- 寫實場景照用 FastWan，但有些動作做不出來（重試一輪的結果）：
+  - 山城的霧：`Low clouds and fog drift slowly ...`、加強成 `Thick white fog and low clouds roll visibly across the mountain ridges ... from left to right` 都幾乎不動；第二次還把畫面調成紫色天空、窗燈變多。要會動的霧，改用程式疊一層半透明霧往旁邊飄。
+  - 聖誕樹的流星：寫 `streaks slowly across` 或 `a small thin shooting star moves quickly across the sky ... and fades out` 都一樣，會變成一道很粗的藍色彗星停在天上，不會劃過去。要劃過的流星用程式畫。
+  - 龍：寫 `The dragon head stays in place ... keeps its jade green and gold colors, only the long mane strands ripple gently` 之後，頭不亂動、顏色不再變彩虹（8 格→最後一格的差 53 → 16）。**動作提示裡寫出「哪裡不動、顏色保持什麼」有用**。
+  - **做不出來的動作用程式疊上去**：`tools/video/fx_overlay.py 輸入.mp4 輸出.mp4 fx.json`，有 `fog`（一層霧在指定高度橫向飄）、`meteor`（流星在指定秒數從 A 劃到 B，尾巴漸淡）、`petals`（花瓣飄落，前景大顆模糊）。原片不動只疊上去，先 color_lock 再疊。山城疊兩層霧（alpha 0.6 與 0.35、速度 0.05 與 0.08）才看得出在飄；alpha 0.35 幾乎看不見。花瓣要有亮的中心和深色根部，單色橢圓看起來像貼紙。
+  - 要用程式畫流星，生圖時就**不要**寫 shooting star：圖上畫好的流星會被 FastWan 變成停住的彗星，再疊一顆就重複了。
+  - 黏土小丑魚：寫 `Stop-motion claymation, ... stays in side profile ... its big round cartoon eyes and shape stay the same` 還是會轉向、身體變形（0→8 差 31），改用程式動畫。
+
 ## 程式動畫（不用 AI 影片模型、不會變形）
 
 適合：會循環播放的背景（lo-fi 直播、早安圖）、要精準控制的畫面。做法是一張 AI 插畫＋程式讓局部動起來：

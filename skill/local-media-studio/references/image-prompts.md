@@ -75,3 +75,21 @@
 - **只寫器官名稱會畫錯**：喉頭會變成腰子、湯匙。要直接描述形狀，例如 `a short pale tube of ring-shaped cartilage bands`。
 - **喉嚨、發聲類的描述會讓貓張嘴**（opening and closing、meow）：要閉嘴就直接寫 `mouth closed`。
 - 研究：爆紅的人體機轉 Shorts（10–44 秒，觀看數十萬到數千萬）都是單一主角、單色或暗色背景、一個發亮的器官，鏡頭跟著一樣東西走。貓的體內機轉幾乎沒人做，是可以切入的缺口。
+
+## 照 YouTube 範例重現畫面（2026-12-17 實測，每項 2–3 輪達到參考畫面的效果）
+
+逐項對照參考截圖寫檢查清單，一次只改沒過的那幾項。有效的寫法：
+
+- **商品廣告五塊框架**（影片 2 的手錶例）：產品描述（材質、顏色、零件）＋鏡頭（角度、距離）＋場景（背景顏色、表面）＋光（輪廓光、反光顏色）＋質感（`photorealistic 3D product render`）。比「做一支手錶廣告」好非常多。時長、比例是影片參數，不寫進生圖提示詞。
+  - 錶盤近景：`dramatic low angle close-up of a ... dive watch face tilted toward the camera, deep teal blue sunburst gradient dial with a soft light sweep, thick polished steel bezel with coarse coin edge knurling in the foreground ...`。錶盤上會出現假品牌字（參考片也有字，可以接受；要乾淨就局部重繪）。
+  - 機芯微距：`extreme macro shot inside a mechanical automatic watch movement: a large polished gold spoked gear wheel ..., silver steel bridges with fine circular perlage pattern`。
+- **紅寶石會畫成紫紅色**：寫 ruby、crimson red、`orange-red jewels the color of red traffic lights` 三種都還是紫色中心。用 `tools/images/hue_fix.py 圖.png 新圖.png`（只把高飽和的紫色 255–330° 轉成紅 355°，金色齒輪不受影響）。
+- **只要頭部特寫**：`close-up side view of a dragon head` 還是畫出整條龍；要寫 `Extreme close-up portrait of only the head ..., the head fills the right half of the frame, the rest of the body out of frame`。
+- **金龍要金色**：只寫 Chinese dragon 會畫成深綠色鱗片。寫 `a golden Chinese dragon flying to the right above a sea of clouds at sunset ..., an enormous mane of hundreds of long thin flowing ribbon strands in pale gold, cream and bronze streaming backward to the left, polished gold scales with jade green accents, glowing warm golden sky` 兩個種子都是金色，構圖（頭在右、鬃毛往左飄、雲海在下）也和參考片一樣。寫了 head and neck 還是會畫出全身，但這個構圖剛好就是參考片的樣子。
+- **前景模糊框景**（桃花、樹枝）：`seen through very close pink peach blossom branches in the immediate foreground that are heavily blurred out of focus and frame the left, right and top edges`。只寫 `blurred branches framing the foreground` 會畫成清楚的樹。
+- **真的水彩感**：寫 watercolor 只會得到乾淨的卡通插畫。要寫 `Delicate loose watercolor illustration on very pale warm cream paper with lots of empty space, soft bleeding pigment edges and visible paper grain, ... thin branching pink and red coral sprigs drawn with fine ink lines along the bottom edge, ... pastel colors, gentle hand painted children's book style`，才有暈開的邊、紙紋、細線珊瑚。
+- **兩個角色分開**：寫「A and B swimming among ...」會讓小丑魚坐在海龜背上；改成 `... swimming on the left, a separate ... swimming in the upper right`。
+- **做舊質感**（影片 2 的寫實 3D 機關一）：`glossy red and gold glass baubles with tiny scratches, worn paint and frost`，球上會有積雪和霜，比光溜溜的塑膠感真實。
+- **構圖分上下**：`the tree fills the lower half of the frame ... a vast deep blue night sky full of stars in the upper half with one bright shooting star on the left`，比只寫 low angle 準。
+- **雨後山城**：`at blue hour dusk, ... hundreds of stacked old residential apartment blocks with many warm orange glowing windows, a big red steel arch bridge in the middle ground spanning a wide misty river valley`。沒寫 blue hour 和 many windows 會像白天。
+- **爆炸圖**：見 `video.md`「爆炸圖動畫」。

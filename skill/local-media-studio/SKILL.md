@@ -18,6 +18,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 音樂、BGM、歌曲、lo-fi | §4 音樂 + `references/audio.md` |
 | 音效、環境聲 | §5 音效（UI 音整組、循環環境聲、佔位音用 earshot；照描述的特定音效用 MOSS） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
+| 產品爆炸圖（零件分層浮起）、拆解動畫、「照這支 YouTube 的效果做」 | `references/video.md`「爆炸圖動畫」「FastWan 會重畫風格化的圖」＋ `image-prompts.md`「照 YouTube 範例重現畫面」 |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
 | 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
