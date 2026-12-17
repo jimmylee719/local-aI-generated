@@ -43,7 +43,7 @@ earshot build "WORDS" -o x.wav --part "..." --part "..."                 # 目�
 `describe`（聽起來像什麼）、`rank`／`find`（從一堆檔案或一段長錄音挑最符合描述的片段）、`realness`（真錄音或合成）、
 `timeline`／`sheet`（影片聲音事件時間軸、與畫面同步、出一張標註圖）、`critique`（對照專業影片的響度與混音評分）、`ab`（兩版比較）。
 
-安裝需要使用者同意（會下載約 1.1GB、佔約 2.2GB，**其中 AST 是 BSD-3-Clause，不在 Apache／MIT 名單內**，只用來分析、不產生素材）：
+安裝需要使用者同意（會下載約 1.1GB、佔約 2.2GB，AST 是 BSD-3-Clause，在允許名單內）：
 ```bash
 ~/.local/share/earshot/venv/bin/pip install "torch>=2.6" "transformers>=4.40" "mcp>=2"
 earshot doctor --load

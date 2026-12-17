@@ -362,7 +362,7 @@ Blender 不在 `/Applications/Blender.app` 時，用環境變數 `BLENDER=/路�
 - 只聽 `127.0.0.1`。其他網站的網頁無法替你送出生成工作：控制台會檢查 Host，送出時還要帶專用標頭。
 - 只能讀取成品資料夾和上傳資料夾裡的檔案。
 - 「🧊 Blender」只能選 `~/ai-studio/projects` 和 `AI素材/3d` 裡的 `.blend`／`.glb`；背景 Blender 一律 `--factory-startup --disable-autoexec`，並在 macOS 沙盒裡跑（只准寫成品資料夾、不准連網路），原檔不會被改。Python 指令還要求瀏覽器標明是從控制台頁面本身送出的。
-- 只用 Apache-2.0／MIT 授權的模型，成品可以商用。授權紀錄在 [`LICENSES.md`](../LICENSES.md)。
+- 只用 Apache-2.0、MIT 或 BSD 授權的模型，成品可以商用。授權紀錄在 [`LICENSES.md`](../LICENSES.md)。
 
 ## 10. 常見問題
 

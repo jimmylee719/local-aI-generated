@@ -1,5 +1,7 @@
 # 授權紀錄
 
+允許的授權：Apache-2.0、MIT、BSD（2-Clause／3-Clause）；BSD 於 2026-12-18 經使用者同意加入。非商用（CC BY-NC）、OpenRAIL、各家自訂授權一律不用。
+
 查核方式：Hugging Face／GitHub／ComfyUI Registry 官方頁面的授權標示。查核日期：2026-11-18。
 
 ## 軟體

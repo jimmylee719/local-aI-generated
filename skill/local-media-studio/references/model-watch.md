@@ -1,6 +1,6 @@
 # 模型觀察清單
 
-**上次調查：2026-11-30；複查：2026-12-14**（Hugging Face 各類別熱門 Apache／MIT 模型，結論：目前組合仍是 16GB 的最佳解）（條件：Apple M6 Mac mini、16GB 統一記憶體、只用 Apache-2.0／MIT、全部本機）。
+**上次調查：2026-11-30；複查：2026-12-14**（Hugging Face 各類別熱門 Apache／MIT 模型；2026-12-18 起 BSD 也可用，下次調查要一併查 BSD 授權的模型，結論：目前組合仍是 16GB 的最佳解）（條件：Apple M6 Mac mini、16GB 統一記憶體、只用 Apache-2.0／MIT、全部本機）。
 超過 60 天、使用者要求更好品質、或換了硬體時，照 SKILL.md §9 重新檢查並更新本檔。
 
 ## 目前採用
@@ -39,7 +39,7 @@
 | **Qwen3-TTS-12Hz-1.7B**（CustomVoice） | Apache-2.0 | **2026-12-14 已下載實測**（`tts-zh-env`）：MPS bf16 載入 2 秒，約 28 秒做 26–31 秒語音（接近即時）。Whisper 聽打回來：Serena 約 3–4 處、Uncle_Fu 約 6 處對不上（軟體→玩聽、電腦→電樓等；也可能是 Whisper 聽錯），需使用者試聽確認口音 | 使用者試聽通過後，接進旁白影片的 `tts.py` 成為中文配音 |
 | ACE-Step v1.5 XL turbo | MIT | 比現用 turbo 大很多（repo 約 20GB），16GB 可能要大量 swap | 嫌音樂品質不夠、或 24GB 以上機器 |
 | SANA-Video 2.5、PAN2／FastPAN2、Kandinsky 6.0 FastGen | 標示 Apache-2.0／MIT | 新的大型影片模型，repo 70–150GB，16GB 跑不動 | 32GB 以上（最好 64GB） |
-| MiniMax-H3 | other（非 Apache／MIT），33B | 授權不符、太大 | 不考慮 |
+| MiniMax-H3 | other（非 Apache／MIT／BSD），33B | 授權不符、太大 | 不考慮 |
 | Idol（圖轉 3D 高斯點雲） | 標示 Apache-2.0 | 必須搭配 DINOv3（Meta 授權）與 FLUX.2-dev VAE（非商用），整體不符 | 不考慮 |
 | Direct3D-V3 | MIT | repo 約 27GB，以 NVIDIA 為主 | 32GB 以上 |
 | earshot（音效＋聆聽工具，非模型） | MIT | **已採用**做日常音效；聆聽功能需 CLAP（Apache-2.0）＋ AST（BSD-3-Clause），待使用者同意 | 見 `companion-skills.md` |

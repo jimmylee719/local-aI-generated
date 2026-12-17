@@ -16,7 +16,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 
 - **Tuned for 16GB of unified memory.** Every model was tested on an Apple M6 Mac with 16GB, including the quantised version, speed and quality. Models that do not fit are left out.
 - **Offline and private.** No subscription, no credits, no API keys. Unpublished research, company files and game art never leave your computer.
-- **Commercially usable.** Only Apache-2.0 and MIT models. The licence check for each model is recorded in [`LICENSES.md`](LICENSES.md).
+- **Commercially usable.** Only permissively licensed models: Apache-2.0, MIT or BSD (2/3-Clause). The licence check for each model is recorded in [`LICENSES.md`](LICENSES.md).
 - **Driven by plain requests.** With the bundled Claude Code skill you can say "make ten lo-fi tracks" or "make a set of coin sound effects for my game", and it runs the tested settings and checks the output.
 - **Checks its own output.** Audio is turned into numbers (tempo, key, clipping, mispronounced words, how well a sound matches its description) and images are reviewed on contact sheets. Good numbers do not guarantee a good result, so the final call is yours.
 - **Prompts that keep improving.** Prompts are refined one change per round and compared side by side. The winners become tested recipes (for example realistic cat walking and petting clips with no distorted frames), and Claude writes new prompts from them. The recipes live in [`references/video.md`](skill/local-media-studio/references/video.md) and the other `references/` files.
@@ -37,7 +37,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 🎥 | 3D animation to MP4: product turntables, orbits, push-ins, rigged characters playing a looped action, 16:9 or 9:16 (headless Blender, `tools/3d/blender_shot.py`) | Blender (GPL app, not a model) | Cycles ~15 s/frame, Eevee ~0.7 s/frame at 1080p |
 | 👂 | "Ears": music analysis, speech-to-text, does this sound match its description | librosa, earshot listening models | seconds |
 
-All generation models are Apache-2.0 or MIT. earshot's analysis model (AST) is BSD-3 and is used only for analysis. The line-up was chosen on 2026-11-30 and reviewed on 2026-12-14 under three conditions: 16GB, Apache/MIT only, fully local.
+All models are Apache-2.0, MIT or BSD. earshot's analysis model (AST) is BSD-3. The line-up was chosen on 2026-11-30 and reviewed on 2026-12-14 under three conditions: 16GB, Apache/MIT only, fully local.
 
 ## Studio console (no Claude needed)
 
@@ -106,7 +106,7 @@ Every model file, its source URL, size and SHA-256 is listed in [`setup/models.j
 ## Rules and safety
 
 - The code in this repository (scripts, tools, skill, docs) is [MIT-licensed](LICENSE). Models and third-party software keep their own licences; see [`LICENSES.md`](LICENSES.md).
-- Only Apache-2.0 and MIT models. Before a new model is downloaded, its file names, size and licence are listed for your approval and recorded in `LICENSES.md`.
+- Only Apache-2.0, MIT or BSD (2/3-Clause) models. Before a new model is downloaded, its file names, size and licence are listed for your approval and recorded in `LICENSES.md`.
 - ComfyUI listens on `127.0.0.1` only. Do not expose it to the network.
 - ComfyUI custom nodes come only from the official [ComfyUI Registry](https://registry.comfy.org) (currently ComfyUI-GGUF 1.1.10).
 - On a 16GB machine, run one pipeline at a time and unload other local LLMs first.

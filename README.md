@@ -23,7 +23,7 @@
 
 - **為 16GB 調到極限**：每個模型都在 16GB 統一記憶體上實測過量化版本、速度與品質，挑出這個規格下「最強又跑得動」的組合；記憶體不夠的大模型直接排除，不讓你踩坑。
 - **免費、離線、資料不外流**：沒有訂閱、沒有點數、不用 API key；未發表的研究、公司資料、遊戲美術都不會離開你的電腦。
-- **可以商用**：只用 Apache-2.0／MIT 授權模型，每個模型的授權查核都記在 [`LICENSES.md`](LICENSES.md)。
+- **可以商用**：只用 Apache-2.0、MIT、BSD 這類可商用的寬鬆授權模型，每個模型的授權查核都記在 [`LICENSES.md`](LICENSES.md)。
 - **用說的就好**：搭配 Claude Code 的全域 skill，「做 10 首 lo-fi」「幫遊戲做一組金幣音效」「把簡報做成中英字幕影片」直接講，它會照實測過的參數、踩過的坑與驗收方法完成。
 - **會自己檢查品質**：AI「耳朵」把聲音變成數字（速度、調性、破音、念錯字、像不像描述），出圖會做總覽圖檢查；數據正常不代表好聽，最後仍請你確認。
 - **提示詞越練越好**：每種素材都一輪只改一個地方、並排比較，把評為最好的提示詞寫成實測配方（例如寫實貓咪走路、摸貓的影片「每一幀不失真」），Claude 之後一律照配方寫；配方怎麼來、怎麼更新見[提示詞會越練越好](#提示詞會越練越好)。
@@ -44,7 +44,7 @@
 | 🎥 | 3D 動畫影片：商品轉台、環繞、推鏡（Blender 背景渲染） | Blender（GPL 軟體，不是模型） | 寫實 15 秒／格；快速 0.7 秒／格 |
 | 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
 
-所有模型都是 **Apache-2.0 或 MIT 授權**（earshot 的分析模型 AST 為 BSD-3，只用來分析）。組合是 **2026-11-30** 調查、**2026-12-14** 複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
+所有模型都是 **Apache-2.0、MIT 或 BSD 授權**（earshot 的分析模型 AST 為 BSD-3）。組合是 **2026-11-30** 調查、**2026-12-14** 複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
 
 ---
 
@@ -120,7 +120,7 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 | 姿勢控制 | Z-Image-Turbo Fun ControlNet Union 2.1 lite | Apache-2.0 | 2.0 GB | 約 100–250 秒 | ComfyUI |
 | 音樂 | [ACE-Step 1.5](https://huggingface.co/ACE-Step/Ace-Step1.5) turbo | MIT | 10.0 GB | 30 秒曲子約 75 秒 | ComfyUI |
 | 音效 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | Apache-2.0 | 11.2 GB | 約 1.5 分鐘／個 | 獨立環境 `sfx-env` |
-| 日常音效＋聆聽 | [earshot](https://github.com/Leonxlnx/earshot)（工具）＋聆聽模型 CLAP／AST | MIT（AST 為 BSD-3，只分析） | 1.1 GB | 約 2 秒／個 | UI 音整組、循環環境聲；並讓 AI 用數字判斷聲音（`install.sh` 會裝） |
+| 日常音效＋聆聽 | [earshot](https://github.com/Leonxlnx/earshot)（工具）＋聆聽模型 CLAP／AST | MIT（AST 為 BSD-3） | 1.1 GB | 約 2 秒／個 | UI 音整組、循環環境聲；並讓 AI 用數字判斷聲音（`install.sh` 會裝） |
 | 中文配音 | [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) | Apache-2.0 | 4.5 GB | 約 1 秒做 1 秒語音 | 獨立環境 `tts-zh-env`，`scripts/gen-voice-zh.py` |
 | 影片 | [FastWan2.2-TI2V-5B](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers)（Wan2.2 5B 三步蒸餾版，GGUF Q6_K） | Apache-2.0 | 9.2 GB（含 UMT5 編碼器、VAE） | 640×352、3.4 秒：80 秒；960×544：約 4 分鐘 | ComfyUI |
 | 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
@@ -319,7 +319,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 ## 規則與安全
 
 - 本專案的程式碼（腳本、工具、skill、文件）採 [MIT 授權](LICENSE)；模型與第三方軟體各依其授權，見 [`LICENSES.md`](LICENSES.md)。
-- 只用 Apache-2.0／MIT 模型；下載新模型前列出檔名、大小、授權，經同意才下載，並記到 `LICENSES.md`。
+- 只用 Apache-2.0、MIT 或 BSD（2／3-Clause）授權的模型；下載新模型前列出檔名、大小、授權，經同意才下載，並記到 `LICENSES.md`。
 - ComfyUI 只聽 `127.0.0.1`（`scripts/start-comfyui.sh`），不要改成對外開放。
 - ComfyUI 擴充節點只從官方 [ComfyUI Registry](https://registry.comfy.org) 安裝（目前只有 ComfyUI-GGUF 1.1.10）。
 - 16GB 機器同時只跑一條管線；生成前把其他本機 LLM（例如 Ollama）的模型卸載。

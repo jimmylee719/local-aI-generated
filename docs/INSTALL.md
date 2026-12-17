@@ -133,7 +133,7 @@ open ~/ai-studio/"AI 工作室.app"
 | `voice` | Kokoro-82M（英文配音） | 0.35GB | Apache-2.0 |
 | `voice-zh` | Qwen3-TTS 1.7B（中文等 10 語配音） | 4.5GB | Apache-2.0 |
 | `ears` | Whisper large-v3-turbo（聽打、字幕） | 0.87GB | MIT |
-| `listen` | earshot 聆聽模型 CLAP＋AST（讓 AI 判斷聲音） | 1.1GB | Apache-2.0／BSD-3-Clause（只分析） |
+| `listen` | earshot 聆聽模型 CLAP＋AST（讓 AI 判斷聲音） | 1.1GB | Apache-2.0／BSD-3-Clause |
 | `3d` | TripoSR（圖轉 3D） | 1.7GB | MIT |
 
 earshot 本身做音效不需要模型（UI 音、環境聲、腳步等，約 2 秒一個）。
@@ -187,6 +187,5 @@ Claude Code 每次對話開始時，會讀一份「已安裝 skill 清單」來�
 
 ## 7. 授權與規則摘要
 
-- 生成用的模型全部是 Apache-2.0 或 MIT，成品可以商用；明細與來源在 `LICENSES.md`。
-- 唯一例外是聆聽用的 AST（BSD-3-Clause）：只用來分析聲音，不產生任何素材。
+- 模型全部是 Apache-2.0、MIT 或 BSD（2／3-Clause）這類寬鬆授權，成品可以商用；明細與來源在 `LICENSES.md`。
 - ComfyUI 擴充節點只從官方 Registry 安裝；ComfyUI 只聽本機 127.0.0.1。

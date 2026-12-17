@@ -58,7 +58,7 @@ if a.list:
         print(f"{'voice':<14}{'0.35 GB':>10}  Apache-2.0  hexgrad/Kokoro-82M（Hugging Face 快取）")
     if not groups or "listen" in groups:
         print(f"{'listen':<14}{'0.78 GB':>10}  Apache-2.0  laion/larger_clap_general（earshot 聆聽，~/.cache/earshot）")
-        print(f"{'listen':<14}{'0.35 GB':>10}  BSD-3-Clause  MIT/ast-finetuned-audioset-10-10-0.4593（只分析，不產生素材）")
+        print(f"{'listen':<14}{'0.35 GB':>10}  BSD-3-Clause  MIT/ast-finetuned-audioset-10-10-0.4593")
     print(f"合計約 {tot / 1e9:.1f} GB（另需約 4GB 暫存空間給 FastWan 轉檔）")
     sys.exit(0)
 

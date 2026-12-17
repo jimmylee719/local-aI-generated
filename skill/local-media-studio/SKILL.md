@@ -5,7 +5,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 
 # 本機 AI 影音工作室（local-media-studio）
 
-一台 16GB 的 Apple Silicon Mac mini 上，全部離線執行、只用 Apache-2.0／MIT 授權模型的影音生成工具包。
+一台 16GB 的 Apple Silicon Mac mini 上，全部離線執行、只用 Apache-2.0、MIT 或 BSD 授權模型的影音生成工具包。
 專案原始碼：https://github.com/jimmylee719/local-aI-generated （安裝後的根目錄以下稱 **STUDIO**，預設 `~/ai-studio`；安裝腳本會把 `~/ai-studio` 指到 clone 下來的資料夾）。成品輸出根目錄預設 `~/Desktop/AI素材`（環境變數 `AI_OUTPUT` 可改）。
 
 ## 0. 先判斷要做什麼
@@ -55,7 +55,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 
 - **先問再做**：刪除任何檔案、單一下載超過 10GB、改系統設定、需要 sudo 的事。新版本素材用新檔名（`_v2`），不要覆蓋舊檔。
 - **只做這次要的**：使用者要什麼素材就只生那個（例如只要音樂就只生音樂），不要順便重做、重新渲染其他專案（之前的影片、圖、測試）。想改進別的東西只能一句話提議，等使用者同意。
-- **模型只用 Apache-2.0 或 MIT**（重新打包版也要查原始模型）。下載前列出檔名、大小、授權給使用者核准，下載後記到 `LICENSES.md`。明確不用：FLUX.1 Dev、FLUX.2 klein、Stable Audio Open、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2、LTX-2／2.3（license: other）。
+- **模型只用 Apache-2.0、MIT 或 BSD（2-Clause／3-Clause）**（2026-12-18 使用者同意加入 BSD；重新打包版也要查原始模型）。不屬於這三種的一律不用，包括非商用（CC BY-NC）、OpenRAIL、各家自訂授權（license: other、Community License）。下載前列出檔名、大小、授權給使用者核准，下載後記到 `LICENSES.md`。明確不用：FLUX.1 Dev、FLUX.2 klein、Stable Audio Open、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2、LTX-2／2.3（license: other）。
 - **ComfyUI 擴充節點只從官方 ComfyUI Registry 裝**，能用內建節點就不要裝。
 - **ComfyUI 只聽 127.0.0.1**，不能改成 `0.0.0.0` 或 `--listen` 不帶位址。
 - 不動使用者其他 AI 代理或本機 LLM 服務（例如 OpenClaw、Ollama）的檔案與模型；生成前請使用者先把它們的模型卸載以釋放記憶體。
@@ -317,7 +317,7 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 
 ## 9. 升級檢查：什麼時候換更好的模型
 
-目前組合是 **2026-11-30** 調查、**2026-12-14** 複查 在「16GB、只用 Apache/MIT、全部本機」條件下調查的最佳解（詳表與排除原因見 `references/model-watch.md`）。以下情況要先做一次快速檢查，再開始大工作：
+目前組合是 **2026-11-30** 調查、**2026-12-14** 複查 在「16GB、只用 Apache／MIT／BSD、全部本機」條件下調查的最佳解（詳表與排除原因見 `references/model-watch.md`）。以下情況要先做一次快速檢查，再開始大工作：
 
 - 距離上次調查（`references/model-watch.md` 最上方的日期）超過 60 天；
 - 使用者抱怨品質、速度，或說「有沒有更好的」；
