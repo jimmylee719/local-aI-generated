@@ -211,7 +211,7 @@ def grade(img):                      # img: H×W×3 uint8
   - 相鄰兩張姿勢差太大時（例如站→蹲、空中→落地），RIFE 只能「溶接」，不會產生真實動作。
 - **建議**：動作大的用 13 格（`detail: 13`）讓相鄰格差小一點；提示詞加 "full body, same camera distance, fixed side view, centered"；適合風格化、短的 GIF／貼圖動作，寫實連續動作仍以圖生影片（§6）或程式動畫為主。
 
-## 動漫打鬥「張力」：研究筆記（2026-12-17，尚未實測）
+## 動漫打鬥「張力」：研究筆記與第一輪實測（2026-12-17）
 
 目標參考：Kling 4.5 Preview 的動漫打鬥開場（約 16 秒）。逐 0.1 秒截圖量到的特徵：
 - 約 16 秒內 15 個以上的鏡頭，一鏡 0.5–1.5 秒；24fps 且幾乎每格都在動，相鄰格平均差異 20–30（我們 FastWan 片子 8 格才差 5–13），換鏡時差異跳到 50–90。
@@ -225,6 +225,13 @@ def grade(img):                      # img: H×W×3 uint8
 5. **AI 影片常犯錯**：直接文生影片（要先做錨定圖再圖生影片）；留著開頭「發呆暖機」幀（要切掉，一鏡 2–3 秒以內，進得晚、出得早）；沒有音效（環境＋擬音＋配樂三層，配樂放小聲）；各鏡顏色不一致（統一調色＋加一層細顆粒雜訊去塑膠感）。
 6. **Wan 2.2 系提示詞**：主體 → 具體動作 → 運鏡 → 風格，固定這個順序；運鏡用專業詞（push in、orbit、pull back）。長片要分 81 格一段，段與段接縫可用 VACE 給前後 8 格上下文修順。
 7. **Blender**：先用方塊搭場景定鏡頭；Shakeify 類的鏡頭晃動一鍵加；速度線、拖影、尾跡用 Eevee 透明著色器（雜訊貼圖拉長＋ColorRamp 常數插值＋動畫化）做在平面或錐體上；衝擊幀可用合成器轉黑白拉對比再手繪放射線。
+
+**第一輪實測（3 個代表鏡頭，約 40 分鐘，成品 4.8 秒）**：
+- 關鍵圖風格前綴（有效）：`1990s cel-shaded anime film still, sakuga action key frame, bold clean black ink outlines, flat cel shading with hard-edged shadows, saturated cobalt blue sky, warm orange sand, high contrast, `
+- 拳頭朝鏡頭：`extreme foreshortening fisheye low-angle shot ... throws a straight punch directly at the camera, her clenched fist is enormous in the foreground filling the left third of the frame` → seed 11 一次就有斜角＋大拳頭。FastWan 只讓背景沙石炸開，拳頭本身幾乎不動，靠程式推近＋晃動＋集中線。
+- 被打的臉：寫「黑色刺蝟頭」會畫成像知名角色，改「光頭、眉上有疤、鬍渣」才是原創長相。Z-Image 畫不出臉被打變形，只會咬牙；FastWan 也不會甩頭，只會噴口水。張力全靠「白閃 1 格 → 墨線衝擊幀 4 格（逐格反轉）→ 大晃動」。
+- 高空衝擊波：FastWan 幾乎不動（開頭還跳色），衝擊波用程式畫。細圓線像水波，要粗、邊緣不規則、內側帶塵霧才像沙塵爆風。
+- 工具：`tools/video/anime_fx.py 輸入 輸出 fx.json`（zoom、shake、whip 甩鏡、speed_lines 集中線、shockwave 爆風圈、impact 墨線衝擊幀、flash、step 一拍二、trim 切暖機幀、grade 統一調色加顆粒）。音效用 earshot：whoosh/heavy、knife/swish、punch/body＋boom/heavy、explosion/far，用 ffmpeg adelay 對到衝擊點；AAC 會超出限制器，limit 0.8 再乘 0.85 峰值才不到 1。
 
 我們的工具能做到多少（老實評估）：
 - FastWan 5B 做不出參考那種每格都大幅移動的打鬥動作（大動作會變形、不理速度字）。
