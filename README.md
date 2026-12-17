@@ -201,7 +201,7 @@ python3 -I scripts/gen-music.py examples/smoke-test/music_jobs.json
 - 已知限制：後半段顏色會偏離原圖；畫面裡的字會變亂碼 → 用沒有字的圖做，字後製疊上。
 - **顏色鎖定**：每段開頭約 0.25 秒會跳色，`tools/video/color_lock.py 輸入 輸出 [--ref 起始圖]` 去掉並鎖回穩定的顏色（控制台的短片流程會自動做）。
 - **直式短影音**用 704×1280，細節比 544×960 好很多（約 2.2 倍時間）。
-- **寫實動物的實測配方**（走路貓、摸貓，評為「每一幀不失真、跟真貓一樣」）：完整提示詞與寫法在 [`references/video.md`](skill/local-media-studio/references/video.md)「貓走路完美版」「摸貓完美版」。重點是動作提示照「生成出來的起始圖」寫、會動的部位幅度小且跟著身體走、加一句鎖住長相、結尾固定寫鏡頭與光線穩定。
+- **寫實動物的實測配方**（走路貓、摸貓，評為「每一幀不失真、跟真貓一樣」）：完整提示詞與寫法在 [`references/video.md`](skill/local-media-studio/references/video.md)§3b「寫實貓走路」、§3c「摸貓」。重點是動作提示照「生成出來的起始圖」寫、會動的部位幅度小且跟著身體走、加一句鎖住長相、結尾固定寫鏡頭與光線穩定。
 - 這個 3 步模型不理會「慢一點」這類字；要慢就後製：`ffmpeg -i in.mp4 -vf "minterpolate=fps=36:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=1.5*PTS,fps=24" out.mp4`（放慢 1.5 倍，摸貓鏡頭最自然）。
 
 ### 英文配音＋雙語字幕的旁白影片

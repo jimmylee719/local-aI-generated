@@ -92,4 +92,4 @@
 - **做舊質感**（影片 2 的寫實 3D 機關一）：`glossy red and gold glass baubles with tiny scratches, worn paint and frost`，球上會有積雪和霜，比光溜溜的塑膠感真實。
 - **構圖分上下**：`the tree fills the lower half of the frame ... a vast deep blue night sky full of stars in the upper half with one bright shooting star on the left`，比只寫 low angle 準。
 - **雨後山城**：`at blue hour dusk, ... hundreds of stacked old residential apartment blocks with many warm orange glowing windows, a big red steel arch bridge in the middle ground spanning a wide misty river valley`。沒寫 blue hour 和 many windows 會像白天。
-- **爆炸圖**：見 `video.md`「爆炸圖動畫」。
+- **爆炸圖**：見 `video.md` §3e「產品爆炸圖」。

@@ -27,6 +27,10 @@ Order: subject → one specific action → what stays fixed → camera/light/col
 - Always end with: "Fixed camera, <the light source> stays soft and steady, colors remain stable."
 - Don't write camera moves, scene changes, new characters, text, "in slow motion", "purr", "sound waves". Speed words are ignored; slow it down in post (1.5x).
 - Hand stroking an animal: the hand already rests on the body in the image, then one short smooth stroke with fur-contact detail.
+- Animals: walk across the frame or take only a few steps; walking straight at the camera fills the frame and goes soft.
+- A lone floating object gets a hand or drips added: end with "It floats alone in empty dark space and nothing else enters the frame."
+- Fog, shooting stars, holographic or X-ray overlays and see-through animals are erased within 1–3 s: set `"i2v": false` for that shot (slow push on the still) and add fog or meteors in post.
+- Big actions (fights, flips, a face being hit) deform: keep the motion small and add energy with post camera moves and effects.
 - Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.
 
 ## Post rules (the pipeline must apply them)

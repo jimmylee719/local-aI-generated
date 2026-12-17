@@ -18,7 +18,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 音樂、BGM、歌曲、lo-fi | §4 音樂 + `references/audio.md` |
 | 音效、環境聲 | §5 音效（UI 音整組、循環環境聲、佔位音用 earshot；照描述的特定音效用 MOSS） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
-| 產品爆炸圖（零件分層浮起）、拆解動畫、「照這支 YouTube 的效果做」 | `references/video.md`「爆炸圖動畫」「FastWan 會重畫風格化的圖」＋ `image-prompts.md`「照 YouTube 範例重現畫面」 |
+| 產品爆炸圖（零件分層浮起）、拆解動畫、「照這支 YouTube 的效果做」 | `references/video.md` §3e「產品爆炸圖」、§4「陷阱」＋ `image-prompts.md`「照 YouTube 範例重現畫面」 |
 | 「練到跟參考一樣」、新題材要反覆調提示詞、品質一直不穩 | `references/training-method.md`（一輪只改一件事、量化、換種子驗證、做不到就換方法、記錄後 commit） |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
@@ -138,11 +138,11 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
 - 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒；**1280×704（模型原生解析度）約 10 分鐘**，皮膚、髮絲比 960×544 細。腳本預設分塊解碼（VAEDecodeTiled）：一般解碼在 1280×704 會記憶體不足、拖到一小時以上。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
-- **寫動作提示前先讀 `references/video.md`**：「貓走路完美版」「摸貓完美版」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
-- **要電影感又要穩**：先照 `references/video.md`「電影感鏡頭配方」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
+- **寫動作提示前先讀 `references/video.md`**：先看 §2 流程與 §4 陷阱；§3b「寫實貓走路」、§3c「摸貓」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
+- **要電影感又要穩**：先照 `references/video.md` §3a「電影感特寫」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
-- **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md`「長播放」。
+- **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md` §5 `longplay.py`。
 - **多段串接（長影片）**：`tools/video/chain_i2v.py chain.json`，每段用上一段校色後的最後一格接續，15 秒＝5 段，1280×704 約 50 分鐘（排進 §8b 夜間佇列），白天急用 960×544 約 20 分鐘。實測：動作連貫，但越後面越偏離起始圖（飽和度變高、背景長出新東西，例如雪景冒出房子），交件前一定要抽格檢查並如實告訴使用者。
 
 ## 7. 旁白影片、AI 配音、雙語字幕（不經 ComfyUI）
@@ -265,7 +265,7 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
   - 控制台開著時，大工作優先用 `POST /api/jobs`（標頭 `X-Studio: 1`，body `{"kind": ..., "params": {...}}`）排進去，避免兩條管線並行。
   - 成品資料夾的決定順序：`AI_OUTPUT` → `~/ai-studio/settings.json` 的 `output` → `~/Desktop/AI素材`。控制台「⚙️ 設定」會寫入 settings.json，改的時候也會重開 ComfyUI。
 - **一鍵短片** `tools/pipeline/short_film.py job.json`：分鏡圖 → 每鏡影片（≤3.4 秒用 gen-wan-i2v，更長用 chain_i2v）→ Qwen3 配音 → ACE-Step 配樂 → 調色、黑邊、淡入淡出 → 接片＋旁白＋配樂壓低 → 依旁白時間產生中英 srt 並燒進影片。已完成的步驟會跳過，可以續跑。
-- **逐格動畫** `tools/pipeline/frame_anim.py job.json`（用 ComfyUI 的 venv 執行）：
+- **逐格動畫** `tools/pipeline/frame_anim.py job.json`（用 ComfyUI 的 venv 執行）。⚠ 使用者 2026-12-15 判定效果太差，研究出更好的方法前不要拿來做成品（見 `references/video.md` §4）：
   - 關鍵格用同一個 seed、同一段角色描述；`preset: backflip` 會自動畫側面姿勢骨架並用 ControlNet 固定。
   - 補幀用 ComfyUI 內建的 `FrameInterpolate` 節點，模型 RIFE 4.26（`models/frame_interpolation/rife_v4.26.safetensors`，MIT，22.7MB）。
   - 模式有 smooth、slowmo、stop_motion。輸出影片和 `_keys.jpg` 關鍵格總覽。
