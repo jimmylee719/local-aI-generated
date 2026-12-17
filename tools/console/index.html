@@ -384,7 +384,7 @@ const toast = msg => { const t = $("#toast"); t.textContent = msg; t.style.displ
 let P = null;
 const TABS = [
   ["image", "🖼️", "圖片"], ["video", "🎬", "圖生影片"], ["film", "🎞️", "短片"],
-  ["anim", "🤸", "逐格動畫"], ["post", "🎚️", "後製合成"],
+  ["post", "🎚️", "後製合成"],
   ["music", "🎵", "音樂"], ["voice", "🗣️", "配音"], ["sfx", "🔊", "音效"], ["subs", "💬", "自動字幕"], ["3d", "🧊", "圖轉 3D"], ["blender", "🧊", "Blender"],
 ];
 let kind = "image";
@@ -483,22 +483,7 @@ const FORMS = {
     + sec("④ 輸出", "", `<div class="grid2"><div><label class="f">畫質</label><select data-field="size">${opt([["1280x704","橫式 1280×704 高畫質（每 3.4 秒約 10 分鐘）"],["960x544","橫式 960×544 快速（約 4 分鐘）"],["704x1280","直式 704×1280（Shorts）"]])}</select></div>
       <div><label class="f">長度</label><select data-field="seconds">${opt([["3.4","3.4 秒（一段）"],["7","7 秒（串 3 段）"],["10","10 秒（串 4 段）"],["15","15 秒（串 5 段）"]])}</select></div></div>`),
   film: () => filmForm(),
-  anim: () => sec("① 動作", "關鍵格：先生幾張重點姿勢，再用 RIFE 補出中間的格子", `
-      <div class="grid2"><div><label class="f">動作</label><select data-field="preset">${opt([["backflip","🤸 後空翻（內建側面姿勢骨架）"],["","✍️ 自訂關鍵格（一行一格）"]])}</select></div>
-      <div><label class="f">後空翻細緻度</label><select data-field="detail">${opt([["9","9 格（每 90°，約 30 分鐘）"],["13","13 格（每 45°，較順，約 45 分鐘）"]])}</select></div></div>
-      <label class="f">自訂關鍵格（選「自訂」才用；一行描述一格的姿勢，依時間順序）</label>
-      <textarea data-field="keys" placeholder="standing still, arms at sides&#10;raising the right hand&#10;waving the right hand high above the head"></textarea>`)
-    + sec("② 角色與畫風", "每一格都用同一段角色描述和同一個 seed，角色才會一致", `
-      <label class="f">角色（越具體越一致：長相、服裝、顏色）</label>
-      <textarea data-field="subject" placeholder="a young athletic man with short black hair, wearing a bright red hoodie, black track pants and white sneakers, full body, plain light grey studio background"></textarea>
-      ${groupsHTML(G("image", ["style"]))}`)
-    + sec("③ 節奏與輸出", "", `<div class="grid4">
-      <div><label class="f">播放方式</label><select data-field="mode">${opt([["smooth","流暢（RIFE 補幀）"],["slowmo","慢動作（補幀後 30fps 播）"],["stop_motion","定格／手繪感（不補幀）"]])}</select></div>
-      <div><label class="f">幀率</label><select data-field="fps">${opt([["24","24 fps 電影"],["30","30 fps"],["60","60 fps 流暢"],["120","120 fps（配慢動作）"]])}</select></div>
-      <div><label class="f">動作長度（秒）</label><input type="number" data-field="duration" value="1.2" min="0.5" max="10" step="0.1"></div>
-      <div><label class="f">尺寸（自訂關鍵格才用）</label><select data-field="size">${opt([["1024x1024","正方形"],["1920x1088","橫式 16:9"],["1088x1920","直式 9:16"]])}</select></div></div>
-      <div class="hint">老實說：每格是獨立生成的，角色細節會些微跳動；兩格差太多時，補出來的中間格會像「變形過渡」。關鍵格越多越順，但每多一格多 2–4 分鐘。</div>`),
-  post: () => fileBox("video/*", "① 影片（任何影片：圖生影片、短片、逐格動畫或自己的影片）", "video")
+  post: () => fileBox("video/*", "① 影片（任何影片：圖生影片、短片或自己的影片）", "video")
     + sec("② 旁白", "現在生成、或用現成音檔", `<div class="grid3">
       <div><label class="f">旁白來源</label><select data-field="narr_mode">${opt([["none","不要旁白"],["tts","現在生成（用下面的稿）"],["file","用現成音檔"]])}</select></div>
       <div><label class="f">配音語言</label><select data-field="lang">${opt([["zh","念中文稿"],["en","念英文稿"]])}</select></div>
@@ -571,10 +556,6 @@ function compose() {
             "【配樂】" + ({none: "不要", gen: "自動生成：" + field("music_tags"), file: "現成音樂"}[field("music_mode")] || "不要"),
             "【字幕】" + ({script: "照稿", whisper: "自動聽打", custom: "自己寫／修改", none: "不要"}[field("subs_mode")] || "") + "（" + field("subs_langs") + "）"].join("\n\n");
     info = "後製合成的設定摘要";
-  } else if (kind === "anim") {
-    const keys = field("preset") === "backflip" ? ["（內建後空翻：站立 → 下蹲 → 起跳 → 空中翻轉 × " + (field("detail") === "13" ? 7 : 3) + " → 落地 → 站好）"] : field("keys").split("\n").filter(x => x.trim());
-    text = `【畫風】\n${one("style") || "（未選）"}\n\n【角色（每格相同）】\n${field("subject")}\n\n【關鍵格】\n` + keys.map((k, i) => `${i + 1}. ${k}`).join("\n");
-    info = "預覽；每格＝畫風＋角色＋那一格的姿勢";
   } else if (kind === "film") {
     text = filmPreview(); info = "短片：每一鏡會各自組合（這裡顯示第 1 鏡）";
   } else if (kind === "blender") {
@@ -1053,8 +1034,6 @@ $("#go").onclick = async () => {
     lang: f.lang, speaker: f.speaker, zh: f.zh, en: f.en, instruct: f.instruct, music_mode: f.music_mode, music_tags: f.music_tags,
     music_volume: f.music_volume, keep_original: f.keep_original, subs_mode: f.subs_mode, subs_langs: f.subs_langs,
     whisper_lang: f.whisper_lang, soft: !!f.soft, srt_zh: f.srt_zh, srt_en: f.srt_en, text: (f.zh || f.en || "").slice(0, 60)};
-  else if (kind === "anim") params = {preset: f.preset, detail: f.detail, keys: f.keys, subject: f.subject, style: one("style"),
-    mode: f.mode, fps: f.fps, duration: f.duration, size: f.size, text: f.subject};
   else if (kind === "film") {
     const fs = filmStyle();
     if (!film.shots.length) return toast("先套用模板或新增分鏡");

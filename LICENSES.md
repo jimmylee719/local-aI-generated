@@ -36,7 +36,6 @@
 | umt5-xxl（文字編碼器原始模型） | — | Apache-2.0 | https://huggingface.co/google/umt5-xxl | 2026-11-18 |
 | umt5-xxl GGUF 量化版 | umt5-xxl-encoder-Q4_K_M.gguf | Apache-2.0 | https://huggingface.co/city96/umt5-xxl-encoder-gguf | 2026-11-18 |
 | Wan 2.2 VAE（ComfyUI 官方重新打包） | wan2.2_vae.safetensors | Apache-2.0 | https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged | 2026-11-18 |
-| RIFE 4.26 補幀（原始模型 Practical-RIFE，MIT；ComfyUI 官方重新打包，22.7MB，放 models/frame_interpolation，內建節點載入） | rife_v4.26.safetensors | MIT | https://huggingface.co/Comfy-Org/frame_interpolation ／ https://github.com/hzwer/Practical-RIFE | 2026-12-15 |
 | ACE-Step 1.5（音樂，原始模型） | — | MIT | https://huggingface.co/ACE-Step/Ace-Step1.5 | 2026-11-25 |
 | ACE-Step 1.5 turbo（ComfyUI 官方重新打包） | acestep_v1.5_turbo.safetensors | Apache-2.0（重新打包）／MIT（原始） | https://huggingface.co/Comfy-Org/ACE-Step-1.5 | 2026-11-25 |
 | ACE-Step 1.5 文字編碼器 | qwen_0.6b_ace15.safetensors、qwen_1.7b_ace15.safetensors | Apache-2.0（重新打包）／MIT（原始） | https://huggingface.co/Comfy-Org/ACE-Step-1.5 | 2026-11-25 |

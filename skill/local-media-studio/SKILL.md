@@ -265,10 +265,6 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
   - 控制台開著時，大工作優先用 `POST /api/jobs`（標頭 `X-Studio: 1`，body `{"kind": ..., "params": {...}}`）排進去，避免兩條管線並行。
   - 成品資料夾的決定順序：`AI_OUTPUT` → `~/ai-studio/settings.json` 的 `output` → `~/Desktop/AI素材`。控制台「⚙️ 設定」會寫入 settings.json，改的時候也會重開 ComfyUI。
 - **一鍵短片** `tools/pipeline/short_film.py job.json`：分鏡圖 → 每鏡影片（≤3.4 秒用 gen-wan-i2v，更長用 chain_i2v）→ Qwen3 配音 → ACE-Step 配樂 → 調色、黑邊、淡入淡出 → 接片＋旁白＋配樂壓低 → 依旁白時間產生中英 srt 並燒進影片。已完成的步驟會跳過，可以續跑。
-- **逐格動畫** `tools/pipeline/frame_anim.py job.json`（用 ComfyUI 的 venv 執行）。⚠ 使用者 2026-12-15 判定效果太差，研究出更好的方法前不要拿來做成品（見 `references/video.md` §4）：
-  - 關鍵格用同一個 seed、同一段角色描述；`preset: backflip` 會自動畫側面姿勢骨架並用 ControlNet 固定。
-  - 補幀用 ComfyUI 內建的 `FrameInterpolate` 節點，模型 RIFE 4.26（`models/frame_interpolation/rife_v4.26.safetensors`，MIT，22.7MB）。
-  - 模式有 smooth、slowmo、stop_motion。輸出影片和 `_keys.jpg` 關鍵格總覽。
 - **後製合成** `tools/pipeline/post_mix.py job.json`：任何影片＋旁白（tts 或檔案）＋配樂（gen 或檔案，自動壓低）＋字幕（script、whisper、custom：SRT 或一行一句）。旁白較長時，影片會停在最後一格拉長。
 
 ## 8. 驗收與交付

@@ -406,16 +406,6 @@
    "license": "Apache-2.0",
    "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
    "note": "Qwen3-TTS 中文（也支援英日韓等 10 種語言）配音，環境 tts-zh-env"
-  },
-  {
-   "group": "video",
-   "dest": "comfyui/models/frame_interpolation/rife_v4.26.safetensors",
-   "url": "https://huggingface.co/Comfy-Org/frame_interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
-   "source": "https://huggingface.co/Comfy-Org/frame_interpolation （原始：https://github.com/hzwer/Practical-RIFE）",
-   "size": 22674688,
-   "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
-   "license": "MIT",
-   "note": "RIFE 4.26 補幀（逐格動畫、慢動作）"
   }
  ]
 }

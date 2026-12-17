@@ -342,25 +342,6 @@ def build(kind, p, jid):
         est = sum(3 + (10 if w == 1280 or h == 1280 else 4) for _ in shots)
         title = f"短片 {len(shots)} 鏡（約 {est} 分鐘起）"
         folder = f"{folder}/{name}"
-    elif kind == "anim":
-        preset = "backflip" if p.get("preset") == "backflip" else ""
-        keys = [{"text": t.strip()} for t in (p.get("keys") or "").splitlines() if t.strip()][:40]
-        if not preset and len(keys) < 2:
-            raise ValueError("自訂關鍵格至少要寫 2 行（一行一格）")
-        subject = (p.get("subject") or "").strip()
-        if not subject:
-            raise ValueError("請描述角色（每一格都用同一段描述，角色才會一致）")
-        fps = clamp(p.get("fps"), 8, 120, 24)
-        mode = p.get("mode") if p.get("mode") in ("smooth", "stop_motion", "slowmo") else "smooth"
-        w, h = size(p.get("size"), IMG_SIZES, "1024x1024")
-        name = f"anim_{stamp}"
-        cfg = {"name": name, "folder": f"{folder}/{name}", "style": (p.get("style") or "").strip(), "subject": subject,
-               "preset": preset, "detail": 13 if str(p.get("detail")) == "13" else 9, "keys": keys,
-               "w": w, "h": h, "seed": rand_seed() % 100000, "control_strength": 0.9,
-               "duration": max(0.5, min(10.0, float(p.get("duration") or 1.2))), "fps": fps, "mode": mode, "hold": 0.4}
-        argv, comfy, out = [PY_COMFY, "-I", os.path.join(STUDIO, "tools/pipeline/frame_anim.py"), jf], True, f"videos/{folder}/{name}"
-        nk = (13 if cfg["detail"] == 13 else 9) if preset else len(keys)
-        title = f"逐格動畫 {nk} 格→{fps}fps（約 {nk * 3 + 2} 分鐘）"
     elif kind == "post":
         vid = need_file("video")
         nm = p.get("narr_mode") if p.get("narr_mode") in ("none", "tts", "file") else "none"
@@ -446,9 +427,6 @@ def estimate(kind, p):
             w, h = size(p.get("size"), VID_SIZES, "1280x704")
             n = len([x for x in (p.get("shots") or []) if (x.get("image") or "").strip()])
             return n * 60 * (3 + (10 if max(w, h) >= 1280 else 4)) + 120
-        if kind == "anim":
-            n = (13 if str(p.get("detail")) == "13" else 9) if p.get("preset") == "backflip" else len([t for t in (p.get("keys") or "").splitlines() if t.strip()])
-            return n * 180 + 120
         if kind == "post":
             return 60 + (90 if p.get("narr_mode") == "tts" else 0) + (150 if p.get("music_mode") == "gen" else 0) + (120 if p.get("subs_mode") == "whisper" else 0)
         if kind == "subs":

@@ -60,7 +60,6 @@
 | 🖼️ 圖片 | 風格、景別、角度、鏡頭、構圖、光線、時段、調色、情緒積木，即時組成英文提示詞 |
 | 🎬 圖生影片 | 動作＋運鏡＋物理＋穩定鎖定，3.4–15 秒（自動串接） |
 | 🎞️ 短片 | 12 種片型 × 5 套分鏡模板：分鏡圖 → 影片 → 配音 → 中英字幕 → 配樂 → 調色 → 接片，一鍵做完 |
-| 🤸 逐格動畫 | 關鍵格（姿勢骨架固定動作）＋ RIFE 補幀 → 24／30／60／120 fps，內建後空翻 |
 | 🎚️ 後製合成 | 任何影片加旁白、配樂（自動壓低）、字幕（照稿／聽打／自己改） |
 | 🎵 音樂 | 16 種曲風範本、Suno 式提示詞教學、歌詞段落範本 |
 | 🗣️ 配音・🔊 音效・💬 自動字幕・🧊 圖轉 3D | 各自的表單與提示 |
@@ -348,7 +347,7 @@ tools/subtitles/          burn_subs.py（任意影片加中英字幕：硬字幕
 tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
-tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、frame_anim.py（逐格動畫＋RIFE）、post_mix.py（後製合成）
+tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、post_mix.py（後製合成）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
 tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
 workflows/                ComfyUI 側邊欄工作流程

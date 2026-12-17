@@ -46,7 +46,6 @@ After installing, double-click **`~/ai-studio/AI 工作室.app`**. A local-only 
 - **Tabs**: image, image-to-video, one-click short film, frame-by-frame animation, post-production, music, voice, sound effects, auto subtitles, image-to-3D and Blender (inspect .blend/.glb, turntable, render action frames, export/verify .glb, sandboxed Python).
 - **⏺ Recording mode**: every AI generation and every Blender command is recorded automatically, step by step, together with the exact prompt and parameters used (model, size, seed, steps, cfg…). Replay at 1×/2×/4×, scrub, or follow a run live. Nothing is saved unless you press "💾 Save to AI素材", which writes an MP4 plus a .txt of the prompt to `AI素材/videos/錄影/`.
 - **Short film**: 12 film styles × 5 storyboard templates, with voice-over, zh/en subtitles and music assembled automatically.
-- **Frame-by-frame animation**: pose-locked keyframes plus RIFE 4.26 interpolation to 24/30/60/120 fps.
 - **Post-production**: add narration, ducked music and subtitles to any video. Subtitles can come from the script, from Whisper, or be typed in or edited.
 - **Music**: 16 genre recipes and Suno-style prompt guidance.
 - **Send to**: buttons on every gallery card pass it to the next tool.
