@@ -1,0 +1,35 @@
+# Prompt rules digest (for automatic pipelines such as shorts-pilot)
+
+This file is read at run time by other projects that write prompts for this studio (shorts-pilot injects it into its script-writing prompt).
+It is the compact, always-current version of image-prompts.md, video.md and prompt-recipes.md.
+**When a training session changes a recipe, update this digest in the same commit** (training-method.md step 6).
+Last updated: 2026-12-17.
+
+## Image prompts (Z-Image-Turbo, field `visual`)
+- Never write what you do not want. "no text", "no letters", "no logo", "no watermark" make text MORE likely. Just leave out anything that invites text (signs, books, screens, labels).
+- Describe the looks: shape, colour, material, on the subject ("an orange tabby with a white chest, white paws and green eyes"), not just a name.
+- Control the layout with position and size ("the head fills the upper half of the frame", "the cat fills the lower half"), not only "close-up" or "low angle".
+- Two subjects: write them separately with positions ("a cat on the left, a separate dog in the upper right"). "A and B together" fuses them.
+- Write visible style features, not style names. No camera-gear words ("shot on a full-frame camera" draws a camera); write "50mm lens look, shallow depth of field".
+- Freeze the subject in the middle of the action the clip will continue, state the pose of every part that will move, and name ONE light source and its direction.
+- **Photoreal shots that will be animated must start crisp and true-to-life.** Use the prefix "photorealistic cinematic photograph, true-to-life colors, subtle film grain", end with "sharp focus on <subject>", and keep normal contrast. Do NOT use hazy, soft, low-contrast or "rich color" looks such as "cinematic soft lighting", "dreamy" or "soft haze". The video model redraws them crisp and high-contrast within 6 frames, and the light and colour then no longer match the start image. color_lock fixes brightness and saturation but not this look change. (Tested 2026-12-17 on shorts-pilot whiskers b00.)
+- Animals: the species' own features; mouth closed must be written as "mouth closed".
+
+## Motion prompts (FastWan 5B image-to-video, field `motion_prompt`)
+Order: subject → one specific action → what stays fixed → camera/light/colour lock.
+- Continue exactly the moment shown in the image. Never contradict the pose in the image (upright tail in the image, so never "tail swaying low"). An action that has not started in the image cannot be done (the cat opens its mouth instead).
+- One action per shot, small amplitude, moving parts follow the body naturally ("swaying gently like a soft rope").
+- Say what stays fixed. This is the biggest quality lever:
+  - the pose or facing ("stays in side profile facing right");
+  - action in place ("gently bobs up and down in place", not "swims across");
+  - looks unchanged ("its eyes, face, stripes and white paws stay the same").
+- Faces of animals: "its mouth stays closed" unless the beat is about meowing or yawning.
+- Always end with: "Fixed camera, <the light source> stays soft and steady, colors remain stable."
+- Don't write camera moves, scene changes, new characters, text, "in slow motion", "purr", "sound waves". Speed words are ignored; slow it down in post (1.5x).
+- Hand stroking an animal: the hand already rests on the body in the image, then one short smooth stroke with fur-contact detail.
+- Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.
+
+## Post rules (the pipeline must apply them)
+- Run `tools/video/color_lock.py in out --ref start.png` on every clip before judging or using it. The raw clip's first ~6 frames jump in contrast and saturation.
+- Judge drift with `tools/video/i2v_drift.py` after the colour lock. Raw numbers look much worse than the clip really is.
+- Cut warm-up frames and keep the best 2–3 s per shot.
