@@ -122,6 +122,22 @@ Blender 裡看起來對，不代表放進遊戲也對。匯出 .glb 之後一定
 
 18519 結果（v10）：Godot 4.7 載入 0.36 秒，12 萬面、13 個網格，M6 上 1 隻約 135 FPS、10 隻約 140 FPS（桌機）。手機或開放世界要放很多隻時面數偏高，需要再減面或做 LOD。
 
+## VRoid／VRM 動漫角色（2026-12-18，一拳 v3 驗收）
+
+**來源**：VRoid 官方公告為 CC0 的早期範例角色（可商用、不用標作者）——β Ver AvatarSample_1–4、HairSample_Male／Female、基本模型。官方已停止下載，OpenGameArt「VRoid Studio CC0 models」有轉存（`avatarsample_d.zip` = β1 黑髮水手服女生，`hairsample_male.zip` = 白連帽衣男生，各約 15MB）。官方說明 vroid.pixiv.help 文章 4402614652569。同頁的 AvatarSample_A–C、櫻田、千駄ヶ谷**不是 CC0**，不要用。下載前照規則列檔名、大小、授權給使用者確認，授權記在模型旁的 LICENSE.md。
+
+**匯入**：.vrm 改副檔名 .glb，用 Blender 內建 glTF 匯入（VRM 外掛不確定支援 Blender 5.x，不必裝）。卡通材質會丟掉，改用自己的「貼圖顏色 × 兩階明暗」＋反向外殼描邊（`tools/3d/blender_punch.py` 的 `toonify`）。表情形狀鍵在 Blender 裡只叫 `target_N`，名稱要從 .glb 的 JSON 讀 `meshes[].extras.targetNames`（`Fcl_BRW_Angry`、`Fcl_EYE_Angry`、`Fcl_MTH_A`、`Fcl_HA_Fung1`…）。
+
+**骨架設定（實測值）**
+- 匯入後所有骨頭尾端都朝上：先在 Edit 模式把每節的尾端接到下一節頭，再 `align_roll(角色正面)`，否則 IK 會亂折。改靜止姿勢不會動到網格。
+- 匯入時角色面向 +Y；要面向 -Y 的鏡頭就轉 180°，但物件是四元數旋轉，要先設 `rotation_mode = "XYZ"`，不然 `rotation_euler` 沒作用。
+- 手臂 IK 放在 LowerArm（chain 2）、pole_angle -90；腳 IK 放在 LowerLeg（chain 2）、pole_angle **90**（-90 會讓大腿扭轉、連帽衣下擺破洞）。
+- 手掌方向用 Copy Rotation 接一個空物件，每格算「掌心朝下、指向出拳方向」的旋轉；直接 IK 到手掌，掌心會朝上。
+- 握拳：每節手指繞「手指方向 × 掌心法線」轉 85°。拇指另外瞄準：第一節往下，第二、三節橫跨在食指、中指外側。
+- 頭看鏡頭：脖子（0.5）＋頭（1.0）加 Damped Track（TRACK_Z）對攝影機，影響度逐格打關鍵格。
+- 兇的表情：眉毛被瀏海蓋住，怒眉看不太出來，靠眼睛和嘴：瞇眼 `EYE_Angry`＋`EYE_Close` 0.2–0.3，咬牙 `MTH_Angry`＋`MTH_E`，吼 `MTH_Angry`＋`MTH_A` 0.45＋`HA_Fung1` 0.6。單用 `MTH_A` 會像在笑。
+- glTF 匯入會多一顆 Icosphere（骨頭顯示球），先刪掉。
+
 ## 給其他程式用的訓練成果（2026-12-17）
 
 shorts-pilot 的 Blender 動畫模式會直接用這裡練出來的模型：它的模型清單用 `cat18519_game_v*.glb` 這種寫法，每次做片自動挑版本號最大的檔，動作也是用 `blender_shot.py --actions` 從最新版讀出來。所以：

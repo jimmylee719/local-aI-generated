@@ -125,6 +125,7 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
   - 同時會動的元素 2–3 種就好。1920×1088 裁上下各 4px 成 1080p。
 - `tools/video/exploded_anim.py`：見 §3e。
 - `tools/3d/pose_proxy.py`：Blender 假人定姿勢與鏡頭，輸出深度圖給 Z-Image ControlNet（大動作鏡頭的構圖用，測試中）。
+- `tools/3d/blender_punch.py`、`tools/3d/punch_retime.py`：動漫一拳（VRM 角色），見 §6。
 - `tools/video/longplay.py plan.json all`（範例 `examples/longplay/plan.json`）：1 小時背景音樂影片／合輯。
   - master：剪到 keep 秒、淡入 1.5／淡出 6 秒、-14 LUFS、真峰值 -1.5。compilation：整張 m4a＋時間軸（可貼 YouTube 章節）。video：循環畫面 `-stream_loop`＋`-c:v copy`，1 小時約 1 分鐘組好。
   - 音樂先用 `gen-music-best.py`，**一定看 `_pick_report.md` 的 FAIL**（會選到開頭空白很長的版本）。每組 15 首以上才不會一直重播。
@@ -132,11 +133,25 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
   - zsh 腳本不要寫 `P="python3 -I x.py"; $P`（不會拆空格），改用函式。
 - 更長的 AI 影片：多段接起來（每段用上一段最後一格當起始圖，`chain_i2v`）。
 
-## 6. 動漫打鬥（進行中，尚未有驗收配方）
+## 6. 動漫打鬥：身體動作用 Blender（2026-12-18 驗收「一拳」v3）
 
-目標是本機重現 Kling 4.5 動漫打鬥開場（約 16 秒、15 個以上鏡頭、一鏡 0.5–1.5 秒）。第一輪 3 鏡使用者評「差太多」，目前在試 Blender 假人定姿勢。已確認的結論：
-- 關鍵圖畫風前綴有效：`1990s cel-shaded anime film still, sakuga action key frame, bold clean black ink outlines, flat cel shading with hard-edged shadows, saturated cobalt blue sky, warm orange sand, high contrast, `
-- 拳頭朝鏡頭：`extreme foreshortening fisheye low-angle shot ... her clenched fist is enormous in the foreground filling the left third of the frame` 一次就有大拳頭＋斜角。
-- 原創長相：寫「黑色刺蝟頭」會像知名角色，改寫具體特徵（光頭、眉上有疤、鬍渣）。
-- FastWan 只做得出小動作（背景沙石、口水），張力靠程式：白閃 1 格 → 墨線衝擊幀 → 大晃動，加三層音效（earshot：whoosh、punch＋boom、explosion/far；限制器 0.8 再乘 0.85 峰值才不破音）。
+目標是本機重現 Kling 4.5 動漫打鬥開場（約 16 秒、15 個以上鏡頭、一鏡 0.5–1.5 秒）。**身體大動作一律用 Blender 做**（使用者：「整體實在好太多」「用 blender 效果還不錯」）；AI 影片模型只留給背景、氣氛。
+
+**驗收配方：朝鏡頭的一拳**（約 2 分鐘出片，渲染 34 格 1280×704 不到 10 秒）
+1. 角色：VRoid 官方 CC0 範例角色（.vrm 改副檔名 .glb，Blender 內建匯入，不用外掛）。來源、授權與坑見 `references/blender.md`「VRoid／VRM 角色」。
+2. 動作＋渲染：`Blender -b --factory-startup -noaudio -P tools/3d/blender_punch.py -- punch.json 輸出資料夾`（範例 `examples/blender-punch/punch.json`）。
+   - 動作：架勢 → 身體後坐、右肩後轉、右拳拉到腰側 → 2 格衝出、拳頭停在鏡頭前 13cm 並放大 2.4 倍（動漫透視）→ 命中後定住。
+   - 鏡頭：14mm 低角度仰拍、-10° 斜角。卡通明暗兩階（貼圖顏色 × 明暗）＋反向外殼描邊。
+   - 臉一直看鏡頭（脖子＋頭 Damped Track，拉拳時減弱）；表情分三段：架勢瞪眼壓嘴角 → 拉拳瞇眼咬牙 → 出拳瞇眼張嘴露虎牙。
+3. 排格：`python3 -I tools/3d/punch_retime.py 輸出資料夾 前綴`（架勢、拉拳一拍二，出拳一拍一，命中定格，共 43 格 1.8 秒）。
+4. 特效：`tools/video/anime_fx.py 前綴_raw.mp4 前綴_fx.mp4 前綴_fx.json`（白閃 1 格 → 墨線衝擊 2 格 → 震動＋集中線＋衝擊波）。
+5. 音效：whoosh → 出拳 → 重擊三層（earshot；限制器 0.8 再乘 0.85 峰值才不破音），對齊命中那格。
+
+**其他已確認的結論**
 - 分鏡原則：先畫分鏡定每鏡起始圖；仰強俯弱斜不安；開頭結尾各一個遠景；蓄力 → 一擊 → 停頓；快切時主角留在畫面同一區。
+- 若要 AI 畫關鍵圖（背景、海報格），畫風前綴：`1990s cel-shaded anime film still, sakuga action key frame, bold clean black ink outlines, flat cel shading with hard-edged shadows, saturated cobalt blue sky, warm orange sand, high contrast, `；原創長相寫具體特徵（光頭、眉上有疤），不要寫「黑色刺蝟頭」這種會像知名角色的描述。
+
+**陷阱**
+- 不要用 FastWan 做打鬥大動作：只動得了背景沙石、口水，身體不會真的出拳（「張力三鏡」被評「差太多」）。
+- 不要用程式拼的橢球假人：沒臉沒表情，出拳時上臂會擋臉。改用 VRoid CC0 角色。
+- 不要讓角色臉朝側邊：命中格要讓臉對著鏡頭，不然看起來不像在打觀眾。
