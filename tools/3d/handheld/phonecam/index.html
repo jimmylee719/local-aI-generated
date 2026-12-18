@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>手機攝影機 → Blender</title>
+<style>
+body{margin:0;font:16px -apple-system,sans-serif;background:#111;color:#eee;touch-action:none;user-select:none;-webkit-user-select:none}
+#top{padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font-size:17px;padding:12px 16px;border-radius:12px;border:0;background:#333;color:#fff}
+#rec.on{background:#d33}#start{background:#2a7}
+#st{font-size:13px;color:#9ab;padding:0 12px;white-space:pre-line}
+#pad{position:fixed;left:18px;bottom:18px;width:150px;height:150px;border-radius:50%;background:#222;border:2px solid #444}
+#knob{position:absolute;left:55px;top:55px;width:40px;height:40px;border-radius:50%;background:#777}
+#zoomwrap{position:fixed;right:18px;bottom:18px;width:60px;height:220px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#zoom{writing-mode:vertical-lr;direction:rtl;width:40px;height:180px}
+#lens{font-size:14px}
+</style></head><body>
+<div id="top">
+  <button id="start">開始（允許動作感測）</button>
+  <button id="reset">重設起點</button>
+  <button id="rec">● 錄</button>
+</div>
+<div id="st">按「開始」後把手機橫著拿，像拿攝影機一樣。
+左下圓盤：走動（前後左右）。右下滑桿：焦距。
+「● 錄」：Blender 開始跟著時間軸打關鍵格，手機也存一份軌跡；再按一次停止並存檔。</div>
+<div id="pad"><div id="knob"></div></div>
+<div id="zoomwrap"><input id="zoom" type="range" min="13" max="200" value="26"><div id="lens">26mm</div></div>
+<script>
+// 四元數 [w,x,y,z]
+const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+  a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const axis=(x,y,z,deg)=>{const h=deg*Math.PI/360,s=Math.sin(h);return [Math.cos(h),x*s,y*s,z*s]};
+const qinv=q=>[q[0],-q[1],-q[2],-q[3]];
+const rot=(q,v)=>{const p=qmul(qmul(q,[0,...v]),qinv(q));return [p[1],p[2],p[3]]};
+// 手機姿態 → 相機在世界（東=X、北=Y、上=Z，和 Blender 一樣）的四元數。
+// 手機座標：x 右、y 螢幕上方、z 朝使用者；相機看 -z（從手機背面往外），和 Blender 相機的軸一致。
+let ori=null, qcam=[1,0,0,0], q0=null, pos=[0,0,0], pos0=[0,0,0], mv=[0,0], lens=26, rec=false, samples=[], t0=0;
+function screenAngle(){return (screen.orientation&&screen.orientation.angle)||window.orientation||0}
+function onOri(e){ if(e.alpha==null) return;
+  const q=qmul(qmul(axis(0,0,1,e.alpha),axis(1,0,0,e.beta)),axis(0,1,0,e.gamma));
+  qcam=qmul(q,axis(0,0,1,-screenAngle())); if(!q0) q0=qcam.slice(); }
+// 相對起點、以起點相機自己的軸表示：R = Ry(yaw)·Rx(pitch)·Rz(roll)（Blender Euler 'ZXY'）
+function relEuler(d){const [w,x,y,z]=d;
+  const m02=2*(x*z+w*y), m22=1-2*(x*x+y*y), m12=2*(y*z-w*x), m10=2*(x*y+w*z), m11=1-2*(x*x+z*z);
+  const D=180/Math.PI; return {yaw:Math.atan2(m02,m22)*D, pitch:Math.asin(Math.max(-1,Math.min(1,-m12)))*D, roll:Math.atan2(m10,m11)*D};}
+let last=performance.now();
+function tick(now){ const dt=Math.min(0.1,(now-last)/1000); last=now;
+  // 走動：依相機水平朝向
+  const f=rot(qcam,[0,0,-1]); let fx=f[0],fy=f[1]; const n=Math.hypot(fx,fy)||1; fx/=n; fy/=n;
+  const sp=1.4; pos[0]+=(fx*mv[1]+fy*mv[0])*sp*dt; pos[1]+=(fy*mv[1]-fx*mv[0])*sp*dt;
+  if(rec&&q0){ const d=qmul(qinv(q0),qcam); const e=relEuler(d);
+    const f0=rot(q0,[0,0,-1]); let gx=f0[0],gy=f0[1]; const m=Math.hypot(gx,gy)||1; gx/=m; gy/=m;
+    const dp=[pos[0]-pos0[0],pos[1]-pos0[1],pos[2]-pos0[2]];
+    samples.push({t:+((now-t0)/1000).toFixed(4), ...e, x:dp[0]*gy-dp[1]*gx, y:dp[0]*gx+dp[1]*gy, z:dp[2], lens});}
+  requestAnimationFrame(tick);}
+let sending=false;
+setInterval(()=>{ if(!ori||sending) return; sending=true;
+  fetch('/pose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:qcam,pos,lens,rec})})
+   .catch(()=>{}).finally(()=>sending=false); },33);
+const st=document.getElementById('st');
+document.getElementById('start').onclick=async()=>{
+  try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){st.textContent='沒有允許動作感測';return;} }
+    window.addEventListener('deviceorientation',onOri); ori=true; st.textContent='已連線，轉動手機看看 Blender。';
+    requestAnimationFrame(tick);
+  }catch(err){ st.textContent='無法啟用：'+err+'\n（iPhone 要用 https 網址）'; } };
+document.getElementById('reset').onclick=()=>{q0=qcam.slice(); pos=[0,0,0]; fetch('/pose',{method:'POST',body:JSON.stringify({reset:true,q:qcam,pos})}).catch(()=>{}); st.textContent='已重設起點';};
+const recb=document.getElementById('rec');
+recb.onclick=async()=>{ if(!rec){ q0=qcam.slice(); pos0=pos.slice(); samples=[]; t0=performance.now(); rec=true; recb.classList.add('on'); recb.textContent='■ 停'; st.textContent='錄影中…'; }
+  else { rec=false; recb.classList.remove('on'); recb.textContent='● 錄';
+    const r=await fetch('/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fps:60,lens,samples})}).then(r=>r.json()).catch(e=>({error:''+e}));
+    st.textContent=r.saved?('存好：'+r.saved+'（'+samples.length+' 筆）'):('存檔失敗 '+(r.error||'')); } };
+const z=document.getElementById('zoom'), zl=document.getElementById('lens');
+z.oninput=()=>{lens=+z.value; zl.textContent=lens+'mm'};
+const pad=document.getElementById('pad'), knob=document.getElementById('knob');
+function padMove(e){const r=pad.getBoundingClientRect(), t=e.touches?e.touches[0]:e;
+  let x=(t.clientX-r.left-75)/60, y=-(t.clientY-r.top-75)/60; const l=Math.hypot(x,y); if(l>1){x/=l;y/=l}
+  mv=[x,y]; knob.style.left=(55+x*55)+'px'; knob.style.top=(55-y*55)+'px'; e.preventDefault();}
+function padEnd(){mv=[0,0]; knob.style.left='55px'; knob.style.top='55px';}
+pad.addEventListener('touchstart',padMove,{passive:false}); pad.addEventListener('touchmove',padMove,{passive:false});
+pad.addEventListener('touchend',padEnd); pad.addEventListener('mousedown',e=>{padMove(e);onmousemove=padMove;onmouseup=()=>{onmousemove=null;padEnd()}});
+// 給電腦測試用：window.fakeOri(alpha,beta,gamma) 模擬手機轉動
+window.fakeOri=(a,b,g)=>{ori=true; onOri({alpha:a,beta:b,gamma:g}); if(!window._t){window._t=1;requestAnimationFrame(tick);}};
+</script></body></html>
