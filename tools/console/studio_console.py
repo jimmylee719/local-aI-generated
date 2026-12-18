@@ -653,7 +653,52 @@ import base64, socket, struct
 LIVE_DIR = os.path.join(STUDIO, "logs", "live")
 os.makedirs(LIVE_DIR, exist_ok=True)
 live = {"state": "idle", "prompt_id": None, "value": 0, "max": 0, "t0": 0, "t_end": 0, "queue": 0,
-        "pv": None, "pv_n": 0, "frames": [], "finals": [], "last_video": None, "connected": False}
+        "pv": None, "pv_n": 0, "frames": [], "finals": [], "last_video": None, "connected": False,
+        "graph": None, "node": None, "steps": [], "title": ""}
+
+
+def node_phase(ct):
+    """ComfyUI 節點種類 → 白話的「現在在做什麼」。"""
+    c = (ct or "").lower()
+    if "loader" in c or "load" in c and "image" not in c:
+        return "載入模型"
+    if "loadimage" in c or c == "loadimage":
+        return "讀起始圖"
+    if "textencode" in c or "cliptext" in c or "encodeace" in c:
+        return "讀提示詞"
+    if "vaeencode" in c or "imagetovideo" in c or "i2v" in c:
+        return "準備起始圖"
+    if "sampler" in c:
+        return "取樣（由模糊到清楚）"
+    if "vaedecode" in c:
+        return "解碼成畫面"
+    if c.startswith("save") or "createvideo" in c or "combine" in c:
+        return "存檔"
+    return ct or ""
+
+
+def live_phase():
+    """現在這次生成在哪個階段＋取樣還要多久。收得到 executing 事件就照節點，收不到就照進度推。"""
+    g, nid = live.get("graph") or {}, live.get("node")
+    ct = ((g.get(str(nid)) or g.get(nid) or {}).get("class_type") if nid is not None and isinstance(g, dict) else None)
+    v, m = live["value"], live["max"]
+    if ct:
+        ph = node_phase(ct)
+    elif not m:
+        ph = "準備中：載入模型、讀提示詞"
+    elif v < m:
+        ph = "取樣（由模糊到清楚）"
+    else:
+        ph = "最後一步：解碼成畫面、存檔"
+    st, eta, per = live.get("steps") or [], None, None
+    if len(st) >= 2 and st[-1][1] > st[0][1]:
+        per = (st[-1][0] - st[0][0]) / (st[-1][1] - st[0][1])
+        if m and v < m:
+            eta = int(per * (m - v) - (time.time() - st[-1][0]))
+    elif len(st) == 1 and m and v < m:
+        per = (st[0][0] - live["t0"]) / max(1, st[0][1])   # 只有一步：用「開始到第一步」粗估（含載入，會偏長）
+    return {"phase": ph, "node_class": ct, "step_sec": round(per, 1) if per else None,
+            "eta": max(0, eta) if eta is not None else None}
 
 
 def live_settings():
@@ -766,7 +811,7 @@ def make_process_video(frames, finals):
 
 def live_finish():
     frames, finals = list(live["frames"]), list(live["finals"])
-    live.update(state="done", t_end=time.time())
+    live.update(state="done", t_end=time.time(), node=None)
     rec_comfy_end("完成")
     if live_settings()["process_video"] and len(frames) >= 2:
         def job():
@@ -781,8 +826,31 @@ def comfy_begin(pid):
         return
     if live["state"] == "running":
         live_finish()
-    live.update(state="running", prompt_id=pid, value=0, max=0, t0=time.time(), frames=[], finals=[], last_ev=time.time())
+    live.update(state="running", prompt_id=pid, value=0, max=0, t0=time.time(), frames=[], finals=[], last_ev=time.time(),
+                node=None, steps=[], graph=None, last_video=None)
     rec_comfy_start(pid)
+
+
+def comfy_queue_watch():
+    """每秒看一次 ComfyUI 的佇列：工作一進「執行中」就開始顯示（不用等第一個進度），也拿到工作流程來判斷階段。
+    ComfyUI 的開始／節點訊息只送給送出工作的那個連線，控制台不一定收得到，所以靠佇列補。"""
+    while True:
+        time.sleep(1)
+        if not live["connected"]:
+            continue
+        try:
+            q = json.loads(urllib.request.urlopen(COMFY + "/queue", timeout=3).read())
+        except Exception:
+            continue
+        run = [it for it in q.get("queue_running", []) if len(it) > 2]
+        live["queue"] = len(run) + len(q.get("queue_pending", []))
+        if not run:
+            continue
+        pid, g = run[0][1], run[0][2]
+        if live["state"] != "running" or live["prompt_id"] != pid:
+            comfy_begin(pid)
+        if live["prompt_id"] == pid and not live.get("graph"):
+            live["graph"] = g
 
 
 def comfy_finish_watch():
@@ -855,7 +923,15 @@ def comfy_watch():
                 elif t == "progress":
                     # 開始／結束訊息只送給送出工作的那個連線（腳本送的看不到），所以用「進度」判斷開始
                     comfy_begin(d.get("prompt_id"))
-                    live.update(value=d.get("value", 0), max=d.get("max", 0), last_ev=time.time())
+                    v, mx = d.get("value", 0), d.get("max", 0)
+                    if mx != live["max"] or v < live["value"]:
+                        live["steps"] = []          # 換了一個取樣節點（例如音樂、兩段取樣）：重算每步時間
+                    if not live["steps"] or live["steps"][-1][1] != v:
+                        live["steps"].append((time.time(), v))
+                    live.update(value=v, max=mx, last_ev=time.time())
+                elif t == "executing" and d.get("node") is not None:
+                    comfy_begin(d.get("prompt_id"))
+                    live["node"] = d.get("node")
                 elif t == "executed":
                     for k in ("images", "gifs", "video", "videos"):
                         for it in (d.get("output") or {}).get(k) or []:
@@ -1053,7 +1129,7 @@ def rec_blender_watch():
             rec_save(r)
 
 
-def rec_list(kind):
+def rec_list(kind, limit=60):
     out = []
     for p in sorted((os.path.join(REC_DIR, f) for f in os.listdir(REC_DIR) if f.endswith(".json")),
                     key=os.path.getmtime, reverse=True):
@@ -1067,7 +1143,7 @@ def rec_list(kind):
         out.append({"id": r["id"], "kind": r["kind"], "title": r["title"], "state": r["state"], "n": len(r["frames"]),
                     "time": datetime.fromtimestamp(r["t0"]).strftime("%m-%d %H:%M"), "dur": int(max(0, end - r["t0"])),
                     "prompt": (r.get("prompt") or "")[:160]})
-        if len(out) >= 60:
+        if len(out) >= limit:
             break
     return out
 
@@ -1118,11 +1194,73 @@ def rec_export(rid, speed=1.0):
 def live_status():
     with lock:
         j = current["job"]
-        job = {"title": j["title"], "kind": j["kind"], "progress": progress(j)} if j else None
+        job = {"title": j["title"], "kind": j["kind"], "comfy": bool(j.get("comfy")), "progress": progress(j),
+               "last": (tail(j["log"]) or [""])[-1][:160] if j.get("log") else ""} if j else None
     el = (live["t_end"] if live["state"] == "done" else time.time()) - live["t0"] if live["t0"] else 0
+    rid = rec_cur.get("ai")
+    title = (recs.get(rid) or {}).get("title", "") if rid else ""
     return {"comfy": {k: live[k] for k in ("state", "value", "max", "queue", "pv_n", "connected", "last_video")}
-            | {"elapsed": int(el), "frames": len(live["frames"])}, "job": job, "blender": blender_live(),
-            "settings": live_settings()}
+            | {"elapsed": int(el), "frames": len(live["frames"]), "title": title,
+               "ago": int(time.time() - live["t_end"]) if live["state"] == "done" and live["t_end"] else None}
+            | (live_phase() if live["state"] == "running" else {}),
+            "job": job, "blender": blender_live(), "settings": live_settings()}
+
+
+# ---------- 清除紀錄：工作佇列、錄影、Blender 指令紀錄（只刪紀錄與暫存畫面；AI素材 裡的成品不動） ----------
+ACTIVE = ("排隊中", "執行中", "取消中")
+
+
+def inside(p, base):
+    rp, rb = os.path.realpath(p), os.path.realpath(base)
+    return rp.startswith(rb + os.sep)
+
+
+def history_clear(jid=None):
+    with lock:
+        drop = [j for j in jobs if j.get("status") not in ACTIVE and (jid is None or j["id"] == jid)]
+        for j in drop:
+            jobs.remove(j)
+    for j in drop:
+        lg = j.get("log") or ""
+        if lg and inside(lg, LOGDIR) and os.path.isfile(lg):
+            os.remove(lg)
+    save_history()
+    return len(drop)
+
+
+def rec_delete(rid):
+    r = rec_load(rid)
+    if not r or r.get("state") == "錄影中":
+        return False
+    for f in r.get("frames") or []:              # ComfyUI 每一步的預覽圖（只在 logs/live 裡）
+        p = f.get("p") or ""
+        if inside(p, LIVE_DIR) and os.path.isfile(p):
+            os.remove(p)
+            try:
+                os.rmdir(os.path.dirname(p))
+            except OSError:
+                pass
+    if r.get("kind") == "blender":               # Blender 快照資料夾（AI素材/3d/_live/<這一次>）
+        live3d = os.path.join(OUTPUT, "3d", "_live")
+        dirs = {os.path.dirname(f.get("p") or "") for f in r.get("frames") or []}
+        for d in dirs:
+            if d and inside(d, live3d) and os.path.isdir(d):
+                shutil.rmtree(d, ignore_errors=True)
+        st = os.path.join(LIVE_DIR, "blender.json")
+        try:
+            if os.path.realpath(json.load(open(st)).get("dir") or "x") in {os.path.realpath(d) for d in dirs}:
+                os.remove(st)                    # 面板正顯示這一次 → 回到待命
+        except (OSError, ValueError):
+            pass
+    with rec_lock:
+        recs.pop(rid, None)
+        if rec_cur.get("ai") == rid:
+            rec_cur["ai"] = None
+    try:
+        os.remove(rec_file(rid))
+    except OSError:
+        pass
+    return True
 
 
 # ---------- 🧊 Blender 指令（背景 Blender 工作佇列＋連到 Blender 視窗的 MCP 外掛） ----------
@@ -1791,6 +1929,11 @@ class H(BaseHTTPRequestHandler):
                     left -= len(chunk)
             return self.send(200, {"path": p})
         body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+        if u.path == "/api/history/clear":
+            return self.send(200, {"removed": history_clear(body.get("id") or None)})
+        if u.path == "/api/rec/delete":
+            ids = [body["id"]] if body.get("id") else [r["id"] for r in rec_list(body.get("kind") or None, 10 ** 6)]
+            return self.send(200, {"removed": sum(rec_delete(str(i)) for i in ids)})
         if u.path == "/api/rec/save":
             try:
                 out = rec_export(str(body.get("id") or ""), int(body.get("speed") or 1))
@@ -1862,6 +2005,11 @@ class H(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
 
     def blender_post(self, path, body):
+        if path == "/api/blender/history/clear":
+            with lock:
+                with open(BL_HIST, "w", encoding="utf-8") as f:
+                    json.dump([], f)
+            return self.send(200, {"ok": True})
         if path == "/api/blender/inspect":
             t = bl_target(body.get("target"))
             if not t:
@@ -1930,6 +2078,7 @@ def main():
     threading.Thread(target=comfy_watch, daemon=True).start()
     threading.Thread(target=rec_blender_watch, daemon=True).start()
     threading.Thread(target=comfy_finish_watch, daemon=True).start()
+    threading.Thread(target=comfy_queue_watch, daemon=True).start()
     if AUTO_CLOSE:
         threading.Thread(target=auto_close, daemon=True).start()
     if "--start-comfy" in sys.argv:

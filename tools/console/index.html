@@ -209,6 +209,8 @@
   #rec .rstage .idle { color:var(--mute); }
   #rec .rcap { position:absolute; left:0; right:0; bottom:0; padding:14px 20px; font-size:16px; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.8)); }
   #rec .rbadge { position:absolute; top:14px; left:16px; font:700 12px var(--mono); letter-spacing:.1em; padding:4px 10px; border-radius:99px; background:rgba(0,0,0,.6); border:1px solid var(--line2); }
+  .lscreen.stale img, .lscreen.stale video { opacity:.45; filter:grayscale(.5); }
+  .lscreen .idle b { color:var(--cyan); }
   #rec .rbadge.live { color:#fff; background:rgba(255,40,70,.85); border-color:transparent; }
   #rec aside { border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:14px; gap:10px; background:#060a14; }
   #rec aside h4 { margin:0; font:700 12px var(--mono); letter-spacing:.12em; color:var(--cyan); display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -322,7 +324,7 @@
       <div class="hint" id="ptips"></div>
     </section>
     <section class="panel">
-      <div class="ptitle"><h2>Queue<span>工作佇列</span></h2></div>
+      <div class="ptitle"><h2>Queue<span>工作佇列</span></h2><button class="btn sm ghost" id="jobs-clear" style="width:118px" title="刪掉做完、失敗、取消的紀錄（成品檔案不會刪）">🧹 清除紀錄</button></div>
       <div id="jobs"><div class="hint">還沒有工作</div></div>
     </section>
   </div>
@@ -347,7 +349,7 @@
     <aside>
       <h4><span>提示詞 PROMPT</span><button class="btn sm ghost" id="r-copy">📋 複製</button></h4>
       <pre id="r-prompt">—</pre>
-      <h4><span>自動錄下的紀錄</span><span class="hint" style="margin:0;font:11px var(--mono)" id="r-count"></span></h4>
+      <h4><span>自動錄下的紀錄</span><span style="display:flex;gap:8px;align-items:center"><span class="hint" style="margin:0;font:11px var(--mono)" id="r-count"></span><button class="btn sm ghost" id="r-clear" title="刪掉這一類的全部錄影（已存到 AI素材 的影片不會刪）">🧹 全部清除</button></span></h4>
       <div class="rlist" id="r-list"></div>
     </aside>
   </div>
@@ -358,6 +360,7 @@
     <input type="range" id="r-seek" min="0" max="0" value="0">
     <span class="tm" id="r-tm">—</span>
     <button class="btn" id="r-live" title="回到正在進行的這一次">🔴 即時</button>
+    <button class="btn" id="r-del" title="刪掉這一段錄影（已存到 AI素材 的影片不會刪）">🗑 刪除這段</button>
     <button class="btn primary" id="r-save" style="height:34px;font-size:13.5px;min-width:150px">💾 存到 AI素材</button>
   </div>
 </div>
@@ -748,7 +751,7 @@ function blForm() {
       <textarea id="bl-code" spellcheck="false" style="min-height:180px;font:12.5px/1.55 var(--mono)" placeholder="for o in bpy.data.objects:\n    print(o.name, o.type)">${esc(BL.code || "")}</textarea>
       <div class="grid2" style="margin-top:8px"><button type="button" class="btn primary" id="bl-run" style="height:40px">▶ 執行</button><button type="button" class="btn ghost" id="bl-clear" style="height:40px">清空</button></div>
       <div id="bl-pyout"></div>
-      <label class="f">最近的指令（最多 50 筆，點一下載入）</label><div class="blhist" id="bl-hist"></div>`)
+      <label class="f" style="display:flex;justify-content:space-between;align-items:center">最近的指令（最多 50 筆，點一下載入）<button type="button" class="btn sm ghost" id="bl-hclear" style="width:auto;padding:0 10px">🧹 清除</button></label><div class="blhist" id="bl-hist"></div>`)
     + sec("④ Blender 工作佇列與紀錄", "一次只跑一個；ComfyUI 在生成時會等它做完", `<div id="bl-gate" class="hint"></div><div id="bl-jobs"><div class="hint">還沒有 Blender 工作</div></div>`);
 }
 
@@ -856,6 +859,8 @@ function blHistRender() {
       <small>${esc(h.t)}・${esc(h.mode)}${h.target ? "・" + esc(h.target.split("/").pop()) : ""}${h.seconds != null ? "・" + h.seconds + " 秒" : ""}</small>
       <code>${esc((h.code || "").split("\n").find(l => l.trim()) || "")}</code></div>`).join("") || `<div class="hint">還沒有紀錄</div>`;
   box.querySelectorAll(".blh").forEach(d => d.onclick = () => { const h = BL.hist[+d.dataset.i]; $("#bl-code").value = BL.code = h.code; toast("已載入指令"); });
+  const hc = $("#bl-hclear"); if (hc) hc.onclick = async () => { if (!BL.hist.length || !confirm("清除全部 Blender 指令紀錄？（只刪紀錄，檔案不動）")) return;
+    await api("/api/blender/history/clear", {}).catch(e => toast("⚠︎ " + e.message)); blLoadHist(); };
 }
 async function blLoadHist() { try { BL.hist = await fetch("/api/blender/history").then(r => r.json()); } catch (e) {} blHistRender(); }
 function blPyOut(html) { const b = $("#bl-pyout"); if (b) b.innerHTML = html; }
@@ -1067,7 +1072,7 @@ function progressBar(j) {
     <div class="pinfo"><span>已 ${fmtMin(p.elapsed)}</span><span>${p.pct >= 99 ? "收尾中…" : "約剩 " + fmtMin(p.remain)}${p.how === "time" ? "（照平均速度估）" : "（照完成的步驟估）"}</span></div>`;
 }
 function renderJobs(list) {
-  if (!list.length) return;
+  if (!list.length) { $("#jobs").innerHTML = `<div class="hint">還沒有工作</div>`; return; }
   $("#jobs").innerHTML = list.slice(0, 15).map(j => {
     const run = ["執行中", "取消中"].includes(j.status), cls = run ? "run" : j.status.startsWith("完成") ? "done" : j.status === "失敗" ? "fail" : "";
     const outs = (j.outputs || []).filter(p => !/\.(srt|md|json)$/.test(p)).sort((a, b) => rank(a) - rank(b));
@@ -1083,11 +1088,13 @@ function renderJobs(list) {
         ${["排隊中","執行中"].includes(j.status) ? `<button class="btn sm danger" data-cancel="${j.id}">✕ 取消</button>` : `<span></span>`}
         <button class="btn sm" data-log="${j.id}">📜 紀錄</button>
         ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">📂 Finder</button>` : `<span></span>`}
+        ${["排隊中","執行中","取消中"].includes(j.status) ? "" : `<button class="btn sm ghost" data-jdel="${j.id}" title="從清單刪掉這筆紀錄（成品檔案不會刪）">🗑</button>`}
       </div></div>`;
   }).join("");
   bindMedia($("#jobs"));
   $("#jobs").querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => confirm("確定取消？（已生成的檔案會留著）") && api("/api/cancel", {id: b.dataset.cancel}).then(poll));
   $("#jobs").querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => api("/api/reveal", {path: b.dataset.reveal}));
+  $("#jobs").querySelectorAll("[data-jdel]").forEach(b => b.onclick = () => api("/api/history/clear", {id: b.dataset.jdel}).then(() => { b.closest(".job").remove(); poll(); }));
   $("#jobs").querySelectorAll("[data-log]").forEach(b => b.onclick = async () => {
     const r = await fetch("/api/log?id=" + b.dataset.log).then(r => r.json());
     const pre = document.createElement("pre"); pre.style.maxHeight = "360px"; pre.textContent = r.lines.join("\n") || "（沒有紀錄）";
@@ -1166,6 +1173,10 @@ async function loadFiles() {
   });
 }
 $("#refresh").onclick = loadFiles;
+$("#jobs-clear").onclick = async () => {
+  if (!confirm("清除工作佇列裡做完、失敗、取消的紀錄？\n（排隊中、執行中的會留著；AI素材 裡的成品檔案不會刪）")) return;
+  try { const r = await api("/api/history/clear", {}); toast(`已清除 ${r.removed} 筆紀錄`); poll(); } catch (e) { toast("⚠︎ " + e.message); }
+};
 $("#cstart").onclick = async () => { $("#ctext").textContent = "啟動中…"; await api("/api/comfy/start", {}).catch(e => toast(e.message)); poll(); };
 $("#cstop").onclick = async () => { await api("/api/comfy/stop", {}).catch(e => toast(e.message)); poll(); };
 $("#openout").onclick = () => api("/api/reveal", {});
@@ -1214,33 +1225,49 @@ $("#shutdown").onclick = async () => {
 fetch("/presets.json").then(r => r.json()).then(p => { P = p; $("#ver").textContent = "v" + P.version; renderTabs(); renderForm(); poll(); setInterval(poll, 3000); });
 
 // ---------- 即時監看 ----------
-const LV = {pv: -1, bkey: "", frames: [], fi: 0, pick: null, auto: true, vid: ""};
+const LV = {pv: -1, bkey: "", frames: [], fi: 0, pick: null, auto: true, vid: "", run: false};
 function lvDur(s) { s = Math.max(0, s | 0); return s >= 60 ? `${(s / 60) | 0} 分 ${s % 60} 秒` : `${s} 秒`; }
 async function livePoll() {
   if ($("#livebody").style.display === "none") return;
   let s; try { s = await api("/api/live"); } catch (e) { return; }
-  const c = s.comfy, scr = $("#lv-cs");
-  const label = s.job ? s.job.title : "ComfyUI";
-  if (c.state === "running" || (c.pv_n > 0 && c.pv_n !== LV.pv && c.state !== "idle")) {
+  const c = s.comfy, scr = $("#lv-cs"), j = s.job;
+  const title = (j && j.comfy ? j.title : "") || c.title || "ComfyUI 生成";
+  const steps = c.max ? ` · 第 ${c.value}/${c.max} 步` : "";
+  const eta = c.eta != null ? ` · 取樣約剩 ${lvDur(c.eta)}` : c.step_sec ? ` · 每步約 ${c.step_sec} 秒` : "";
+  const running = c.state === "running";
+  if (running && !LV.run) { LV.run = true; LV.pv = c.pv_n; LV.vid = ""; scr.innerHTML = ""; }   // 新的一次：馬上清掉上一次的畫面
+  if (running) {
+    scr.classList.remove("stale");
     if (c.pv_n !== LV.pv && c.pv_n > 0) {
-      LV.pv = c.pv_n; LV.vid = "";
-      scr.innerHTML = `<img src="/api/live/preview?n=${c.pv_n}"><div class="cap">${esc(label)}${c.max ? ` · 第 ${c.value}/${c.max} 步` : ""}</div>`;
-    } else if (c.state === "running" && !scr.querySelector("img")) {
-      scr.innerHTML = `<div class="idle">${esc(label)}：準備中…（載入模型）</div>`;
+      LV.pv = c.pv_n;
+      scr.innerHTML = `<img src="/api/live/preview?n=${c.pv_n}"><div class="cap"></div>`;
+    } else if (!scr.querySelector("img")) {
+      scr.innerHTML = `<div class="idle"><b>${esc(title)}</b><br>${esc(c.phase || "準備中")}<br>已 ${lvDur(c.elapsed)}${c.max ? "" : "（載入模型這段沒有畫面，第一步出來就會顯示）"}</div>`;
     }
-    const cap = scr.querySelector(".cap"); if (cap) cap.textContent = `${label}${c.max ? ` · 第 ${c.value}/${c.max} 步` : ""}`;
+    const cap = scr.querySelector(".cap"); if (cap) cap.textContent = `${title} · ${c.phase || ""}${steps}${eta}`;
+  } else if (j && !j.comfy) {
+    LV.run = false; scr.classList.remove("stale");
+    scr.innerHTML = `<div class="idle"><b>${esc(j.title)}</b><br>執行中（這類工作不經 ComfyUI，沒有逐步畫面）<br>${esc(j.last || "")}</div>`;
+  } else {
+    LV.run = false;
+    if (c.state === "done" && c.last_video && LV.vid !== c.last_video) {
+      LV.vid = c.last_video;
+      scr.innerHTML = `<video src="${fileUrl(c.last_video)}" autoplay loop muted playsinline></video><div class="cap">生成過程影片（已存到 videos/process）</div>`;
+    }
+    const cap = scr.querySelector(".cap");
+    if (c.state === "done" && cap) cap.textContent = `上一次：${title}（${lvDur(c.ago)}前完成）`;
+    else if (c.state === "done" && !scr.querySelector("img,video")) scr.innerHTML = `<div class="idle">閒置中。上一次：${esc(title)}（${lvDur(c.ago)}前完成）<br>開始生成時，這裡會即時顯示每一步的畫面。</div>`;
+    scr.classList.toggle("stale", c.state === "done" && c.ago > 30);
   }
-  if (c.state === "done" && c.last_video && LV.vid !== c.last_video) {
-    LV.vid = c.last_video;
-    scr.innerHTML = `<video src="${fileUrl(c.last_video)}" autoplay loop muted playsinline></video><div class="cap">生成過程影片（已存到 videos/process）</div>`;
-  }
-  $("#lv-cbar").style.width = (c.max ? Math.round(100 * c.value / c.max) : (c.state === "done" ? 100 : 0)) + "%";
+  const pct = running ? (c.max ? Math.round(100 * c.value / c.max) : 2) : j && !j.comfy && j.progress ? j.progress.pct : (c.state === "done" ? 100 : 0);
+  $("#lv-cbar").style.width = pct + "%";
   $("#lv-cmeta").textContent = !c.connected ? "引擎未開（開始生成時會自動開）" :
-    c.state === "running" ? `生成中 · 已 ${lvDur(c.elapsed)} · 預覽 ${c.frames} 張` + (c.queue > 1 ? ` · ComfyUI 還有 ${c.queue - 1} 個排隊` : "") :
-    c.state === "done" ? `上一個完成，花了 ${lvDur(c.elapsed)}` + (s.settings.process_video && c.frames >= 2 && !c.last_video ? " · 過程影片製作中…" : "") : "待命中";
+    running ? `生成中 · ${c.phase || ""} · 已 ${lvDur(c.elapsed)} · 預覽 ${c.frames} 張` + (c.queue > 1 ? ` · ComfyUI 還有 ${c.queue - 1} 個排隊` : "") :
+    j && !j.comfy ? `執行中：${j.title}` :
+    c.state === "done" ? `閒置中 · 上一次花了 ${lvDur(c.elapsed)}，${lvDur(c.ago)}前完成` + (s.settings.process_video && c.frames >= 2 && !c.last_video ? " · 過程影片製作中…" : "") : "待命中";
   // Blender
   const b = s.blender, bs = $("#lv-bs");
-  if (!b) return;
+  if (!b) { if (LV.bkey) { LV.bkey = ""; LV.frames = []; bs.className = "lscreen"; bs.innerHTML = `<div class="idle">待命中。Blender 建模、改模型、做動作時，每一步的畫面會出現在這裡。</div>`; $("#lv-bstrip").innerHTML = ""; $("#lv-bmeta").textContent = "—"; } return; }
   const key = `${b.t}|${b.image}|${(b.frames || []).length}`;
   if (key !== LV.bkey) {
     LV.bkey = key; LV.frames = b.frames || []; LV.fi = 0; LV.pick = null;
@@ -1250,7 +1277,11 @@ async function livePoll() {
     $("#lv-bstrip").querySelectorAll("img").forEach(i => i.onclick = () => { LV.pick = i.dataset.p; LV.frames = [];
       bs.innerHTML = `<img src="${fileUrl(i.dataset.p)}"><div class="cap">${esc(i.dataset.m)}（點最新一張回到即時）</div>`; });
   }
-  $("#lv-bmeta").textContent = `${b.title} · 第 ${b.step} 步 · ${b.state === "done" ? "完成" : "進行中"} · ${b.age < 60 ? b.age + " 秒前更新" : lvDur(b.age) + "前更新"}`;
+  const bIdle = b.state === "done" && b.age > 60;
+  bs.classList.toggle("stale", bIdle);
+  $("#lv-bmeta").textContent = bIdle ? `閒置中（目前沒有 Blender 工作）· 上一次：${b.title}，${lvDur(b.age)}前完成` :
+    b.state === "done" ? `${b.title} · 完成 · ${b.age} 秒前` :
+    `${b.title} · 第 ${b.step} 步 · 進行中 · ` + (b.age > 90 ? `已 ${lvDur(b.age)}沒有新畫面（可能在渲染）` : `${b.age} 秒前更新`);
 }
 function lvShowB(b) {
   const bs = $("#lv-bs");
@@ -1336,6 +1367,7 @@ function recUi() {
   document.querySelectorAll("[data-rs]").forEach(b => b.classList.toggle("on", +b.dataset.rs === R.speed));
   $("#r-live").classList.toggle("on", R.follow); $("#r-live").disabled = !(r && r.live);
   $("#r-save").textContent = `💾 存到 AI素材（${R.speed}×）`; $("#r-save").disabled = !n;
+  $("#r-del").disabled = !r || !!r.live;
 }
 function recStop() { R.playing = false; clearTimeout(R.timer); }
 function recPlay() {
@@ -1375,6 +1407,18 @@ async function recTick() {
   document.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { R.speed = +b.dataset.rs; recShow(); if (R.playing) recNext(); });
   $("#r-seek").oninput = e => { if (!R.rec) return; R.follow = false; R.i = +e.target.value; recShow(); if (R.playing) recNext(); };
   $("#r-live").onclick = () => { if (!R.rec || !R.rec.live) return; recStop(); R.follow = true; R.i = R.rec.frames.length - 1; recShow(); };
+  $("#r-del").onclick = async () => {
+    if (!R.rec) return; if (R.rec.live) return toast("還在錄影中，做完才能刪");
+    if (!confirm(`刪掉這段錄影？\n${R.rec.title}\n（已存到 AI素材 的影片不會刪）`)) return;
+    recStop(); await api("/api/rec/delete", {id: R.rec.id}).catch(e => toast("⚠︎ " + e.message));
+    R.id = null; R.rec = null; await recLoadList(true); livePoll();
+  };
+  $("#r-clear").onclick = async () => {
+    const name = R.kind === "ai" ? "AI 生成" : "Blender 3D";
+    if (!confirm(`清除全部「${name}」錄影？\n正在錄的那段會留著；已存到 AI素材 的影片不會刪。`)) return;
+    recStop(); const r = await api("/api/rec/delete", {kind: R.kind, all: true}).catch(e => (toast("⚠︎ " + e.message), null));
+    if (r) toast(`已清除 ${r.removed} 段`); R.id = null; R.rec = null; await recLoadList(true); livePoll();
+  };
   $("#r-copy").onclick = () => navigator.clipboard.writeText($("#r-prompt").textContent).then(() => toast("已複製提示詞"));
   $("#r-save").onclick = async () => {
     if (!R.rec) return; const b = $("#r-save"); b.disabled = true; b.textContent = "製作影片中…";
