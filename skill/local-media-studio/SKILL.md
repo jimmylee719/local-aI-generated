@@ -8,6 +8,14 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 一台 16GB 的 Apple Silicon Mac mini 上，全部離線執行、只用 Apache-2.0、MIT 或 BSD 授權模型的影音生成工具包。
 專案原始碼：https://github.com/jimmylee719/local-aI-generated （安裝後的根目錄以下稱 **STUDIO**，預設 `~/ai-studio`；安裝腳本會把 `~/ai-studio` 指到 clone 下來的資料夾）。成品輸出根目錄預設 `~/Desktop/AI素材`（環境變數 `AI_OUTPUT` 可改）。
 
+## 創意沒有上限（最先讀）
+
+- 這份 skill 是輔助：配方用來避開踩過的坑、省時間，不是天花板。自己的點子比配方好時就用自己的，做好了再記成新配方。
+- 隨時可以自己去學，不用先問：上網查、看 YouTube（只截圖）、讀 GitHub 和官方文件。看到別人做到的效果就拆解，找出突破口，做出一樣甚至更好的。
+- 不被「找得到的素材」限制：Blender 加程式可以蓋出任何世界（見 `references/blender.md`「程式生成整個世界」）；AI 模型做不穩的，改用程式、3D、後製組合。
+- 第一版就瞄準接近成品，之後一輪改一件事，越做越好。
+- 創意沒有限制，安全規則照舊：授權、先問再刪或下載、隱私、不用雲端生成。
+
 ## 0. 先判斷要做什麼
 
 | 使用者說 | 去哪一節 |

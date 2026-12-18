@@ -42,6 +42,8 @@
 | 🎮 | 遊戲素材：素材清單規劃、方向圖、頭像、卡牌、地板磚、遊戲音效 | 以上組合 | — |
 | 🧊 | 單張圖轉遊戲用 3D 模型（.glb） | TripoSR | 約 8 秒／件 |
 | 🎥 | 3D 動畫影片：商品轉台、環繞、推鏡（Blender 背景渲染） | Blender（GPL 軟體，不是模型） | 寫實 15 秒／格；快速 0.7 秒／格 |
+| 🥊 | 動漫打鬥：CC0 VRoid 角色朝鏡頭出拳，含卡通描邊、表情、動漫節奏與特效 | Blender＋VRoid CC0 角色 | 1280×704 約 2 秒／格 |
+| 🏯 | 程式生成整個世界：地形、建築、櫻花樹、草、動物、天空全用 Python 蓋，不下載任何素材 | Blender 幾何節點 | 720×1280 約 1.4 秒／格 |
 | 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
 
 所有模型都是 **Apache-2.0、MIT 或 BSD 授權**（earshot 的分析模型 AST 為 BSD-3）。組合是 **2026-11-30** 調查、**2026-12-14** 複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
@@ -251,6 +253,23 @@ python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json
 
 詳細做法與踩過的坑：[`references/blender.md`](skill/local-media-studio/references/blender.md)
 
+### 動漫打鬥：Blender＋CC0 VRoid 角色出拳
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B -b --factory-startup -noaudio -P tools/3d/blender_punch.py -- examples/blender-punch/punch.json out_punch   # 渲染 34 格
+python3 -I tools/3d/punch_retime.py out_punch out_punch/punch      # 排成動漫節奏（一拍二、一拍一、定格）＋特效設定
+~/ai-studio/comfyui/.venv/bin/python -I tools/video/anime_fx.py out_punch/punch_raw.mp4 一拳.mp4 out_punch/punch_fx.json   # 閃光、衝擊波、速度線、震動
+```
+身體大動作（出拳、翻滾、被打中）用 AI 影片模型會變形，改用 Blender 做：卡通明暗、描邊、看鏡頭、握拳、三段表情。角色用 VRoid 官方 CC0 範例模型（OpenGameArt「VRoid Studio CC0 models」，`.vrm` 改名成 `.glb` 就能匯入），**不在 repo 裡**，要自己下載放到 `~/Desktop/AI素材/3d/vroid_cc0/`（步驟見安裝教學 1-4）。配方：[`references/video.md`](skill/local-media-studio/references/video.md) §6。
+
+### 程式生成整個世界：場景不受限於找得到的素材
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B -b --factory-startup -noaudio -P tools/3d/world_temple_dusk.py -- examples/blender-world/temple_dusk.json out_world
+ffmpeg -framerate 24 -i out_world/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 黃昏山寺.mp4
+```
+範例「黃昏山寺」：29 階石階、三層塔、6 座點亮的石燈籠、4 棵櫻花樹（約 27 萬朵花）、約 21 萬根草、會眨眼的鹿、跳下台階的兔、406 隻螢火蟲、飄落的花瓣、星空與新月，全部由 Python 一層一層蓋出來，沒有下載任何模型或貼圖。設定檔的 `stage` 1–7 可以只渲到某一層，做「粗模 → 細模 → 材質 → 草 → 櫻花 → 黃昏 → 生命」的拆解圖。換掉地形函數、建築與生物骨架，就能蓋出完全不同的世界。做法：[`references/blender.md`](skill/local-media-studio/references/blender.md)「程式生成整個世界」。
+
 ### 字幕：自動聽打、中英雙語
 ```bash
 zsh tools/subtitles/auto_subs.sh 影片.mp4 影片_字幕.mp4 zh          # 口白自動聽打 → 繁中字幕燒進影片（--soft 做成可開關字幕軌）
@@ -349,7 +368,7 @@ tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、post_mix.py（後製合成）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
-tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
+tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）、blender_punch.py＋punch_retime.py（動漫出拳）、world_temple_dusk.py（程式生成整個世界）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill

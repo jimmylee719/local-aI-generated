@@ -35,6 +35,8 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 🎮 | Game assets: asset lists, directional sprites, portraits, cards, floor tiles, game sounds | combinations of the above | — |
 | 🧊 | Single image to a game-ready 3D model (.glb) | TripoSR | ~8 s per object |
 | 🎥 | 3D animation to MP4: product turntables, orbits, push-ins, rigged characters playing a looped action, 16:9 or 9:16 (headless Blender, `tools/3d/blender_shot.py`) | Blender (GPL app, not a model) | Cycles ~15 s/frame, Eevee ~0.7 s/frame at 1080p |
+| 🥊 | Anime fight shot: a CC0 VRoid character punches toward the camera, with toon shading, outline, expressions, anime timing and impact effects (`tools/3d/blender_punch.py` + `punch_retime.py` + `tools/video/anime_fx.py`; the VRoid models are downloaded separately, see docs/INSTALL.md 1-4) | Blender + CC0 VRoid characters | ~2 s/frame at 1280×704 |
+| 🏯 | Whole worlds built from code: terrain, buildings, cherry trees, grass, animals and sky made in Python with geometry nodes, no downloaded assets (`tools/3d/world_temple_dusk.py`, example in `examples/blender-world/`; `stage` 1–7 renders a layer-by-layer breakdown) | Blender geometry nodes | ~1.4 s/frame at 720×1280 |
 | 👂 | "Ears": music analysis, speech-to-text, does this sound match its description | librosa, earshot listening models | seconds |
 
 All models are Apache-2.0, MIT or BSD. earshot's analysis model (AST) is BSD-3. The line-up was chosen on 2026-11-30 and reviewed on 2026-12-14 under three conditions: 16GB, Apache/MIT only, fully local.
@@ -43,7 +45,7 @@ All models are Apache-2.0, MIT or BSD. earshot's analysis model (AST) is BSD-3. 
 
 After installing, double-click **`~/ai-studio/AI 工作室.app`**. A local-only web console opens at `http://127.0.0.1:8790` and starts the engine for you.
 
-- **Tabs**: image, image-to-video, one-click short film, frame-by-frame animation, post-production, music, voice, sound effects, auto subtitles, image-to-3D and Blender (inspect .blend/.glb, turntable, render action frames, export/verify .glb, sandboxed Python).
+- **Tabs**: image, image-to-video, one-click short film, post-production, music, voice, sound effects, auto subtitles, image-to-3D and Blender (inspect .blend/.glb, turntable, render action frames, export/verify .glb, sandboxed Python).
 - **⏺ Recording mode**: every AI generation and every Blender command is recorded automatically, step by step, together with the exact prompt and parameters used (model, size, seed, steps, cfg…). Replay at 1×/2×/4×, scrub, or follow a run live. Nothing is saved unless you press "💾 Save to AI素材", which writes an MP4 plus a .txt of the prompt to `AI素材/videos/錄影/`.
 - **Short film**: 12 film styles × 5 storyboard templates, with voice-over, zh/en subtitles and music assembled automatically.
 - **Post-production**: add narration, ducked music and subtitles to any video. Subtitles can come from the script, from Whisper, or be typed in or edited.

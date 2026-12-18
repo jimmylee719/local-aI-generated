@@ -17,6 +17,8 @@
 
 ## 平常做素材時
 
+創意沒有上限：skill 的配方是用來避坑的，不是天花板。隨時可以自己上網、看 YouTube（只截圖）、讀 GitHub 學新做法，找突破口；安全規則照舊。
+
 一律依 `skill/local-media-studio/SKILL.md` 的規則與步驟（或已安裝的全域 skill `local-media-studio`）。最重要的：
 
 - 模型只用 Apache-2.0、MIT 或 BSD（2-Clause／3-Clause）這類可商用的寬鬆授權（2026-12-18 起含 BSD）；新模型下載前列出檔名、大小、授權，取得同意。
@@ -32,6 +34,7 @@
 - `tools/`：ears（耳朵：音樂分析、語音轉文字）、video（多段串接長影片、無縫循環動畫 scene_loop、1 小時長播放 longplay）、narrated-video（配音＋字幕影片）、subtitles（自動聽打字幕 auto_subs、中英字幕 burn_subs）、audio（lo-fi 後製、音訊檢查）、images（總覽圖、姿勢骨架、中文字修正）
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本
 - `tools/3d/img2glb.py`：圖轉 3D（TripoSR，環境 `3d-env`），規則見 `skill/local-media-studio/references/3d-models.md`
+- Blender 工具（需另裝 Blender）：`tools/3d/blender_shot.py`（商品轉台等 3D 動畫）、`blender_punch.py`＋`punch_retime.py`（動漫出拳，CC0 VRoid 角色）、`world_temple_dusk.py`（程式生成整個世界），做法見 `skill/local-media-studio/references/blender.md`
 - `workflows/`：ComfyUI 側邊欄可直接開的工作流程。使用者要手動開 ComfyUI 時，請他第一次開 `預設工作流程_z-image-turbo_GGUF` 並關掉其他分頁（之後瀏覽器會自動恢復）；不要讓他用內建 Z-Image 範本（載入 bf16 原版模型，GGUF 環境會報「找到 2 個問題」）
 - `examples/`：煙霧測試、旁白影片、無縫循環場景（scene-loop）、長播放（longplay）範例
 - `skill/local-media-studio/`：全域 skill 本體

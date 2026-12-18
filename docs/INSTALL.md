@@ -54,6 +54,14 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
 
 商品轉台、環繞鏡頭這類 3D 動畫影片（`tools/3d/blender_shot.py`）要用 Blender。到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」即可（實測 5.3.1，免費、GPL）。不做 3D 動畫可以跳過。裝在別的位置時，用環境變數 `BLENDER=/路徑/Blender` 指定。
 
+同一個 Blender 也用在「動漫打鬥」（`tools/3d/blender_punch.py`）和「程式生成整個世界」（`tools/3d/world_temple_dusk.py`）。世界範例不需要任何額外檔案；動漫打鬥要另外下載 VRoid 官方的 CC0 範例角色（不放在 repo 裡）：
+
+1. 到 OpenGameArt 搜尋「VRoid Studio CC0 models」，下載 `avatarsample_d_0.zip`（女生，約 13.6MB）和 `hairsample_male.zip`（男生，約 15.5MB）。只用官方標明 CC0 的 β 版 AvatarSample_1–4、HairSample 與基本模型；AvatarSample_A–C、Sakurada、Sendagaya **不是** CC0，不要用。
+2. 解壓後把 `.vrm` 改名成 `.glb`（例如 `girl_d.glb`、`boy_hair.glb`），放到 `~/Desktop/AI素材/3d/vroid_cc0/`。
+3. `examples/blender-punch/punch.json` 的 `model` 指向你要用的那個 `.glb`。
+
+也可以直接對 Claude 說「幫我準備動漫打鬥用的 CC0 角色」，它會列出檔名、大小、授權，你同意後才下載。
+
 > AI 不會代你輸入密碼、登入帳號、接受授權條款，也不需要 sudo（系統管理員權限）。上面三件做完，其他都可以交給 AI。
 
 ---
