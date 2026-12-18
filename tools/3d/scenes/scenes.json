@@ -1,0 +1,28 @@
+{
+  "_說明": "程式建模的 Blender 場景（使用者認可過的片型）。render_scene.py 照這裡的設定渲染整段動畫。秒數都是渲染出來的時間軸（不含後製加的開頭鉤子）。",
+  "cat_street_build": {
+    "title": "黃昏貓咪小巷：逐層搭建",
+    "kind": "build",
+    "summary": "一條巷子從灰色方塊一層一層長出來：細模、材質、道具、黃昏點燈，最後三花貓走進來。純配樂、每層左下角標名稱，開頭先放 2 秒成品當鉤子。",
+    "script": "world_cat_street.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {"w": 720, "h": 1280, "samples": 16, "anim": true, "frames": [1, 1260],
+               "cat": "~/Desktop/AI素材/3d/blender-lab/realcat/cat18519_game_v*.glb"},
+    "needs": ["cat"],
+    "est_min": 40,
+    "accepted": "2026-12-18 使用者：「這就是我想要的感覺，光是這個就能經營社群」"
+  },
+  "turntable_exploded": {
+    "title": "黑膠唱盤 3D 爆炸圖",
+    "kind": "exploded",
+    "summary": "程式建模的黑膠唱盤：零件在空中分層爆開，鏡頭依序飛到馬達皮帶、溝紋、唱針、前級電路板，最後組回去。唱片一直以 33⅓ 轉轉動。",
+    "script": "world_turntable.py",
+    "fps": 30,
+    "frames": 1607,
+    "params": {"w": 1080, "h": 1920, "samples": 16, "anim": true},
+    "segments": [0.0, 7.29, 10.52, 22.79, 28.58, 37.81, 46.16],
+    "est_min": 15,
+    "accepted": "2026-12-18 使用者：「比以前好太多了，很多細節還可以優化」"
+  }
+}

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""渲染一個程式建模的 Blender 場景（scenes.json 裡登記的片型），輸出一支無聲的 MP4。
+
+用法（系統 python3 就能跑）：
+  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py list                 # 列出場景（JSON）
+  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py render <場景> <輸出資料夾> [--preview 幀,幀]
+
+- 先渲 PNG 序列（中途當掉重跑會接著做），全部格數到齊才用 ffmpeg 合成 <輸出資料夾>/render.mp4（crf 14），
+  合成成功後刪掉 PNG（一支 1080×1920 約 3GB）。--preview 只渲那幾格 PNG，不合成。
+- 不開 Blender 視窗；`--factory-startup` 不讀使用者設定。Blender 不在預設位置時設環境變數 BLENDER。
+- 完成時寫 <輸出資料夾>/done.json（場景、參數、腳本指紋、格數、秒數），同一份設定再跑會直接跳過。
+"""
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+
+
+def scenes():
+    with open(os.path.join(HERE, "scenes.json"), encoding="utf-8") as f:
+        return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+
+
+def latest(pattern):
+    """路徑有 * 時挑版本號最大的檔（v10 > v9）。"""
+    files = glob.glob(os.path.expanduser(pattern))
+    if not files:
+        return os.path.expanduser(pattern)
+    return max(files, key=lambda f: ([int(x) for x in re.findall(r"\d+", os.path.basename(f))], os.path.getmtime(f)))
+
+
+def params(sc):
+    p = dict(sc["params"])
+    for k in sc.get("needs", []):
+        p[k] = latest(p[k])
+        if not os.path.exists(p[k]):
+            raise SystemExit(f"找不到 {k}：{p[k]}")
+    return p
+
+
+def fingerprint(sid):
+    """腳本內容＋參數（含模型檔的修改時間）：任何一樣改了就要重渲。"""
+    sc = scenes()[sid]
+    h = hashlib.sha256()
+    with open(os.path.join(HERE, sc["script"]), "rb") as f:
+        h.update(f.read())
+    p = params(sc)
+    h.update(json.dumps(p, sort_keys=True).encode())
+    for k in sc.get("needs", []):
+        h.update(str(os.path.getmtime(p[k])).encode())
+    return h.hexdigest()[:16]
+
+
+def render(sid, out, preview=None):
+    sc = scenes()[sid]
+    os.makedirs(out, exist_ok=True)
+    fp = fingerprint(sid)
+    done = os.path.join(out, "done.json")
+    if not preview and os.path.exists(done):
+        with open(done, encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("fingerprint") == fp and os.path.exists(os.path.join(out, "render.mp4")):
+            print("已經渲染過，跳過", flush=True)
+            return d
+    frames_dir = os.path.join(out, "frames")
+    p = params(sc)
+    if preview:
+        p.pop("anim", None)
+        if sc["kind"] == "build":
+            p["preview_frames"] = preview    # world_cat_street：frames 是整段範圍，預覽格另外給
+        else:
+            p["frames"] = preview            # world_turntable：只渲這幾格
+    pj = os.path.join(out, "params.json")
+    with open(pj, "w", encoding="utf-8") as f:
+        json.dump(p, f, ensure_ascii=False, indent=1)
+    t = time.time()
+    print(f"渲染 {sc['title']}（{sc['frames']} 格，約 {sc.get('est_min', '?')} 分鐘）", flush=True)
+    with open(os.path.join(out, "blender.log"), "a", encoding="utf-8") as logf:
+        r = subprocess.run([BLENDER, "-b", "--factory-startup", "-noaudio", "-P", os.path.join(HERE, sc["script"]),
+                            "--", pj, frames_dir], stdout=logf, stderr=subprocess.STDOUT)
+    if r.returncode != 0:
+        raise SystemExit(f"Blender 結束代碼 {r.returncode}，看 {out}/blender.log")
+    if preview:
+        print("預覽在", frames_dir)
+        return None
+    got = sorted(glob.glob(os.path.join(frames_dir, "f[0-9][0-9][0-9][0-9].png")))
+    if len(got) < sc["frames"]:
+        raise SystemExit(f"只渲出 {len(got)}/{sc['frames']} 格，看 {out}/blender.log")
+    mp4 = os.path.join(out, "render.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(sc["fps"]), "-start_number", "1",
+                    "-i", os.path.join(frames_dir, "f%04d.png"), "-c:v", "libx264", "-crf", "14", "-preset", "medium",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4], check=True)
+    for extra in ("stats.json",):  # 場景腳本另外寫的資料（例如逐層搭建的時間軸）留下來
+        if os.path.exists(os.path.join(frames_dir, extra)):
+            shutil.copy(os.path.join(frames_dir, extra), os.path.join(out, extra))
+    shutil.rmtree(frames_dir)
+    d = {"scene": sid, "fingerprint": fp, "frames": sc["frames"], "fps": sc["fps"],
+         "seconds": round(sc["frames"] / sc["fps"], 3), "params": p, "minutes": round((time.time() - t) / 60, 1)}
+    with open(done, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    print(f"完成：{mp4}（{d['minutes']} 分鐘）", flush=True)
+    return d
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a or a[0] == "list":
+        print(json.dumps({k: {**v, "fingerprint": fingerprint(k)} for k, v in scenes().items()}, ensure_ascii=False, indent=1))
+    elif a[0] == "render" and len(a) >= 3:
+        pv = None
+        if "--preview" in a:
+            pv = [int(x) for x in a[a.index("--preview") + 1].split(",")]
+        render(a[1], os.path.abspath(os.path.expanduser(a[2])), pv)
+    else:
+        raise SystemExit(__doc__)
