@@ -4,16 +4,18 @@
 <title>手機攝影機 → Blender</title>
 <style>
 body{margin:0;font:16px -apple-system,sans-serif;background:#111;color:#eee;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:-1}
 #top{padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 button{font-size:17px;padding:12px 16px;border-radius:12px;border:0;background:#333;color:#fff}
 #rec.on{background:#d33}#start{background:#2a7}
-#st{font-size:13px;color:#9ab;padding:0 12px;white-space:pre-line}
+#st{font-size:13px;color:#cde;text-shadow:0 1px 2px #000;padding:0 12px;white-space:pre-line}
 #pad{position:fixed;left:18px;bottom:18px;width:150px;height:150px;border-radius:50%;background:#222;border:2px solid #444}
 #knob{position:absolute;left:55px;top:55px;width:40px;height:40px;border-radius:50%;background:#777}
 #zoomwrap{position:fixed;right:18px;bottom:18px;width:60px;height:220px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #zoom{writing-mode:vertical-lr;direction:rtl;width:40px;height:180px}
 #lens{font-size:14px}
 </style></head><body>
+<img id="view" alt="">
 <div id="top">
   <button id="start">開始（允許動作感測）</button>
   <button id="reset">重設起點</button>
@@ -22,6 +24,7 @@ button{font-size:17px;padding:12px 16px;border-radius:12px;border:0;background:#
 <div id="st">按「開始」後把手機橫著拿，像拿攝影機一樣。
 左下圓盤：走動（前後左右）。右下滑桿：焦距。
 「● 錄」：Blender 開始跟著時間軸打關鍵格，手機也存一份軌跡；再按一次停止並存檔。</div>
+<div id="dbg" style="font-size:13px;color:#fc6;padding:4px 12px">尚未開始</div>
 <div id="pad"><div id="knob"></div></div>
 <div id="zoomwrap"><input id="zoom" type="range" min="13" max="200" value="26"><div id="lens">26mm</div></div>
 <script>
@@ -35,7 +38,7 @@ const rot=(q,v)=>{const p=qmul(qmul(q,[0,...v]),qinv(q));return [p[1],p[2],p[3]]
 // 手機座標：x 右、y 螢幕上方、z 朝使用者；相機看 -z（從手機背面往外），和 Blender 相機的軸一致。
 let ori=null, qcam=[1,0,0,0], q0=null, pos=[0,0,0], pos0=[0,0,0], mv=[0,0], lens=26, rec=false, samples=[], t0=0;
 function screenAngle(){return (screen.orientation&&screen.orientation.angle)||window.orientation||0}
-function onOri(e){ if(e.alpha==null) return;
+function onOri(e){ evs++; if(e.alpha==null) return;
   const q=qmul(qmul(axis(0,0,1,e.alpha),axis(1,0,0,e.beta)),axis(0,1,0,e.gamma));
   qcam=qmul(q,axis(0,0,1,-screenAngle())); if(!q0) q0=qcam.slice(); }
 // 相對起點、以起點相機自己的軸表示：R = Ry(yaw)·Rx(pitch)·Rz(roll)（Blender Euler 'ZXY'）
@@ -52,17 +55,22 @@ function tick(now){ const dt=Math.min(0.1,(now-last)/1000); last=now;
     const dp=[pos[0]-pos0[0],pos[1]-pos0[1],pos[2]-pos0[2]];
     samples.push({t:+((now-t0)/1000).toFixed(4), ...e, x:dp[0]*gy-dp[1]*gx, y:dp[0]*gx+dp[1]*gy, z:dp[2], lens});}
   requestAnimationFrame(tick);}
-let sending=false;
+const view=document.getElementById('view'); let frames=0;
+function nextFrame(){ const im=new Image(); im.onload=()=>{view.src=im.src; frames++; setTimeout(nextFrame,30)};
+  im.onerror=()=>setTimeout(nextFrame,500); im.src='/frame.jpg?n='+Date.now(); }
+nextFrame();
+let sending=false, sent=0, evs=0, lastErr='';
 setInterval(()=>{ if(!ori||sending) return; sending=true;
   fetch('/pose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:qcam,pos,lens,rec})})
-   .catch(()=>{}).finally(()=>sending=false); },33);
+   .then(r=>{sent++; if(!r.ok) lastErr='HTTP '+r.status;}).catch(e=>lastErr=''+e).finally(()=>sending=false); },33);
+setInterval(()=>{ const d=document.getElementById('dbg'); if(d) d.textContent=`畫面 ${frames}｜感測事件 ${evs}｜已送出 ${sent}｜alpha ${ori&&qcam?'ok':'-'} ${lastErr}`; },300);
 const st=document.getElementById('st');
 document.getElementById('start').onclick=async()=>{
   try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){
       const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){st.textContent='沒有允許動作感測';return;} }
     window.addEventListener('deviceorientation',onOri); ori=true; st.textContent='已連線，轉動手機看看 Blender。';
     requestAnimationFrame(tick);
-  }catch(err){ st.textContent='無法啟用：'+err+'\n（iPhone 要用 https 網址）'; } };
+  }catch(err){ ori=true; requestAnimationFrame(tick); st.textContent='無法啟用感測：'+err+'\n（iPhone 要用 https 網址）'; } };
 document.getElementById('reset').onclick=()=>{q0=qcam.slice(); pos=[0,0,0]; fetch('/pose',{method:'POST',body:JSON.stringify({reset:true,q:qcam,pos})}).catch(()=>{}); st.textContent='已重設起點';};
 const recb=document.getElementById('rec');
 recb.onclick=async()=>{ if(!rec){ q0=qcam.slice(); pos0=pos.slice(); samples=[]; t0=performance.now(); rec=true; recb.classList.add('on'); recb.textContent='■ 停'; st.textContent='錄影中…'; }

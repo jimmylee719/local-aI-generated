@@ -5,12 +5,15 @@
 
 停止跟隨：在 Python Console 執行  bpy.app.driver_namespace["phonecam_stop"]()
 """
-import bpy, json, math, ssl, time, urllib.request
+import bpy, gpu, json, math, os, ssl, tempfile, time, urllib.request
+import numpy as np
 from mathutils import Quaternion, Vector
 
 URL = "https://127.0.0.1:8797/latest"
+FRAME_URL = URL.replace("/latest", "/frame")
+PREVIEW_W, PREVIEW_FPS = 640, 10   # 傳回手機的畫面寬度與每秒張數
 CTX = ssl.create_default_context(); CTX.check_hostname = False; CTX.verify_mode = ssl.CERT_NONE  # 自己這台的自簽憑證
-state = {"align": None, "cam0": None, "loc0": None, "reset": None, "rec": False, "t0": 0, "f0": 1, "run": True}
+state = {"last_frame": 0, "align": None, "cam0": None, "loc0": None, "reset": None, "rec": False, "t0": 0, "f0": 1, "run": True}
 
 
 def _yaw(q):
@@ -52,7 +55,50 @@ def poll():
             cam.keyframe_insert("rotation_quaternion", frame=fr)
             cam.keyframe_insert("location", frame=fr)
             cam.data.keyframe_insert("lens", frame=fr)
+    if time.time() - state["last_frame"] > 1 / PREVIEW_FPS:
+        state["last_frame"] = time.time()
+        try:
+            send_frame(sc, cam)
+        except Exception as ex:
+            if not state.get("frame_err"):
+                print("傳畫面失敗：", ex); state["frame_err"] = True
     return 1 / 30
+
+
+def send_frame(sc, cam):
+    """用視窗的 OpenGL 畫一張鏡頭視角（Material Preview 那種，很快），存成 JPEG 送給 server。"""
+    area = next((a for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == "VIEW_3D"), None)
+    if area is None:
+        return
+    region = next(r for r in area.regions if r.type == "WINDOW")
+    w = PREVIEW_W; h = int(w * sc.render.resolution_y / sc.render.resolution_x) // 2 * 2
+    dg = bpy.context.evaluated_depsgraph_get()
+    off = state.get("off")
+    if off is None or off.width != w or off.height != h:
+        off = state["off"] = gpu.types.GPUOffScreen(w, h)
+    view = cam.matrix_world.inverted()
+    proj = cam.calc_matrix_camera(dg, x=w, y=h)
+    sp = area.spaces.active
+    ov = sp.overlay.show_overlays
+    sp.overlay.show_overlays = False                 # 不要燈光圖示、輔助線
+    try:
+        off.draw_view3d(sc, bpy.context.view_layer, sp, region, view, proj, do_color_management=True)
+    finally:
+        sp.overlay.show_overlays = ov
+    with off.bind():
+        buf = gpu.state.active_framebuffer_get().read_color(0, 0, w, h, 4, 0, "FLOAT")
+    px = np.asarray(buf, dtype=np.float32).reshape(h, w, 4).copy()
+    px[..., 3] = 1.0
+    img = state.get("img")
+    if img is None or tuple(img.size) != (w, h):
+        img = state["img"] = bpy.data.images.new("phonecam_preview", w, h)
+    img.pixels.foreach_set(px.ravel())
+    path = os.path.join(tempfile.gettempdir(), "phonecam_preview.jpg")
+    img.filepath_raw = path; img.file_format = "JPEG"
+    sc.render.image_settings.quality = 70
+    img.save()
+    req = urllib.request.Request(FRAME_URL, open(path, "rb").read(), {"Content-Type": "image/jpeg"})
+    urllib.request.urlopen(req, timeout=0.3, context=CTX)
 
 
 def stop():

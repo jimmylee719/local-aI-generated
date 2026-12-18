@@ -19,6 +19,7 @@ STUDIO = os.environ.get("AI_STUDIO", os.path.expanduser("~/ai-studio"))
 CERT_DIR = os.path.join(STUDIO, "logs", "phonecam")
 LATEST = {"t": 0, "q": [1, 0, 0, 0], "pos": [0, 0, 0], "lens": 26, "rec": False, "seq": 0}
 LOCK = threading.Lock()
+FRAME = {"jpg": b""}
 
 
 def output_dir():
@@ -44,8 +45,9 @@ def ensure_cert():
 
 
 class H(BaseHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
+    def log_message(self, fmt, *a):
+        if not self.path.startswith(("/pose", "/latest", "/frame")) or LATEST["seq"] % 150 == 1:
+            print(self.address_string(), fmt % a, flush=True)
 
     def _send(self, code, body, ctype="application/json"):
         b = body if isinstance(body, bytes) else body.encode()
@@ -59,6 +61,10 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             return self._send(200, open(os.path.join(HERE, "index.html"), "rb").read(), "text/html; charset=utf-8")
+        if self.path.startswith("/frame.jpg"):
+            if not FRAME["jpg"]:
+                return self._send(204, b"", "image/jpeg")
+            return self._send(200, FRAME["jpg"], "image/jpeg")
         if self.path == "/latest":
             with LOCK:
                 return self._send(200, json.dumps(LATEST))
@@ -68,6 +74,11 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0) or 0)
         if n > 20_000_000:
             return self._send(413, "{}")
+        if self.path == "/frame":                      # Blender 送來的鏡頭畫面（只收本機）
+            body = self.rfile.read(n)
+            if self.client_address[0] == "127.0.0.1":
+                FRAME["jpg"] = body
+            return self._send(200, "{}")
         try:
             data = json.loads(self.rfile.read(n) or b"{}")
         except Exception:
@@ -109,6 +120,10 @@ def main():
     ap.add_argument("--http", action="store_true", help="不用 https（只給本機測試；iPhone 會拿不到陀螺儀）")
     a = ap.parse_args()
     host = "0.0.0.0" if a.lan else "127.0.0.1"
+    # macOS 允許 127.0.0.1 和 0.0.0.0 同時綁同一個埠：舊的本機伺服器還開著時，Blender 會讀到舊的、手機送到新的
+    with socket.socket() as chk:
+        if chk.connect_ex(("127.0.0.1", a.port)) == 0:
+            raise SystemExit(f"埠 {a.port} 已經有伺服器在跑（可能是上次沒關的），先關掉它再開。")
     srv = ThreadingHTTPServer((host, a.port), H)
     scheme = "http"
     if not a.http:
