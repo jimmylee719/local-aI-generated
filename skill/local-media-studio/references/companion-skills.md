@@ -1,6 +1,6 @@
 # 搭配的其他 skill：誰負責什麼
 
-**整理日期：2026-12-14**。本工具包負責「本機生成」；下面這些另外安裝的 skill 各有專長，照表分工。
+**整理日期：2026-12-18**（12-14 初版；12-18 依技能庫整併更新）。本工具包負責「本機生成」；下面這些另外安裝的 skill 各有專長，照表分工。
 沒安裝的就跳過，用本工具包自己的做法，並如實說明。
 
 ## 本機、可直接用（不必問）
@@ -13,6 +13,16 @@
 | **blender-*** | 3D 場景、渲染、動畫、影片剪輯（VSE） | TripoSR 出的 .glb 要修模型、細調材質 | 要先開 Blender。單純轉台／環繞出片用 studio 自己的 `tools/3d/blender_shot.py`（不用開 Blender） |
 | **art-consistency** | 同一角色、同一畫風跨多張／多集不走樣的檢查清單 | 系列插畫、角色立繪、繪本、連續短片 | 只是方法，生圖仍用 §3 |
 | **canvas-design** | 海報、單張設計稿（PNG／PDF） | 要排版設計感、文字多的單張圖 | 中文字仍照 `chinese-text.md` 用字型疊 |
+| **3dviz-pro-max** | 3D 場景的設計判斷：先想物件輪廓、比例、接合，再決定哪個物件用 Blender、哪個用 Three.js；內建離線配方與知識庫 | 做 3D 場景、產品或科普 3D、互動模型之前先用它定方向，再照本工具包的 Blender 配方做 | 3D 素材不用付費 image-to-3D；貼圖、目標畫面用 §3 生成 |
+| **blender-asset-qa** | 模型品質關卡：破面、法線反向、浮空零件、UV、權重 | 任何 Blender 建模或修模型做完、匯出前 | 跟 `blender_shot.py` 出片前各跑一次 |
+| **video-editing-skill** | 口說影片粗剪：聽打後剪掉沉默、口誤、重錄 | 有人講話的原始錄影（教學、開箱、Vlog） | 文件裡的 `python3` 一律換成 `~/.local/share/video-skills/venv/bin/python` |
+| **subtle** | 動態字幕（逐字跳字等多種樣式）或輸出 SRT，全在本機 | 要比 §7d 更有設計感的字幕 | 中文字型照 `chinese-text.md` |
+| **motion-broll／sound-effects** | 依講者逐字稿自動配動態圖文 B-roll；替程式做的影片加一輪音效 | 口說影片要補畫面、HyperFrames／Remotion 成片要補音效 | 同上，用 video-skills 的 Python；音效素材先用 earshot／§5 |
+| **hyperframes／hyperframes-cli** | 用 HTML 做動態圖文影片並在本機算圖 | 片頭、資訊圖表、文字動畫，和 Remotion 擇一（專案已用哪個就用哪個） | 不用它的 share（會上傳）；同套件的 media-use 找素材時改由本工具包生成 |
+| **manim** | 數學、概念解說動畫 | 科普、教學影片的原理動畫 | — |
+| **video-recap／video-reference** | 看畫面寫解說並混音成片、匯出剪映／CapCut 草稿；分析參考影片的節奏與響度 | 解說短片、照參考影片的節奏剪 | 配音改用本工具包的中文／英文配音，不用 macOS say |
+| **video-shotcraft** | 把網頁或前端專案做成有運鏡的產品影片（Remotion） | App、網站的產品介紹片 | — |
+| **create-game-assets、concept-art、character-design、pixel-art** | 遊戲美術的企劃、風格指南、檢查清單 | 遊戲素材開工前 | 只負責企劃與檢查，圖一律用 §3 生成 |
 
 ### earshot 常用指令
 
@@ -56,11 +66,14 @@ earshot doctor --load
 
 | skill／連接器 | 內容 |
 |---|---|
-| video、image、sprite-gen | 主要導向 Veo、Sora、Runway、Flux API、GPT／Grok 等雲端服務 |
+| （已移除）video、image、sprite-gen、pixel-art-sprites、game-audio | 2026-12-15 已從技能庫移除：會搶走生成入口、導向 Veo、Sora、Runway 等雲端服務 |
+| media-use（HyperFrames 套件） | 幫 HyperFrames 找素材時可能導向 HeyGen 等雲端；素材改由本工具包生成 |
 | real-sound | 從 Freesound 等網站找授權錄音做影片配樂（要上網下載，每個檔案都要查授權並記在 CREDITS） |
 | vidIQ、ElevenLabs、Runway、HeyGen／HyperFrames、Descript、OpusClip、Canva 連接器 | 雲端生成或剪輯，多半扣點數 |
 
 ## 連接器（connector）現況：2026-12-15 檢查
+
+2026-12-18 起使用者陸續移除用不到的外掛與連接器，下表若和實際不符，以帳號裡的實際狀態為準。
 
 | 連接器 | 狀態 | 在本工具包的角色 |
 |---|---|---|
@@ -82,5 +95,13 @@ earshot doctor --load
 | yt-shorts、yt-edit | 從逐字稿找可剪成 Shorts 的段落、列出要剪掉的停頓與重拍 |
 | yt-script、yt-seo、yt-plan、yt-retention、yt-audit | 腳本、SEO、排程、留存分析、頻道健檢 |
 | ig-reel、ig-caption、ig-carousel、ig-story 等 | Instagram 腳本、文案、輪播、限動 |
+| short-video-distribution | 一支直式影片同時發 TikTok、Shorts、Reels：檢查各平台規格、寫各平台文案 |
+| humanizer、ig-human | 去掉文案的 AI 味 |
 
-這些 skill 都不會自動發佈：寫好交給使用者，由使用者決定上傳。
+這些 skill 本身都不會發佈。社群自動經營（shorts-pilot）寫任何文案前先讀它的 `prompts/copy-playbook.md`，發佈由它的自動品管閘門決定；其他情況寫好交給使用者決定上傳。
+
+## 經驗回寫：越用越準
+
+- 生成素材的心得照 `training-method.md` §6：使用者認可的完整提示詞進 `prompt-recipes.md`，沒用的寫法寫進對應 references 的「沒用的寫法／換方法」。
+- 搭配的 skill 給了差的結果、過時、或和本工具包規則衝突：回報使用者，從技能庫移除，並更新這份表。
+- 社群成效（觀看倍數、留存、互動）不寫在這裡，寫進 shorts-pilot 的 `copy-playbook.md`；再回頭影響這裡的生成題材與配方。
