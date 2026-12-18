@@ -28,7 +28,23 @@
 - 為什麼好：一個連續鏡頭從空地蓋到黃昏，每一層都看得懂；燈一盞盞亮起來；最後貓走進來，給整條街生命。開頭 2 秒先放成品當鉤子。
 - 還不夠好：解析度用 720×1280 渲，再放大到 1080×1920。
 
+### 2026-12-18 黑膠唱盤 3D 爆炸圖：54 秒 Shorts（使用者確認：「比以前好太多了」）
+- 全部零件用程式建模、整段都在動。做法和坑寫在 `blender.md`「產品 3D 爆炸圖」。
+- 還不夠好：爆開時最上層有點出畫；唱針特寫太近；細節（材質、零件數）還能再加。
+
 ## 影片（FastWan2.2）
+
+### 2026-12-18 橘貓用前爪按住羽毛玩具：直式 704×1280、121 格（使用者確認：「做得很棒，有速度感也有流暢感」）
+- 來源：shorts-pilot「街頭快跑貓」第 6 段（b05），流程是 FastWan i2v → color_lock。
+- 起始圖（Z-Image 864×1536，seed 1005，共用風格 `vertical 9:16 composition, cinematic soft lighting, rich color, clean subject`）：
+  `Photorealistic cinematic photograph, true-to-life colors, subtle film grain. Wooden floor in a cozy room. The same orange tabby, white chest and paws, amber eyes, in side profile facing right, both front paws pinning a small gray feather toy to the floor, hind legs bent, tail straight back, ears forward, mouth closed. It fills the lower half. Warm lamp light from the left. Sharp focus on the cat.`
+- 動作（seed 6）：
+  `The orange tabby cat keeps both front paws pressed on the gray feather toy and gently kneads it against the floor, the paws pressing down a little and the toes spreading. The feathers flutter slightly under its paws. The cat stays in side profile facing right, head lowered toward the toy, and its mouth stays closed. Its face, stripes and white paws stay the same. Fixed camera, the warm lamp light from the left stays soft and steady, colors remain stable.`
+- 為什麼好：
+  - 動作只在原地發生（爪子按壓、腳趾張開），讓輕的東西（羽毛）跟著抖，所以有速度感，卻沒有走位變形。
+  - 側面朝右、閉嘴、花紋不變都寫明了。
+  - 鏡頭固定，光從頭到尾不變。
+- 同一支片裡大幅度跑動的段落，使用者評「動作不太流暢」。貓要有速度感，就照這個寫法：身體不動、局部動，讓羽毛這類小東西跟著動。
 
 ### 2026-12-17 黏土小丑魚：3D 黏土魚在水裡浮動（使用者確認：非常好）
 - 起始圖、動作提示詞全文、種子和後製見 `video.md` §3d「黏土小丑魚」。

@@ -92,7 +92,7 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
 ## 4. 沒用的寫法／換方法（一行一條：不要 X，改 Y）
 
 **長片結構**
-- 不要把爆炸圖做成 50 秒長片的「一張圖換一張圖＋慢推」：使用者評「完全不行，影片都沒有動」（2026-12-18 黑膠 54 秒，只有開頭爆開、結尾組回那 10 秒在動）。`exploded_anim.py` 只適合約 15 秒的短片（§3e）。長片的零件要整段都在動，下一輪試 Blender 程式建模的真 3D 爆炸圖：零件在 3D 空間分開，鏡頭繞著轉（還沒驗證）。
+- 不要把爆炸圖做成 50 秒長片的「一張圖換一張圖＋慢推」：使用者評「完全不行，影片都沒有動」（2026-12-18 黑膠 54 秒，只有開頭爆開、結尾組回那 10 秒在動）。`exploded_anim.py` 只適合約 15 秒的短片（§3e）。長片的零件要整段都在動，改用 Blender 程式建模的真 3D 爆炸圖（`blender.md`「產品 3D 爆炸圖」，2026-12-18 使用者確認好很多）。
 
 **起始圖**
 - 寫實要動的鏡頭，不要用柔焦、霧面、低對比的畫風（`cinematic soft lighting`、`dreamy`、`soft haze`、`rich color`）：FastWan 6 格內就重畫成清楚高對比，光影全跑掉，color_lock 救不回。改用 `photorealistic cinematic photograph, true-to-life colors, subtle film grain`＋`sharp focus on <主體>`。（2026-12-17 shorts-pilot 貓鬍鬚片）
