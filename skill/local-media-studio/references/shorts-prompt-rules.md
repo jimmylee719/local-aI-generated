@@ -30,6 +30,7 @@ Order: subject → one specific action → what stays fixed → camera/light/col
 - Animals: walk across the frame or take only a few steps; walking straight at the camera fills the frame and goes soft.
 - A lone floating object gets a hand or drips added: end with "It floats alone in empty dark space and nothing else enters the frame."
 - Fog, shooting stars, holographic or X-ray overlays and see-through animals are erased within 1–3 s: set `"i2v": false` for that shot (slow push on the still) and add fog or meteors in post.
+- Whole worlds and scenes no AI model can hold steady (temples, fantasy landscapes, many small moving things): build them with code in Blender (`tools/3d/world_temple_dusk.py`, see blender.md "程式生成整個世界").
 - Big actions (fights, flips, a face being hit) deform in FastWan: do them in Blender instead (`tools/3d/blender_punch.py` with a CC0 VRoid character, see video.md §6); in FastWan keep motion small.
 - Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.
 
