@@ -215,6 +215,9 @@ Blender 裡看起來對，不代表放進遊戲也對。匯出 .glb 之後一定
 - 指紋＝腳本內容＋參數＋模型檔修改時間；同一個指紋只渲一次（`done.json`），shorts-pilot 放在 `AI素材/3d/scenes/<場景>/<指紋>/`。
 - shorts-pilot 控制台「做片 → Blender 程式場景」選範本、改旁白就能出片；文案、旁白時段、標籤、音效在 shorts-pilot `resources/scenes.yaml`。
 - 新增片型：腳本放進 `tools/3d/scenes/`、登記 `scenes.json`，再在 shorts-pilot `resources/scenes.yaml` 加同名一段（兩邊都有才會出現在控制台）。只收使用者看過說好的。
+- **試作（2026-12-18 夜，待使用者驗收）**：10 支照 YouTube 熱門題材做的逐層建模片，`scenes.json` 裡標 `trial`、控制台選單名稱帶「（試作）」：`iso_gamer_room`、`watermill_cottage`、`mech_spider`、`ramen_rain`、`prop_plane`、`dusk_treehouse`、`mecha_walker`、`marble_machine`、`storm_lighthouse`、`steam_train`。驗收後：說好的拿掉 `trial`，說不好的連腳本一起刪。
+  - 做法（還沒被使用者認可，先當作法紀錄）：每支 1260 格＝52.5 秒、6–8 層、每層一張標籤卡（名稱＋一行數字說明，例如「828 rivets」），動畫型最後兩層一定要真的動（走路用 IK 不滑腳、火車輪角 = 距離／半徑、彈珠用重力加速度）。
+  - 速度：720×1280、EEVEE 16 samples，每格 0.2–0.9 秒，一支 Blender 渲 8–14 分鐘、整支做完 8–17 分鐘。兩個 Blender 同時跑會各慢 2–4 倍，正式渲染一次一支。
 
 ## Claude＋Blender 熱門教學練功（2026-12-18 夜）
 看過的參考：Dan Kieft「iPhone 當 Blender 攝影機」（15 萬次觀看）與完整課程（80 萬）、Kevin Stratvert「Claude 做餅乾店」（20 萬）、Google「AI 在 Blender 自動蓋日本寺塔」（1587 萬）、CG Toon Studio 播放清單。

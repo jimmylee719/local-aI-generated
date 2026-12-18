@@ -7,9 +7,20 @@
     "script": "world_cat_street.py",
     "fps": 24,
     "frames": 1260,
-    "params": {"w": 720, "h": 1280, "samples": 16, "anim": true, "frames": [1, 1260],
-               "cat": "~/Desktop/AI素材/3d/blender-lab/realcat/cat18519_game_v*.glb"},
-    "needs": ["cat"],
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ],
+      "cat": "~/Desktop/AI素材/3d/blender-lab/realcat/cat18519_game_v*.glb"
+    },
+    "needs": [
+      "cat"
+    ],
     "est_min": 40,
     "accepted": "2026-12-18 使用者：「這就是我想要的感覺，光是這個就能經營社群」"
   },
@@ -20,9 +31,222 @@
     "script": "world_turntable.py",
     "fps": 30,
     "frames": 1607,
-    "params": {"w": 1080, "h": 1920, "samples": 16, "anim": true},
-    "segments": [0.0, 7.29, 10.52, 22.79, 28.58, 37.81, 46.16],
+    "params": {
+      "w": 1080,
+      "h": 1920,
+      "samples": 16,
+      "anim": true
+    },
+    "segments": [
+      0.0,
+      7.29,
+      10.52,
+      22.79,
+      28.58,
+      37.81,
+      46.16
+    ],
     "est_min": 15,
     "accepted": "2026-12-18 使用者：「比以前好太多了，很多細節還可以優化」"
+  },
+  "iso_gamer_room": {
+    "title": "等角電競小房間：逐層搭建",
+    "kind": "build",
+    "summary": "等角剖面的電競小房間從地板、牆開始一層層長出來：家具、電腦、擺設、上色，入夜後燈條掃亮、螢幕開機，一隻三花貓走進來跳上床睡覺。",
+    "script": "world_iso_room.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 10,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "watermill_cottage": {
+    "title": "中世紀水車小屋：逐層搭建",
+    "kind": "build",
+    "summary": "從平地長出地形、挖出河道，蓋起石牆木構的小屋和大水車，鋪上兩千多束茅草、上色、長草開花，最後放水讓水車轉起來、炊煙升起。",
+    "script": "world_watermill_cottage.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 12,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "mech_spider": {
+    "title": "機械蜘蛛：組裝到走路",
+    "kind": "build",
+    "summary": "在機庫裡一節一節組出八腳機械蜘蛛：腳、液壓、裝甲、上色，跳電後雙眼點亮、站起來，用每格即時解的 IK 走路，最後抬起前腳。",
+    "script": "world_mech_spider.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 14,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "ramen_rain": {
+    "title": "雨夜拉麵店：逐層搭建",
+    "kind": "build",
+    "summary": "東京小巷的拉麵店從灰色方塊長出來：屋瓦、燈籠、販賣機、上材質、擺道具，入夜後燈一盞盞亮起，下起雨，最後鏡頭推向發光的暖簾。",
+    "script": "world_ramen_rain.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 20,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "prop_plane": {
+    "title": "螺旋槳飛機：建模到起飛",
+    "kind": "build",
+    "summary": "一架銀色螺旋槳飛機從機身截面圈開始建模：機翼翼肋、星型引擎、起落架、鉚釘、塗裝，接著機場從輪子底下長出來，引擎發動、滑跑、抬尾、離地，朝日出爬升。",
+    "script": "world_prop_plane.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 15,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "dusk_treehouse": {
+    "title": "黃昏樹屋：逐層搭建",
+    "kind": "build",
+    "summary": "一棵大橡樹從樹幹、樹根、分枝一代代長出來，接著搭平台、蓋小木屋、掛吊橋和鞦韆、長滿三萬多片葉子、上色，黃昏時窗戶、燈籠和串燈一盞盞亮起，螢火蟲飛舞。",
+    "script": "world_treehouse.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 20,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "mecha_walker": {
+    "title": "巨型機甲：組裝到走路",
+    "kind": "build",
+    "summary": "在龍門架裡組出原創的雙足機甲：內骨架、四肢和手指、液壓、裝甲板、上漆，通電後護目鏡亮起、蒸氣噴出、站起來，走進霧中的廢墟街道，最後轉頭看鏡頭。",
+    "script": "world_mecha_walker.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 18,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "marble_machine": {
+    "title": "彈珠機關：組裝到運轉",
+    "kind": "build",
+    "summary": "一台彩色彈珠機關從底座長出來：20 公尺的螺旋軌道、迴圈、漏斗、會把彈珠送回頂端的升降輪，上色後彈珠依物理滾動，金色彈珠撞倒 28 塊骨牌，霓虹燈閃起。",
+    "script": "world_marble_run.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 10,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "storm_lighthouse": {
+    "title": "暴風雨燈塔：逐層搭建",
+    "kind": "build",
+    "summary": "懸崖岩石從雜訊長出來，蓋起紅白燈塔、欄杆、燈室和守塔人小屋，上色後大海升起，天空轉黑、下雨打雷，燈點亮、光束旋轉，最後巨浪拍上懸崖。",
+    "script": "world_storm_lighthouse.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 15,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
+  },
+  "steam_train": {
+    "title": "蒸汽火車：建模到出站",
+    "kind": "build",
+    "summary": "一台黑紅配色的蒸汽火車從枕木和鋼軌開始搭：鍋爐、駕駛室、6 個動輪和連桿、鉚釘和黃銅配件、上漆，鄉間車站長出來，接著鳴笛起步，連桿依真實運動學轉動，噴著蒸汽出站。",
+    "script": "world_steam_train.py",
+    "fps": 24,
+    "frames": 1260,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1260
+      ]
+    },
+    "est_min": 12,
+    "trial": "2026-12-18 夜間批次試作，待使用者驗收"
   }
 }
