@@ -82,7 +82,17 @@
   - 換 seed
   - 描述寫得更具體，例如 `distinct individual footsteps, about two steps per second`
 
-## 不要用的
+## 沒用的寫法／換方法（一行一條：不要 X，改 Y）
+
+音樂、音效的失敗寫法只寫在這裡。
+- 不要只寫 `lofi piano`：出來是乾淨的鋼琴曲。改用下面「Lo-fi」的 tags 骨架，生成後一定過 `lofi_fx.py`。
+- 不要把 `seconds` 設成剛好要用的長度：ACE-Step 常提前 5–10 秒收尾。改設 keep＋15，用 gen-music-best 挑。
+- 鋼琴獨奏、慢板抒情不要一首只生一版：最常出現長段安靜（鋼琴曲 7 版才 1 版可用）。tags 寫「持續的分解和弦／每小節都有輕鼓」，`max_takes` 放大。
+- 不要信一版就交：要交付的曲子一律 gen-music-best，並看 `_pick_report.md` 的 FAIL。
+- 照描述的特定音效（厚重木門、雪地腳步、巨獸吼叫）不要用 earshot：常不符描述。改 MOSS；UI 音、循環環境底噪才用 earshot（實測見 `companion-skills.md`）。
+- MOSS 主模型不要用 float32：16GB 會 swap、慢 3–20 倍。gen-sfx.py 已轉 bf16。
+
+## 不要用的模型（授權不符）
 
 以下都已查過授權，不符合使用者的規則：
 - Stable Audio Open 1.0 和 small：Stability AI Community License。

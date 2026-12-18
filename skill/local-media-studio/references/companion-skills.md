@@ -1,7 +1,7 @@
 # 搭配的其他 skill：誰負責什麼
 
 **整理日期：2026-12-18**（12-14 初版；12-18 依技能庫整併更新）。本工具包負責「本機生成」；下面這些另外安裝的 skill 各有專長，照表分工。
-沒安裝的就跳過，用本工具包自己的做法，並如實說明。
+沒安裝的就跳過，用本工具包自己的做法，並如實說明。這張表只列技能庫（`~/claude-skills`）實際裝著的技能；技能被移除時，同一個 commit 把它從這裡和 SKILL.md 拿掉，不留「已移除」的名單。
 
 ## 本機、可直接用（不必問）
 
@@ -12,7 +12,7 @@
 | **remotion-best-practices／remotion-create** | 用程式做的動態圖文影片（數據動畫、片頭、產品介紹） | 需要精準排版、文字動畫、可重複套版的影片 | 要 Node.js；畫面中的文字比 AI 影片可靠 |
 | **blender-*** | 3D 場景、渲染、動畫、影片剪輯（VSE） | TripoSR 出的 .glb 要修模型、細調材質 | 要先開 Blender。單純轉台／環繞出片用 studio 自己的 `tools/3d/blender_shot.py`（不用開 Blender） |
 | **art-consistency** | 同一角色、同一畫風跨多張／多集不走樣的檢查清單 | 系列插畫、角色立繪、繪本、連續短片 | 只是方法，生圖仍用 §3 |
-| **canvas-design** | 海報、單張設計稿（PNG／PDF） | 要排版設計感、文字多的單張圖 | 中文字仍照 `chinese-text.md` 用字型疊 |
+| **anthropic-skills:canvas-design**（Claude 內建外掛，不在技能庫） | 海報、單張設計稿（PNG／PDF） | 要排版設計感、文字多的單張圖 | 中文字仍照 `chinese-text.md` 用字型疊 |
 | **3dviz-pro-max** | 3D 場景的設計判斷：先想物件輪廓、比例、接合，再決定哪個物件用 Blender、哪個用 Three.js；內建離線配方與知識庫 | 做 3D 場景、產品或科普 3D、互動模型之前先用它定方向，再照本工具包的 Blender 配方做 | 3D 素材不用付費 image-to-3D；貼圖、目標畫面用 §3 生成 |
 | **blender-asset-qa** | 模型品質關卡：破面、法線反向、浮空零件、UV、權重 | 任何 Blender 建模或修模型做完、匯出前 | 跟 `blender_shot.py` 出片前各跑一次 |
 | **video-editing-skill** | 口說影片粗剪：聽打後剪掉沉默、口誤、重錄 | 有人講話的原始錄影（教學、開箱、Vlog） | 文件裡的 `python3` 一律換成 `~/.local/share/video-skills/venv/bin/python` |
@@ -53,7 +53,7 @@ earshot build "WORDS" -o x.wav --part "..." --part "..."                 # 目�
 `describe`（聽起來像什麼）、`rank`／`find`（從一堆檔案或一段長錄音挑最符合描述的片段）、`realness`（真錄音或合成）、
 `timeline`／`sheet`（影片聲音事件時間軸、與畫面同步、出一張標註圖）、`critique`（對照專業影片的響度與混音評分）、`ab`（兩版比較）。
 
-安裝需要使用者同意（會下載約 1.1GB、佔約 2.2GB，AST 是 BSD-3-Clause，在允許名單內）：
+這台已安裝（2026-12-14）。新機器要裝時先問使用者（會下載約 1.1GB、佔約 2.2GB，AST 是 BSD-3-Clause，在允許名單內）：
 ```bash
 ~/.local/share/earshot/venv/bin/pip install "torch>=2.6" "transformers>=4.40" "mcp>=2"
 earshot doctor --load
@@ -66,7 +66,6 @@ earshot doctor --load
 
 | skill／連接器 | 內容 |
 |---|---|
-| （已移除）video、image、sprite-gen、pixel-art-sprites、game-audio | 2026-12-15 已從技能庫移除：會搶走生成入口、導向 Veo、Sora、Runway 等雲端服務 |
 | media-use（HyperFrames 套件） | 幫 HyperFrames 找素材時可能導向 HeyGen 等雲端；素材改由本工具包生成 |
 | real-sound | 從 Freesound 等網站找授權錄音做影片配樂（要上網下載，每個檔案都要查授權並記在 CREDITS） |
 | vidIQ、ElevenLabs、Runway、HeyGen／HyperFrames、Descript、OpusClip、Canva 連接器 | 雲端生成或剪輯，多半扣點數 |

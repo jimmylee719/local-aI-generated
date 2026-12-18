@@ -35,7 +35,7 @@
 7. **影片提示詞照生出來的圖寫**，不是照生圖提示詞寫（圖上尾巴是翹的，就不要寫尾巴低垂）。
 8. **影片寫明哪裡不動**：`Its face, stripes and white paws stay the same. Fixed camera, the light stays soft and steady, colors remain stable.` 龍加了這種句子，後段偏離從 53 降到 16。
 9. **動作寫小、寫具體、接著圖上的姿勢做**：手「已經放在背上」再輕輕往後順一下，比「伸手摸貓」穩定得多。
-10. **沒用的字別再試**：FastWan 三步版對速度詞（slow motion、unhurried）沒反應 → 後製放慢（minterpolate 1.5 倍）；寫 `no text` 反而出字；寫 shot on a camera 會畫出相機。新發現的陷阱記進對應的 references 檔。
+10. **沒用的字別再試**：已知沒用的寫法集中在各檔的「沒用的寫法／換方法」（圖片 `image-prompts.md`、影片 `video.md` §4、音樂音效 `audio.md`、Blender `blender.md` 各主題的「坑」）。寫新提示詞前先看一遍；新發現的只寫進那裡，不要寫在這份。
 
 ## 四、模型做不到的就換方法
 
@@ -57,6 +57,11 @@
 ## 六、記錄與分享
 
 1. **自己的分數照實寫**：哪幾項沒做到、分數是看截圖自評的。
-2. **教訓寫進 skill**：寫法進 `image-prompts.md`／`video.md`，使用者確認好的完整提示詞進 `prompt-recipes.md`（提示詞全文、種子、尺寸、日期、為什麼好）。新工具放 `tools/`，並在 SKILL.md 加一行。
+2. **教訓寫進唯一正確的地方**（先查有沒有舊的，有就改寫，不要並存兩套）：
+   - 使用者認可的完整提示詞 → `prompt-recipes.md`（全文、種子、尺寸、日期、為什麼好）；同一用途只留勝出的一版，舊版刪掉。
+   - 沒用、反效果的寫法、模型做不到的事 → 對應檔案的「沒用的寫法／換方法」（一行一條：不要 X，改 Y）。
+   - 影片、圖片配方改了 → 同一個 commit 更新 `shorts-prompt-rules.md`。
+   - 標題、腳本、發文時間的成效 → shorts-pilot 的 `prompts/copy-playbook.md`，不寫在這裡。
+   - 新工具放 `tools/`，並在 SKILL.md 加一行。
 3. **兩份 skill 同步**：repo 的 `skill/local-media-studio/` 和 `~/.claude/skills/local-media-studio/` 內容要一樣。
 4. **commit + push**：push 前搜尋一次私人資料（個人路徑、主機名稱、信箱、遠端連線設定），生成的圖片影片和模型不進 repo。其他人重新安裝或 `git pull` 就拿到最新練好的配方。

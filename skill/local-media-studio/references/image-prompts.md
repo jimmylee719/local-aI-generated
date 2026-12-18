@@ -6,11 +6,8 @@
 
 - **設定**：8 步、`res_multistep` 取樣器、CFG 1。這些參數都寫在 `gen-batch.py` 裡，不用改。
 - **CFG 1 時反向提示詞完全無效**。工作檔裡的 `negative` 只留作參考，不會產生任何效果。CFG 調高雖然會啟用反向提示詞，但時間大約會變成兩倍，通常不值得。
-- **在正向提示詞裡寫出不想要的東西，反而會把它畫出來**。例如寫 "no text"、"no title"、"no logo"，出現文字的機率會更高。正確做法是刪掉會引出文字的字眼。
-  - 實例：寫了 "robot fight league" 或 "game box art"，大約一半的圖會出現標題字和盒子封面；刪掉這兩個詞後 6/6 都正常。
-  - 提示詞裡不要出現 words、text、title、label、ID 編號（例如 "key: A1"）。
 - **提示詞用英文寫**。角色描述、畫風、背景各寫成常數，所有圖共用同一份，角色才會一致。
-- **同一個角色在不同方向、不同動作都用同一組 seed**（例如 1001、2002），看起來會比較像同一個人。不同 seed 的結果差異可能很大：例如 seed 1001 的背景常常偏灰，2002 比較純。
+- **同一個角色在不同方向、不同動作都用同一組 seed**（例如 1001、2002），看起來會比較像同一個人。換 seed 畫面變化很小（2026-12-15 實測），要變好只能改提示詞；個別 seed 偶爾有固定的小毛病（例如 1001 的背景常偏灰），遇到就換一個。
 
 ## 背景與去背
 
@@ -36,7 +33,6 @@
 
 ## 頭像與特寫
 
-- 描述裡只要列出褲子、靴子，就會畫成全身像。頭像要用「只有上半身」的角色描述。
 - 有效的寫法：`pixel art close-up face portrait, extreme close-up of the head, face fills the frame, only the head and the top of the shoulders, <上半身描述>, <表情> expression, ...`，6/6 成功。
 - 非像素風的插圖頭像可以寫 `Close-up bust portrait cropped at the chest`。
 
@@ -69,11 +65,6 @@
 
 - **寫實貓＋全像 X 光疊合**效果最好，看起來寫實，又一眼看得出是科普。寫法：`Photorealistic cinematic photograph of a real cat ..., with a glowing semi-transparent holographic x-ray overlay revealing the anatomy inside its body in cyan and amber light lines, documentary science film look`。
 - **3D 醫學透視**：`High-end 3D medical animation still, photorealistic biological render, subsurface scattering on tissue, translucent anatomy, volumetric light, dark deep-teal background with soft floating particles`。玻璃透明貓、喉頭剖面都很穩。
-- **畫動物的腦、神經時要寫物種特徵**（`feline skull, pointed ears, whiskers`），否則解剖圖會畫成人頭。
-- **不要寫相機器材**：寫 `shot on a full-frame camera with an 85mm lens` 時，畫面裡出現了一台相機。只寫 `85mm lens look, f/1.8 shallow depth of field`。
-- **同一支片的共用畫風前綴要「主體中立」**：前綴裡放了 `fine fur strands, realistic eyes`，結果所有微距、組織鏡頭都長出有大眼睛的毛茸茸生物；寫「cells」也容易變成有臉的小生物。毛髮、眼睛這類主體細節寫在每一張自己的描述裡，前綴只放光線、色調、鏡頭感。
-- **只寫器官名稱會畫錯**：喉頭會變成腰子、湯匙。要直接描述形狀，例如 `a short pale tube of ring-shaped cartilage bands`。
-- **喉嚨、發聲類的描述會讓貓張嘴**（opening and closing、meow）：要閉嘴就直接寫 `mouth closed`。
 - 研究：爆紅的人體機轉 Shorts（10–44 秒，觀看數十萬到數千萬）都是單一主角、單色或暗色背景、一個發亮的器官，鏡頭跟著一樣東西走。貓的體內機轉幾乎沒人做，是可以切入的缺口。
 
 ## 照 YouTube 範例重現畫面（2026-12-17 實測，每項 2–3 輪達到參考畫面的效果）
@@ -83,13 +74,40 @@
 - **商品廣告五塊框架**（影片 2 的手錶例）：產品描述（材質、顏色、零件）＋鏡頭（角度、距離）＋場景（背景顏色、表面）＋光（輪廓光、反光顏色）＋質感（`photorealistic 3D product render`）。比「做一支手錶廣告」好非常多。時長、比例是影片參數，不寫進生圖提示詞。
   - 錶盤近景：`dramatic low angle close-up of a ... dive watch face tilted toward the camera, deep teal blue sunburst gradient dial with a soft light sweep, thick polished steel bezel with coarse coin edge knurling in the foreground ...`。錶盤上會出現假品牌字（參考片也有字，可以接受；要乾淨就局部重繪）。
   - 機芯微距：`extreme macro shot inside a mechanical automatic watch movement: a large polished gold spoked gear wheel ..., silver steel bridges with fine circular perlage pattern`。
-- **紅寶石會畫成紫紅色**：寫 ruby、crimson red、`orange-red jewels the color of red traffic lights` 三種都還是紫色中心。用 `tools/images/hue_fix.py 圖.png 新圖.png`（只把高飽和的紫色 255–330° 轉成紅 355°，金色齒輪不受影響）。
-- **只要頭部特寫**：`close-up side view of a dragon head` 還是畫出整條龍；要寫 `Extreme close-up portrait of only the head ..., the head fills the right half of the frame, the rest of the body out of frame`。
-- **金龍要金色**：只寫 Chinese dragon 會畫成深綠色鱗片。寫 `a golden Chinese dragon flying to the right above a sea of clouds at sunset ..., an enormous mane of hundreds of long thin flowing ribbon strands in pale gold, cream and bronze streaming backward to the left, polished gold scales with jade green accents, glowing warm golden sky` 兩個種子都是金色，構圖（頭在右、鬃毛往左飄、雲海在下）也和參考片一樣。寫了 head and neck 還是會畫出全身，但這個構圖剛好就是參考片的樣子。
-- **前景模糊框景**（桃花、樹枝）：`seen through very close pink peach blossom branches in the immediate foreground that are heavily blurred out of focus and frame the left, right and top edges`。只寫 `blurred branches framing the foreground` 會畫成清楚的樹。
-- **真的水彩感**：寫 watercolor 只會得到乾淨的卡通插畫。要寫 `Delicate loose watercolor illustration on very pale warm cream paper with lots of empty space, soft bleeding pigment edges and visible paper grain, ... thin branching pink and red coral sprigs drawn with fine ink lines along the bottom edge, ... pastel colors, gentle hand painted children's book style`，才有暈開的邊、紙紋、細線珊瑚。
-- **兩個角色分開**：寫「A and B swimming among ...」會讓小丑魚坐在海龜背上；改成 `... swimming on the left, a separate ... swimming in the upper right`。
+- **金龍**：寫 `a golden Chinese dragon flying to the right above a sea of clouds at sunset ..., an enormous mane of hundreds of long thin flowing ribbon strands in pale gold, cream and bronze streaming backward to the left, polished gold scales with jade green accents, glowing warm golden sky` 兩個種子都是金色，構圖（頭在右、鬃毛往左飄、雲海在下）也和參考片一樣。寫了 head and neck 還是會畫出全身，但這個構圖剛好就是參考片的樣子。
+- **真的水彩感**：`Delicate loose watercolor illustration on very pale warm cream paper with lots of empty space, soft bleeding pigment edges and visible paper grain, ... thin branching pink and red coral sprigs drawn with fine ink lines along the bottom edge, ... pastel colors, gentle hand painted children's book style`，才有暈開的邊、紙紋、細線珊瑚。
 - **做舊質感**（影片 2 的寫實 3D 機關一）：`glossy red and gold glass baubles with tiny scratches, worn paint and frost`，球上會有積雪和霜，比光溜溜的塑膠感真實。
-- **構圖分上下**：`the tree fills the lower half of the frame ... a vast deep blue night sky full of stars in the upper half with one bright shooting star on the left`，比只寫 low angle 準。
+- **構圖分上下**：`the tree fills the lower half of the frame ... a vast deep blue night sky full of stars in the upper half with one bright shooting star on the left`，比只寫 low angle 準。（流星只適合靜態圖；要做成影片的別寫，見 `video.md` §4。）
 - **雨後山城**：`at blue hour dusk, ... hundreds of stacked old residential apartment blocks with many warm orange glowing windows, a big red steel arch bridge in the middle ground spanning a wide misty river valley`。沒寫 blue hour 和 many windows 會像白天。
 - **爆炸圖**：見 `video.md` §3e「產品爆炸圖」。
+
+## 沒用的寫法／換方法（一行一條：不要 X，改 Y）
+
+圖片相關的失敗寫法只寫在這裡（影片的在 `video.md` §4、3D 來源圖的在 `3d-models.md`）。寫提示詞前先看一遍。
+
+**文字與否定句**
+- 不要寫 `no text`、`no title`、`no logo`、`no watermark`：CFG 1 時反向無效，寫了反而更容易出字。改成刪掉會引出字的東西（招牌、書、螢幕、標籤；紙箱寫 `plain brown cardboard box`）。
+- 不要寫 words、text、title、label、ID 編號（`key: A1`）、`game box art`、`... league`、品牌、雜誌、遊戲名稱：會冒出標題字、盒子封面、logo（刪掉後 6/6 正常）。
+
+**畫風與前綴**
+- 不要寫相機器材（`shot on a full-frame camera with an 85mm lens`）：畫面會出現一台相機。改 `85mm lens look, f/1.8 shallow depth of field`。
+- 共用畫風前綴不要放主體細節（`fine fur strands, realistic eyes`）：所有鏡頭都會長出毛茸茸大眼生物。前綴只放光線、色調、鏡頭感，主體細節寫在每一張自己的描述。
+- 寫實照片系列不要混插畫字眼（`illustration-like lighting`）：整張會變扁平插畫。開頭寫明媒材（`A warm photorealistic interior photograph of…`）。
+- 不要只寫風格名稱（`watercolor`）：只得到乾淨的卡通。改寫看得到的特徵（暈開的邊、紙紋、留白、細墨線）。
+- 要動的寫實起始圖不要用柔焦、霧面、低對比的畫風：見 `video.md` §4 第一條。
+
+**主體與構圖**
+- 不要只寫名稱（器官、零件、`Chinese dragon`）：喉頭會變腰子、龍會變綠色。改描述形狀、顏色、材質（`a short pale tube of ring-shaped cartilage bands`、`polished gold scales`）。
+- 畫動物的腦、神經不要只寫器官：會畫成人頭。加物種特徵（`feline skull, pointed ears, whiskers`）。
+- 喉嚨、發聲類描述（`opening and closing`、`meow`）會讓動物張嘴：要閉嘴就直接寫 `mouth closed`。
+- 不要寫「A and B among ...」：兩個主體會黏在一起（小丑魚坐在海龜背上）。改 `A on the left, a separate B in the upper right`。
+- 只要頭部特寫時不要寫 `close-up side view of a dragon head`：還是畫整條龍。改 `Extreme close-up portrait of only the head ..., the head fills the right half of the frame, the rest of the body out of frame`。
+- 頭像不要列褲子、靴子：會畫成全身像。改用「只有上半身」的角色描述。
+- 前景框景不要只寫 `blurred branches framing the foreground`：會畫成清楚的樹。改 `seen through very close ... branches in the immediate foreground that are heavily blurred out of focus and frame the left, right and top edges`。
+- 背面、斜後方不要只靠文字（20 張 1 張對）：改「背面專用描述＋ControlNet 骨架＋strength 1.0」（見上方「俯視遊戲的角色方向圖」）。
+- 數量、每隻的位置不要指望模型精確照做（5 隻不同花色的貓會擠在一起、跑位）：減少數量，或分開生成再合成。
+
+**顏色**
+- 紅寶石不要一直改字（ruby、crimson、traffic-light red 都還是紫）：改用 `tools/images/hue_fix.py 圖.png 新圖.png` 把紫色轉紅。
+- 不要靠換 seed 碰運氣變好：Z-Image-Turbo 換 seed 幾乎是同一張圖。要變好只能改提示詞。
+

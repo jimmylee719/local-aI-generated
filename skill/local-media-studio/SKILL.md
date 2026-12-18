@@ -26,7 +26,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 音樂、BGM、歌曲、lo-fi | §4 音樂 + `references/audio.md` |
 | 音效、環境聲 | §5 音效（UI 音整組、循環環境聲、佔位音用 earshot；照描述的特定音效用 MOSS） |
 | 讓圖動起來、短影片 | §6 影片 + `references/video.md` |
-| 產品爆炸圖（零件分層浮起）、拆解動畫、「照這支 YouTube 的效果做」 | `references/video.md` §3e「產品爆炸圖」、§4「陷阱」＋ `image-prompts.md`「照 YouTube 範例重現畫面」 |
+| 產品爆炸圖（零件分層浮起）、拆解動畫、「照這支 YouTube 的效果做」 | `references/video.md` §3e「產品爆炸圖」、§4「沒用的寫法／換方法」＋ `image-prompts.md`「照 YouTube 範例重現畫面」 |
 | 「練到跟參考一樣」、新題材要反覆調提示詞、品質一直不穩 | `references/training-method.md`（一輪只改一件事、量化、換種子驗證、做不到就換方法、記錄後 commit） |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
@@ -57,7 +57,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
 2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
 3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp、opencc，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
-4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 43GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice ears 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
+4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 47GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice voice-zh ears listen 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
 5. 把 `skill/local-media-studio/` 複製到 `~/.claude/skills/local-media-studio/`（全域 skill），之後任何資料夾都能用。
 6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
 
@@ -148,7 +148,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - 3 步蒸餾版（ManualSigmas `1, 0.757, 0.522, 0` + lcm，cfg 1），預設就是這組，不用寫 steps。
 - 實測：640×352／81 格 80 秒；960×544 約 230 秒；768×768 約 470 秒；**1280×704（模型原生解析度）約 10 分鐘**，皮膚、髮絲比 960×544 細。腳本預設分塊解碼（VAEDecodeTiled）：一般解碼在 1280×704 會記憶體不足、拖到一小時以上。寬高 32 的倍數，格數 4n+1，24fps（81 格 = 3.4 秒）。
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
-- **寫動作提示前先讀 `references/video.md`**：先看 §2 流程與 §4 陷阱；§3b「寫實貓走路」、§3c「摸貓」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
+- **寫動作提示前先讀 `references/video.md`**：先看 §2 流程與 §4「沒用的寫法／換方法」；§3b「寫實貓走路」、§3c「摸貓」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
 - **要電影感又要穩**：先照 `references/video.md` §3a「電影感特寫」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
@@ -228,7 +228,7 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
 - 跟 AI 影片比：形狀、顏色不會飄，長度不受限，畫面裡的字清楚。限制：會走路、有表情的角色要骨架（TripoSR 模型沒有）；寫實度取決於模型與材質。
 - 夜間佇列用 `cmd` 類型：`{"kind": "cmd", "args": ["python3", "-I", ".../blender_shot.py", "shot.json"], "timeout_min": 90}`。跑之前 ComfyUI 先 `/free`（佇列會自動做）。
 - 中途當掉重跑會跳過已渲染的格子；PNG 序列留在 `<輸出>_frames/`，確認影片沒問題後問使用者要不要刪。
-- **3D 需求先上網找可商用（CC0 優先）的現成模型或範本來改**，找不到才從零做；下載前列檔名、大小、授權給使用者核准。建遊戲用模型（bpy 腳本、匯出 .glb）的規則與實測配方見 `references/blender.md`。
+- **3D 需求先上網找現成的模型或範本來改**（CC0 優先；CC BY、非商用的用法照 `references/blender.md`「第一步：先找現成的」），找不到才從零做；下載前列檔名、大小、授權給使用者核准。建遊戲用模型（bpy 腳本、匯出 .glb）的規則與實測配方見 `references/blender.md`。
 - 不用 Blender connector 的 generate_3d／generate_image／generate_video（雲端付費）。素材庫（Poly Haven 等）要上網下載，先問使用者。
 
 ## 7d. 剪接與平台匯出：跟 ffmpeg-skill 分工
@@ -252,7 +252,6 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式�
 
 | skill | 可以用 | 不要用／先問 |
 |---|---|---|
-| cut-silences、cut-mistakes | 本機 ffmpeg 剪空白、口誤（需逐字時間軸，可用 §7b 耳朵產生） | — |
 | hyperframes、hyperframes-cli、remotion-to-hyperframes | HTML 動畫轉影片、字幕、標題卡、圖表 | 啟動時會傳使用紀錄（usage note）回它們的伺服器：先問使用者，使用者說不要就跳過 |
 | media-use | 本機 Kokoro 配音、LUT 調色、混音 | **不要讓它自己生圖／影片**：本機後備是 LTX-2（授權 other）與 FLUX.2 Klein（禁用），預設先走 HeyGen 雲端（扣點、素材外傳）。圖、影片、音樂、音效改用 §3–§6 生成後再放進專案 |
 | video-shotcraft | 鏡頭配方卡、Remotion 範本（skill 本身 Apache-2.0） | Freesound 音效只抓 CC0（CC BY 要附署名，先問）；Remotion 有自己的授權，個人和小團隊免費，公司規模大要付費授權，商用前提醒使用者 |
@@ -334,7 +333,7 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 - 使用者換了機器（看 `sysctl hw.memsize`、`machdep.cpu.brand_string`）。
 
 檢查方式（只查不裝）：
-1. Hugging Face 依類別查熱門／最新模型（text-to-image、image-to-video、text-to-audio、text-to-speech），只看 `license:apache-2.0` 或 `license:mit`。
+1. Hugging Face 依類別查熱門／最新模型（text-to-image、image-to-video、text-to-audio、text-to-speech），只看 `license:apache-2.0`、`license:mit` 或 BSD（`bsd-2-clause`、`bsd-3-clause`）。
 2. 看 docs.comfy.org 的教學與 ComfyUI release notes 有沒有內建支援新模型。
 3. 估記憶體：GGUF 量化後主模型＋文字編碼器要能分開載入、各自 < 約 11GB（16GB 機器 MPS 建議上限 11.84GB）。
 4. 有更好的候選就整理成表（模型、授權、檔案大小、預期好處、風險）問使用者，同意後小量實測，比舊的好才換，舊的刪除前也要問。
@@ -346,13 +345,17 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 - `references/prompt-recipes.md`：實測勝出的提示詞配方庫
 - `references/training-method.md`：訓練流程（參考截圖→檢查清單→一輪只改一件事→量化→換種子驗證→記錄），以及提示詞怎麼疊加才有效
 
-- `references/image-prompts.md`：Z-Image 提示詞特性與踩過的坑
+- `references/shorts-prompt-rules.md`：給 shorts-pilot 等自動管線讀的英文精簡版規則（配方改了要同一個 commit 更新）
+
+- `references/image-prompts.md`：Z-Image 提示詞寫法與「沒用的寫法／換方法」
 - `references/chinese-text.md`：圖上的中文字怎麼做才不會錯
 - `references/audio.md`：音樂、lo-fi、音效細節
-- `references/video.md`：FastWan 用法、限制、電影感鏡頭配方、程式動畫無縫循環、1 小時長播放影片
+- `references/video.md`：FastWan 用法、驗收過的鏡頭配方、「沒用的寫法／換方法」、程式動畫、長播放影片、動漫打鬥
 - `references/narrated-video.md`：旁白影片、配音
 - `references/subtitles.md`：自動聽打、雙語字幕、硬字幕／軟字幕、YouTube 與 Shorts 的字幕建議
 - `references/ears.md`：耳朵（分析、轉文字）的解讀方式與限制
 - `references/3d-models.md`：圖轉 3D（TripoSR）的來源圖寫法、轉檔參數、品質與限制
+- `references/blender.md`：Blender 建模、動作量化、VRoid 角色、程式生成整個世界、現成 3D 素材的授權規則
+- `references/game-assets.md`：遊戲素材清單怎麼列、分給哪條管線
 - `references/companion-skills.md`：earshot、ffmpeg-skill、Remotion、Blender、art-consistency、yt-*／ig-* 等其他 skill 的分工
 - `references/model-watch.md`：目前最佳組合、被排除的模型與原因、硬體升級時的候選

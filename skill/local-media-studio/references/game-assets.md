@@ -27,7 +27,7 @@
 | UI 音、金幣、8-bit、重複動作音、環境底噪 | §5 earshot：`earshot make --set game -o 資料夾/`（set：ui／game／arcade） | 約 2 秒一個 |
 | 照描述的特定音效（怪物吼叫、厚重門、特殊材質腳步） | §5 MOSS-SoundEffect | 2026-12-14 評分：特定描述 MOSS 較符合 |
 | 3D 道具 .glb | §7c TripoSR＋blender-* skill 修模型 | 來源圖用正面、白底、單一物件 |
-| 像素風 | 先生高解析，再縮圖＋減色；可參考 pixel-art、pixel-art-sprites skill | — |
+| 像素風 | 先生高解析，再縮圖＋減色；可參考 pixel-art skill | — |
 | 網頁遊戲的小插圖（卡牌、頭像、圖示） | §3，縮成 72px webp；程式框架見 pixel-web-game skill | — |
 
 ## 3. 驗收（遊戲素材額外要看的）

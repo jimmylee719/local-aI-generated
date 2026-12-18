@@ -1,8 +1,8 @@
 # 影片
 
-這份只放**使用者驗收過的配方**、**一行一條的陷阱**、**工具用法**。
+這份只放**使用者驗收過的配方**、**沒用的寫法（一行一條）**、**工具用法**。
 - 有更好的配方就直接取代舊的，舊的不留對照（要看舊版翻 git 歷史）。
-- 失敗的做法不寫過程，只在「陷阱」留一行「不要 X，改 Y」，避免重犯。
+- 失敗的做法不寫過程，只在 §4「沒用的寫法／換方法」留一行「不要 X，改 Y」，避免重犯。影片相關的都集中在 §4，不要散在別的段落或別的檔案。
 - 配方改了，同一個 commit 也要更新 `shorts-prompt-rules.md`（自動管線讀的精簡版）。
 
 ## 1. 模型：FastWan2.2-TI2V-5B
@@ -20,7 +20,7 @@
 
 ## 2. 每支片都要走的流程
 
-1. **起始圖**決定八成品質：照 `image-prompts.md`、`prompt-quality.md` 做到 A+。寫實片的起始圖要**清楚、顏色真實**（見 §4 陷阱第一條）。
+1. **起始圖**決定八成品質：照 `image-prompts.md`、`prompt-quality.md` 做到 A+。寫實片的起始圖要**清楚、顏色真實**（見 §4 第一條）。
 2. **動作提示**照下面公式寫。
 3. 生成後一律 `tools/video/color_lock.py 原片.mp4 新片.mp4 --ref 起始圖.png`（丟掉開頭 6 格跳色，鎖亮度／對比／飽和）。暗部很多的起始圖用 `--ref` 會發灰，就不加。
 4. 鎖色**之後**才用 `tools/video/i2v_drift.py 新片.mp4 --vs 起始圖.png` 量漂移、抽格拼圖看；原始檔的數字會誤判成變形。
@@ -37,7 +37,7 @@
 ## 3. 驗收過的配方
 
 ### 3a. 電影感特寫（2026-12-15 v2，使用者評目前影片最佳）
-完整提示詞在 `prompt-recipes.md`「女主角特寫 v2」。重點：
+完整提示詞在 `prompt-recipes.md`「女主角特寫：電影感、動作小」。重點：
 - 起始圖 1920×1088：特寫、臉置中、**臉上有正面主光**＋背後金色輪廓光、空氣粒子、淺景深、明確表情。共用畫風 `cinematic film still, shot on ARRI Alexa 65, anamorphic lens, dramatic volumetric light, teal and orange color grade, photorealistic, highly detailed`（背景可以有霧，主體要清楚）。
 - 影片 960×544、81 格、seed 2：只寫 2–3 個小動作＋`static camera, subtle slow push in`。
 - 後製：從第 8 格起取 67 格（約 2.8 秒）→ 放大到 1920 寬裁 2.39:1（1920×804），人往上移讓眼睛在上三分之一 → 調色：
@@ -89,7 +89,7 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
    - 不要另外生「組合好的起始格」，也不要用局部重繪改出組合圖：都會變成另一台機器。起始格由程式把各層收合產生。
 3. 鑽進內部：另生一張同風格內部特寫，從爆炸圖放大到 2.6 倍、後 1/3 交叉淡化。整支＝組合 → 爆開 → 鑽進 → 退回 → 倒回組合，約 15 秒。
 
-## 4. 陷阱（一行一條：不要 X，改 Y）
+## 4. 沒用的寫法／換方法（一行一條：不要 X，改 Y）
 
 **起始圖**
 - 寫實要動的鏡頭，不要用柔焦、霧面、低對比的畫風（`cinematic soft lighting`、`dreamy`、`soft haze`、`rich color`）：FastWan 6 格內就重畫成清楚高對比，光影全跑掉，color_lock 救不回。改用 `photorealistic cinematic photograph, true-to-life colors, subtle film grain`＋`sharp focus on <主體>`。（2026-12-17 shorts-pilot 貓鬍鬚片）
@@ -99,6 +99,8 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
 **動作提示**
 - 不要寫速度字（`slowly`、`calm pace`、`in slow motion`）來變慢：沒用，slow motion 還會走近變糊。改後製慢放。
 - 寫實貓不要寫 purr：會張嘴。改 `breathes slowly`。
+- 不要寫光在變（`light flickers across her face`）：模型會把臉打暗一半。改寫同一種光從頭到尾不變。
+- 不要特別寫嘴唇、妝（`lips parting`）：嘴唇會變成很搶眼的橘紅色。
 - 不要寫 sound waves、audio：主體會變麥克風。改 `soft amber rings ripple outward`。
 - 動物不要直直朝鏡頭走很多步：會塞滿畫面、對焦變軟。改橫越畫面或只走幾步。
 - 漂浮的單一物體會被補一隻手、滴液體：加 `It floats alone in empty dark space and nothing else enters the frame.`
@@ -109,6 +111,11 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
 **畫風與參數**
 - 水彩、水粉這類紙上風格：FastWan 會重畫成卡通，提高解析度更糟。改 `scene_loop.py` 程式動畫。
 - 不要看原始檔的漂移數字就判變形：開頭 6 格跳色會讓數字很難看。先 color_lock 再量。
+
+**動漫打鬥**
+- 不要用 FastWan 做打鬥大動作：只動得了背景沙石、口水，身體不會真的出拳（「張力三鏡」被評「差太多」）。改 §6 Blender。
+- 不要用程式拼的橢球假人：沒臉沒表情，出拳時上臂會擋臉。改用 VRoid CC0 角色。
+- 不要讓角色臉朝側邊：命中格要讓臉對著鏡頭，不然看起來不像在打觀眾。
 
 **不要用的方法與模型**
 - 關鍵格＋RIFE 補幀的逐格動畫：使用者 2026-12-15 判定太差（鏡頭距離不一致、中間格融化），2026-12-18 已從工具包移除。要讓角色做動作改用圖生影片或 Blender。
@@ -151,7 +158,4 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
 - 分鏡原則：先畫分鏡定每鏡起始圖；仰強俯弱斜不安；開頭結尾各一個遠景；蓄力 → 一擊 → 停頓；快切時主角留在畫面同一區。
 - 若要 AI 畫關鍵圖（背景、海報格），畫風前綴：`1990s cel-shaded anime film still, sakuga action key frame, bold clean black ink outlines, flat cel shading with hard-edged shadows, saturated cobalt blue sky, warm orange sand, high contrast, `；原創長相寫具體特徵（光頭、眉上有疤），不要寫「黑色刺蝟頭」這種會像知名角色的描述。
 
-**陷阱**
-- 不要用 FastWan 做打鬥大動作：只動得了背景沙石、口水，身體不會真的出拳（「張力三鏡」被評「差太多」）。
-- 不要用程式拼的橢球假人：沒臉沒表情，出拳時上臂會擋臉。改用 VRoid CC0 角色。
-- 不要讓角色臉朝側邊：命中格要讓臉對著鏡頭，不然看起來不像在打觀眾。
+打鬥的沒用寫法見 §4「動漫打鬥」。

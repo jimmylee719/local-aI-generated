@@ -41,4 +41,5 @@ $PY -I ~/ai-studio/tools/ears/listen.py compare A.mp3 B.mp3
 
 ## 還沒有的
 
-- 「聽懂音樂」的音訊語言模型（可以用文字描述曲風、樂器、情緒）：候選如 Qwen2-Audio／Qwen2.5-Omni（標示 Apache-2.0，下載前要再查核），7B 在 16GB 上需要實測速度與準確度。見 `model-watch.md`。
+- 用文字描述聲音、比對兩版、判斷真實感：已由 earshot 聆聽功能補上（`describe`、`ab`、`realness`、`critique`，見 SKILL.md §7b、`companion-skills.md`）。
+- 「聽懂音樂」的完整音訊語言模型（細到曲風、樂器編制、情緒）：候選 Qwen2-Audio／Qwen2.5-Omni（標示 Apache-2.0，下載前要再查核），7B 在 16GB 上需要實測速度與準確度。見 `model-watch.md`。
