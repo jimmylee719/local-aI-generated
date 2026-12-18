@@ -36,8 +36,8 @@
   .led.busy { background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.2s infinite; }
   @keyframes pulse { 50% { opacity:.35; } }
   .warn { color:var(--warn) !important; }
-  .actions { grid-column:1 / -1; display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; }
-  @media (min-width:1900px) { header { grid-template-columns:auto 1fr auto; } .actions { grid-column:auto; grid-template-columns:repeat(7, 118px); } }
+  .actions { grid-column:1 / -1; display:grid; grid-template-columns:repeat(8, 1fr); gap:8px; }
+  @media (min-width:1900px) { header { grid-template-columns:auto 1fr auto; } .actions { grid-column:auto; grid-template-columns:repeat(8, 118px); } }
   @media (max-width:820px) { .actions { grid-template-columns:repeat(4, 1fr); } }
   .chip.ver { cursor:pointer; color:var(--violet); border-color:rgba(155,123,255,.4); }
   #modal { position:fixed; inset:0; z-index:35; background:rgba(2,4,10,.82); display:none; align-items:flex-start; justify-content:center; padding:40px 20px; overflow:auto; }
@@ -150,6 +150,15 @@
   .pbar > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:11px var(--mono); color:#e8fbff; text-shadow:0 0 4px #000; }
   .pinfo { font:11.5px var(--mono); color:var(--mute); margin-top:4px; display:flex; justify-content:space-between; gap:8px; }
   @keyframes scan { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+  body.helpmode [data-help] { outline:1px dashed rgba(255,196,0,.75); outline-offset:2px; cursor:help !important; }
+  body.helpmode [data-help]:hover { outline:2px solid #ffc400; }
+  #helpbar { display:none; position:sticky; top:0; z-index:60; padding:8px 16px; background:#3a2c00; color:#ffd54a; font-size:13px; text-align:center; border-bottom:1px solid #ffc400; }
+  body.helpmode #helpbar { display:block; }
+  #helpmode.on { border-color:#ffc400; color:#ffc400; }
+  #helppop { display:none; position:fixed; z-index:200; max-width:360px; padding:12px 14px; border:1px solid #ffc400; border-radius:12px; background:#121a2b; box-shadow:0 10px 30px rgba(0,0,0,.5); font-size:13px; line-height:1.6; }
+  #helppop b { color:#ffd54a; display:block; margin-bottom:4px; } #helppop .ef { margin-top:6px; color:var(--mute); }
+  #helppop .ef::before { content:"影響："; color:#ffd54a; }
+  .helpref td { padding:4px 8px; vertical-align:top; border-bottom:1px solid var(--line); font-size:12.5px; } .helpref td:first-child { white-space:nowrap; color:var(--cyan); }
   .jbtns { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; }
   pre { background:rgba(0,8,16,.8); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:11.5px/1.5 var(--mono); color:#9fdcff;
     white-space:pre-wrap; word-break:break-all; max-height:170px; overflow:auto; margin:8px 0 0; }
@@ -281,11 +290,14 @@
     <a class="btn" href="http://127.0.0.1:8188" target="_blank">ComfyUI ↗</a>
     <button class="btn" id="openout">📁 AI素材</button>
     <button class="btn" id="help">📖 使用說明</button>
+    <button class="btn" id="helpmode">❔ 說明模式</button>
     <button class="btn" id="settings">⚙️ 設定</button>
     <button class="btn danger" id="shutdown">⏻ 關閉工作室</button>
   </div>
 </header>
 <div id="bgbar"></div>
+<div id="helpbar">❔ 說明模式：點任何<b>黃色虛線框</b>的按鈕或欄位，看它是做什麼、會影響什麼（這時候按了不會真的執行）。再按「❔ 說明模式」或 Esc 離開。</div>
+<div id="helppop"></div>
 
 <main>
   <section class="panel full" id="livepanel">
@@ -1085,10 +1097,9 @@ function renderJobs(list) {
       ${j.tail ? `<pre>${esc(j.tail.join("\n"))}</pre>` : ""}
       ${showOuts.length ? `<div class="outs">${showOuts.map(media).join("")}</div>` : ""}
       <div class="jbtns">
-        ${["排隊中","執行中"].includes(j.status) ? `<button class="btn sm danger" data-cancel="${j.id}">✕ 取消</button>` : `<span></span>`}
+        ${["排隊中","執行中"].includes(j.status) ? `<button class="btn sm danger" data-cancel="${j.id}">✕ 取消</button>` : j.status === "取消中" ? `<span></span>` : `<button class="btn sm ghost" data-jdel="${j.id}">🗑 刪紀錄</button>`}
         <button class="btn sm" data-log="${j.id}">📜 紀錄</button>
         ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">📂 Finder</button>` : `<span></span>`}
-        ${["排隊中","執行中","取消中"].includes(j.status) ? "" : `<button class="btn sm ghost" data-jdel="${j.id}" title="從清單刪掉這筆紀錄（成品檔案不會刪）">🗑</button>`}
       </div></div>`;
   }).join("");
   bindMedia($("#jobs"));
@@ -1186,6 +1197,7 @@ function showGuide(only) {
     <button class="btn sm" style="width:90px" id="mclose">✕ 關閉</button></div>
     <div class="hint">版本 v${P.version}（${P.updated}）· 全部離線 · 這份說明會跟著版本一起更新</div>`
     + g.map(x => `<h3>${esc(x.t)}</h3>${x.h}`).join("")
+    + (only === "ver" ? "" : helpRef())
     + `<h3>🗒️ 版本紀錄</h3>` + P.changelog.map(c => `<p style="margin:10px 0 2px"><b>v${c.v}</b>　<span class="hint">${c.date}</span></p><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("");
   $("#modal").style.display = "flex"; $("#mclose").onclick = () => $("#modal").style.display = "none";
 }
@@ -1221,6 +1233,184 @@ $("#shutdown").onclick = async () => {
   }
   document.body.innerHTML = "<div style='padding:60px;font-size:18px;color:#8193b2'>AI STUDIO 已關閉。要再用時，雙擊 ~/ai-studio 裡的「AI 工作室」。</div>";
 };
+
+// ---------- 說明模式：每個按鈕與欄位「做什麼／會影響什麼」 ----------
+// [分組, CSS 選擇器, 只在哪個分頁（空＝全部）, 名稱, 做什麼, 會影響什麼]
+const HELP = [
+  ["頂部列", ".chip:has(#cled)", "", "引擎燈號", "ComfyUI（生圖、影片、音樂用的引擎）有沒有開著。綠燈＝開著。", "只是顯示，不能按。沒開也沒關係，送出工作時會自動啟動。"],
+  ["頂部列", "#mem", "", "MEM 記憶體", "這台電腦目前用掉多少記憶體（16GB）。", "只是顯示。快滿時生成會變慢或失敗，先關掉其他大程式。"],
+  ["頂部列", ".chip:has(#qled)", "", "佇列數量", "還在排隊和正在跑的工作有幾項。", "只是顯示。"],
+  ["頂部列", "#top", "", "TOP 吃記憶體前 3 名", "目前最佔記憶體的 3 個程式；AI 工作室自己的程式合併算一項。", "只是顯示，方便找出要先關掉的程式。"],
+  ["頂部列", "#ver", "", "版本號", "目前控制台的版本。", "點一下看版本紀錄（每版改了什麼）。"],
+  ["頂部列", "#cstart", "", "⚡ 啟動引擎", "先把 ComfyUI 開起來（約 10–20 秒）。", "會佔用一些記憶體。不按也行，送出工作時會自動開。"],
+  ["頂部列", "#cstop", "", "⏸ 停止引擎", "關掉 ComfyUI，把它佔的記憶體還給電腦。", "有工作正在用它時不能停；之後要生成會自動再開（多等 10–20 秒）。"],
+  ["頂部列", "a[href*='8188']", "", "ComfyUI ↗", "在新分頁開 ComfyUI 原本的節點介面（進階用）。", "在那邊改設定不會影響這個控制台的配方；同時只能跑一件事。"],
+  ["頂部列", "#openout", "", "📁 AI素材", "在 Finder 打開成品資料夾。", "只是打開資料夾，不會改任何檔案。"],
+  ["頂部列", "#help", "", "📖 使用說明", "完整的使用說明、工作流程、規則和版本紀錄，最下面有這張按鈕對照表。", "只是閱讀。"],
+  ["頂部列", "#helpmode", "", "❔ 說明模式", "開關這個說明模式。", "開著時按其他按鈕只會跳說明、不會執行。"],
+  ["頂部列", "#settings", "", "⚙️ 設定", "改成品存放的資料夾。", "只影響之後的新成品；舊成品不搬也不刪。有工作在跑時不能改。"],
+  ["頂部列", "#shutdown", "", "⏻ 關閉工作室", "關掉 ComfyUI 和這個控制台。", "有工作在跑會再問一次；強制關閉會取消所有工作（已生成的檔案留著）。要再用就雙擊「AI 工作室」。"],
+
+  ["即時監看", "#lv-toggle", "", "收起／展開", "把即時監看區收起來或打開。", "收起時不會更新畫面，比較省電；不影響生成本身。"],
+  ["即時監看", "#lv-cs", "", "🎨 AI 生成畫面", "正在生成時，顯示目前階段（載入模型 → 取樣 → 存檔）和每一步的畫面；閒置時變暗，顯示上一次是什麼時候完成。", "只是顯示。剛開始約 10–20 秒沒有畫面是正常的（在載入模型）。"],
+  ["即時監看", "#lv-bs", "", "🧊 Blender 畫面", "Blender 工作每一步的截圖；轉一圈的預覽可以用滑鼠拖著轉。", "只是顯示。"],
+  ["即時監看", "[data-rec]", "", "⏺ 錄影模式", "打開回放畫面，看每一次生成從模糊到清楚的過程和當次的提示詞。", "只是打開回放，不會存檔；想留才在裡面按「存到 AI素材」。"],
+  ["即時監看", "#lv-tobl", "", "🧊 Blender 指令", "跳到「Blender」分頁下指令。", "只是切換分頁。"],
+
+  ["要做什麼（分頁）", ".tab", "", "功能分頁", "選要做哪一種素材：圖片、圖生影片、短片、後製合成、音樂、配音、音效、自動字幕、圖轉 3D、Blender。", "下面的表單和右邊的提示詞會換成那一種；各分頁填的內容會各自保留。"],
+  ["要做什麼（分頁）", ".pick[data-g], .pick[data-snip]", "", "提示詞積木（小按鈕）", "點一下把這個詞加進提示詞；再點一下取消。標「單選」的一組只能選一個。", "會改右邊自動組合的提示詞，也就改變生出來的樣子。滑鼠停著可看英文原文。"],
+  ["要做什麼（分頁）", ".pick[data-recipe]", "music", "曲風範本", "一次套用完整的曲風描述、BPM 和調性。", "會蓋掉你目前選的音樂積木和補充描述。"],
+  ["要做什麼（分頁）", ".filebox", "", "檔案框（起始圖／影片／音檔）", "上傳檔案，或在下面成品庫按「→ 送到」放進來。", "這個檔案就是這次工作的素材；影片的品質大半取決於起始圖。"],
+  ["要做什麼（分頁）", "#go", "", "▶ 加入生成佇列", "把目前的設定送出去生成。", "一次只跑一項，其餘排隊；成品存到 AI素材，一律新檔名、不覆蓋舊檔。"],
+
+  ["圖片", "[data-field='subject']", "image", "主體", "畫面的主角：誰／什麼、長相、服裝、姿勢、表情。", "寫越具體越像你要的；英文最準。"],
+  ["圖片", "[data-field='scene']", "image", "場景", "在哪裡、背景有哪 2–3 個具體物件。", "決定背景；寫太多東西畫面會亂。"],
+  ["圖片", "[data-field='size']", "image", "尺寸", "輸出的寬高。", "越大越慢：正方形約 65 秒／張，16:9 約 130 秒／張。"],
+  ["圖片", "[data-field='count']", "image", "張數", "同一組提示詞做幾張（每張不同隨機種子）。", "多做幾張好挑，但時間照張數加倍。"],
+
+  ["圖生影片", "[data-field='action']", "video", "動作", "只寫一個主要動作，不要重寫圖裡已經有的長相。", "動作寫太多會亂動或變形。"],
+  ["圖生影片", "[data-field='size']", "video", "畫質", "影片的寬高。", "高畫質每 3.4 秒約 10 分鐘；快速版約 4 分鐘但比較糊。"],
+  ["圖生影片", "[data-field='seconds']", "video", "長度", "影片總長；超過 3.4 秒會自動接成好幾段。", "每多一段時間就多一倍，後段顏色可能慢慢偏掉。"],
+
+  ["短片", "#f_theme", "film", "主題", "一句話的主題，套用模板時會填進每一鏡。", "只在按「套用模板」時用到。"],
+  ["短片", ".scard", "film", "片型風格", "選整體風格：畫風、燈光、調色、配樂、配音語氣一起帶入。", "影響所有鏡頭的樣子和配樂。"],
+  ["短片", "#f_tpl", "film", "分鏡模板", "選一個現成的分鏡結構。", "要按「套用模板」才會生效。"],
+  ["短片", "#f_apply", "film", "⤓ 套用模板", "用選的模板和主題產生分鏡。", "會取代下面所有已寫的分鏡。"],
+  ["短片", "#f_add", "film", "＋ 新增一鏡", "在最後加一個空白鏡頭。", "多一鏡就多一張圖＋一段影片的時間。"],
+  ["短片", "#f_clear", "film", "清空分鏡", "刪掉所有分鏡。", "分鏡內容會不見（成品不受影響）。"],
+  ["短片", "[data-act]", "film", "↑ 上移／↓ 下移／✕ 刪除", "調整這一鏡的順序，或刪掉這一鏡。", "只改分鏡表，還沒送出前不會生成任何東西。"],
+  ["短片", "#f_vl", "film", "配音", "旁白念中文、英文，或不配音。", "只念你選的那一欄；英文旁白請配 Ryan／Aiden。"],
+  ["短片", "#f_sp", "film", "聲音", "旁白用哪個聲音。", "換聲音不影響畫面。"],
+  ["短片", "#f_subs", "film", "字幕", "字幕語言，或不要字幕。", "字幕會燒進畫面。"],
+  ["短片", "#f_music", "film", "配樂", "依片型自動生成配樂，或不要。", "自動配樂會多花幾分鐘。"],
+  ["短片", "#f_size", "film", "畫幅", "橫式高畫質、橫式快速或直式 Shorts。", "高畫質明顯比較慢。"],
+  ["短片", "#f_grade", "film", "調色", "整支片的色調。", "只改顏色，不改內容。"],
+  ["短片", "#f_lb", "film", "電影遮幅", "加上下黑邊做成 2.39:1 電影比例。", "畫面上下會被遮掉一點。"],
+
+  ["後製合成", "[data-field='narr_mode']", "post", "旁白來源", "不要旁白、現在用下面的稿生成，或用現成音檔。", "選「現在生成」會多花配音的時間。"],
+  ["後製合成", "[data-field='lang']", "post", "配音語言", "念中文稿還是英文稿。", "只念選的那一欄。"],
+  ["後製合成", "[data-field='speaker']", "", "聲音", "用哪個 AI 聲音。", "Ryan／Aiden 適合英文，其他適合中文；不影響畫面。"],
+  ["後製合成", "[data-field='zh']", "post", "中文稿", "中文旁白稿，也當中文字幕。", "字幕選「照稿」時直接用這段。"],
+  ["後製合成", "[data-field='en']", "post", "英文稿", "英文旁白稿，也當英文字幕。", "字幕選「照稿」時直接用這段。"],
+  ["後製合成", "[data-field='instruct']", "", "語氣", "描述念的語氣，例如「自然平穩、語速稍慢」。", "只影響配音的語氣。"],
+  ["後製合成", "[data-field='music_mode']", "post", "配樂來源", "不要配樂、自動生成，或用現成音樂。", "自動生成會多花幾分鐘。"],
+  ["後製合成", "[data-field='music_volume']", "post", "配樂音量", "配樂多大聲；有旁白時會自動再壓小。", "太大聲會蓋過旁白。"],
+  ["後製合成", "[data-field='keep_original']", "post", "原影片聲音", "要不要保留影片原本的聲音。", "保留時會和旁白、配樂混在一起。"],
+  ["後製合成", "[data-field='music_tags']", "post", "曲風", "自動生成配樂時用的英文曲風描述。", "只在配樂選「自動生成」時用到。"],
+  ["後製合成", "[data-field='subs_mode']", "post", "字幕來源", "照稿（最準）、自動聽打、自己寫，或不要。", "自動聽打可能有錯字，記得檢查。"],
+  ["後製合成", "[data-field='subs_langs']", "post", "字幕語言", "中英雙語、中文或英文。", "雙語要兩邊都有內容（不會自動翻譯）。"],
+  ["後製合成", "[data-field='whisper_lang']", "post", "聽打語言", "自動聽打時口白是什麼語言。", "選對語言比「自動」準。"],
+  ["後製合成", "[data-field='soft']", "", "字幕形式", "燒進畫面，或做成可開關的字幕軌。", "燒進去任何地方都看得到但不能關；字幕軌有些平台不支援。"],
+  ["後製合成", "#loadsrt", "post", "📄 讀取原本的字幕", "讀出這支影片原本的字幕放進下面的框，讓你改錯字。", "字幕來源會自動切到「自己寫／修改」。"],
+  ["後製合成", "[data-field='srt_zh'], [data-field='srt_en']", "post", "字幕內容", "自己寫或修改的字幕（SRT 格式，或一行一句自動排時間）。", "只改文字，不要動時間那一行。"],
+
+  ["音樂", "[data-field='extra']", "music", "補充描述", "額外的英文描述，例如 rainy night city。", "會接在曲風後面一起送出。"],
+  ["音樂", "[data-field='lyrics']", "music", "歌詞", "純音樂留空；有歌詞用 [Verse] [Chorus] 分段。", "有歌詞就會唱出來。"],
+  ["音樂", "#lyrtpl", "music", "＋ 插入歌詞範本", "放一份分好段落的歌詞範本。", "會加進歌詞框，你再改內容。"],
+  ["音樂", "#lyrclear", "music", "清空歌詞", "把歌詞框清空。", "變回純音樂。"],
+  ["音樂", "[data-field='seconds']", "music", "長度", "曲子幾秒。", "30 秒約 75 秒生成；越長越久。"],
+  ["音樂", "[data-field='bpm']", "music", "BPM", "每分鐘幾拍（速度）。", "數字越大越快。"],
+  ["音樂", "[data-field='key']", "music", "調性", "大調偏明亮，小調偏憂鬱。", "改變整首的情緒。"],
+  ["音樂", "[data-field='language']", "music", "歌詞語言", "歌詞是什麼語言。", "語言要和歌詞一致，不然咬字會怪。"],
+
+  ["配音", "[data-field='text']", "voice", "台詞", "要念的內容；數字寫成要唸的樣子（3 隻→三隻）。", "照字念，錯字也會念出來。"],
+  ["配音", "[data-field='language']", "voice", "語言", "台詞的語言。", "要和台詞一致。"],
+
+  ["音效", "[data-field='text']", "sfx", "聲音描述", "聲源＋動作＋材質，例如 heavy rain on a tin roof。", "越具體越像。"],
+  ["音效", "[data-field='seconds']", "sfx", "長度", "音效幾秒。", "不影響生成時間（模型每次都算 30 秒）。"],
+  ["音效", "[data-field='count']", "sfx", "版本數", "做幾個不同的版本。", "每個約 1.5 分鐘。"],
+
+  ["自動字幕", "[data-field='language']", "subs", "口白語言", "影片裡說話的語言。", "選對比「自動判斷」準；中文會輸出繁體。"],
+
+  ["圖轉 3D", "[data-field='dims']", "3d", "實際尺寸", "模型的寬×深×高（公尺）。", "只縮放大小，不改形狀。"],
+  ["圖轉 3D", "[data-field='faces']", "3d", "面數上限", "模型最多幾個面。", "越多越細但檔案越大；遊戲用 5000–15000。"],
+
+  ["提示詞", "#preview", "", "自動組合的提示詞", "依左邊選的內容自動組好的英文提示詞，可以直接改。", "手動改過就送你改的版本，左邊再點積木也不會蓋掉。"],
+  ["提示詞", "#recompose", "", "↻ 重新組合", "丟掉手動修改，照左邊的選擇重新組一次。", "你手動改的字會不見。"],
+
+  ["工作佇列", "#jobs-clear", "", "🧹 清除紀錄", "刪掉所有做完、失敗、取消的工作紀錄和它們的 log。", "只刪紀錄；AI素材 裡的成品不會刪。排隊中、執行中的不受影響。"],
+  ["工作佇列", "[data-cancel], [data-blcancel]", "", "✕ 取消", "停掉這一項工作。", "已生成的檔案會留著；排在後面的接著跑。"],
+  ["工作佇列", "[data-log], [data-bllog]", "", "📜 紀錄", "看這項工作的詳細執行紀錄。", "只是閱讀，出錯時用來找原因。"],
+  ["工作佇列", "[data-reveal]", "", "📂 Finder", "在 Finder 打開成品所在的資料夾。", "只是打開資料夾。"],
+  ["工作佇列", "[data-jdel]", "", "🗑 刪紀錄", "從清單刪掉這一筆紀錄。", "只刪紀錄；成品檔案不會刪。"],
+  ["工作佇列", "[data-golive]", "", "📡 即時監看", "捲到上方即時監看看畫面。", "只是捲動畫面。"],
+
+  ["成品庫", "#filters", "", "分類篩選", "只看圖片、影片、聲音或 3D。", "只改顯示，不動檔案。"],
+  ["成品庫", "#refresh", "", "↻ 重新整理", "重新讀一次成品資料夾。", "只是更新清單。"],
+  ["成品庫", ".gitem", "", "成品", "最近做出來的檔案；點圖片放大、點影片播放。", "只是瀏覽。"],
+  ["成品庫", "[data-send]", "", "→ 送到…", "把這個成品放進另一個分頁當素材（例如圖片 → 圖生影片）。", "會切到那個分頁並換掉那邊原本選的檔案；不會改原檔。"],
+
+  ["錄影模式", "[data-rk]", "", "AI 生成／Blender 切換", "切換要看哪一種錄影。", "只改顯示。"],
+  ["錄影模式", "#r-close", "", "✕ 關閉", "關掉回放畫面（Esc 也可以）。", "不會刪任何東西。"],
+  ["錄影模式", "#r-copy", "", "📋 複製", "複製這次用的提示詞。", "只是複製到剪貼簿。"],
+  ["錄影模式", "#r-clear", "", "🧹 全部清除", "刪掉這一類（AI 或 Blender）的全部錄影和暫存畫面。", "刪了就看不到回放；已存到 AI素材 的影片不會刪。錄影中的那段會留著。"],
+  ["錄影模式", "#r-list", "", "錄影清單", "每一次生成的自動錄影；點一筆播放。", "錄影只放在暫存區，不會自己存進 AI素材。"],
+  ["錄影模式", "#r-start", "", "⏮ 從頭", "回到第一格。", "只影響播放。"],
+  ["錄影模式", "#r-play", "", "▶ 播放", "播放／暫停。", "只影響播放。"],
+  ["錄影模式", "[data-rs]", "", "1× 2× 4×", "播放速度。", "也是「存到 AI素材」時影片的速度。"],
+  ["錄影模式", "#r-seek", "", "時間軸", "拖到任何一格。", "只影響播放。"],
+  ["錄影模式", "#r-live", "", "🔴 即時", "跳回正在進行的那一次。", "只影響播放。"],
+  ["錄影模式", "#r-del", "", "🗑 刪除這段", "刪掉目前這一段錄影和它的暫存畫面。", "刪了不能復原；已存到 AI素材 的影片不會刪。錄影中不能刪。"],
+  ["錄影模式", "#r-save", "", "💾 存到 AI素材", "把這段做成 MP4（附提示詞 .txt）存到 AI素材/videos/錄影/。", "會多一個新檔，不會覆蓋舊檔。"],
+
+  ["Blender 分頁", "#bl-golive", "blender", "📡 看即時監看", "捲到上方看 Blender 的即時畫面。", "只是捲動畫面。"],
+  ["Blender 分頁", "#bl-q", "blender", "搜尋檔名", "用檔名找 .blend／.glb。", "只是篩選清單。"],
+  ["Blender 分頁", "#bl-root", "blender", "位置", "只看專案或 AI素材/3d 裡的檔案。", "只是篩選清單。"],
+  ["Blender 分頁", "#bl-reload", "blender", "↻ 重新整理", "重新讀一次檔案清單。", "只是更新清單。"],
+  ["Blender 分頁", ".blfile", "blender", "檔案", "選一個檔案當指令的對象。", "只讀取，原檔不會被改。"],
+  ["Blender 分頁", ".blcard", "blender", "一鍵指令", "填好參數按下去，在背景執行（轉台、渲染、匯出…）。", "成品存到 AI素材/3d/blender-console/，一律新檔名；一次只跑一個。"],
+  ["Blender 分頁", "[data-blmode='bg']", "blender", "🖥️ 背景執行", "Python 指令在不開視窗的 Blender 裡跑，讀選的檔案。", "在沙盒裡，原檔不會改；只能寫到 blender-console 資料夾。"],
+  ["Blender 分頁", "[data-blmode='mcp']", "blender", "🧊 送到 Blender 視窗", "Python 指令送到你開著的 Blender。", "⚠︎ 會直接改那個視窗裡的場景，沒有沙盒。"],
+  ["Blender 分頁", "#bl-ping", "blender", "🔌 檢查視窗連線", "看開著的 Blender 有沒有連上。", "只是檢查。"],
+  ["Blender 分頁", "#bl-code", "blender", "Python 指令", "要執行的 bpy 程式碼（⌘＋Enter 執行）。", "⚠︎ 會在這台電腦真的執行，只貼看得懂、信任的程式碼。"],
+  ["Blender 分頁", "#bl-run", "blender", "▶ 執行", "執行上面的 Python 指令。", "依上面選的模式：背景（安全）或 Blender 視窗（直接改場景）。"],
+  ["Blender 分頁", "#bl-clear", "blender", "清空", "清空指令框。", "只清輸入框。"],
+  ["Blender 分頁", "#bl-hclear", "blender", "🧹 清除最近的指令", "刪掉最近 50 筆指令紀錄。", "只刪紀錄，不影響任何檔案。"],
+  ["Blender 分頁", "#bl-hist", "blender", "最近的指令", "點一筆把它載回指令框。", "只載入，不會自動執行。"],
+];
+const HELP_SEL = HELP.map(h => h[1]).join(",");
+let helpOn = false, helpTimer = 0;
+function helpFor(el) {
+  for (const h of HELP) { if ((!h[2] || h[2] === kind) && el.matches(h[1])) return h; }
+  return null;
+}
+function applyHelp() {
+  document.querySelectorAll(HELP_SEL).forEach(el => {
+    const h = helpFor(el); if (!h) { el.removeAttribute("data-help"); return; }
+    el.dataset.help = h[3];
+    if (!el.title || el.dataset.htitle) { el.title = `${h[4]}\n影響：${h[5]}`; el.dataset.htitle = "1"; }   // 原本就有提示（例如積木的英文）就保留
+  });
+}
+new MutationObserver(() => { clearTimeout(helpTimer); helpTimer = setTimeout(applyHelp, 120); }).observe(document.body, {childList: true, subtree: true});
+function helpShow(el, x, y) {
+  const h = helpFor(el), pop = $("#helppop"); if (!h) return;
+  pop.innerHTML = `<b>${esc(h[3])}</b>${esc(h[4])}<div class="ef">${esc(h[5])}</div>`;
+  pop.style.display = "block";
+  const w = pop.offsetWidth, ht = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 12)) + "px";
+  pop.style.top = Math.max(8, Math.min(innerHeight - ht - 8, y + 14)) + "px";
+}
+function setHelp(on) {
+  helpOn = on; document.body.classList.toggle("helpmode", on); $("#helpmode").classList.toggle("on", on);
+  if (!on) $("#helppop").style.display = "none"; else applyHelp();
+}
+["pointerdown", "mousedown", "click", "focusin"].forEach(ev => document.addEventListener(ev, e => {
+  if (!helpOn) return;
+  if (e.target.closest("#helpmode")) return;
+  const el = e.target.closest("[data-help]");
+  if (!el) { if (ev === "click") $("#helppop").style.display = "none"; return; }
+  e.preventDefault(); e.stopPropagation();
+  if (ev === "focusin") e.target.blur();
+  if (ev === "click") helpShow(el, e.clientX, e.clientY);
+}, true));
+document.addEventListener("keydown", e => { if (helpOn && e.key === "Escape") setHelp(false); });
+$("#helpmode").onclick = () => setHelp(!helpOn);
+function helpRef() {
+  const groups = [...new Set(HELP.map(h => h[0]))];
+  return `<h3>🔎 每個按鈕與欄位</h3><div class="hint">也可以按頂部「❔ 說明模式」，再直接點畫面上的東西看說明。</div>`
+    + groups.map(g => `<p style="margin:12px 0 4px"><b>${esc(g)}</b></p><table class="helpref">${HELP.filter(h => h[0] === g)
+      .map(h => `<tr><td>${esc(h[3])}</td><td>${esc(h[4])}<br><span class="hint">影響：${esc(h[5])}</span></td></tr>`).join("")}</table>`).join("");
+}
 
 fetch("/presets.json").then(r => r.json()).then(p => { P = p; $("#ver").textContent = "v" + P.version; renderTabs(); renderForm(); poll(); setInterval(poll, 3000); });
 
