@@ -9,9 +9,9 @@
   --dip   允許的最低音量（相對整首中位數，dB，3 秒短期響度）。預設 -8：連續 1 秒以上低於這個就算「有太安靜的段落」。
 
 判定（全部通過才算 PASS）：
-  開頭空白 ≤ 2 秒；keep 範圍內沒有低於 --dip 的段落；聲音一直持續到 keep 結束（沒提早收尾）。
+  開頭空白 ≤ 2 秒；keep 範圍內沒有低於 --dip 的段落；2 秒內不會突然大聲 5 dB 以上；聲音一直持續到 keep 結束（沒提早收尾）。
   真峰值 > -0.5 dBTP 只提醒（後製 loudnorm 會處理），不算失敗。
-排名：PASS 優先，再比「太安靜的秒數」少、「最低點」高、「音量起伏」小。
+排名：PASS 優先，再比「太安靜的秒數」少、「突然變大」小、「最低點」高、「音量起伏」小。
 
 數據平穩不等於好聽；這只是把明顯不能用的版本先篩掉，最後仍要人聽。
 """
@@ -21,6 +21,7 @@ LEAD_MAX = 2.0     # 開頭空白上限（秒）
 SILENT = -20.0     # 比中位數低 20 dB 以上＝視為沒聲音（用來找開頭與結尾）
 MIN_QUIET = 1.0   # 太安靜要連續超過 1 秒才算
 EDGE = (3.0, 4.0)  # 評估平穩度時，略過開頭 3 秒與結尾 4 秒（淡入淡出區）
+JUMP = (5.0, 2.0)  # 2 秒內短期響度升高超過 5 dB＝鼓聲／段落突然變大（2026-12-19 使用者抱怨；實測水車 +11.7、彈珠 +6.7 都被聽出來）
 
 
 def measure(path):
@@ -55,6 +56,13 @@ def score(path, keep=None, dip=-8.0):
         if segs and t - segs[-1][1] <= 0.15: segs[-1][1] = t
         else: segs.append([t, t])
     segs = [(a, b) for a, b in segs if b - a >= MIN_QUIET]   # 不到 1 秒的瞬間低點（換氣、鼓點空拍）不算
+    S_at = {round(r[0], 1): r[2] for r in win}
+    jumps = []
+    for t, s_ in ((r[0], r[2]) for r in win):
+        prev = S_at.get(round(t - JUMP[1], 1))
+        if prev is not None and s_ - prev > JUMP[0] and not (jumps and t - jumps[-1][0] < 3):
+            jumps.append((t, s_ - prev))
+    jump_db = max((d for _, d in jumps), default=0.0)
     worst = min((d for _, d in rel), default=0.0)
     spread = max((d for _, d in rel), default=0.0) - worst
     problems = []
@@ -62,17 +70,19 @@ def score(path, keep=None, dip=-8.0):
         problems.append(f"開頭空白 {start:.1f} 秒")
     if segs:
         problems.append("太安靜：" + "、".join(f"{x - start:.0f}–{y - start:.0f}s" for x, y in segs[:6]))
+    if jumps:
+        problems.append("突然變大：" + "、".join(f"{t - start:.0f}s +{d:.1f}dB" for t, d in jumps[:4]))
     if end_sound < stop - 1.0:
         problems.append(f"提早結束：聲音在 {end_sound - start:.0f}s 就沒了（需要 {keep:.0f}s）")
     notes = [f"真峰值 {tp:+.1f} dBTP（後製會壓下來）"] if tp > -0.5 else []
     return {"file": path, "pass": not problems, "problems": problems, "notes": notes,
             "duration": round(dur, 1), "lead": round(start, 2), "sound_until": round(end_sound - start, 1),
             "quiet_s": round(sum(b - a for a, b in segs), 1), "worst_db": round(worst, 1), "spread_db": round(spread, 1),
-            "true_peak": round(tp, 1), "keep": round(keep, 1)}
+            "true_peak": round(tp, 1), "keep": round(keep, 1), "jump_db": round(jump_db, 1)}
 
 
 def rank_key(r):
-    return (not r["pass"], r.get("quiet_s", 999), -r.get("worst_db", -99), r.get("spread_db", 99))
+    return (not r["pass"], r.get("quiet_s", 999), r.get("jump_db", 99), -r.get("worst_db", -99), r.get("spread_db", 99))
 
 
 def line(r):

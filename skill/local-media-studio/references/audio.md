@@ -91,6 +91,8 @@
 - 不要信一版就交：要交付的曲子一律 gen-music-best，並看 `_pick_report.md` 的 FAIL。
 - 照描述的特定音效（厚重木門、雪地腳步、巨獸吼叫）不要用 earshot：常不符描述。改 MOSS；UI 音、循環環境底噪才用 earshot（實測見 `companion-skills.md`）。
 - MOSS 主模型不要用 float32：16GB 會 swap、慢 3–20 倍。gen-sfx.py 已轉 bf16。
+- 影片背景音樂不要寫 `building up`、`epic`、`trailer`、`heavy drums`、`taiko`、`driving percussion`、`rising tension`、`cinematic build-up`：ACE-Step 會在中段突然進鼓、整段變大聲，或先安靜幾秒再爆開。2026-12-19 使用者聽 10 支 Blender 短片抱怨「有時候會有斷點，或是鼓聲突然變大」；量出來水車小屋那首 2 秒內大 11.7 dB、彈珠 6.7 dB、蒸汽火車 6.6 dB。改寫成 lo-fi、downtempo、ambient、folk 這類穩定曲風，結尾固定加 `steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental`。
+- 不要只靠 tags 保證平穩：`music_qc.py` 已加「突然變大」判定（2 秒內短期響度升高 > 5 dB 就 FAIL），gen-music-best 會重生；後製再過一道壓縮＋慢速自動音量 `acompressor=threshold=0.1:ratio=4:attack=20:release=400:makeup=2,dynaudnorm=f=400:g=9:m=8:p=0.9`（實測水車那首 FAIL→PASS、彈珠起伏 11.7→3.9 dB）。段落整個換掉（例如管弦樂突然進來）壓不掉，只能換一版。
 
 ## 不要用的模型（授權不符）
 

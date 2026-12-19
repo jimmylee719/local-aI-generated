@@ -1186,6 +1186,9 @@ M_PAINT = mat("runway_paint", hexc("#e6e3da"), rough=0.6, wipe=False, reveal=REV
 M_RLIGHT = mat("runway_light", hexc("#fff1cf"), rough=0.3, emis=hexc("#ffdca0"), ek=12.0, wipe=False, reveal=REV)
 
 
+MARK_Z = 0.03   # 標線底面離跑道 2.5cm：原本跟跑道面同高；遠景閃爍主因見相機迴圈的 clip_start（2026-12-19 使用者回報）
+
+
 def build_ground():
     bm = bmesh.new()
     t = bmesh.new()
@@ -1198,11 +1201,11 @@ def build_ground():
     bm = bmesh.new()
     y = -48
     while y < 690:
-        cube(bm, (0, y + 4, 0.002), (0.35, 8, 0.004)); y += 16
+        cube(bm, (0, y + 4, MARK_Z), (0.35, 8, 0.01)); y += 16
     for s in (-1, 1):
-        cube(bm, (s * 6.6, 320, 0.002), (0.25, 760, 0.004))
+        cube(bm, (s * 6.6, 320, MARK_Z), (0.25, 760, 0.01))
         for k in range(6):
-            cube(bm, (s * (1.6 + k * 0.8), -50, 0.002), (0.45, 12, 0.004))
+            cube(bm, (s * (1.6 + k * 0.8), -50, MARK_Z), (0.45, 12, 0.01))
     bm_obj("runway_marks", bm, M_PAINT, coll_=C_FIELD)
     bm = bmesh.new(); bm2 = bmesh.new()
     y = -55
@@ -1816,6 +1819,8 @@ for f in range(1, T["end"] + 2):
     cam.location = pos; cam.keyframe_insert("location", frame=f)
     tgt.location = tg; tgt.keyframe_insert("location", frame=f)
     cam.data.lens = lens; cam.data.keyframe_insert("lens", frame=f)
+    # 近裁切跟著對焦距離放大，深度精度才夠，遠景的薄層不會閃
+    cam.data.clip_start = min(1.0, max(0.05, (pos - tg).length * 0.01)); cam.data.keyframe_insert("clip_start", frame=f)
 for f_, v_ in ((1, 11.0), (T["airfield"], 11.0), (T["takeoff"], 2.8), (T["final"], 4.0)):
     cam.data.dof.aperture_fstop = v_; cam.data.keyframe_insert("dof.aperture_fstop", frame=f_)
 
