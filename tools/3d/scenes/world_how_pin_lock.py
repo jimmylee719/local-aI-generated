@@ -761,7 +761,7 @@ def emis(m, v):
 
 
 def update(scene, depsgraph=None):
-    f = scene.frame_current
+    f = scene.frame_current + scene.frame_subframe     # 小數格：60 格輸出才會順
     t = ramp(f, *T["cut"])                         # 近側半邊（門、飾板、外殼、鎖芯）抬起移走
     u = (f - T["cut"][0]) / (T["cut"][1] - T["cut"][0])
     B_GRP.location = (-4.0 * ramp(u, 0, 0.45), -1.5 * ramp(u, 0, 0.45), 100.0 * ramp(u, 0.35, 1.0) ** 2)   # 先分開、再整片抬走
@@ -871,12 +871,14 @@ json.dump({"stats": STATS, "timeline": T, "frames": 1080}, open(os.path.join(OUT
 if P.get("save_blend"):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "pin_lock.blend"))
 r.image_settings.file_format = "PNG"
-if P.get("anim"):
-    for fr in range(F0, F1 + 1, P.get("step", 1)):
-        path = os.path.join(OUT, f"f{fr:04d}.png")
+if P.get("anim"):   # 60 格輸出：handler 照小數格算，見 _smooth.py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import _smooth
+    for i, t in _smooth.out_times(F0, F1, 24, P.get("out_fps", 24)):
+        path = os.path.join(OUT, f"f{i:04d}.png")
         if os.path.exists(path) and P.get("resume", True):
             continue
-        sc.frame_set(fr)
+        _smooth.goto(sc, t, lerp=False)
         r.filepath = path
         bpy.ops.render.render(write_still=True)
 else:

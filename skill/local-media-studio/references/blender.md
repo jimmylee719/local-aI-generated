@@ -218,6 +218,15 @@ Blender 裡看起來對，不代表放進遊戲也對。匯出 .glb 之後一定
 - `python3 -I tools/3d/scenes/render_scene.py list` 列出；`render <場景> <資料夾>` 渲成 `render.mp4`（PNG 到齊才合成，合成後刪 PNG）；`--preview 幀,幀` 只渲幾格。
 - 指紋＝腳本內容＋參數＋模型檔修改時間；同一個指紋只渲一次（`done.json`），shorts-pilot 放在 `AI素材/3d/scenes/<場景>/<指紋>/`。
 - shorts-pilot 控制台「做片 → Blender 程式場景」選範本、改旁白就能出片；文案、旁白時段、標籤、音效在 shorts-pilot `resources/scenes.yaml`。
+- **輸出 60 格／秒（2026-12-19）**：時間軸照 24 格寫，`scenes.json` 的 params 加 `"out_fps": 60`，腳本的動畫迴圈改用 `_smooth.py`：
+  - 用法：`for i, t in _smooth.out_times(F0, F1, 24, 60): _smooth.goto(sc, t, apply_state)`，再存 `f{i:04d}.png`。
+  - 原理：關鍵格與剛體快取由 Blender 自己照小數格內插（`frame_set(f, subframe)` 和渲染都有效，已實測）；Python 擺放的物件取 f 和 f+1 兩格內插；換場、瞬移不內插。判斷瞬移要比前後兩步的移動量，不能用固定距離：第一版用 1.5 單位，引擎、小鎮這類大單位場景的相機每格都超過，被誤判成剪接點，又退回 24 格頓動。
+  - 第二版踩到的三個坑（Day 1、Day 2 小鎮拆除，都已在 `_smooth.py` 修好）：①物件身上有「出現／縮放」關鍵格，不代表 Blender 會內插它的位置；改看小數格時 Blender 有沒有真的改到它（`matrix_basis` 和整數格不同才算；比對要容許 1e-5 的浮點誤差，用 `!=` 會讓相機、破壞球全被當成「已內插」跳過，整支反而更頓）。②先用剛體算好模擬、再關掉物理世界、由程式讀資料擺位置的碎片，剛體設定還在；只有物理世界開著才當剛體跳過。③撞擊時的相機震動每格方向亂跳，會被比例判斷當成剪接點；相機的剪接點另外要求位移超過「到原點距離的 3%」。
+  - 驗收：渲完量每格畫面差值。每 5 格有 2 格突跳（格號除以 5 的餘數固定是 {1,3} 或 {2,4}）＝還有東西只在整數格更新。找原因：先用 180×320、2 samples 試渲出問題的那 40 格，看突跳格的差異圖——整個畫面一起動是相機，局部才動是物件。修完至少試渲兩段不同的時間（例如倒塌前、倒塌中）再整支重渲：只試一段曾經漏掉相機的問題，整支白渲。
+  - handler 要讀 `scene.frame_current + scene.frame_subframe`。轉很快的零件（引擎曲軸一格轉 200°）傳 `lerp=False`。
+  - 剛體或關鍵格驅動的場景再加 `"blur": true`（動態模糊，快門 0.5）。
+  - 渲染時間約 2.5 倍。
+  - **沒用的做法**：24 格渲完再用 ffmpeg `setpts` 加快 1.25 倍，會每 5 格丟 1 格、每 4 格頓一下（使用者：「鐵球落下有頓點」）。物理片加速也會讓東西看起來變小變輕。片子嫌慢就剪掉空檔，不要加快播放。
 - 新增片型：腳本放進 `tools/3d/scenes/`、登記 `scenes.json`，再在 shorts-pilot `resources/scenes.yaml` 加同名一段（兩邊都有才會出現在控制台）。只收使用者看過說好的。
 - **熱門題材 10 支（2026-12-18 夜做、2026-12-19 使用者驗收通過，已拿掉 `trial`）**：`iso_gamer_room`、`watermill_cottage`、`mech_spider`、`ramen_rain`、`prop_plane`、`dusk_treehouse`、`mecha_walker`、`marble_machine`、`storm_lighthouse`、`steam_train`。使用者原話：「整體都很好，甚至細節也有做到」。
   - 做法（已認可）：每支 1260 格＝52.5 秒、6–8 層、每層一張標籤卡（名稱＋一行數字說明，例如「828 rivets」），動畫型最後兩層一定要真的動（走路用 IK 不滑腳、火車輪角 = 距離／半徑、彈珠用重力加速度）。

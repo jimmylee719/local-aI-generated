@@ -1302,15 +1302,16 @@ if P.get("save_blend"):
     apply_state(P.get("frame", 760))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "devlog_day1.blend"))
 r.image_settings.file_format = "PNG"
-frames = range(F0, F1 + 1, P.get("step", 1)) if P.get("anim") else P.get("preview_frames", [P.get("frame", 760)])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _smooth   # 60 格輸出：apply_state 兩格之間內插，見 _smooth.py
+frames = _smooth.out_times(F0, F1, 24, P.get("out_fps", 24)) if P.get("anim") else [(fr, fr) for fr in P.get("preview_frames", [P.get("frame", 760)])]
 tag = "clay_" if P.get("clay") else ""
-for fr in frames:
-    path = os.path.join(OUT, f"f{fr:04d}.png" if P.get("anim") else f"prev_{tag}{fr:04d}.png")
+for idx, fr in frames:
+    path = os.path.join(OUT, f"f{idx:04d}.png" if P.get("anim") else f"prev_{tag}{fr:04d}.png")
     if P.get("anim") and os.path.exists(path) and P.get("resume", True):
         continue
     t0 = time.time()
-    sc.frame_set(fr)
-    apply_state(fr)
+    _smooth.goto(sc, fr, apply_state)
     r.filepath = path
     bpy.ops.render.render(write_still=True)
     print("FRAME", fr, f"{time.time() - t0:.2f}s")

@@ -254,9 +254,11 @@
       "frames": [
         1,
         840
-      ]
+      ],
+      "out_fps": 60,
+      "blur": true
     },
-    "est_min": 10,
+    "est_min": 25,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
   },
   "how_pin_lock": {
@@ -274,9 +276,10 @@
       "frames": [
         1,
         1080
-      ]
+      ],
+      "out_fps": 60
     },
-    "est_min": 8,
+    "est_min": 20,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
   },
   "devlog_day1": {
@@ -294,9 +297,10 @@
       "frames": [
         1,
         1080
-      ]
+      ],
+      "out_fps": 60
     },
-    "est_min": 5,
+    "est_min": 12,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
   },
   "how_4stroke": {
@@ -314,9 +318,10 @@
       "frames": [
         1,
         792
-      ]
+      ],
+      "out_fps": 60
     },
-    "est_min": 9,
+    "est_min": 22,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
   },
   "devlog_day2": {
@@ -334,9 +339,10 @@
       "frames": [
         1,
         1080
-      ]
+      ],
+      "out_fps": 60
     },
-    "est_min": 7,
+    "est_min": 18,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
   },
   "phys_ragdoll": {
@@ -354,9 +360,11 @@
       "frames": [
         1,
         840
-      ]
+      ],
+      "out_fps": 60,
+      "blur": true
     },
-    "est_min": 9,
+    "est_min": 22,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
   }
 }

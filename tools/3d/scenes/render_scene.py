@@ -8,6 +8,7 @@
 - 先渲 PNG 序列（中途當掉重跑會接著做），全部格數到齊才用 ffmpeg 合成 <輸出資料夾>/render.mp4（crf 14），
   合成成功後刪掉 PNG（一支 1080×1920 約 3GB）。--preview 只渲那幾格 PNG，不合成。
 - 不開 Blender 視窗；`--factory-startup` 不讀使用者設定。Blender 不在預設位置時設環境變數 BLENDER。
+- params 有 out_fps（例如 60）時輸出那個格率，總秒數不變；場景腳本用 _smooth.py 在 24 格之間補中間狀態。
 - 完成時寫 <輸出資料夾>/done.json（場景、參數、腳本指紋、格數、秒數），同一份設定再跑會直接跳過。
 """
 import glob
@@ -51,7 +52,11 @@ def fingerprint(sid):
     sc = scenes()[sid]
     h = hashlib.sha256()
     with open(os.path.join(HERE, sc["script"]), "rb") as f:
-        h.update(f.read())
+        src = f.read()
+    h.update(src)
+    if b"_smooth" in src:       # 用到 60 格補格工具的腳本：工具改了也要重渲
+        with open(os.path.join(HERE, "_smooth.py"), "rb") as f:
+            h.update(f.read())
     p = params(sc)
     h.update(json.dumps(p, sort_keys=True).encode())
     for k in sc.get("needs", []):
@@ -91,18 +96,20 @@ def render(sid, out, preview=None):
     if preview:
         print("預覽在", frames_dir)
         return None
+    fps = p.get("out_fps", sc["fps"])          # params.out_fps：腳本照 sc["fps"] 寫時間軸，輸出更多格（_smooth.py）
+    n_out = int(round(sc["frames"] * fps / sc["fps"]))
     got = sorted(glob.glob(os.path.join(frames_dir, "f[0-9][0-9][0-9][0-9].png")))
-    if len(got) < sc["frames"]:
-        raise SystemExit(f"只渲出 {len(got)}/{sc['frames']} 格，看 {out}/blender.log")
+    if len(got) < n_out:
+        raise SystemExit(f"只渲出 {len(got)}/{n_out} 格，看 {out}/blender.log")
     mp4 = os.path.join(out, "render.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(sc["fps"]), "-start_number", "1",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-start_number", "1",
                     "-i", os.path.join(frames_dir, "f%04d.png"), "-c:v", "libx264", "-crf", "14", "-preset", "medium",
                     "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4], check=True)
     for extra in ("stats.json",):  # 場景腳本另外寫的資料（例如逐層搭建的時間軸）留下來
         if os.path.exists(os.path.join(frames_dir, extra)):
             shutil.copy(os.path.join(frames_dir, extra), os.path.join(out, extra))
     shutil.rmtree(frames_dir)
-    d = {"scene": sid, "fingerprint": fp, "frames": sc["frames"], "fps": sc["fps"],
+    d = {"scene": sid, "fingerprint": fp, "frames": n_out, "fps": fps,
          "seconds": round(sc["frames"] / sc["fps"], 3), "params": p, "minutes": round((time.time() - t) / 60, 1)}
     with open(done, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)

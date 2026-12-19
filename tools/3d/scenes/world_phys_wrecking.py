@@ -719,12 +719,15 @@ if P.get("save_blend"):
 if P.get("sim_only"):
     print("DONE"); sys.exit(0)
 r.image_settings.file_format = "PNG"
-if P.get("anim"):
-    for fr in range(F0, F1 + 1):
-        path = os.path.join(OUT, f"f{fr:04d}.png")
+if P.get("anim"):   # 60 格輸出：見 _smooth.py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import _smooth
+    _smooth.blur(sc, P.get("blur", False))
+    for i, t in _smooth.out_times(F0, F1, FPS, P.get("out_fps", FPS)):
+        path = os.path.join(OUT, f"f{i:04d}.png")
         if os.path.exists(path) and P.get("resume", True):
             continue
-        sc.frame_set(fr)
+        _smooth.goto(sc, t)
         r.filepath = path
         bpy.ops.render.render(write_still=True)
 else:
