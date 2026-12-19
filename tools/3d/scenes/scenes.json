@@ -238,5 +238,125 @@
       ]
     },
     "est_min": 12
+  },
+  "phys_wrecking": {
+    "title": "破壞球 vs 積木塔：10 kg／500 kg／2 萬 kg",
+    "kind": "build",
+    "summary": "三座 650 塊積木塔，依序被 10 kg、500 kg、2 萬 kg 的破壞球擊中，最後一擊慢動作炸開。",
+    "script": "world_phys_wrecking.py",
+    "fps": 24,
+    "frames": 840,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        840
+      ]
+    },
+    "est_min": 10,
+    "trial": "2026-12-19 三頻道樣片，待使用者評估"
+  },
+  "how_pin_lock": {
+    "title": "3D 原理：彈子鎖怎麼開",
+    "kind": "build",
+    "summary": "木門鑰匙孔切成剖面：沒鑰匙卡住、錯鑰匙卡住、對的鑰匙把五組彈子推到剪切線，鎖芯轉開、門栓退出、門被推開。",
+    "script": "world_how_pin_lock.py",
+    "fps": 24,
+    "frames": 1080,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1080
+      ]
+    },
+    "est_min": 8,
+    "trial": "2026-12-19 三頻道樣片，待使用者評估"
+  },
+  "devlog_day1": {
+    "title": "AI 做遊戲 Day 1：小鎮與第一次拆除",
+    "kind": "build",
+    "summary": "空白網格長出整個小鎮，可拆大樓由 144 塊方塊組成，吊車開進來第一次拆除——倒得像玩具積木。",
+    "script": "world_devlog_day1.py",
+    "fps": 24,
+    "frames": 1080,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1080
+      ]
+    },
+    "est_min": 5,
+    "trial": "2026-12-19 三頻道樣片，待使用者評估"
+  },
+  "how_4stroke": {
+    "title": "3D 原理：四行程引擎",
+    "kind": "build",
+    "summary": "工作台上的單缸引擎剖開：活塞、曲軸、凸輪、氣門、火星塞連動，四個行程有顏色，最後加速到怠速 800 轉。",
+    "script": "world_how_4stroke.py",
+    "fps": 24,
+    "frames": 1080,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1080
+      ]
+    },
+    "est_min": 10,
+    "trial": "2026-12-19 三頻道樣片，待使用者評估"
+  },
+  "devlog_day2": {
+    "title": "AI 做遊戲 Day 2：真的結構倒塌",
+    "kind": "build",
+    "summary": "Day 1 的果凍倒塌改成 384 個會斷的連結：炸掉一樓柱子整層坐下，破壞球只打穿一個洞。",
+    "script": "world_devlog_day2.py",
+    "fps": 24,
+    "frames": 1080,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        1080
+      ]
+    },
+    "est_min": 7,
+    "trial": "2026-12-19 三頻道樣片，待使用者評估"
+  },
+  "phys_ragdoll": {
+    "title": "假人摔樓梯：1／10／50 個",
+    "kind": "build",
+    "summary": "碰撞測試假人摔下 30 階水泥樓梯：1 個、10 個，最後 3 噸鋼滾筒掃倒 50 個，慢動作。",
+    "script": "world_phys_ragdoll.py",
+    "fps": 24,
+    "frames": 840,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        840
+      ]
+    },
+    "est_min": 9,
+    "trial": "2026-12-19 三頻道樣片，待使用者評估"
   }
 }
