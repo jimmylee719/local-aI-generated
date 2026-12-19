@@ -21,7 +21,7 @@ os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.fps = 24
-NF = 1080
+NF = 792
 F0, F1 = P.get("frames", [1, NF])
 sc.frame_start, sc.frame_end = 1, NF
 STATS = {}
@@ -113,12 +113,12 @@ def metal(name, col, rough=(0.18, 0.38), brush=40.0, scratch=0.04, metallic=1.0,
 
 def cast_alu(name, col=(0.56, 0.56, 0.54)):
     """鑄鋁：砂模鑄造的顆粒凹凸、粗糙度高、低處積油污。"""
-    m = metal(name, col, rough=(0.38, 0.6), brush=1.0, scratch=0.0, metallic=0.85, grime=0.2, scale=0.3)
+    m = metal(name, col, rough=(0.32, 0.5), brush=1.0, scratch=0.0, metallic=0.9, grime=0.12, scale=0.3)
     nt, N, L, b = nodes_of(m)
     tc = N.new("ShaderNodeTexCoord")
-    g = N.new("ShaderNodeTexNoise"); g.inputs["Scale"].default_value = 3.0; g.inputs["Detail"].default_value = 2
+    g = N.new("ShaderNodeTexNoise"); g.inputs["Scale"].default_value = 22.0; g.inputs["Detail"].default_value = 3
     L.new(tc.outputs["Object"], g.inputs["Vector"])
-    bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.18; bump.inputs["Distance"].default_value = 0.05
+    bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.05; bump.inputs["Distance"].default_value = 0.02
     L.new(g.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], b.inputs["Normal"])
     return m
 
@@ -127,7 +127,7 @@ def cutface(name, col):
     """剖切面：銑削細環紋（亮、低粗糙度）。"""
     m = new_mat(name)
     nt, N, L, b = nodes_of(m)
-    b.inputs["Metallic"].default_value = 0.8
+    b.inputs["Metallic"].default_value = 0.65
     b.inputs["Base Color"].default_value = (*col, 1)
     tc = N.new("ShaderNodeTexCoord")
     mp = N.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (0, 3.0, -9.0)
@@ -138,7 +138,7 @@ def cutface(name, col):
     L.new(mp.outputs["Vector"], wv.inputs["Vector"])
     bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.05; bump.inputs["Distance"].default_value = 0.01
     L.new(wv.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], b.inputs["Normal"])
-    mr = N.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.2; mr.inputs["To Max"].default_value = 0.32
+    mr = N.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.3; mr.inputs["To Max"].default_value = 0.42
     L.new(wv.outputs["Fac"], mr.inputs["Value"]); L.new(mr.outputs["Result"], b.inputs["Roughness"])
     return m
 
@@ -199,23 +199,31 @@ def glow(name, col, k=0.0):
     return m
 
 
-ALU = cast_alu("cast_alu", (0.42, 0.42, 0.41))
-ALU_DARK = cast_alu("cast_alu_dark", (0.34, 0.34, 0.33))
-CUT = cutface("cut_alu", (0.62, 0.62, 0.61))
+ALU = cast_alu("cast_alu", (0.66, 0.66, 0.64))
+ALU_DARK = cast_alu("cast_alu_dark", (0.5, 0.5, 0.49))
+CUT = cutface("cut_alu", (0.44, 0.44, 0.43))
 PISTON_M = metal("piston", (0.80, 0.80, 0.78), rough=(0.18, 0.32), brush=2, scratch=0.02, grime=0.25, scale=0.5)
-CUT_P = cutface("cut_piston", (0.7, 0.7, 0.68))
+CUT_P = cutface("cut_piston", (0.80, 0.66, 0.42))
 RING_M = metal("ring", (0.25, 0.25, 0.27), rough=(0.2, 0.35), brush=60)
 STEEL = metal("steel", (0.62, 0.63, 0.66), rough=(0.12, 0.26), brush=60, scratch=0.02)
 FORGED = metal("forged", (0.36, 0.36, 0.38), rough=(0.32, 0.5), brush=3, grime=0.25)
-CAM_M = metal("cam_steel", (0.70, 0.70, 0.72), rough=(0.08, 0.2), brush=80, scratch=0.015)
+CAM_M = metal("cam_steel", (0.58, 0.58, 0.6), rough=(0.2, 0.32), brush=8, scratch=0.01)
 VALVE_M = metal("valve", (0.55, 0.55, 0.56), rough=(0.15, 0.3), brush=40)
 SPRING_M = metal("spring", (0.30, 0.31, 0.34), rough=(0.25, 0.4), brush=20)
-BUCKET_M = metal("bucket", (0.72, 0.72, 0.74), rough=(0.1, 0.22), brush=20)
+BUCKET_M = metal("bucket", (0.62, 0.62, 0.64), rough=(0.18, 0.3), brush=6)
 CHAIN_M = metal("chain", (0.35, 0.35, 0.37), rough=(0.2, 0.35), brush=20, grime=0.2)
 SPROCKET_M = metal("sprocket", (0.5, 0.5, 0.52), rough=(0.18, 0.32), brush=30)
 NICKEL = metal("nickel", (0.75, 0.75, 0.76), rough=(0.12, 0.25), brush=30)
 CERAMIC = plastic("ceramic", (0.85, 0.84, 0.80), rough=0.18, coat=0.6)
-EXH_M = metal("exhaust_pipe", (0.32, 0.22, 0.16), rough=(0.35, 0.6), brush=3, grime=0.3, scale=0.4)
+EXH_M = metal("exhaust_pipe", (0.30, 0.22, 0.17), rough=(0.3, 0.55), brush=3, grime=0.3, scale=0.4, emit=(1.0, 0.28, 0.05))
+IRON = metal("liner_iron", (0.22, 0.22, 0.23), rough=(0.3, 0.45), brush=2, grime=0.1)
+IRON_CUT = cutface("cut_iron", (0.2, 0.2, 0.22))
+GASKET_M = metal("gasket", (0.55, 0.30, 0.16), rough=(0.25, 0.4), brush=10, metallic=0.9)
+BRASS = metal("brass", (0.72, 0.55, 0.25), rough=(0.15, 0.3), brush=20)
+COIL_M = plastic("coil", (0.02, 0.02, 0.025), rough=0.3, coat=0.5)
+COIL_RED = plastic("coil_red", (0.5, 0.04, 0.02), rough=0.35, coat=0.4)
+FILTER_M = plastic("filter", (0.55, 0.06, 0.04), rough=0.8)
+FOAM_M = plastic("filter_foam", (0.35, 0.05, 0.03), rough=0.95)
 OIL_M = new_mat("oil"); _b = nodes_of(OIL_M)[3]
 _b.inputs["Base Color"].default_value = (0.30, 0.13, 0.02, 1); _b.inputs["Roughness"].default_value = 0.06
 try:
@@ -223,7 +231,7 @@ try:
 except Exception:
     pass
 RUBBER = plastic("rubber", (0.03, 0.03, 0.03), rough=0.7)
-BENCH = wood("bench_wood", (0.10, 0.06, 0.03), (0.22, 0.13, 0.065))
+BENCH = wood("bench_wood", (0.22, 0.12, 0.055), (0.42, 0.25, 0.12))
 SPARK_M = glow("spark", (0.55, 0.75, 1.0), 0.0)
 GAS_PART_I = glow("air_in", (0.25, 0.55, 1.0), 14.0)
 GAS_PART_E = glow("gas_out", (0.5, 0.48, 0.46), 1.5)
@@ -474,25 +482,71 @@ def empty(name, loc=(0, 0, 0), parent=None):
     return e
 
 
-# ---------------- 汽缸體（曲軸箱＋散熱片缸筒） ----------------
+# ---------------- 圓角幾何工具（真實鑄件沒有銳利方角） ----------------
+def rrect_pts(cu, cv, hu, hv, r, n=6):
+    r = min(r, hu - 1e-3, hv - 1e-3)
+    pts = []
+    for (sx, sy, a0) in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        ox, oy = cu + sx * (hu - r), cv + sy * (hv - r)
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            pts.append((ox + r * math.cos(a), oy + r * math.sin(a)))
+    return pts
+
+
+def prism(bm, pts, a0, a1, axis="Z"):
+    """2D 外形沿某軸擠出成封閉實體。Z: (u,v)=(x,y)；X: (u,v)=(y,z)；Y: (u,v)=(x,z)。"""
+    def m(u, v, a):
+        return (u, v, a) if axis == "Z" else (a, u, v) if axis == "X" else (u, a, v)
+    v0 = [bm.verts.new(m(u, v, a0)) for u, v in pts]
+    v1 = [bm.verts.new(m(u, v, a1)) for u, v in pts]
+    n = len(pts)
+    bm.faces.new(list(reversed(v0))); bm.faces.new(v1)
+    for i in range(n):
+        bm.faces.new((v0[i], v0[(i + 1) % n], v1[(i + 1) % n], v1[i]))
+
+
+def rbox(bm, cu, cv, hu, hv, r, a0, a1, axis="Z", n=6):
+    prism(bm, rrect_pts(cu, cv, hu, hv, r, n), a0, a1, axis)
+
+
+def hexbolt(bm, pos, axis="Z", sgn=1, r=0.42, h=0.36, washer=True):
+    """六角螺栓頭＋墊圈，從 pos 往 axis*sgn 方向凸出。"""
+    rot = None if sgn > 0 else Matrix.Rotation(math.pi, 3, "X" if axis != "X" else "Z")
+    if washer:
+        lathe(bm, [(0, 0.0), (r * 1.3, 0.0), (r * 1.3, 0.09), (0, 0.09)], 20, axis, pos, rot)
+    lathe(bm, [(0, 0.08), (r, 0.08), (r, 0.08 + h), (r * 0.8, 0.12 + h), (0, 0.12 + h)], 6, axis, pos, rot)
+
+
+# ---------------- 汽缸體（左右對開曲軸箱＋鑄鐵缸套＋氣冷散熱片缸筒） ----------------
+BLOCK_TOP = DECK - 0.08
+HEAD_BOT = DECK + 0.08
+CRANK_C = -1.1
+
+
 def block_base(bm):
-    box(bm, (-6.6, -9.4, -10.5), (6.6, 9.4, 5.0))
-    cylX(bm, -6.6, 6.6, 9.4, c=(0, -1.1), seg=64)
-    box(bm, (-5.9, -5.9, 3.0), (5.9, 5.9, DECK))
-    for k in range(14):                                         # 氣冷散熱片
+    rbox(bm, 0, -2.75, 9.4, 7.75, 3.2, -6.6, 6.6, "X", 8)        # 曲軸箱下半（圓角）
+    cylX(bm, -6.6, 6.6, 9.4, c=(0, CRANK_C), seg=72)             # 包住飛輪式曲軸的圓弧
+    cylX(bm, 6.0, 7.3, 7.9, c=(0, CRANK_C), seg=72)              # 右側蓋凸台
+    rbox(bm, 0, 0, 5.9, 5.9, 2.2, 3.0, BLOCK_TOP)                # 缸筒
+    for k in range(14):                                          # 氣冷散熱片（圓角方形、中間最寬）
         z = 6.2 + k * 1.12
-        w = 8.9 - 0.35 * abs(k - 6.5) / 6.5
-        box(bm, (-w + 0.9, -w, z), (w - 0.9, w, z + 0.42))
-    for s in (-1, 1):                                           # 曲軸箱加強肋
-        box(bm, (-6.9, s * 6.0 - 0.35, -10.5), (6.9, s * 6.0 + 0.35, 3.0))
+        w = 8.9 - 0.45 * (abs(k - 6.5) / 6.5) ** 1.5
+        rbox(bm, 0, 0, w - 0.9, w, 2.8, z, z + 0.42, n=5)
+    for s in (-1, 1):
+        rbox(bm, s * 6.0, -3.6, 0.36, 6.9, 0.3, -6.9, 6.9, "X", 3)   # 曲軸箱加強肋
+        rbox(bm, s * 10.4, -7.2, 1.5, 1.5, 0.7, -2.6, 2.6, "X", 5)   # 引擎吊架耳
+        rbox(bm, s * 9.8, 3.8, 1.6, 1.6, 0.6, -2.2, 2.2, "X", 5)
 
 
 def block_cuts(bm):
-    cylX(bm, -5.2, 5.2, 7.3, c=(0, 0), seg=64)                  # 曲軸室
-    box(bm, (-5.2, -6.3, -9.4), (5.2, 6.3, 0))                 # 油底殼
-    cylZ(bm, 2.0, DECK + 1, BORE, seg=64)                       # 缸徑
-    cylX(bm, -20, 20, 1.45, seg=32)                             # 主軸承孔
+    cylX(bm, -5.2, 5.2, 7.3, c=(0, CRANK_C), seg=72)             # 曲軸室
+    rbox(bm, 0, -4.7, 6.3, 4.7, 0.6, -5.2, 5.2, "X", 4)          # 油底殼（濕式油槽）
+    cylZ(bm, 2.0, DECK + 1, 4.75, seg=72)                        # 缸套座
+    cylX(bm, -20, 20, 1.45, seg=32)                              # 主軸承孔
     for s in (-1, 1):
+        cylX(bm, -4, 4, 0.55, c=(s * 10.4, -7.2), seg=20)
+        cylX(bm, -4, 4, 0.5, c=(s * 10.3, 3.8), seg=20)
         for xx in (-4.6, 4.6):
             cylZ(bm, 8.0, DECK + 1, 0.32, c=(xx, s * 6.2), seg=16)
 
@@ -508,12 +562,13 @@ def port_path(k, outer=False):
 
 
 def head_base(bm):
-    box(bm, (-6.6, -8.2, DECK), (6.6, 8.2, HEAD_TOP))
+    rbox(bm, 0, 0, 6.6, 8.2, 2.0, HEAD_BOT, 29.6)
+    rbox(bm, 0, 0, 6.9, 9.9, 2.6, 29.6, HEAD_TOP)                 # 凸輪座（DOHC 頭上半較寬）
     for k in range(6):
         z = DECK + 1.1 + k * 1.15
-        box(bm, (-7.6, -9.6, z), (7.6, 9.6, z + 0.42))
-    for s in (-1, 1):                                             # 進排氣口法蘭
-        box(bm, (-2.4, s * 8.0 - 0.6, 22.6), (2.4, s * 8.0 + 0.6, 27.4))
+        rbox(bm, 0, 0, 7.6, 9.6, 2.8, z, z + 0.42, n=5)
+    for s in (-1, 1):                                             # 進排氣口短管
+        rbox(bm, 0, 25.0, 2.3, 2.3, 0.8, s * 8.0, s * 9.8, "Y", 5)
 
 
 def chamber(bm):
@@ -541,15 +596,23 @@ def head_cuts(bm):
         cylX(bm, -20, 20, 1.0, c=(CAMC[k].y, CAMC[k].z), seg=24)
     cylZ(bm, DECK, 25.6, 0.72, seg=24)                          # 火星塞螺孔
     cylZ(bm, 25.4, 50, 1.3, seg=32)                             # 火星塞井
-    box(bm, (-5.6, -9.0, 33.2), (5.6, 9.0, 40))                 # 凸輪室上方開口
+    rbox(bm, 0, 0, 5.6, 9.3, 1.2, 33.2, 40)                     # 凸輪室上方開口
+
+
+COVER_TOP = 39.8
 
 
 def cover_base(bm):
-    box(bm, (-6.6, -8.4, HEAD_TOP), (6.6, 8.4, 39.6))
+    rbox(bm, 0, 0, 6.9, 9.9, 2.6, HEAD_TOP, HEAD_TOP + 0.8)     # 法蘭
+    rbox(bm, 0, 0, 6.2, 9.5, 2.4, HEAD_TOP + 0.8, COVER_TOP - 0.6)
+    rbox(bm, 0, 0, 5.6, 8.6, 2.0, COVER_TOP - 0.6, COVER_TOP)
+    for s in (-1, 1):                                            # 頂上的加強筋
+        rbox(bm, 0, s * 4.2, 4.2, 0.22, 0.2, COVER_TOP - 0.1, COVER_TOP + 0.35)
+    cylZ(bm, COVER_TOP - 0.2, COVER_TOP + 0.6, 1.9, seg=40)      # 線圈座
 
 
 def cover_cuts(bm):
-    box(bm, (-5.6, -7.4, HEAD_TOP - 1), (5.6, 7.4, 38.6))
+    rbox(bm, 0, 0, 5.5, 9.2, 1.8, HEAD_TOP - 1, COVER_TOP - 0.9)
     cylZ(bm, 30, 45, 1.3, seg=32)
 
 
@@ -557,47 +620,115 @@ BA = solid("block", block_base, [("DIFFERENCE", block_cuts)], bevel=0.12, half="
 BB = solid("block_B", block_base, [("DIFFERENCE", block_cuts)], bevel=0.12, half="B", mats=(ALU, CUT))
 HA = solid("head", head_base, [("DIFFERENCE", head_cuts)], bevel=0.1, half="A", mats=(ALU, CUT))
 HB = solid("head_B", head_base, [("DIFFERENCE", head_cuts)], bevel=0.1, half="B", mats=(ALU, CUT))
-CA = solid("cam_cover", cover_base, [("DIFFERENCE", cover_cuts)], bevel=0.35, half="A", mats=(ALU_DARK, CUT), seg=3)
-CB = solid("cam_cover_B", cover_base, [("DIFFERENCE", cover_cuts)], bevel=0.35, half="B", mats=(ALU_DARK, CUT), seg=3)
+CA = solid("cam_cover", cover_base, [("DIFFERENCE", cover_cuts)], bevel=0.25, half="A", mats=(ALU_DARK, CUT), seg=3)
+CB = solid("cam_cover_B", cover_base, [("DIFFERENCE", cover_cuts)], bevel=0.25, half="B", mats=(ALU_DARK, CUT), seg=3)
+# 鑄鐵缸套（剖面上一圈深灰）、缸頭墊片（銅色薄層）
+LINER = solid("liner", lambda bm: cylZ(bm, 5.4, BLOCK_TOP, 4.75, seg=72), [("DIFFERENCE", lambda bm: cylZ(bm, 0, 40, BORE, seg=72))], bevel=0.0,
+              half="A", mats=(IRON, IRON_CUT))
+_gk = lambda bm: rbox(bm, 0, 0, 6.05, 6.05, 2.3, BLOCK_TOP, HEAD_BOT)
+_gc = lambda bm: cylZ(bm, DECK - 1, DECK + 1, BORE + 0.08, seg=72)
+GKA = solid("head_gasket", _gk, [("DIFFERENCE", _gc)], bevel=0.0, half="A", mats=(GASKET_M, GASKET_M))
+GKB = solid("head_gasket_B", _gk, [("DIFFERENCE", _gc)], bevel=0.0, half="B", mats=(GASKET_M, GASKET_M))
 # 機油（油底殼裡，琥珀色）
-OIL = solid("oil", lambda bm: box(bm, (-5.15, -6.25, -9.38), (5.15, 6.25, -7.9)), bevel=0.0, half="A", mats=(OIL_M, OIL_M))
+OIL = solid("oil", lambda bm: rbox(bm, 0, -8.65, 6.25, 0.72, 0.55, 0.0, 5.15, "X"), bevel=0.0, half="A", mats=(OIL_M, OIL_M))
+plain("drain_plug", lambda bm: hexbolt(bm, (2.6, -3.0, -10.5), "Z", -1, 0.55, 0.45), (STEEL,))
 
-# 進氣喇叭口、排氣管（剖半、中空）
-IN_PIPE = [Vector((0, -8.6, 25.0)), Vector((0, -10.5, 25.0)), Vector((0, -13.6, 25.0))]
-EX_CTRL = [(0, 8.6, 25.0), (0, 10.2, 25.0), (0, 12.6, 24.0), (0, 13.9, 21.0), (0, 14.3, 15.0), (0, 14.3, 4.0)]
+# 凸輪軸承蓋（每個兩顆螺栓）
+CAPS = []
+for k in "IE":
+    cy, cz = CAMC[k].y, CAMC[k].z
+    cap = solid(f"cam_cap_{k}", lambda bm, cy=cy: rbox(bm, 3.4, cy, 0.62, 2.05, 0.3, 33.2, 36.9),
+                [("DIFFERENCE", lambda bm, cy=cy, cz=cz: cylX(bm, -9, 9, 1.37, c=(cy, cz), seg=40))], bevel=0.06, mats=(ALU,))
+    bl = plain(f"cap_bolts_{k}", lambda bm, cy=cy: [hexbolt(bm, (3.4, cy + s * 1.45, 36.9), "Z", 1, 0.3, 0.3, False) for s in (-1, 1)], (STEEL,))
+    bl.parent = cap
+    CAPS.append(cap)
+
+# 凸輪蓋螺栓（x>0 留在剖面半邊、x<0 跟著抬走）
+_cbp = [(x, y) for x in (-6.55, 6.55) for y in (-6.9, -2.3, 2.3, 6.9)]
+CBOLT_A = plain("cover_bolts", lambda bm: [hexbolt(bm, (x, y, HEAD_TOP + 0.8), "Z", 1, 0.3, 0.3) for x, y in _cbp if x > 0], (STEEL,))
+CBOLT_B = plain("cover_bolts_B", lambda bm: [hexbolt(bm, (x, y, HEAD_TOP + 0.8), "Z", 1, 0.3, 0.3) for x, y in _cbp if x < 0], (STEEL,))
+CBOLT_A.parent = CA
+# 左側發電機蓋（圓頂鋁蓋＋一圈螺栓），只在完整外觀時看得到
+MAG = plain("magneto_cover", lambda bm: lathe(bm, [(0, -6.5), (7.7, -6.5), (7.7, -7.25), (7.35, -7.6), (6.2, -8.15), (3.5, -8.45), (0, -8.5)],
+                                              72, "X", (0, 0, CRANK_C)), (ALU,), smooth_angle=1.2)
+MAGB = plain("magneto_bolts", lambda bm: [hexbolt(bm, (-7.25, 7.05 * math.cos(a), CRANK_C + 7.05 * math.sin(a)), "X", -1, 0.33, 0.3)
+                                         for a in [2 * math.pi * i / 10 + 0.3 for i in range(10)]], (STEEL,))
+SIDEB = plain("side_cover_bolts", lambda bm: [hexbolt(bm, (7.3, 7.3 * math.cos(a), CRANK_C + 7.3 * math.sin(a)), "X", 1, 0.3, 0.28)
+                                             for a in [2 * math.pi * i / 9 + 0.5 for i in range(9)]], (STEEL,))
+
+# ---------------- 進氣：橡膠接管 → 節流閥體（蝶閥）→ 空氣濾芯；排氣：頭管＋法蘭 ----------------
+IN_Z = 25.0
+
+
+def boot_fill(bm):
+    lathe(bm, [(1.62, 0), (1.75, 0), (1.75, 0.3), (1.9, 0.35), (1.9, 0.75), (1.75, 0.8), (1.7, 1.3), (1.82, 1.4), (1.82, 1.8),
+               (1.7, 1.9), (1.75, 1.95), (1.62, 1.95)], 48, "Y", (0, -11.8, IN_Z))
+
+
+def tb_fill(bm):
+    lathe(bm, [(1.3, 0), (2.0, 0), (2.0, 0.25), (1.85, 0.35), (1.85, 1.9), (2.0, 2.0), (2.0, 2.3), (1.3, 2.3)], 48, "Y", (0, -14.1, IN_Z))
+    cylX(bm, 1.6, 2.6, 0.9, c=(-12.95, IN_Z), seg=32)            # 節流閥軸座
+
+
+def filt_fill(bm):
+    n = 120
+    pts = [((3.0 + 0.16 * math.cos(n / 2 * 2 * math.pi * i / n)) * math.cos(2 * math.pi * i / n),
+            IN_Z + (3.0 + 0.16 * math.cos(n / 2 * 2 * math.pi * i / n)) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    prism(bm, pts, -14.55, -17.5, "Y")
+
+
+def filt_cap(bm):
+    lathe(bm, [(1.3, 0), (3.3, 0), (3.35, 0.35), (1.3, 0.35)], 48, "Y", (0, -14.5, IN_Z))
+    lathe(bm, [(0, 0), (3.3, 0), (3.35, 0.4), (2.6, 0.55), (0, 0.6)], 48, "Y", (0, -18.12, IN_Z))
+
+
+_in_bore = lambda bm: (tube(bm, [Vector((0, -6.0, IN_Z)), Vector((0, -14.6, IN_Z))], 1.25),
+                       lathe(bm, [(0, 0), (2.45, 0), (2.45, 3.1), (0, 3.1)], 40, "Y", (0, -17.6, IN_Z)))
+BOOT_A = solid("intake_boot", boot_fill, [("DIFFERENCE", _in_bore)], bevel=0.0, half="A", mats=(RUBBER, RUBBER))
+BOOT_B = solid("intake_boot_B", boot_fill, [("DIFFERENCE", _in_bore)], bevel=0.0, half="B", mats=(RUBBER, RUBBER))
+TB_A = solid("throttle_body", tb_fill, [("DIFFERENCE", _in_bore)], bevel=0.04, half="A", mats=(ALU_DARK, CUT))
+TB_B = solid("throttle_body_B", tb_fill, [("DIFFERENCE", _in_bore)], bevel=0.04, half="B", mats=(ALU_DARK, CUT))
+FI_A = solid("air_filter", filt_fill, [("DIFFERENCE", _in_bore)], bevel=0.0, half="A", mats=(FILTER_M, FOAM_M))
+FI_B = solid("air_filter_B", filt_fill, [("DIFFERENCE", _in_bore)], bevel=0.0, half="B", mats=(FILTER_M, FOAM_M))
+FC_A = solid("filter_caps", filt_cap, [("DIFFERENCE", _in_bore)], bevel=0.03, half="A", mats=(COIL_M, CUT))
+FC_B = solid("filter_caps_B", filt_cap, [("DIFFERENCE", _in_bore)], bevel=0.03, half="B", mats=(COIL_M, CUT))
+PULLEY = plain("throttle_pulley", lambda bm: (lathe(bm, [(0.3, 0), (1.35, 0), (1.35, 0.12), (1.2, 0.2), (1.2, 0.42), (1.35, 0.5),
+                                                        (1.35, 0.6), (0.3, 0.6)], 40, "X", (2.6, -12.95, IN_Z)),
+                                                  box(bm, (2.7, -13.15, IN_Z + 1.2), (3.1, -12.75, IN_Z + 2.0))), (STEEL,))
+BUTTERFLY = plain("butterfly", lambda bm: (lathe(bm, [(0, -0.04), (1.22, -0.04), (1.22, 0.04), (0, 0.04)], 40, "Y"),
+                                           cylX(bm, 0.0, 2.6, 0.16, seg=12)), (BRASS,))
+BUTTERFLY.location = (0, -12.95, IN_Z)
+INTAKE_A = [BOOT_A, TB_A, FI_A, FC_A, PULLEY, BUTTERFLY]
+
+EX_CTRL = [(0, 9.85, 25.0), (0, 11.0, 25.0), (0, 12.9, 24.0), (0, 14.1, 21.0), (0, 14.5, 15.0), (0, 14.5, 4.0)]
 EX_PIPE = catmull(EX_CTRL, 8)
-
-
-def in_pipe(bm):
-    tube(bm, IN_PIPE, 1.6)
-    lathe(bm, [(0, 0), (1.6, 0), (1.9, 0.6), (2.5, 1.0), (2.9, 1.15), (0, 1.15)], 48, "Y", (0, -13.2 + 0.0, 25.0),
-          Matrix.Rotation(math.pi, 3, "Z"))
-    box(bm, (-2.6, -9.3, 22.4), (2.6, -8.6, 27.6))
-
-
-def in_bore(bm):
-    tube(bm, [Vector((0, -6.0, 25.0)), Vector((0, -16.0, 25.0))], 1.25)
-    lathe(bm, [(0, -0.01), (1.25, -0.01), (1.5, 0.6), (2.2, 1.0), (2.6, 1.3), (0, 1.3)], 48, "Y", (0, -13.2, 25.0),
-          Matrix.Rotation(math.pi, 3, "Z"))
 
 
 def ex_pipe(bm):
     tube(bm, EX_PIPE, 1.55)
-    box(bm, (-2.6, 8.6, 22.4), (2.6, 9.3, 27.6))
+    rbox(bm, 0, 25.0, 2.9, 2.0, 0.7, 9.85, 10.45, "Y", 5)           # 排氣法蘭
 
 
 def ex_bore(bm):
-    pts = [Vector((0, 6.0, 25.0))] + EX_PIPE[1:] + [Vector((0, 14.3, -2.0))]
+    pts = [Vector((0, 6.0, 25.0))] + EX_PIPE[1:] + [Vector((0, 14.5, -2.0))]
     tube(bm, pts, 1.2)
+    for s in (-1, 1):
+        cylY(bm, 9.5, 11.0, 0.3, c=(s * 2.2, 25.0))
 
 
-IPA = solid("intake_stack", in_pipe, [("DIFFERENCE", in_bore)], bevel=0.05, half="A", mats=(NICKEL, CUT))
-IPB = solid("intake_stack_B", in_pipe, [("DIFFERENCE", in_bore)], bevel=0.05, half="B", mats=(NICKEL, CUT))
+def cylY(bm, y0, y1, r, c=(0, 0), seg=16):
+    return lathe(bm, [(0, y0), (r, y0), (r, y1), (0, y1)], seg, "Y", (c[0], 0, c[1]))
+
+
 EPA = solid("exhaust_pipe", ex_pipe, [("DIFFERENCE", ex_bore)], bevel=0.05, half="A", mats=(EXH_M, CUT))
 EPB = solid("exhaust_pipe_B", ex_pipe, [("DIFFERENCE", ex_bore)], bevel=0.05, half="B", mats=(EXH_M, CUT))
+EX_NUT = plain("exhaust_nut", lambda bm: hexbolt(bm, (2.2, 10.45, 25.0), "Y", 1, 0.45, 0.4), (STEEL,))
+EX_NUT.parent = EPA
+EX_NUTB = plain("exhaust_nut_B", lambda bm: hexbolt(bm, (-2.2, 10.45, 25.0), "Y", 1, 0.45, 0.4), (STEEL,))
+EX_NUTB.parent = EPB
 
 B_GRP = empty("cut_away_half")
-for o in (BB, HB, CB, IPB, EPB):
+for o in (BB, HB, CB, BOOT_B, TB_B, FI_B, FC_B, EPB, GKB, MAG, MAGB, CBOLT_B):
     o.parent = B_GRP
 
 # ---------------- 活塞（剖半）、活塞環、活塞銷 ----------------
@@ -627,8 +758,9 @@ def piston_boss(bm):
 PISTON = solid("piston", piston_base, [("DIFFERENCE", piston_cuts), ("UNION", piston_boss), ("DIFFERENCE", lambda bm: cylX(bm, -6, 6, 0.66, seg=32))],
                bevel=0.04, half="A", mats=(PISTON_M, CUT_P))
 PISTON.parent = PIV_P
-for i, (z0, z1) in enumerate(((PIN_TOP - 0.74, PIN_TOP - 0.51), (PIN_TOP - 1.29, PIN_TOP - 1.06))):
-    rg = solid(f"ring{i}", lambda bm, z0=z0, z1=z1: lathe(bm, [(4.0, z0), (4.27, z0), (4.27, z1), (4.0, z1)], 64), (), bevel=0.0,
+for i, (z0, z1) in enumerate(((PIN_TOP - 0.74, PIN_TOP - 0.51), (PIN_TOP - 1.29, PIN_TOP - 1.06), (PIN_TOP - 1.95, PIN_TOP - 1.85),
+                              (PIN_TOP - 1.75, PIN_TOP - 1.65))):
+    rg = solid(f"ring{i}", lambda bm, z0=z0, z1=z1: cylZ(bm, z0, z1, 4.27, seg=64), [("DIFFERENCE", lambda bm: cylZ(bm, -9, 9, 4.0, seg=64))], bevel=0.0,
                half="A", mats=(RING_M, RING_M))
     rg.parent = PIV_P
 plain("wrist_pin", lambda bm: lathe(bm, [(0.35, -3.6), (0.64, -3.6), (0.64, 3.6), (0.35, 3.6)], 32, "X"), (STEEL,), parent=PIV_P)
@@ -686,14 +818,23 @@ def web_fill(bm, x0, x1):
 def crank_fill(bm):
     cylX(bm, -6.4, 9.6, 1.38, seg=40)
     lathe(bm, [(0, -1.1), (1.3, -1.1), (1.3, 1.1), (0, 1.1)], 40, "X", (0, 0, R_CR))
+    for s_ in (-1, 1):                     # 單缸車的整圓飛輪（兩片），外緣倒角
+        x0, x1 = (1.08, 2.15) if s_ > 0 else (-2.15, -1.08)
+        lathe(bm, [(0, x0), (5.75, x0), (5.95, x0 + 0.2), (5.95, x1 - 0.2), (5.75, x1), (0, x1)], 96, "X")
+        lathe(bm, [(0, 0), (1.9, 0), (1.9, 0.5), (0, 0.5)], 40, "X", (s_ * 2.1 if s_ > 0 else -2.6, 0, 0))   # 軸肩
 
 
-CRANK = solid("crankshaft", crank_fill, [("UNION", lambda bm: (web_fill(bm, -2.15, -1.08), web_fill(bm, 1.08, 2.15)))],
-              bevel=0.12, mats=(FORGED,))
+def crank_holes(bm):                       # 曲柄銷這側鑽平衡孔（等於另一側是配重）
+    for a in (-42, 42, -75, 75):
+        r_ = 4.55 if abs(a) < 60 else 4.1
+        cylX(bm, -3, 3, 0.62 if abs(a) < 60 else 0.5, c=(-math.sin(math.radians(a)) * r_, math.cos(math.radians(a)) * r_), seg=24)
+
+
+CRANK = solid("crankshaft", crank_fill, [("DIFFERENCE", crank_holes)], bevel=0.06, mats=(FORGED,))
 CRANK.parent = PIV_C
 
 # ---------------- 氣門、彈簧、挺桿、凸輪 ----------------
-VALVES, SPRINGS, BUCKETS, RETAINERS, CAMS = {}, {}, {}, {}, {}
+VALVES, SPRINGS, BUCKETS, RETAINERS, CAMS, SPRINGS_IN, VPIV = {}, {}, {}, {}, {}, {}, {}
 SP0, SP1 = 4.62, 9.1
 
 
@@ -705,16 +846,17 @@ def valve_fill(bm, k):
         lathe(bm, [(0.24, z), (0.33, z), (0.33, z + 0.1), (0.24, z + 0.1)], 16)
 
 
-def spring_fill(bm):
-    turns, per, rs, R, r = 6.5, 24, 8, 1.12, 0.13
+def spring_fill(bm, R=1.12, r=0.13, turns=6.5, hand=1):
+    per, rs = 24, 8
     n = int(turns * per)
     L0 = SP1 - SP0
     rings = []
     for k in range(n + 1):
         t = k / n
         a = 2 * math.pi * turns * t
+        a *= hand
         cen = Vector((R * math.cos(a), R * math.sin(a), L0 * t))
-        tang = Vector((-math.sin(a), math.cos(a), L0 / (2 * math.pi * turns * R))).normalized()
+        tang = Vector((-math.sin(a) * hand, math.cos(a) * hand, L0 / (2 * math.pi * turns * R))).normalized()
         nrm = Vector((math.cos(a), math.sin(a), 0)); bn = tang.cross(nrm).normalized()
         rings.append([bm.verts.new(cen + nrm * r * math.cos(2 * math.pi * j / rs) + bn * r * math.sin(2 * math.pi * j / rs))
                       for j in range(rs)])
@@ -758,6 +900,9 @@ for k in "IE":
     VALVES[k] = plain(f"valve_{k}", lambda bm, k=k: valve_fill(bm, k), (VALVE_M,), parent=piv)
     SPRINGS[k] = plain(f"spring_{k}", spring_fill, (SPRING_M,), parent=piv, smooth_angle=3.0)
     SPRINGS[k].location = (0, 0, SP0)
+    SPRINGS_IN[k] = plain(f"spring_in_{k}", lambda bm: spring_fill(bm, 0.74, 0.085, 8.5, -1), (SPRING_M,), parent=piv, smooth_angle=3.0)
+    SPRINGS_IN[k].location = (0, 0, SP0)
+    VPIV[k] = piv
     plain(f"spring_seat_{k}", lambda bm: lathe(bm, [(0.4, SP0 - 0.14), (1.4, SP0 - 0.14), (1.4, SP0 - 0.02), (0.4, SP0 - 0.02)], 32),
           (STEEL,), parent=piv)
     RETAINERS[k] = plain(f"retainer_{k}", lambda bm: lathe(bm, [(0.3, -0.25), (1.3, -0.05), (1.3, 0.1), (0.75, 0.2), (0.3, 0.2)], 32),
@@ -790,12 +935,17 @@ def plug_fill(bm):
 
 
 PLUG = plain("spark_plug_metal", plug_fill, (NICKEL,))
-plain("spark_plug_ceramic", lambda bm: lathe(bm, [(0, 26.45), (0.6, 26.45)] + [p for k in range(5) for p in
+PLUG_C = plain("spark_plug_ceramic", lambda bm: lathe(bm, [(0, 26.45), (0.6, 26.45)] + [p for k in range(5) for p in
                                                   ((0.6, 27.0 + k * 0.7), (0.5, 27.25 + k * 0.7), (0.6, 27.45 + k * 0.7))] +
                                               [(0.5, 31.0), (0, 31.0)], 32), (CERAMIC,))
 SPARK = plain("spark", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.28), (SPARK_M,))
 SPARK.location = PLUG_TIP + Vector((0, 0, -0.33))
-plain("plug_boot", lambda bm: lathe(bm, [(0, 32.3), (0.65, 32.3), (0.9, 33.5), (0.9, 38.5), (0, 38.5)], 32), (RUBBER,))
+COIL = plain("pencil_coil", lambda bm: (lathe(bm, [(0, 32.3), (0.65, 32.3), (0.9, 33.3), (0.95, 40.3), (1.6, 40.45), (1.6, 42.4),
+                                                  (1.45, 42.6), (0, 42.6)], 40),
+                                           box(bm, (-0.7, -1.2, 41.6), (0.7, -3.0, 42.9))), (COIL_M,))
+COIL_TAB = plain("coil_connector", lambda bm: box(bm, (-0.55, -3.0, 41.75), (0.55, -3.9, 42.75)), (COIL_RED,), parent=COIL)
+COIL_BOLT = plain("coil_bolt", lambda bm: hexbolt(bm, (0, 2.0, 41.1), "Z", 1, 0.3, 0.3), (STEEL,), parent=COIL)
+COIL_EAR = plain("coil_ear", lambda bm: rbox(bm, 0, 1.75, 0.6, 0.75, 0.5, 40.5, 41.1), (COIL_M,), parent=COIL)
 
 # ---------------- 正時鏈條與鏈輪（引擎背面 x = 8.6） ----------------
 CIRC = [(Vector((0, 0)), SPR_R["C"]), (Vector((CAMC["E"].y, CAMC["E"].z)), SPR_R["E"]), (Vector((CAMC["I"].y, CAMC["I"].z)), SPR_R["I"])]
@@ -880,6 +1030,9 @@ for k in "IE":
                                            for a in (0, 2.094, 4.189)])], bevel=0.0, mats=(SPROCKET_M,))
     s_.parent = CAMS[k]; s_.location = (CHAIN_X, 0, 0)
 plain("tensioner", lambda bm: (box(bm, (CHAIN_X - 0.35, -3.6, 9.0), (CHAIN_X + 0.35, -2.85, 26.0))), (plastic("guide", (0.12, 0.10, 0.08), 0.5),))
+plain("tensioner_body", lambda bm: (lathe(bm, [(0, 0), (0.55, 0), (0.55, 2.6), (0, 2.6)], 24, "Y", (CHAIN_X, -6.5, 17.0)),
+                                     hexbolt(bm, (CHAIN_X, -6.6, 17.0), "Y", -1, 0.62, 0.5, True),
+                                     lathe(bm, [(0, 0), (0.28, 0), (0.28, 0.4), (0, 0.4)], 16, "Y", (CHAIN_X, -3.95, 17.0))), (STEEL,))
 plain("chain_guide", lambda bm: (box(bm, (CHAIN_X - 0.35, 3.0, 9.0), (CHAIN_X + 0.35, 3.75, 26.0))), (plastic("guide2", (0.12, 0.10, 0.08), 0.5),))
 
 # ---------------- 氣體（缸內體積、燃燒室頂、進排氣粒子） ----------------
@@ -924,11 +1077,11 @@ N_FLOW = 30
 for k in "IE":
     s = -1 if k == "I" else 1
     if k == "I":
-        ctrl = [Vector((0, -17.5, 25.0)), Vector((0, -13.0, 25.0)), Vector((0, -8.0, 25.0))] + list(reversed(port_path("I")))[3:] + \
+        ctrl = [Vector((0, -17.0, 25.0)), Vector((0, -13.0, 25.0)), Vector((0, -8.0, 25.0))] + list(reversed(port_path("I")))[3:] + \
                [SEAT["I"] - AX["I"] * 1.4 + Vector((0, 0.6, 0)), SEAT["I"] - AX["I"] * 3.0 + Vector((0, 1.6, 0))]
     else:
         ctrl = [SEAT["E"] - AX["E"] * 3.0 + Vector((0, -1.6, 0)), SEAT["E"] - AX["E"] * 1.4 + Vector((0, -0.6, 0))] + \
-               list(port_path("E"))[3:-8] + EX_PIPE[2:] + [Vector((0, 14.3, -4.0))]
+               list(port_path("E"))[3:-8] + EX_PIPE[2:] + [Vector((0, 14.5, -4.0))]
     path = catmull([tuple(p) for p in ctrl[::2]] + [tuple(ctrl[-1])], 6)
     cum = [0.0]
     for a, b in zip(path, path[1:]):
@@ -1072,7 +1225,8 @@ so = bpy.data.objects.new("window_sun", sun); sc.collection.objects.link(so)
 so.rotation_euler = (Vector((0, 0, 10)) - Vector((-60, -70, 75))).to_track_quat("-Z", "Y").to_euler()
 area("softbox", (-90, 30, 60), (0, 0, 14), 60, P.get("soft_w", 8e4), (0.92, 0.96, 1.0))
 area("rim", (40, -70, 50), (0, 0, 18), 30, P.get("rim_w", 6e4), (0.75, 0.85, 1.0))
-area("cut_card", (-70, -5, 15), (0, 0, 15), 40, P.get("card_w", 2.5e4), (1.0, 0.96, 0.9))
+area("key_front", (-75, -95, 55), (0, 0, 12), 45, P.get("key_w", 5e4), (1.0, 0.95, 0.88))
+area("cut_card", (-70, -5, 15), (0, 0, 15), 40, P.get("card_w", 1.2e4), (1.0, 0.96, 0.9))
 area("back_kick", (60, 40, 40), (6, 0, 18), 25, P.get("kick_w", 5e4), (1.0, 0.85, 0.7))
 fl = bpy.data.lights.new("flame_light", "POINT"); fl.energy = 0.0; fl.color = (1.0, 0.5, 0.15); fl.shadow_soft_size = 1.5; fl.use_shadow = False
 FLAME_L = bpy.data.objects.new("flame_light", fl); sc.collection.objects.link(FLAME_L); FLAME_L.location = (1.5, 0, DECK + 0.5)
@@ -1090,25 +1244,27 @@ cam.data.dof.focus_object = tgt
 sc.camera = cam
 
 SHOTS = [
-    (1, (-62, -88, 4), (0, 0, 9)),              # 工作台低角度：真實情境
-    (96, (-95, -48, 24), (0, 0, 7)),
-    (168, (-95, -10, 20), (0, 0, 7)),          # 剖面全景
-    (192, (-58, -9, 16), (0, 0, 10)),           # 活塞
-    (225, (-55, 6, 2), (0, 0, -3)),             # 曲軸＋連桿
-    (258, (-50, -6, 30), (0, 0, 22)),           # 氣門、彈簧、凸輪
-    (292, (-40, 3, 27), (0, 0, 21)),            # 火星塞
-    (330, (-95, -10, 20), (0, 0, 7)),
-    (420, (-88, -16, 22), (0, 0, 8)),
-    (498, (-60, -6, 26), (0, 0, 17)),           # 點火特寫
-    (560, (-75, -12, 20), (0, 0, 12)),
-    (690, (-93, -8, 20), (0, 0, 7)),
-    (722, (-60, -105, 30), (0, 0, 10)),         # 繞到背面看正時鏈條
-    (760, (65, -75, 32), (8, 0, 10)),
-    (850, (78, -32, 24), (8, 0, 9)),
-    (900, (28, -105, 22), (0, 0, 8)),
-    (950, (-88, -52, 14), (0, 0, 8)),
-    (1030, (-70, -24, 2), (0, 0, 11)),          # 低角度英雄鏡頭
-    (1080, (-56, -16, 4), (0, 0, 14)),
+    (1, (-58, -78, 0), (0, 0, 13)),             # 工作台低角度：真實情境
+    (46, (-72, -66, 10), (0, 0, 15)),
+    (80, (-118, -38, 24), (0, 0, 22)),          # 爆炸圖
+    (124, (-104, -12, 14), (0, 0, 12)),         # 剖面全景
+    (150, (-56, -8, 12), (0, 0, 11)),           # 活塞
+    (178, (-52, 8, -1), (0, 0, -1)),            # 曲軸＋連桿
+    (206, (-46, -8, 34), (0, 0, 29)),           # 氣門、彈簧、凸輪
+    (236, (-38, 6, 35), (0, 0, 34)),            # 火星塞＋點火線圈
+    (264, (-104, -12, 14), (0, 0, 12)),
+    (290, (-100, -12, 14), (0, 0, 12)),
+    (380, (-70, -6, 22), (0, 0, 19)),
+    (410, (-58, -4, 26), (0, 0, 22)),           # 點火特寫
+    (450, (-82, -10, 16), (0, 0, 14)),
+    (530, (-98, -10, 14), (0, 0, 12)),
+    (560, (-55, -100, 26), (0, 0, 14)),         # 繞到背面看正時鏈條
+    (590, (66, -72, 30), (8, 0, 16)),
+    (620, (78, -30, 22), (8, 0, 14)),
+    (660, (30, -100, 20), (0, 0, 12)),
+    (700, (-86, -52, 12), (0, 0, 12)),
+    (744, (-70, -26, 2), (0, 0, 14)),           # 低角度英雄鏡頭
+    (792, (-58, -18, 4), (0, 0, 16)),
 ]
 SHOTS = [tuple(s) for s in P.get("shots", SHOTS)]
 
@@ -1123,23 +1279,26 @@ def ramp(f, a, b):
     return ss((f - a) / max(1e-6, b - a))
 
 
+T_STROKE = 290                    # 進氣行程開始的格（之後每 60 格一個行程）
+
+
 def omega(f):                     # 曲軸度／格
-    if f < 330:
-        return 1.0 * ramp(f, 150, 200) + 1.0 * ramp(f, 300, 330)
-    if f < 690:
-        return 2.0
-    if f < 880:
-        return 2.0 + 2.0 * ramp(f, 690, 720)
-    if f < 1030:
-        u = (f - 880) / 150.0
-        return 4.0 * (50.0 ** ss(u))           # 4 → 200 度／格（800 rpm = 200 度／格 @24fps）
+    if f < 262:
+        return 1.5 * ramp(f, 124, 148)
+    if f < 530:
+        return 1.5 + 1.5 * ramp(f, 262, T_STROKE)
+    if f < 620:
+        return 3.0 + 3.0 * ramp(f, 530, 560)
+    if f < 744:
+        u = (f - 620) / 124.0
+        return 6.0 * ((200.0 / 6.0) ** ss(u))  # 6 → 200 度／格（800 rpm = 200 度／格 @24fps）
     return 200.0
 
 
 TH = [0.0] * (NF + 2)
 for f in range(1, NF + 2):
     TH[f] = TH[f - 1] + omega(f - 0.5) if f > 1 else 0.0
-_off = TH[330]
+_off = TH[T_STROKE]
 TH = [t - _off for t in TH]
 
 
@@ -1196,6 +1355,9 @@ def gas_state(th, f):
     comp = (DECK - (PIN_BDC + PIN_TOP) + ROOF_H * 0.5) / max(0.3, h)  # 壓縮比例
     blue = (0.12, 0.42, 1.0)
     fast = omega(f) > 20
+    if omega(f) > 60:                    # 高轉速：眼睛看到的是每秒 7 次爆炸疊在一起 → 持續的橘色火光（想像加強）
+        pw = 1.0 if SPARK_TH - 10 <= c < 560 else 0.55
+        return (0.75, 0.2, 0.04), 1.4 + 1.6 * pw, 0.85, 7.5, 7.0 * pw
     if c < 180 or c >= 715:              # 進氣
         return blue, 1.6, 0.45, 0.0, 0.0
     if c < SPARK_TH + 2:                 # 壓縮：越壓越亮、越密
@@ -1213,25 +1375,41 @@ def gas_state(th, f):
     return (0.5, 0.48, 0.46), 0.45, 0.78, 0.0, 0.0
 
 
+EX_BASE = {o.name: tuple(o.location) for o in [PLUG, PLUG_C, SPARK] + INTAKE_A}
+
+
 FLAME_COL = {"hot": (1.0, 0.36, 0.05), "cool": (0.85, 0.12, 0.02)}
 
 
 def update(scene, depsgraph=None):
     fl = scene.frame_current + scene.frame_subframe
     f = fl
-    # 近側半邊抬走
-    t = ramp(f, 100, 165)
-    u = (f - 100) / 65.0
-    B_GRP.location = (-6.0 * ramp(u, 0, 0.45), -2.0 * ramp(u, 0, 0.45), 180.0 * ramp(u, 0.35, 1.0) ** 2)
+    # 近側半邊抬走（46–104），同時其餘零件炸開成爆炸圖再合回去（52–122）
+    t = ramp(f, 46, 104)
+    B_GRP.location = (-5.0 * ramp(f, 46, 70), -2.0 * ramp(f, 46, 70), 120.0 * ramp(f, 56, 104) ** 2)
     B_GRP.rotation_euler = (0.0, 0.0, math.radians(-8 * t))
     for o in B_GRP.children_recursive:
-        o.hide_render = f > 167
+        o.hide_render = f > 104
+    e = keyframes(f, [(52, 0.0), (80, 1.0), (94, 1.0), (122, 0.0)])
+    Z = lambda dz: Vector((0, 0, dz))
+    HA.location = Z(6 * e); GKA.location = Z(3 * e); LINER.location = Z(1.5 * e)
+    CA.location = Z(20 * e)
+    for cp_ in CAPS:
+        cp_.location = Z(13 * e)
+    for o in (PLUG, PLUG_C, SPARK):
+        o.location = Vector(EX_BASE[o.name]) + Z(9 * e)
+    COIL.location = Z(26 * e)
+    for o in INTAKE_A:
+        o.location = Vector(EX_BASE[o.name]) + Vector((0, -5 * e, 6 * e))
+    EPA.location = Vector((0, 5 * e, 6 * e))
+    for o in LINKS:
+        o.hide_render = e > 0.01
     th = theta(fl)
     tr = math.radians(th)
     PIV_C.rotation_euler = (tr, 0, 0)
     ycp, zcp = -R_CR * math.sin(tr), R_CR * math.cos(tr)
     zp = piston_pin(th)
-    PIV_P.location = (0, 0, zp)
+    PIV_P.location = (0, 0, zp + 3 * e)
     PIV_R.location = (0, ycp, zcp)
     PIV_R.rotation_euler = (math.atan2(ycp, zp - zcp), 0, 0)
     for k in "IE":
@@ -1240,7 +1418,13 @@ def update(scene, depsgraph=None):
         RETAINERS[k].location = (0, 0, SP1 - lf)
         BUCKETS[k].location = (0, 0, -lf)
         SPRINGS[k].scale = (1, 1, (SP1 - lf - SP0) / (SP1 - SP0))
+        SPRINGS_IN[k].scale = SPRINGS[k].scale
         CAMS[k].rotation_euler = (A0[k] + tr / 2, 0, 0)
+        CAMS[k].location = CAMC[k] + Z(13 * e)
+        VPIV[k].location = SEAT[k] + Z(10 * e)
+    # 節流閥：加速時打開、回怠速關上；排氣頭管高轉時燒紅（想像加強）
+    BUTTERFLY.rotation_euler = (math.radians(12 + 62 * (ramp(f, 620, 650) - ramp(f, 712, 744))), 0, 0)
+    nodes_of(EXH_M)[3].inputs["Emission Strength"].default_value = 0.0 if CLAY else 1.1 * ramp(f, 680, 744)
     # 鏈條
     s0 = tr * SPR_R["C"]
     for i, o in enumerate(LINKS):
@@ -1251,7 +1435,7 @@ def update(scene, depsgraph=None):
     crown = zp + PIN_TOP
     GAS.location = (0, 0, crown + 0.04)
     GAS.scale = (1, 1, max(0.02, DECK - 0.02 - crown - 0.04))
-    vis = ramp(f, 318, 338)
+    vis = ramp(f, 262, 282)
     col, bk, dens, frr, fk = gas_state(th, f)
     GN["base_c"].outputs[0].default_value = (*col, 1)
     c = th % 720
@@ -1300,7 +1484,7 @@ def update(scene, depsgraph=None):
     hk = P.get("shake", 0.12)
     la = la + Vector((math.sin(f * 0.051) + 0.5 * math.sin(f * 0.137 + 1), math.sin(f * 0.043 + 2) + 0.4 * math.sin(f * 0.17),
                       math.sin(f * 0.061 + 4) + 0.5 * math.sin(f * 0.121))) * hk
-    if f > 1032:   # 全速時引擎震動
+    if f > 744:   # 全速時引擎震動
         la = la + Vector((0, math.sin(f * 2.7) * 0.05, math.sin(f * 3.3) * 0.05))
     cam.location = la; tgt.location = ta
     d = la - ta
@@ -1371,7 +1555,7 @@ if P.get("anim"):
         r.filepath = path
         bpy.ops.render.render(write_still=True)
 else:
-    for fr in P.get("preview_frames", [1060]):
+    for fr in P.get("preview_frames", [NF - 20]):
         sc.frame_set(fr)
         t0 = time.time()
         r.filepath = os.path.join(OUT, f"prev_{fr:04d}{'_clay' if CLAY else ''}.png")
