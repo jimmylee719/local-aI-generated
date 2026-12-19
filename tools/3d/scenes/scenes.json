@@ -366,5 +366,71 @@
     },
     "est_min": 22,
     "trial": "2026-12-19 三頻道樣片，待使用者評估"
+  },
+  "devlog_day2_v2": {
+    "title": "AI 做遊戲 Day 2 新版：會斷的連結",
+    "kind": "build",
+    "summary": "研究版：開場先放最好看的倒塌→倒帶→Day 1 散成積木→392 條連結長出來→完整倒塌→0.3 倍慢動作重播，最後一格接回第一格。",
+    "script": "world_devlog_day2_v2.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 20,
+    "trial": "2026-12-19 第二輪樣片（研究版），和 devlog_day2 並排比較"
+  },
+  "how_pin_lock_v2": {
+    "title": "彈子鎖原理新版：錯的鑰匙 vs 對的鑰匙",
+    "kind": "build",
+    "summary": "研究版：第 1 格鑰匙就在插門鎖→外殼透明、橘色切面→錯的鑰匙卡住→對的鑰匙推到剪切線→鎖芯轉、凸輪拉門栓→拉回門外接第 1 格。",
+    "script": "world_how_pin_lock_v2.py",
+    "fps": 24,
+    "frames": 456,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        456
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 10,
+    "trial": "2026-12-19 第二輪樣片（研究版），和 how_pin_lock 並排比較"
+  },
+  "phys_wrecking_v2": {
+    "title": "破壞球新版：同一個擊中點，只換球重",
+    "kind": "physics",
+    "summary": "研究版：三座 4,416 塊積木塔，同擺長、同放手角度、同擊中點（塔正面中央、半高），球重 10／20／1,000 kg；真實玩具尺度時間、淺景深、積木小人當比例尺；最後低角度 1/4 慢動作重播，最後一格接回第一格。",
+    "script": "world_phys_wrecking_v2.py",
+    "fps": 24,
+    "frames": 432,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        432
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 25,
+    "trial": "2026-12-19 第二輪樣片（研究版），和 phys_wrecking 並排比較"
   }
 }
