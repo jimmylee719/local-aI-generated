@@ -3,13 +3,17 @@
 
 用法（系統 python3 就能跑）：
   python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py list                 # 列出場景（JSON）
-  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py render <場景> <輸出資料夾> [--preview 幀,幀]
+  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py render <場景> <輸出資料夾> [--preview 幀,幀] [--params-json '{"masses":[5,10,20]}'] [--sim-only]
+  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py info <場景> [--params-json …]   # 單一場景＋這組參數的指紋（JSON）
 
 - 先渲 PNG 序列（中途當掉重跑會接著做），全部格數到齊才用 ffmpeg 合成 <輸出資料夾>/render.mp4（crf 14），
   合成成功後刪掉 PNG（一支 1080×1920 約 3GB）。--preview 只渲那幾格 PNG，不合成。
 - 不開 Blender 視窗；`--factory-startup` 不讀使用者設定。Blender 不在預設位置時設環境變數 BLENDER。
 - params 有 out_fps（例如 60）時輸出那個格率，總秒數不變；場景腳本用 _smooth.py 在 24 格之間補中間狀態。
 - 完成時寫 <輸出資料夾>/done.json（場景、參數、腳本指紋、格數、秒數），同一份設定再跑會直接跳過。
+- --params-json（2026-12-20，給 shorts-pilot 的「變化版」）：JSON 字串或 .json 檔，蓋過 scenes.json 的 params 同名鍵
+  （例如破壞球換 masses、layers、ball_r、fric）。指紋含合併後的參數，所以每組參數各自快取；沒給就和以前完全一樣。
+- --sim-only：腳本支援 sim_only 時只跑模擬、不渲染，把 stats.json 複製到輸出資料夾（給變化版先量結果再寫旁白）。
 """
 import glob
 import hashlib
@@ -38,8 +42,23 @@ def latest(pattern):
     return max(files, key=lambda f: ([int(x) for x in re.findall(r"\d+", os.path.basename(f))], os.path.getmtime(f)))
 
 
-def params(sc):
+def load_override(arg):
+    """--params-json 的值：JSON 字串或 .json 檔路徑。"""
+    if not arg:
+        return {}
+    if os.path.exists(os.path.expanduser(arg)):
+        with open(os.path.expanduser(arg), encoding="utf-8") as f:
+            o = json.load(f)
+    else:
+        o = json.loads(arg)
+    if not isinstance(o, dict):
+        raise SystemExit("--params-json 要是 JSON 物件")
+    return o
+
+
+def params(sc, override=None):
     p = dict(sc["params"])
+    p.update(override or {})
     for k in sc.get("needs", []):
         p[k] = latest(p[k])
         if not os.path.exists(p[k]):
@@ -47,8 +66,8 @@ def params(sc):
     return p
 
 
-def fingerprint(sid):
-    """腳本內容＋參數（含模型檔的修改時間）：任何一樣改了就要重渲。"""
+def fingerprint(sid, override=None):
+    """腳本內容＋參數（含模型檔的修改時間、--params-json 蓋過的參數）：任何一樣改了就要重渲。"""
     sc = scenes()[sid]
     h = hashlib.sha256()
     with open(os.path.join(HERE, sc["script"]), "rb") as f:
@@ -57,29 +76,34 @@ def fingerprint(sid):
     if b"_smooth" in src:       # 用到 60 格補格工具的腳本：工具改了也要重渲
         with open(os.path.join(HERE, "_smooth.py"), "rb") as f:
             h.update(f.read())
-    p = params(sc)
+    p = params(sc, override)
     h.update(json.dumps(p, sort_keys=True).encode())
     for k in sc.get("needs", []):
         h.update(str(os.path.getmtime(p[k])).encode())
     return h.hexdigest()[:16]
 
 
-def render(sid, out, preview=None):
+def render(sid, out, preview=None, override=None, sim_only=False):
     sc = scenes()[sid]
     os.makedirs(out, exist_ok=True)
-    fp = fingerprint(sid)
+    fp = fingerprint(sid, override)
     done = os.path.join(out, "done.json")
-    if not preview and os.path.exists(done):
+    if not preview and not sim_only and os.path.exists(done):
         with open(done, encoding="utf-8") as f:
             d = json.load(f)
         if d.get("fingerprint") == fp and os.path.exists(os.path.join(out, "render.mp4")):
             print("已經渲染過，跳過", flush=True)
             return d
     frames_dir = os.path.join(out, "frames")
-    p = params(sc)
+    p = params(sc, override)
+    if sim_only:
+        p.pop("anim", None)
+        p["sim_only"] = True
     if preview:
         p.pop("anim", None)
-        if sc["kind"] == "build":
+        with open(os.path.join(HERE, sc["script"]), encoding="utf-8") as f:
+            reads_pf = "preview_frames" in f.read()
+        if sc["kind"] == "build" or reads_pf:
             p["preview_frames"] = preview    # world_cat_street：frames 是整段範圍，預覽格另外給
         else:
             p["frames"] = preview            # world_turntable：只渲這幾格
@@ -93,6 +117,13 @@ def render(sid, out, preview=None):
                             "--", pj, frames_dir], stdout=logf, stderr=subprocess.STDOUT)
     if r.returncode != 0:
         raise SystemExit(f"Blender 結束代碼 {r.returncode}，看 {out}/blender.log")
+    if sim_only:
+        st = os.path.join(frames_dir, "stats.json")
+        if not os.path.exists(st):
+            raise SystemExit(f"這個場景腳本不支援 sim_only（沒有寫出 stats.json），看 {out}/blender.log")
+        shutil.copy(st, os.path.join(out, "stats.json"))
+        print("模擬結果在", os.path.join(out, "stats.json"))
+        return {"scene": sid, "fingerprint": fp, "params": p, "stats": os.path.join(out, "stats.json")}
     if preview:
         print("預覽在", frames_dir)
         return None
@@ -121,10 +152,15 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a or a[0] == "list":
         print(json.dumps({k: {**v, "fingerprint": fingerprint(k)} for k, v in scenes().items()}, ensure_ascii=False, indent=1))
+    elif a[0] == "info" and len(a) >= 2:
+        ov = load_override(a[a.index("--params-json") + 1]) if "--params-json" in a else {}
+        sc = scenes()[a[1]]
+        print(json.dumps({**sc, "params": params(sc, ov), "fingerprint": fingerprint(a[1], ov)}, ensure_ascii=False, indent=1))
     elif a[0] == "render" and len(a) >= 3:
         pv = None
         if "--preview" in a:
             pv = [int(x) for x in a[a.index("--preview") + 1].split(",")]
-        render(a[1], os.path.abspath(os.path.expanduser(a[2])), pv)
+        ov = load_override(a[a.index("--params-json") + 1]) if "--params-json" in a else {}
+        render(a[1], os.path.abspath(os.path.expanduser(a[2])), pv, ov, sim_only="--sim-only" in a)
     else:
         raise SystemExit(__doc__)
