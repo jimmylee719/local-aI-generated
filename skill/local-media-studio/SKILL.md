@@ -57,7 +57,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 
 1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
 2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
-3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp、opencc，ComfyUI v0.45.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
+3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp、opencc，ComfyUI v0.49.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
 4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 47GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice voice-zh ears listen 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
 5. 把 `skill/local-media-studio/` 複製到 `~/.claude/skills/local-media-studio/`（全域 skill），之後任何資料夾都能用。
 6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
