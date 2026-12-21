@@ -10,7 +10,7 @@
 #   1. 檢查機器（Apple Silicon、記憶體、硬碟空間）
 #   2. 用 Homebrew 安裝 ffmpeg、espeak-ng、uv、git、whisper-cpp（耳朵：語音轉文字）、opencc（簡轉繁）（Homebrew 本身需要你先裝好，它要輸入密碼）
 #   3. 讓 ~/ai-studio 指到這個資料夾（所有腳本預設都找 ~/ai-studio）
-#   4. 安裝 ComfyUI v0.45.0（固定版本）＋官方 Registry 的 ComfyUI-GGUF 1.1.10
+#   4. 安裝 ComfyUI v0.49.0（固定版本）＋官方 Registry 的 ComfyUI-GGUF 1.1.10
 #   5. 建立音效環境 sfx-env（MOSS-SoundEffect）、英文配音環境 tts-env（Kokoro）、中文配音環境 tts-zh-env（Qwen3-TTS）、
 #      圖轉 3D 環境 3d-env（TripoSR），以及 earshot（秒出音效＋聆聽分析，指令裝到 ~/.local/bin/earshot）
 #   6. 把工作流程放進 ComfyUI 側邊欄、建立輸出資料夾 ~/Desktop/AI素材
@@ -19,7 +19,7 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${AI_OUTPUT:-$HOME/Desktop/AI素材}"
-COMFY_TAG="v0.45.0"
+COMFY_TAG="v0.49.0"
 GGUF_NODE_URL="https://cdn.comfy.org/city96/ComfyUI-GGUF/1.1.10/node.zip"
 MOSS_COMMIT="934d6826b084c46a0d033402174d5f8ac4ed2519"
 TRIPOSR_COMMIT="107cefdc244c39106fa830359024f6a2f1c78871"

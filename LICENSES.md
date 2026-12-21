@@ -8,7 +8,7 @@
 
 | 名稱 | 版本 | 授權 | 來源 | 查核日期 |
 |---|---|---|---|---|
-| ComfyUI | v0.45.0 | GPL-3.0 | https://github.com/Comfy-Org/ComfyUI | 2026-11-18 |
+| ComfyUI | v0.49.0 | GPL-3.0 | https://github.com/Comfy-Org/ComfyUI | 2026-12-21 |
 | ComfyUI Manager（ComfyUI 內建） | 4.2.2 | GPL-3.0 | https://github.com/Comfy-Org/ComfyUI-Manager | 2026-11-18 |
 | ComfyUI-GGUF（擴充節點，官方 Registry） | 1.1.10 | Apache-2.0 | https://registry.comfy.org/nodes/ComfyUI-GGUF ／ https://github.com/city96/ComfyUI-GGUF | 2026-11-18 |
 

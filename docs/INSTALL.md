@@ -83,7 +83,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
 | 步驟 | 內容 | 你要做的事 |
 |---|---|---|
 | 檢查 | `zsh setup/install.sh --check`：晶片、記憶體、硬碟、缺什麼 | 缺 Homebrew 時回到第 1 步 |
-| 軟體 | `zsh setup/install.sh`：ffmpeg、whisper-cpp、OpenCC、ComfyUI v0.45.0、各獨立環境、earshot | 等就好（不需要密碼） |
+| 軟體 | `zsh setup/install.sh`：ffmpeg、whisper-cpp、OpenCC、ComfyUI v0.49.0、各獨立環境、earshot | 等就好（不需要密碼） |
 | 模型清單 | `python3 -I setup/download_models.py --list` | **確認後回答「同意」**；也可以只裝部分 |
 | 下載模型 | 背景下載，可續傳，逐檔驗證 SHA-256 | 等（可以先做別的事） |
 | 全域 skill | 複製 `skill/local-media-studio/` 到 `~/.claude/skills/` | — |
