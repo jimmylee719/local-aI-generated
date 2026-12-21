@@ -454,5 +454,27 @@
     },
     "est_min": 10,
     "trial": "2026-12-20 新片型（20 秒循環版，模型沿用 v1 的四行程引擎），待使用者評估"
+  },
+  "how_watch_escapement": {
+    "title": "3D 原理：機械錶擒縱機構（20 秒循環版）",
+    "script": "world_how_watch_escapement.py",
+    "kind": "build",
+    "fps": 24,
+    "frames": 468,
+    "est_min": 12,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": false
+    },
+    "summary": "皮革錶墊上的背透機械錶以真實每秒 8 拍在走，時間變慢、近側錶殼／主夾板／夾板切開（亮橘切面），看擺輪＋游絲、衝擊釘撥擒縱叉、紅寶石放開與鎖住擒縱輪；最後回到真實速度、合回錶背接回第 1 格。",
+    "trial": "2026-12-21 new-scene 自動做：評審 3 輪 40→50→55 分沒到 70，沒進 shorts-pilot 片庫；腳本留著，修好再評"
   }
 }
