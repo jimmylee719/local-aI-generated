@@ -3,7 +3,7 @@
 This file is read at run time by other projects that write prompts for this studio (shorts-pilot injects it into its script-writing prompt).
 It is the compact, always-current version of image-prompts.md, video.md and prompt-recipes.md.
 **When a training session changes a recipe, update this digest in the same commit** (training-method.md step 6).
-Last updated: 2026-12-18.
+Last updated: 2026-12-22.
 
 ## Image prompts (Z-Image-Turbo, field `visual`)
 - Never write what you do not want. "no text", "no letters", "no logo", "no watermark" make text MORE likely. Just leave out anything that invites text (signs, books, screens, labels).
@@ -31,8 +31,14 @@ Order: subject → one specific action → what stays fixed → camera/light/col
 - A lone floating object gets a hand or drips added: end with "It floats alone in empty dark space and nothing else enters the frame."
 - Fog, shooting stars, holographic or X-ray overlays and see-through animals are erased within 1–3 s: set `"i2v": false` for that shot (slow push on the still) and add fog or meteors in post.
 - Whole worlds and scenes no AI model can hold steady (temples, fantasy landscapes, many small moving things): build them with code in Blender (`tools/3d/world_temple_dusk.py`, see blender.md "程式生成整個世界").
+- Machines and "how it works" shots: show the mechanism actually working, one cause and effect at a time, with the label on the part that is moving. A pretty exploded view without the working motion was judged incomplete (user, 2026-12-19).
+- Living details the user praised, use them when the scene allows: butterflies, white smoke, fireflies, rain with puddle reflections, lightning, waves; every sound effect lands on the frame of its action.
 - Big actions (fights, flips, a face being hit) deform in FastWan: do them in Blender instead (`tools/3d/blender_punch.py` with a CC0 VRoid character, see video.md §6); in FastWan keep motion small.
 - Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.
+
+## Background music (ACE-Step `tags`)
+- Calm and steady: lo-fi, downtempo, ambient or folk. Always end with: "steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental".
+- Never write: building up, epic, trailer, heavy drums, taiko, driving percussion, rising tension, cinematic build-up. They cause gaps and sudden drum jumps (user complaint, 2026-12-19). `tools/audio/music_qc.py` rejects takes that jump.
 
 ## Post rules (the pipeline must apply them)
 - Run `tools/video/color_lock.py in out --ref start.png` on every clip before judging or using it. The raw clip's first ~6 frames jump in contrast and saturation.

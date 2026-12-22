@@ -3,7 +3,7 @@
 
 用法（系統 python3 就能跑）：
   python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py list                 # 列出場景（JSON）
-  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py render <場景> <輸出資料夾> [--preview 幀,幀] [--params-json '{"masses":[5,10,20]}'] [--sim-only]
+  python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py render <場景> <輸出資料夾> [--preview 幀,幀] [--params-json '{"masses":[5,10,20]}'] [--sim-only] [--allow-flicker]
   python3 -I ~/ai-studio/tools/3d/scenes/render_scene.py info <場景> [--params-json …]   # 單一場景＋這組參數的指紋（JSON）
 
 - 先渲 PNG 序列（中途當掉重跑會接著做），全部格數到齊才用 ffmpeg 合成 <輸出資料夾>/render.mp4（crf 14），
@@ -13,6 +13,8 @@
 - 完成時寫 <輸出資料夾>/done.json（場景、參數、腳本指紋、格數、秒數），同一份設定再跑會直接跳過。
 - --params-json（2026-12-20，給 shorts-pilot 的「變化版」）：JSON 字串或 .json 檔，蓋過 scenes.json 的 params 同名鍵
   （例如破壞球換 masses、layers、ball_r、fric）。指紋含合併後的參數，所以每組參數各自快取；沒給就和以前完全一樣。
+- 正式渲染前自動跑共面閃爍檢查（zfight_check.py，2026-12-22）：有閃爍就停下、不渲，把哪幾格寫出來；同一個指紋只查一次（zfight_ok.json）。
+  看過確定不是閃爍才加 --allow-flicker。檢查本身沒跑成只提醒、照樣渲。
 - --sim-only：腳本支援 sim_only 時只跑模擬、不渲染，把 stats.json 複製到輸出資料夾（給變化版先量結果再寫旁白）。
 """
 import glob
@@ -83,7 +85,31 @@ def fingerprint(sid, override=None):
     return h.hexdigest()[:16]
 
 
-def render(sid, out, preview=None, override=None, sim_only=False):
+def flicker_gate(sid, out, fp, override):
+    """正式渲染前查共面閃爍：飛機片渲完、上了片才被使用者看到跑道在閃（2026-12-19），所以改在渲染前擋。"""
+    ok = os.path.join(out, "zfight_ok.json")
+    if os.path.exists(ok):
+        with open(ok, encoding="utf-8") as f:
+            if json.load(f).get("fingerprint") == fp:
+                return
+    cmd = [sys.executable, "-I", os.path.join(HERE, "zfight_check.py"), sid, "--out", os.path.join(out, "zfight")]
+    if override:
+        cmd += ["--params-json", json.dumps(override)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode == 0:
+        with open(ok, "w", encoding="utf-8") as f:
+            json.dump({"fingerprint": fp, "worst": json.loads(r.stdout)["worst"]}, f)
+        shutil.rmtree(os.path.join(out, "zfight"), ignore_errors=True)
+        print("共面閃爍檢查：通過", flush=True)
+    elif r.returncode == 2:
+        d = json.loads(r.stdout)
+        raise SystemExit(f"共面閃爍：第 {[b['frame'] for b in d['bad_frames']]} 格有面在搶位置（最多 {d['worst']['pct']}% 畫面），"
+                         f"紅色標記圖在 {d['out']}。薄層抬離至少 2 cm、clip_start 跟著鏡頭距離放大，修好再渲。")
+    else:
+        print(f"共面閃爍檢查沒跑成，照樣渲：{(r.stdout + r.stderr).strip()[-200:]}", flush=True)
+
+
+def render(sid, out, preview=None, override=None, sim_only=False, allow_flicker=False):
     sc = scenes()[sid]
     os.makedirs(out, exist_ok=True)
     fp = fingerprint(sid, override)
@@ -95,6 +121,8 @@ def render(sid, out, preview=None, override=None, sim_only=False):
             print("已經渲染過，跳過", flush=True)
             return d
     frames_dir = os.path.join(out, "frames")
+    if not preview and not sim_only and not allow_flicker:
+        flicker_gate(sid, out, fp, override)
     p = params(sc, override)
     if sim_only:
         p.pop("anim", None)
@@ -161,6 +189,7 @@ if __name__ == "__main__":
         if "--preview" in a:
             pv = [int(x) for x in a[a.index("--preview") + 1].split(",")]
         ov = load_override(a[a.index("--params-json") + 1]) if "--params-json" in a else {}
-        render(a[1], os.path.abspath(os.path.expanduser(a[2])), pv, ov, sim_only="--sim-only" in a)
+        render(a[1], os.path.abspath(os.path.expanduser(a[2])), pv, ov, sim_only="--sim-only" in a,
+               allow_flicker="--allow-flicker" in a)
     else:
         raise SystemExit(__doc__)

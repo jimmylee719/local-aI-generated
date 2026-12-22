@@ -118,7 +118,8 @@ python3 -I setup/download_models.py                       # 全部，約 47GB
 #   python3 -I setup/download_models.py --only image music voice-zh ears listen
 
 # 3-5. 安裝 Claude Code 全域 skill（之後在任何資料夾都能直接說要做什麼）
-mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
+#     用捷徑不用複製：之後 git pull 就是最新版，不會漏同步（已有舊的複本先比對、移走再建）
+mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio
 
 # 3-6. 全流程測試
 zsh examples/smoke-test/run.sh
