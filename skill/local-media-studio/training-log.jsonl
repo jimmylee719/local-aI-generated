@@ -8,3 +8,5 @@
 {"date": "2026-12-21", "kind": "game-video", "name": "devlog_v031", "by": "shorts-pilot", "scores": [64, 72], "gaps": ["配音"], "result": "passed", "lesson": "旁白避開同音字（pane、then），數字不放句首"}
 {"date": "2026-12-21", "kind": "game-video", "name": "build_v031", "by": "shorts-pilot", "scores": [68, 86], "gaps": ["文字"], "result": "passed", "lesson": "鉤子用實測塊數，不寫 Day 1 這類不實天數；結尾問題在倒帶前講完"}
 {"date": "2026-12-22", "kind": "blender-scene", "name": "ramen_rain", "by": "studio", "scores": [], "gaps": ["閃爍"], "result": "trial", "lesson": "牆、門框不要和別的牆面同一個深度，至少差 3 cm；修完一處要重跑檢查，這次還有第二處"}
+{"date": "2026-12-22", "kind": "game-video", "name": "devlog_v032", "by": "shorts-pilot", "scores": [72, 79], "gaps": ["構圖"], "result": "passed", "lesson": "計數器停住超過 3 秒就是空檔：每 3 秒安排一次撞擊，TNT 提早到倒數 5 秒，讓樓倒完；總數標籤等計數器到了才出現"}
+{"date": "2026-12-22", "kind": "game-video", "name": "build_v032", "by": "shorts-pilot", "scores": [74, 79], "gaps": ["穿模", "配音"], "result": "passed", "lesson": "站著大樓的地方，地面塊要從地面長出來，不要從天上掉；大片海面外圈整圈一起升；beach 會被聽成 beast，用 sand"}
