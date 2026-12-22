@@ -525,5 +525,52 @@
         "max_out": 0.0
       }
     ]
+  },
+  "how_jet_engine": {
+    "title": "3D 原理：渦輪扇噴射引擎（20 秒循環版）",
+    "kind": "build",
+    "summary": "黃昏起飛滾行的商務噴射機，後機身的引擎上半部被切開：風扇把空氣分成外圈和核心、壓縮機擠壓、燃燒室噴火、熱氣吹轉金色渦輪，金色軸穿過中間轉動風扇，再合起來接回第 1 格。",
+    "script": "world_how_jet_engine.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 10,
+    "trial": "2026-12-22 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [
+      {
+        "frames": [
+          1,
+          468
+        ],
+        "objects": [
+          "nacelle"
+        ],
+        "min_w": 0.55,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          120,
+          364
+        ],
+        "objects": [
+          "fan",
+          "lpt_drum"
+        ],
+        "min_w": 0.5,
+        "max_out": 0.0
+      }
+    ]
   }
 }
