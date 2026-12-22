@@ -41,7 +41,9 @@ TAGS = {
 # 已經有自動檢查的落差
 AUTO = {"閃爍": "tools/3d/scenes/zfight_check.py（正式渲染前自動跑）", "配樂": "tools/audio/music_qc.py（不過會自動重生）",
         "配音": "shorts-pilot 品管的聽寫比對", "頓動": "shorts-pilot 品管的停格、60 格檢查",
-        "漂移": "tools/video/i2v_drift.py"}
+        "漂移": "tools/video/i2v_drift.py",
+        "構圖": "tools/3d/scenes/framing_check.py（送評審前跑，scenes.json 要寫 framing）",
+        "曝光": "tools/3d/scenes/framing_check.py（送評審前跑，查死白像素）"}
 PRIVATE = re.compile(r"/Users/|/home/|[\w.+-]+@[\w-]+\.\w+|\b\d{1,3}(?:\.\d{1,3}){3}\b|\.local\b|\bUC[\w-]{22}\b")
 
 

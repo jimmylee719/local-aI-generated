@@ -476,5 +476,54 @@
     },
     "summary": "皮革錶墊上的背透機械錶以真實每秒 8 拍在走，時間變慢、近側錶殼／主夾板／夾板切開（亮橘切面），看擺輪＋游絲、衝擊釘撥擒縱叉、紅寶石放開與鎖住擒縱輪；最後回到真實速度、合回錶背接回第 1 格。",
     "trial": "2026-12-21 new-scene 自動做：評審 3 輪 40→50→55 分沒到 70，沒進 shorts-pilot 片庫；腳本留著，修好再評"
+  },
+  "how_differential": {
+    "title": "3D 原理：汽車差速器（20 秒循環版）",
+    "kind": "build",
+    "summary": "裸底盤在試車場全鎖死繞圈，推近後軸、上半殼掀走：小齒輪帶動盤齒輪和籠子，直走兩軸同速，轉彎時行星齒輪自轉讓外側快內側慢，卡住一輪另一輪兩倍，再蓋回接回第 1 格。",
+    "script": "world_how_differential.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 8,
+    "trial": "2026-12-22 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [
+      {
+        "frames": [
+          1,
+          468
+        ],
+        "objects": [
+          "wheel_L_tyre",
+          "wheel_R_tyre"
+        ],
+        "min_w": 0.8,
+        "max_out": 0.02
+      },
+      {
+        "frames": [
+          150,
+          236,
+          340
+        ],
+        "objects": [
+          "cage_L",
+          "cage_R"
+        ],
+        "min_w": 0.45,
+        "max_out": 0.0
+      }
+    ]
   }
 }
