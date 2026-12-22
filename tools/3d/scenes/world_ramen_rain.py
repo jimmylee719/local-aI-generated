@@ -491,7 +491,8 @@ def build_main():
     # --- 店內（亮的後牆、側牆、天花、層架、吊燈、菜單牌） ---
     bm = bmesh.new()
     box(bm, (0.05, 1.8, 1.5), (4.4, 0.06, 3.0))
-    box(bm, (-2.15, 1.0, 1.5), (0.06, 1.6, 3.0)); box(bm, (2.25, 1.0, 1.5), (0.06, 1.6, 3.0))
+    # 側牆前緣縮到 y=0.24：原本 0.2 跟 main_back 正面貼齊，左柱旁一直閃（2026-12-22 zfight_check 抓到）
+    box(bm, (-2.15, 1.02, 1.5), (0.06, 1.56, 3.0)); box(bm, (2.25, 1.02, 1.5), (0.06, 1.56, 3.0))
     interior = bm_obj("interior_walls", bm, M_INTERIOR, origin=(0, 1.8, 0), on=0.04)
     bm = bmesh.new()
     box(bm, (0.05, 1.0, 2.98), (4.4, 1.6, 0.04)); box(bm, (0.05, 1.0, 0.02), (4.4, 1.6, 0.04))
@@ -794,8 +795,8 @@ def build_neighbours():
     shop = bm_obj("nei_shop_glass", bm, M_SHOPGLOW, origin=(4.75, 0, 1.3), on=0.9)
     bm = bmesh.new()
     for x in (3.0, 4.15, 5.3, 6.45):
-        box(bm, (x, -0.05, 1.3), (0.08, 0.1, 2.6), bev=0.01)
-    box(bm, (4.75, -0.05, 2.55), (3.6, 0.1, 0.08))
+        box(bm, (x, -0.08, 1.3), (0.08, 0.1, 2.6), bev=0.01)   # 比 nei_right 牆面（y=-0.1）凸出 3 cm，原本貼齊會閃
+    box(bm, (4.75, -0.085, 2.55), (3.6, 0.1, 0.08))
     vv = [bm.verts.new(v) for v in ((2.9, 0, 3.1), (6.6, 0, 3.1), (6.6, -0.9, 2.75), (2.9, -0.9, 2.75))]
     bm.faces.new(vv); bmesh.ops.solidify(bm, geom=[f for f in bm.faces if len(f.verts) == 4 and f.verts[0] in vv], thickness=0.03)
     sframe = bm_obj("nei_shop_frame", bm, mat("awn_blue", hexc("#2c5a7a"), rough=0.6), origin=(4.75, 0, 2.5))
