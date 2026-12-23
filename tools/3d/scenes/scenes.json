@@ -664,5 +664,76 @@
         "max_out": 0.0
       }
     ]
+  },
+  "how_clutch": {
+   "title": "3D 原理：離合器（20 秒循環版）",
+   "kind": "build",
+   "summary": "裸底盤手排車在街上開到紅燈前，鏡頭鑽進鐘形殼：金色跟引擎轉、藍色連到後輪，平常被彈簧夾著同轉；踩踏板，紅色撥叉推軸承、壓盤退開，藍色停、金色繼續轉；慢慢放開先打滑發熱再咬緊，綠燈起步接回第 1 格。",
+   "script": "world_how_clutch.py",
+   "fps": 24,
+   "frames": 468,
+   "params": {
+    "w": 720,
+    "h": 1280,
+    "samples": 16,
+    "anim": true,
+    "frames": [
+     1,
+     468
+    ],
+    "out_fps": 60,
+    "blur": true
+   },
+   "est_min": 10,
+   "trial": "2026-12-23 新片型（shorts-pilot 每日自動補），待使用者評估",
+   "framing": [
+    {
+     "frames": [
+      1,
+      468
+     ],
+     "objects": [
+      "wheel_L_tyre",
+      "front-1_tyre"
+     ],
+     "min_w": 0.75,
+     "max_out": 0.0
+    },
+    {
+     "frames": [
+      130
+     ],
+     "objects": [
+      "disc_core",
+      "flywheel"
+     ],
+     "min_w": 0.35,
+     "max_out": 0.0
+    },
+    {
+     "frames": [
+      214,
+      280
+     ],
+     "objects": [
+      "bell",
+      "pedal_pad"
+     ],
+     "min_w": 0.5,
+     "max_out": 0.0
+    },
+    {
+     "frames": [
+      248
+     ],
+     "objects": [
+      "flywheel",
+      "pressure_plate",
+      "disc_core"
+     ],
+     "min_w": 0.35,
+     "max_out": 0.0
+    }
+   ]
   }
 }
