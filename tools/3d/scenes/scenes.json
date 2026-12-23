@@ -572,5 +572,28 @@
         "max_out": 0.0
       }
     ]
-  }
+  },
+ "phys_domino_growth": {
+  "title": "骨牌放大鏈：每一塊大 1.5 倍，5 公分推倒 6.5 公尺",
+  "kind": "build",
+  "summary": "黃昏碼頭上 13 塊骨牌，每一塊是前一塊的 1.5 倍：5 公分推倒 6.5 公尺、15 公噸的最後一塊，砸進一堆裝滿彩球的木箱，再整段倒帶接回第 1 格。骨牌用自寫的剛體力學算，木箱彩球用 Blender 剛體。",
+  "script": "world_phys_domino_growth.py",
+  "fps": 24,
+  "frames": 468,
+  "params": {
+   "w": 720,
+   "h": 1280,
+   "samples": 16,
+   "anim": true,
+   "frames": [
+    1,
+    468
+   ],
+   "out_fps": 60,
+   "blur": true
+  },
+  "est_min": 15,
+  "framing": [{"frames": [1, 468], "objects": ["dom1", "dom2", "dom3", "dom4"], "min_w": 0.5, "max_out": 0.0}, {"frames": [218], "objects": ["dom11", "dom12", "dom13"], "min_w": 0.45, "max_out": 0.0}, {"frames": [250], "objects": ["dom13"], "min_w": 0.35, "max_out": 0.0}],
+  "trial": "2026-12-23 新片型（shorts-pilot 每日自動補），待使用者評估"
+ }
 }
