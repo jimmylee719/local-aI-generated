@@ -595,5 +595,74 @@
   "est_min": 15,
   "framing": [{"frames": [1, 468], "objects": ["dom1", "dom2", "dom3", "dom4"], "min_w": 0.5, "max_out": 0.0}, {"frames": [218], "objects": ["dom11", "dom12", "dom13"], "min_w": 0.45, "max_out": 0.0}, {"frames": [250], "objects": ["dom13"], "min_w": 0.35, "max_out": 0.0}],
   "trial": "2026-12-23 新片型（shorts-pilot 每日自動補），待使用者評估"
- }
+ },
+  "how_elevator_brake": {
+    "title": "3D 原理：電梯斷纜煞車（20 秒循環版）",
+    "kind": "build",
+    "summary": "載人電梯的四條鋼索一條條斷掉，車廂自由落體；樓頂限速器的飛錘甩開、鉤住棘齒、夾住金色鋼索，鋼索把藍色楔塊拉進斜面咬住導軌，火花煞停，再整段倒帶接回第 1 格。",
+    "script": "world_how_elevator_brake.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 10,
+    "trial": "2026-12-23 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [
+      {
+        "frames": [
+          1,
+          468
+        ],
+        "objects": [
+          "car_floor",
+          "car_roof"
+        ],
+        "min_w": 0.45,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          120,
+          150
+        ],
+        "objects": [
+          "gov_rim"
+        ],
+        "min_w": 0.7,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          250
+        ],
+        "objects": [
+          "cheek1-1",
+          "cheek11"
+        ],
+        "min_w": 0.4,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          372
+        ],
+        "objects": [
+          "car_floor",
+          "car_roof"
+        ],
+        "min_w": 0.4,
+        "max_out": 0.0
+      }
+    ]
+  }
 }
