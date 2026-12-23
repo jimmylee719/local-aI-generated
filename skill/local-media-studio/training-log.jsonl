@@ -17,3 +17,4 @@
 {"date": "2026-12-23", "kind": "game-video", "name": "devlog_v033", "by": "shorts-pilot", "scores": [74, 78], "gaps": ["頓動", "構圖"], "result": "passed", "lesson": "修 bug 前後對比（灰變亮掃過畫面）是好鉤子；每次重錄物理結果都不同，總數和標籤時間要從這次錄影的計數器量；倒帶時吊索要跟著兩端重畫"}
 {"date": "2026-12-23", "kind": "blender-scene", "name": "how_elevator_brake", "by": "shorts-pilot", "scores": [73, 79, 83], "gaps": ["曝光", "看不懂", "材質"], "result": "passed", "lesson": "瞬間發生的機構寫成物理時間的函數，慢動作和倒帶循環都免費；講「A 停了、B 還在動」時鏡頭固定在 A 的世界裡；煞車火花燈要弱，放在接觸線上"}
 {"date": "2026-12-23", "kind": "blender-scene", "name": "how_clutch", "by": "shorts-pilot", "scores": [67, 76, 79], "gaps": ["穿模", "看不懂", "構圖"], "result": "passed", "lesson": "活切的零件貼合面要差 0.05，不然切面會碎；講「一個停、一個轉」時用白漆記號加三分側視，背景跟著停；發熱時底色要一起變暗"}
+{"date": "2026-12-24", "kind": "blender-scene", "name": "how_rice_cooker", "by": "shorts-pilot", "scores": [72, 79, 80], "gaps": ["看不懂", "材質", "構圖"], "result": "passed", "lesson": "看不見的溫度做成錶針加變色；容器裡的東西先切好再切容器，不然中途會像浮在水上；要送評審的格子要包含切開的過程"}

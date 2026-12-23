@@ -735,5 +735,79 @@
      "max_out": 0.0
     }
    ]
+  },
+  "how_rice_cooker": {
+    "title": "3D 原理：電鍋（20 秒循環版）",
+    "kind": "build",
+    "summary": "廚房檯面上的機械式電鍋，手指按下開關；切開外殼和內鍋，水滾了停在 100 度，下層金色磁鐵吸住藍色感溫磁鐵撐住開關桿；水被吸乾後鍋底升溫、感溫磁鐵變紅失去磁性，彈簧把開關彈開；開蓋一鍋白飯，手指再按下接回第 1 格。",
+    "script": "world_how_rice_cooker.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 45,
+    "trial": "2026-12-24 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [
+      {
+        "frames": [
+          1,
+          468
+        ],
+        "objects": [
+          "body",
+          "base"
+        ],
+        "min_w": 0.55,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          125,
+          230
+        ],
+        "objects": [
+          "body",
+          "base",
+          "lid_dome"
+        ],
+        "min_w": 0.7,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          190,
+          294
+        ],
+        "objects": [
+          "magnet",
+          "ferrite",
+          "dial_case",
+          "lever_bar"
+        ],
+        "min_w": 0.6,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          400
+        ],
+        "objects": [
+          "body",
+          "rice"
+        ],
+        "min_w": 0.55,
+        "max_out": 0.0
+      }
+    ]
   }
 }
