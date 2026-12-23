@@ -809,5 +809,51 @@
         "max_out": 0.0
       }
     ]
+  },
+  "how_zipper": {
+    "title": "3D 原理：拉鍊（20 秒循環版）",
+    "kind": "build",
+    "summary": "外套前襟的金屬拉鍊往上拉；切掉拉頭前板看到 Y 形通道，橘色側壁把金色和藍色兩排齒擠在一起；齒切開看到凸點卡進凹槽，往兩邊扯也不開；拉頭往下，紅色楔子把兩排撬開，整條拉開後再往上拉，接回第 1 格。",
+    "script": "world_how_zipper.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "est_min": 45,
+    "trial": "2026-12-24 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [
+      {
+        "frames": [
+          100,
+          170
+        ],
+        "objects": [
+          "sl_back"
+        ],
+        "min_w": 0.6,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          1,
+          468
+        ],
+        "objects": [
+          "sl_back"
+        ],
+        "min_w": 0.2,
+        "max_out": 0.0
+      }
+    ]
   }
 }
