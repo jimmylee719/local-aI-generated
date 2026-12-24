@@ -912,5 +912,6 @@
       }
     ],
     "trial": "2026-12-24 新片型（shorts-pilot 每日自動補），待使用者評估"
-  }
+  },
+ "phys_quake_braces": {"title": "地震台：同一場地震，有斜撐和沒斜撐的八層塔", "kind": "physics", "summary": "戶外地震台上兩座一樣的八層鋼架塔（每層 250 公斤），只有右邊加 X 斜撐。弱震時塔頂晃 16 公分對 0.3 公分；0.6 g 強震時沒斜撐的塔底層側折、一層層壓扁，有斜撐的還站著，再整段倒帶接回第 1 格。地震是合成波，兩塔都用程式算。", "script": "world_phys_quake_braces.py", "fps": 24, "frames": 468, "params": {"w": 720, "h": 1280, "samples": 16, "anim": true, "frames": [1, 468], "out_fps": 60}, "est_min": 18, "framing": [{"frames": [1, 300, 468], "objects": ["R0", "R7"], "min_w": 0.2, "max_out": 0.0}, {"frames": [1, 468], "objects": ["Ls0", "Ls7", "R0", "R7"], "min_w": 0.6, "max_out": 0.0}, {"frames": [90], "objects": ["R0", "R1"], "min_w": 0.45, "max_out": 0.0}, {"frames": [180], "objects": ["Ls0", "Ls1"], "min_w": 0.45, "max_out": 0.0}], "clip": [{"frames": [236, 244, 252, 260, 268, 276], "parts": ["Lc0_"], "solids": ["table"], "max_in": 0.45}], "trial": "2026-12-24 新片型（shorts-pilot 每日自動補），待使用者評估"}
 }

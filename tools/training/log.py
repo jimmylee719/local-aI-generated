@@ -39,7 +39,7 @@ TAGS = {
     "音效": "沒對到動作、缺環境音", "配音": "唸錯、被聽錯、太長", "重複": "跟以前的片太像", "文字": "錯字、亂碼、假字",
 }
 # 已經有自動檢查的落差
-AUTO = {"閃爍": "tools/3d/scenes/zfight_check.py（正式渲染前自動跑）", "配樂": "tools/audio/music_qc.py（不過會自動重生）",
+AUTO = {"穿模": "tools/3d/scenes/clip_check.py（送評審前跑，scenes.json 要寫 clip）", "閃爍": "tools/3d/scenes/zfight_check.py（正式渲染前自動跑）", "配樂": "tools/audio/music_qc.py（不過會自動重生）",
         "配音": "shorts-pilot 品管的聽寫比對", "頓動": "shorts-pilot 品管的停格、60 格檢查",
         "漂移": "tools/video/i2v_drift.py",
         "構圖": "tools/3d/scenes/framing_check.py（送評審前跑，scenes.json 要寫 framing）",
