@@ -28,3 +28,4 @@
 {"date": "2026-12-24", "kind": "3d-model", "name": "craft_cheetah", "by": "studio", "scores": [50, 68], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "連續的皮加有依據的步態，動作 50 到 68；肩髖肌肉、頭頸比例、毛皮還沒過，不能拍近景"}
 {"date": "2026-12-24", "kind": "image", "name": "freefield_cinema_options", "by": "studio", "scores": [], "gaps": [], "result": "failed", "lesson": "practical lamps、bleach-bypass、halation 三個選項各 1 次，同場景同種子比不出效果；要這些效果改後製或改場景"}
 {"date": "2026-12-24", "kind": "video", "name": "freefield_camera_moves", "by": "studio", "scores": [], "gaps": ["變形"], "result": "failed", "lesson": "FastWan 只看文字：pan right 沒照做；arc 變推近且片尾疊影；crane up 有升高但最後約 0.7 秒疊影，使用者判定沒加分"}
+{"date": "2026-12-24", "kind": "image", "name": "cover_cmp_speed_lap", "by": "studio", "scores": [60, 73, 77], "gaps": ["材質"], "result": "trial", "lesson": "比較片封面要同時看到兩個極端：主角完整、提亮、光束沿地球彎曲加亮頭、文字避開右下角片長標記；單一主角只有 50 上下"}
