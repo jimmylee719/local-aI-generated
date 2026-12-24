@@ -34,3 +34,4 @@
 {"date": "2026-12-24", "kind": "3d-model", "name": "craft_beaked_whale", "by": "studio", "scores": [66, 70, 71], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "先把頭型比例和小而黑的眼睛做對再加疤；眼睛用 on_skin 量表面放；淺色皮膚容易像石膏"}
 {"date": "2026-12-24", "kind": "3d-model", "name": "craft_bathysphere", "by": "studio", "scores": [80, 82], "gaps": ["看不懂"], "result": "trial", "lesson": "絞股鋼索、真螺栓、流鏽加掉漆一次到 80；窗戶要做深筒加燈加玻璃，不要貼發光圓片；重物擺動要慢，管線晚一拍"}
 {"date": "2026-12-24", "kind": "3d-model", "name": "craft_snailfish", "by": "studio", "scores": [66], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "薄膜鰭的鰭條要細、根部順著身體彎，不要沿直線切；深海角色背景要全黑加攝影燈"}
+{"date": "2026-12-25", "kind": "blender-scene", "name": "how_click_pen", "by": "shorts-pilot", "scores": [81, 84, 86, 86], "gaps": ["看不懂", "構圖", "材質"], "result": "passed", "lesson": "零件位置由接觸幾何算，不調關鍵格；會動的零件點白點、原本位置留白圈，高度差一看就懂；單向箭頭會被誤讀成受力，改雙頭尺寸線；提示箭頭避開字卡區"}
