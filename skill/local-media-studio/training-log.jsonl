@@ -30,3 +30,7 @@
 {"date": "2026-12-24", "kind": "video", "name": "freefield_camera_moves", "by": "studio", "scores": [], "gaps": ["變形"], "result": "failed", "lesson": "FastWan 只看文字：pan right 沒照做；arc 變推近且片尾疊影；crane up 有升高但最後約 0.7 秒疊影，使用者判定沒加分"}
 {"date": "2026-12-24", "kind": "image", "name": "cover_cmp_speed_lap", "by": "studio", "scores": [60, 73, 77], "gaps": ["材質"], "result": "trial", "lesson": "比較片封面要同時看到兩個極端：主角完整、提亮、光束沿地球彎曲加亮頭、文字避開右下角片長標記；單一主角只有 50 上下"}
 {"date": "2026-12-24", "kind": "blender-scene", "name": "how_llm", "by": "shorts-pilot", "scores": [76, 80, 83], "gaps": ["構圖", "穿模", "看不懂"], "result": "passed", "lesson": "抽象流程做成一台機器、一個零件對應一個真的東西；評審說有東西擋住時用 BVH 量全部鄰近物件再回覆，不要只算其中一個零件；旁白短窗每句先算秒數"}
+{"date": "2026-12-24", "kind": "3d-model", "name": "craft_sperm_whale", "by": "studio", "scores": [68, 73, 74, 74, 75], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "斷面放樣加脊椎波，動作 67 到 72；凹凸方向要先用一個孔檢查，做反了四輪才發現；尾柄接縫還沒解決"}
+{"date": "2026-12-24", "kind": "3d-model", "name": "craft_beaked_whale", "by": "studio", "scores": [66, 70, 71], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "先把頭型比例和小而黑的眼睛做對再加疤；眼睛用 on_skin 量表面放；淺色皮膚容易像石膏"}
+{"date": "2026-12-24", "kind": "3d-model", "name": "craft_bathysphere", "by": "studio", "scores": [80, 82], "gaps": ["看不懂"], "result": "trial", "lesson": "絞股鋼索、真螺栓、流鏽加掉漆一次到 80；窗戶要做深筒加燈加玻璃，不要貼發光圓片；重物擺動要慢，管線晚一拍"}
+{"date": "2026-12-24", "kind": "3d-model", "name": "craft_snailfish", "by": "studio", "scores": [66], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "薄膜鰭的鰭條要細、根部順著身體彎，不要沿直線切；深海角色背景要全黑加攝影燈"}
