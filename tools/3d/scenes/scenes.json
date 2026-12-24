@@ -855,5 +855,62 @@
         "max_out": 0.0
       }
     ]
+  },
+  "phys_balloon_cabin": {
+    "title": "派對氣球吊起 1 公噸小木屋：1,000 → 10,000 → 100,000 顆",
+    "kind": "build",
+    "summary": "草原上 1 公噸小木屋坐在大磅秤上，屋脊綁 30 公分氦氣球：1,000 顆只輕 11 公斤，10,000 顆輕 111 公斤，加到約 9 萬顆時指針歸零、木屋離地升空，最後一格直接接回第 1 格。升力、磅秤讀數、升空速度都用程式算。",
+    "script": "world_phys_balloon_cabin.py",
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60
+    },
+    "est_min": 30,
+    "framing": [
+      {
+        "frames": [
+          76,
+          140
+        ],
+        "objects": [
+          "cab_roof",
+          "dial_case"
+        ],
+        "min_w": 0.4,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          1,
+          468
+        ],
+        "objects": [
+          "cab_roof"
+        ],
+        "min_w": 0.12,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          330
+        ],
+        "objects": [
+          "cab_floor",
+          "dial_case"
+        ],
+        "min_w": 0.5,
+        "max_out": 0.03
+      }
+    ],
+    "trial": "2026-12-24 新片型（shorts-pilot 每日自動補），待使用者評估"
   }
 }
