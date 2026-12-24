@@ -101,8 +101,7 @@ AI 只生圖，動畫交給程式；直接叫 FastWan 爆開完全不會分開�
 
 **動作提示**
 - 不要寫速度字（`slowly`、`calm pace`、`in slow motion`）來變慢：沒用，slow motion 還會走近變糊。改後製慢放。
-- 不要寫 `The camera pans right`：不會平移，只有很輕的推近（2026-12-24，1 次）。要平移改後製裁切移動。
-- 不要寫繞著主體的弧線運鏡（`moves in a smooth curve around the main subject`）：變成推近，最後約 1 秒還疊出第二個人和第二盞燈（同上，1 次）。要環繞改 Blender。
+- 不要用文字叫鏡頭平移、繞弧線、升高（`pans right`、`moves in a smooth curve around the main subject`、`cranes up`）：平移不理、弧線變推近、升高幅度很小，後兩種片尾還會疊影（2026-12-24 各 1 次，使用者判定沒加分）。平移、升高改後製裁切移動，環繞改 Blender。
 - 寫實貓不要寫 purr：會張嘴。改 `breathes slowly`。
 - 不要寫光在變（`light flickers across her face`）：模型會把臉打暗一半。改寫同一種光從頭到尾不變。
 - 不要特別寫嘴唇、妝（`lips parting`）：嘴唇會變成很搶眼的橘紅色。
