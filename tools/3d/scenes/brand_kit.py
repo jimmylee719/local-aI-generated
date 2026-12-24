@@ -1,125 +1,124 @@
-"""三頻道門面（大頭貼 800²、橫幅 2560×1440）：全程式建模。用法 -- <impact|how|titan> <avatar|banner> out.png [TITLE] [SUB]"""
-import bpy, math, sys, random, bmesh
-from mathutils import Vector, Matrix
-A=sys.argv[sys.argv.index("--")+1:]; which,mode,out=A[:3]; TITLE=A[3] if len(A)>3 else ""; SUB=A[4] if len(A)>4 else ""
-bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; rng=random.Random(5)
-def mat(n,c,r=.35,e=0,m=0,coat=0):
-    x=bpy.data.materials.new(n); x.use_nodes=True; b=next(k for k in x.node_tree.nodes if k.type=="BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value=(*c,1); b.inputs["Roughness"].default_value=r; b.inputs["Metallic"].default_value=m
-    if coat: b.inputs["Coat Weight"].default_value=coat
-    if e: b.inputs["Emission Color"].default_value=(*c,1); b.inputs["Emission Strength"].default_value=e
-    return x
-root=bpy.data.objects.new("root",None); sc.collection.objects.link(root)
-def add(o,m,p=True):
-    if o.name not in sc.collection.objects: sc.collection.objects.link(o)
-    o.data.materials.append(m)
-    if p: o.parent=root
+"""三頻道門面（大頭貼 800²、橫幅底圖 2560×1440）：全程式建模，同一套規則：純色底＋一個粗符號。
+用法 blender -b --factory-startup -P brand_kit.py -- <impact|how|versus> <avatar|banner> out.png
+字由 brand_text.py 疊上（橫幅的字要在正中 1546×320 內）。"""
+import bpy, math, sys, random
+from mathutils import Vector
+which, mode, out = sys.argv[sys.argv.index("--") + 1:][:3]
+av = mode == "avatar"
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; rng = random.Random(4)
+def srgb(h): return tuple((c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i+2], 16) / 255 for i in (0, 2, 4)))
+def mat(h, r=.38, metal=0, e=0):
+    m = bpy.data.materials.new(h); m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); c = (*srgb(h), 1)
+    b.inputs["Base Color"].default_value = c; b.inputs["Roughness"].default_value = r; b.inputs["Metallic"].default_value = metal
+    if e: b.inputs["Emission Color"].default_value = c; b.inputs["Emission Strength"].default_value = e
+    return m
+def new(name, V, F, m, bev=.04):
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
+    if m: me.materials.append(m)
+    if bev: k = o.modifiers.new("b", "BEVEL"); k.width = bev; k.segments = 4; k.limit_method = "ANGLE"; k.angle_limit = math.radians(40)
     return o
-def prism(pts,y0,y1,m,bev=.03,p=True):
-    n=len(pts); bm=bmesh.new(); a=[bm.verts.new((x,y0,z)) for x,z in pts]; b=[bm.verts.new((x,y1,z)) for x,z in pts]
-    bm.faces.new(a); bm.faces.new(b[::-1])
-    for i in range(n): bm.faces.new((a[i],b[i],b[(i+1)%n],a[(i+1)%n]))
-    bmesh.ops.recalc_face_normals(bm,faces=bm.faces); me=bpy.data.meshes.new("p"); bm.to_mesh(me); bm.free()
-    o=add(bpy.data.objects.new("p",me),m,p)
-    if bev: k=o.modifiers.new("b","BEVEL"); k.width=bev; k.segments=3; k.limit_method="ANGLE"
+def prism(P, y0, y1, m, bev=.04):            # P：x,z 逆時針；y0 是朝鏡頭那面
+    n = len(P); V = [(x, y0, z) for x, z in P] + [(x, y1, z) for x, z in P]
+    return new("p", V, [tuple(range(n)), tuple(range(2*n-1, n-1, -1))] + [(i, i+n, (i+1) % n + n, (i+1) % n) for i in range(n)], m, bev)
+def plate(P, d, m, bev=.035):               # 凹多邊形用 2D 曲線填面：一般 ngon 加倒角會破面
+    c = bpy.data.curves.new("k", "CURVE"); c.dimensions = "2D"; c.fill_mode = "BOTH"; c.extrude = d; c.bevel_depth = bev; c.offset = -bev
+    sp = c.splines.new("POLY"); sp.points.add(len(P) - 1); sp.use_cyclic_u = True
+    for q, (x, z) in zip(sp.points, P): q.co = (x, z, 0, 1)
+    o = bpy.data.objects.new("k", c); sc.collection.objects.link(o); c.materials.append(m); o.rotation_euler = (math.pi / 2, 0, 0); return o
+def disc(r, n=160): return [(r*math.cos(2*math.pi*i/n), r*math.sin(2*math.pi*i/n)) for i in range(n)]
+def cut(P, keep):                            # 折線切圓：keep(x,z) 有號距離，>=0 留下（取樣細，邊緣乾淨）
+    o = []
+    for i in range(len(P)):
+        a, b = P[i], P[(i+1) % len(P)]; ka, kb = keep(*a), keep(*b)
+        if ka >= 0: o.append(a)
+        if ka * kb < 0: t = ka / (ka - kb); o.append((a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1])))
     return o
-def area(l,s,e,c=(1,1,1),t=(0,0,0)):
-    d=bpy.data.lights.new("a","AREA"); d.energy=e; d.size=s; d.color=c; o=bpy.data.objects.new("a",d); sc.collection.objects.link(o); o.location=l; o.rotation_euler=(Vector(t)-Vector(l)).to_track_quat("-Z","Y").to_euler()
-def world(c,s=1):
-    w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; b=next(k for k in w.node_tree.nodes if k.type=="BACKGROUND"); b.inputs[0].default_value=(*c,1); b.inputs[1].default_value=s
-def clip(poly,nx,nz,d):   # 保留 nx*x+nz*z<=d
-    o=[]
-    for i in range(len(poly)):
-        p,q=poly[i],poly[(i+1)%len(poly)]; a=nx*p[0]+nz*p[1]-d; b=nx*q[0]+nz*q[1]-d
-        if a<=0: o.append(p)
-        if a*b<0: t=a/(a-b); o.append((p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])))
+def ball(c, r, m, s=(1, 1, 1)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=r, location=c); o = bpy.context.object; o.scale = s; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+def cyl(a, b, r, m, r2=None, bev=.05):
+    a, b = Vector(a), Vector(b); d = b - a
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=r, radius2=r if r2 is None else r2, depth=d.length, location=(a+b)/2); o = bpy.context.object
+    o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); o.data.materials.append(m); bpy.ops.object.shade_smooth_by_angle(angle=.6)
+    if bev: k = o.modifiers.new("b", "BEVEL"); k.width = bev; k.segments = 3; k.limit_method = "ANGLE"
     return o
-if which=="impact":
-    BG=(1.0,.62,.0); world((.5,.42,.3),.8)
-    yel=mat("y",(1,.98,.92),.3,.25,0,.4); blk=mat("k",(.008,.008,.01),.25,0,0,.5); hot=mat("h",(1,.09,.005),.5,3)
-    R=2.25; cx,cz=.5,.42; angs=[.55,1.75,2.75,3.75,5.05]; n=len(angs)
-    def edge(a):                     # 從撞擊點到圓周的鋸齒裂縫
-        dx,dz=math.cos(a),math.sin(a); b=cx*dx+cz*dz; L=-b+math.sqrt(b*b-(cx*cx+cz*cz-R*R)); r=random.Random(int(a*100)); P=[]
-        for k,t in enumerate((0,.22,.42,.62,.82,1)):
-            w=0 if k in(0,5) else (.17 if k%2 else -.17)*(.8+.5*r.random()); P.append((cx+dx*L*t-dz*w,cz+dz*L*t+dx*w))
-        return P
-    E=[edge(a) for a in angs]
-    for i in range(n):
-        p0,p1=E[i],E[(i+1)%n]; t0=math.atan2(p0[-1][1],p0[-1][0]); t1=math.atan2(p1[-1][1],p1[-1][0])
-        while t1<=t0: t1+=2*math.pi
-        W=p0+[(R*math.cos(t0+(t1-t0)*k/40),R*math.sin(t0+(t1-t0)*k/40)) for k in range(1,40)]+p1[:0:-1]
-        am=(angs[i]+(angs[(i+1)%n]+(2*math.pi if i==n-1 else 0)))/2; push=.17+.08*rng.random(); T=((rng.random()-.5)*.16,(rng.random()-.5)*.05,(rng.random()-.5)*.16)
-        for q,(sx,sz) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
-            pts=clip(clip(W,-sx,0,0),0,-sz,0)
-            if len(pts)<3: continue
-            o=prism(pts,-.2,.2,blk if q%2==0 else yel,0); o.location=(push*math.cos(am),0,push*math.sin(am)); o.rotation_euler=T
-    bpy.ops.mesh.primitive_circle_add(vertices=64,radius=2.05,fill_type="NGON",location=(0,.32,0),rotation=(math.pi/2,0,0)); add(bpy.context.object,hot)
-    for i in range(0 if mode=="avatar" else 60):
-        a=(rng.random()*2.9+1.75 if mode!='avatar' else rng.random()*6.28); d=2.45+rng.random()*(.5 if mode=="avatar" else 5.5); s=.06+.12*rng.random()
-        o=prism([(-s,-s),(s,-s*.6),(s*.3,s)],-s*.5,s*.5,blk if i%2 else yel,0); o.location=(d*math.cos(a),-rng.random()*1.2,d*math.sin(a)); o.rotation_euler=(rng.random()*3,rng.random()*3,rng.random()*3)
-elif which=="how":
-    BG=(.004,.012,.035); world((.12,.25,.5),.5)
-    shells=[(2.05,mat("b",(.01,.19,.95),.22,.12,0,.6)),(1.62,mat("w",(.92,.95,1),.35,.1)),(1.22,mat("o",(1,.2,.0),.35,.8)),(.78,mat("g",(1,.62,.05),.4,5))]
-    for i,(r,m) in enumerate(shells):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=256,ring_count=128,radius=r*(1.18 if mode=="avatar" else 1)); o=bpy.context.object; add(o,m)
-        if i<3:                      # 挖掉朝鏡頭的八分之一：每層切面都看得見
-            bpy.ops.mesh.primitive_cube_add(size=6,location=(3,-3,3)); c=bpy.context.object; c.hide_render=True; c.parent=root; c.display_type="WIRE"; c.data.materials.append(m)
-            k=o.modifiers.new("c","BOOLEAN"); k.operation="DIFFERENCE"; k.object=c; k.solver="EXACT"
-    root.rotation_euler=(math.radians(8),0,math.radians(-42))
-    for t,sp in((.35,0),(1.9,1)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=2.55,minor_radius=.035,major_segments=128,rotation=(math.pi/2+t*.35,t,0)); 
-        if mode=="banner": add(bpy.context.object,mat("r",(.1,.6,1),.3,4),False)
-        else: bpy.data.objects.remove(bpy.context.object)
-else:
-    BG=(.004,.001,.008); world((.35,.12,.3),.35)
-    st=mat("s",(.32,.20,.13),.55,0,.35); go=mat("g",(1,.50,.10),.22,.05,1); dk=mat("d",(.01,.006,.012),.7); ey=mat("e",(.05,.85,1),.3,14)
-    def sym(pts): return pts+[(-x,z) for x,z in pts[::-1]]
-    prism(sym([(0,2.15),(1.05,1.95),(1.6,1.2),(1.72,.1),(1.35,-1.25),(.7,-2.05),(0,-2.25)][::1]),-.1,.9,st,.1)
-    prism(sym([(0,2.35),(.38,2.25),(.3,.35),(.42,-.35),(0,-.55)]),-.75,0,go,.07)                 # 鼻樑到頭冠
-    for s in(1,-1):
-        f=lambda P:[(s*x,z) for x,z in P]
-        prism(f([(.3,1.0),(1.62,1.45),(1.72,.85),(.42,.38)]),-.55,0,go,.07)                       # 眉
-        prism(f([(.36,.36),(1.5,.72),(1.42,.2),(.5,-.02)]),-.14,-.02,dk,0)
-        prism(f([(.5,.30),(1.34,.55),(1.26,.27),(.6,.10)]),-.3,-.1,ey,.03)                        # 眼
-        prism(f([(.55,-.2),(1.62,.1),(1.3,-1.2),(.72,-1.55)]),-.35,0,st,.09)                      # 頰
-        prism(f([(1.45,1.3),(2.35,2.55),(2.1,1.1),(1.7,.2)]),-.25,.35,go,.07)                     # 角
-    prism(sym([(0,-.85),(.62,-.8),(.5,-1.15),(0,-1.22)]),-.42,-.05,dk,.02)
-    prism(sym([(0,-1.35),(.62,-1.3),(.8,-1.8),(.45,-2.5),(0,-2.7)]),-.55,.2,go,.07)
-    if mode=="avatar": root.scale=(.9,.9,.9)
-av=mode=="avatar"; OX=-5.6 if which!="titan" else -6.9
-bg=mat("bg",BG,.9,1.0 if which=="impact" else .6)
-bpy.ops.mesh.primitive_plane_add(size=80,location=(0,3.2,0),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(bg)
-if which!="impact":                 # 背後光暈，讓輪廓跳出來
-    c=(.02,.35,1) if which=="how" else (1,.16,.03); area((0 if av else -5.2,2.6,0),.5,0); 
-    d=bpy.data.lights.new("halo","POINT"); d.energy=1100 if which=="how" else 1500; d.color=c; d.shadow_soft_size=.5; o=bpy.data.objects.new("halo",d); sc.collection.objects.link(o); o.location=((0 if av else OX),2.0,0)
-cam=bpy.data.cameras.new("c"); co=bpy.data.objects.new("c",cam); sc.collection.objects.link(co); sc.camera=co; cam.lens=85
-if av: co.location=(0,-13.6 if which!="titan" else -14.2,0); sc.render.resolution_x=sc.render.resolution_y=800
-else:
-    co.location=(0,-34,0); cam.lens=62; sc.render.resolution_x,sc.render.resolution_y=2560,1440; root.location.x=OX
-    root.scale=(.8,)*3
-    for o in sc.objects:
-        if o.type=="MESH" and o.parent is None and o.name.startswith("Torus"): o.location.x=OX; o.scale=(.8,)*3
-    def text(s,size,x,z,m,font):
-        cu=bpy.data.curves.new("t","FONT"); cu.body=s; cu.size=size; cu.extrude=.09; cu.bevel_depth=0; cu.space_character=1.07 if size>1 else 1.03; cu.font=bpy.data.fonts.load(font); cu.align_x="LEFT"; cu.align_y="CENTER"
-        o=bpy.data.objects.new("t",cu); sc.collection.objects.link(o); o.data.materials.append(m); o.location=(x,-.3,z); o.rotation_euler=(math.pi/2,0,0); bpy.context.view_layer.update(); return o
-    F="/System/Library/Fonts/Supplemental/"
-    tc=(.008,.008,.01) if which=="impact" else (1,1,1); tm=mat("t",tc,1,0 if which=="impact" else .7)
-    sm=mat("ts",(.45,.03,0) if which=="impact" else ((.25,.7,1) if which=="how" else (1,.5,.12)),.4,0 if which=="impact" else 1.2)
-    t=text(TITLE,2.3 if which!='impact' else 1.95,-3.35,.5 if which=='impact' else .58,tm,F+"Impact.ttf"); k=min(1,9.1/t.dimensions.x); t.scale=(k,k,k)
-    u=text(SUB,.66,-3.28,-.68,sm,F+"DIN Alternate Bold.ttf"); k=min(1,9.0/u.dimensions.x); u.scale=(k,k,k)
-co.rotation_euler=(math.pi/2,0,0)
-if not av and which=="titan":        # 兩尊巨人對峙，字放中間
-    root.rotation_euler.z=math.radians(24)
-    r2=root.copy(); sc.collection.objects.link(r2); r2.location.x=6.9; r2.rotation_euler.z=-math.radians(24)
-    cold={}
-    for o in [o for o in sc.objects if o.parent==root]:
-        k=o.copy(); k.data=o.data.copy(); sc.collection.objects.link(k); k.parent=r2; n=k.data.materials[0].name
-        if n not in cold: cold[n]={"g":mat("g2",(.35,.6,.9),.2,.05,1),"s":mat("s2",(.12,.17,.28),.5,0,.4),"e":mat("e2",(1,.25,.03),.3,14)}.get(n,k.data.materials[0])
-        k.data.materials[0]=cold[n]
-    d=bpy.data.lights.new("h2","POINT"); d.energy=1500; d.color=(.05,.3,1); d.shadow_soft_size=.5; o=bpy.data.objects.new("h2",d); sc.collection.objects.link(o); o.location=(6.9,2.0,0)
-    for o,w in((t,0),(u,0)): bpy.context.view_layer.update(); f=min(1,8.6/o.dimensions.x); o.scale*=f; bpy.context.view_layer.update(); o.location.x=-o.dimensions.x/2
-area((-6,-9,7),4,1500); area((7,-8,2),5,450)
-if not av: area((-9,-14,8),6,3500); area((8,-14,3),8,2500)
-if which=="titan": area((3.5,-1,-4),2,500,(1,.25,.05))
-sc.render.engine="CYCLES"; sc.cycles.samples=40; sc.cycles.use_denoising=True; sc.view_settings.view_transform="Standard"; sc.render.filepath=out
+def cube(c, s, m, rot=(0, 0, 0), bev=.05):
+    x, y, z = (k/2 for k in s); V = [(a*x, b*y, d*z) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]
+    o = new("c", V, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m, bev); o.location = c; o.rotation_euler = rot; return o
+def wedge(o, c, s, rot=(0, 0, 0)):           # 挖掉一塊，露出裡面
+    k = cube(c, s, o.data.materials[0], rot, 0); k.hide_render = True; b = o.modifiers.new("w", "BOOLEAN"); b.operation = "DIFFERENCE"; b.object = k; b.solver = "EXACT"
+BG = {"impact": "FFC400", "how": "0A5CFF", "versus": "E3142B"}[which]
+W, K = mat("FFFFFF"), mat("111114", .3)
+if which == "impact":                        # 撞裂的圓：裂縫就是 W（Wrecktonic）
+    if av:
+        L = [(-2.6, 1.25), (-1.12, -1.0), (0, .62), (1.12, -1.0), (2.6, 1.25)]
+        def lineabove(d):
+            Q = [(x, z + d) for x, z in L]; R = 2.12; c = [p for p in disc(R, 720)]
+            f = lambda x: next(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]) for a, b in zip(Q, Q[1:]) if a[0] <= x <= b[0])
+            return Q, c, f
+        Q, C, f = lineabove(.24); up = [p for p in C if p[1] >= f(p[0])]; up.sort(key=lambda p: math.atan2(p[1], p[0]))
+        plate(up + [q for q in Q if q[0]**2+q[1]**2 < 2.1**2], .3, K)
+        Q, C, f = lineabove(-.24); lo = [p for p in C if p[1] <= f(p[0])]; lo.sort(key=lambda p: math.atan2(p[1], p[0]) % (2*math.pi) if p[0] < 0 or p[1] < 0 else math.atan2(p[1], p[0]) + 2*math.pi)
+        plate(lo + [q for q in Q[::-1] if q[0]**2+q[1]**2 < 2.1**2], .3, K)
+    else:
+        S = mat("1B1B20", .22, .6); R = [mat("FF4B12"), W, K]
+        ball((-9.2, 0, .1), 1.85, S); cyl((-9.2, 0, 1.8), (-10.6, 0, 9), .13, K); cyl((-9.23, 0, 1.75), (-9.33, 0, 2.3), .42, S)
+        for i in range(10):
+            for j in range(-6, 7):
+                d = max(0, 1 - abs(j) / 5.) ; x = 9.0 + (i % 4) * .92; 
+                if i >= 4: continue
+                p = d * (1.1 + rng.random() * 1.2) * (1.4 - i * .3)
+                cube((x + p * .7, -rng.random() * p, j * .92 + (rng.random() - .5) * p * .7), (.86, .86, .86), R[(i + j) % 3], tuple((rng.random() - .5) * p * .9 for _ in range(3)))
+        for _ in range(26):
+            s = .1 + .2 * rng.random(); cube((7.7 + 2.2 * rng.random(), -1 - rng.random(), (rng.random() - .5) * 7), (s, s, s), R[rng.randrange(3)], tuple(rng.random() * 3 for _ in range(3)), .02)
+elif which == "how":                         # 切開錯位的圓：外殼、內層、核心（Slicepedia）
+    Y, O = mat("FFD21F", .35, 0, .25), mat("FF6A13")
+    def sliced(R, cx=0, cz=0, sh=.42, gap=.09, th=math.radians(38)):
+        nx, nz = -math.sin(th), math.cos(th); tx, tz = math.cos(th), math.sin(th)
+        for s in (1, -1):
+            for k, (r, m) in enumerate(((1, W), (.74, O), (.4, Y))):
+                P = cut(disc(R * r, 240), lambda x, z: s * (nx * x + nz * z))
+                o = prism(P, -.3 - .09 * k, .3, m, .03); o.location = (cx + s * (tx * sh + nx * gap), 0, cz + s * (tz * sh + nz * gap))
+    if av: sliced(1.95)
+    else:
+        G = mat("C9D3E6", .3, .5)
+        # 左：切開的星球；右：切開的電池與齒輪
+        for j, (r, m) in enumerate(((2.0, W), (1.62, O), (1.05, Y))):
+            o = ball((-9.3, 0, 0), r, m)
+            if r > 1.1: e = 1.6 + .07 * j; wedge(o, (-9.3 + e, -e, e), (3.2, 3.2, 3.2))
+        for j, (r, x1, m) in enumerate(((1.15, 0, K), (.92, .12, G), (.62, .2, O), (.28, .7, Y))):
+            o = cyl((8.3 - x1, 0, 0), (12.4, 0, 0), r, m, bev=.04)
+            if r > .3: e = 1.2 + .06 * j; wedge(o, (10.2, -e, e), (3.0 - .36 * j, 2.4, 2.4))
+        T = 12
+        gear = [(( 1.25 if (i // 2) % 2 else 1.0) * math.cos(math.pi * (i + .5) / T), (1.25 if (i // 2) % 2 else 1.0) * math.sin(math.pi * (i + .5) / T)) for i in range(2 * T)]
+        for (x, z, s, m) in ((10.6, 4.9, 1.5, W), (8.0, -5.0, 1.5, O), (-11.0, 5.0, 1.5, O), (-7.6, -5.0, 1.5, W)):
+            o = prism([(a * s, b * s) for a, b in gear], -.25, .25, m, .02); o.location = (x, .5, z); c = cyl((x, -.6, z), (x, 1.2, z), .42 * s, mat(BG, .6, 0, .6), bev=0)
+else:                                        # 巨大的 V 對小小的 s：大小懸殊就是頻道主題
+    def letter(P, y0, m, x, z, s): o = prism([(a * s, b * s) for a, b in P], y0, .4, m, .06); o.location = (x, 0, z); return o
+    V = [(-1, 1), (-.36, 1), (0, -.12), (.36, 1), (1, 1), (.32, -1), (-.32, -1)]
+    if av:
+        letter(V[::-1], -.5, W, -.36, .06, 1.3)
+        cu = bpy.data.curves.new("s", "FONT"); cu.body = "S"; cu.font = bpy.data.fonts.load("/System/Library/Fonts/Supplemental/Arial Black.ttf"); cu.size = 2.0; cu.extrude = .4; cu.bevel_depth = .03; cu.align_x = "CENTER"; cu.align_y = "CENTER"
+        o = bpy.data.objects.new("s", cu); sc.collection.objects.link(o); cu.materials.append(mat('FFD21F', .4, 0, .2)); o.location = (1.08, -.35, -.66); o.rotation_euler = (math.pi / 2, 0, 0)
+    else:
+        G = mat("FFC400", .3); D = mat("7A0615", .5)
+        cyl((-11.9, 0, -2.0), (-11.9, 0, -1.72), .11, W, bev=0); ball((-11.9, 0, -1.6), .1, W)                          # 人
+        cube((-10.9, 0, -1.8), (.8, .6, .22), G); cube((-10.95, 0, -1.6), (.42, .5, .22), G)                              # 車
+        for x in (-11.15, -10.65): cyl((x, -.36, -1.92), (x, .3, -1.92), .1, K, bev=0)
+        cube((-9.8, 0, -1.45), (.7, .7, 1.1), W); prism([(-10.25, -.9), (-9.35, -.9), (-9.8, -.4)], -.45, .45, K)          # 房子
+        cyl((-8.6, 0, -1.9), (-8.6, 0, .55), .36, W); cyl((-8.6, 0, .55), (-8.6, 0, 1.5), .36, K, .02)                    # 火箭
+        for s in (-1, 1): prism([(-8.6 + s * .3, -1.2), (-8.6 + s * .85, -2.0), (-8.6 + s * .3, -1.9)][::s], -.06, .06, K)
+        cube((-10.2, .3, -2.15), (5.2, 1.6, .22), D)
+        ball((12.0, 2, .1), 2.7, G)                                                                                        # 巨大行星與環
+        bpy.ops.mesh.primitive_torus_add(major_radius=3.75, minor_radius=.26, major_segments=160, location=(12.0, 2, .1), rotation=(math.radians(74), math.radians(18), 0)); o = bpy.context.object; o.scale = (1, 1, .25); o.data.materials.append(W); bpy.ops.object.shade_smooth()
+        ball((8.5, -1, 1.45), .34, K)
+bpy.ops.mesh.primitive_plane_add(size=90, location=(0, 6, 0), rotation=(math.pi / 2, 0, 0)); bg = mat(BG, 1, 0, .0); bpy.context.object.data.materials.append(bg)
+b = next(n for n in bg.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (0, 0, 0, 1); b.inputs["Specular IOR Level"].default_value = 0; b.inputs["Emission Color"].default_value = (*srgb(BG), 1); b.inputs["Emission Strength"].default_value = 1
+def area(p, s, e): 
+    d = bpy.data.lights.new("a", "AREA"); d.energy = e; d.size = s; o = bpy.data.objects.new("a", d); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (-Vector(p)).to_track_quat("-Z", "Y").to_euler()
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; n = next(k for k in w.node_tree.nodes if k.type == "BACKGROUND"); n.inputs[0].default_value = (1, 1, 1, 1); n.inputs[1].default_value = .6
+k = .8 if av else 3.4
+area((-5, -9, 8), 4, 900 * k); area((7, -9, 2), 6, 260 * k)
+c = bpy.data.cameras.new("c"); c.type = "ORTHO"; c.ortho_scale = 4.9 if av else 25.6; o = bpy.data.objects.new("c", c); sc.collection.objects.link(o); sc.camera = o; o.location = (0, -30, 0); o.rotation_euler = (math.pi / 2, 0, 0)
+sc.render.resolution_x, sc.render.resolution_y = (800, 800) if av else (2560, 1440)
+sc.render.engine = "CYCLES"; sc.cycles.samples = 32; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "Standard"; sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
