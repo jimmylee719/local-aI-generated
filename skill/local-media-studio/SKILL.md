@@ -34,6 +34,8 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 3D 動畫影片：商品轉台、環繞、推鏡、片頭；「用 Blender 做影片」 | §7c-2 Blender 鏡頭腳本 |
 | 用 Blender 程式生成整個場景／世界（山寺、奇幻場景，不靠下載素材） | `references/blender.md`「程式生成整個世界」、`tools/3d/world_temple_dusk.py` |
 | 3D 鏡頭要有真人手持感；用 iPhone 當 Blender 攝影機；從手持影片量出鏡頭晃動 | `references/blender.md`「手持攝影機」、`tools/3d/handheld/` |
+| Blender 任何建模或動畫（先看這個） | `references/blender.md`「精細與流暢」：`_craft.py` 三層細節、倒角磨損、連續的皮、不滑步步態、`craft_check.py` 檢查 |
+| 3D 比較長片（16:9、旁白、字卡、配樂） | `tools/3d/longform/README.md` 範本 |
 | 動漫打鬥、角色出拳等身體大動作；動漫角色（VRoid CC0） | `references/video.md` §6、`references/blender.md`「VRoid／VRM 動漫角色」 |
 | 遊戲角色動作（走路、跑步）要像真的動物、要放進遊戲測試 | `references/blender.md`「動作要量化」「逐關節擬合」「放進遊戲引擎驗收」 |
 | 已有影片要上字幕、自動字幕、中英雙語字幕 | §7「字幕」＋ `references/subtitles.md` |

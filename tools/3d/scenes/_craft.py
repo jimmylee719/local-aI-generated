@@ -1,0 +1,248 @@
+"""精細模型＋流暢動作的共用工具（2026-12-24，使用者：「模型再精細一點、動作再流暢一點，下一支要越來越好」）。
+
+場景腳本 `import _craft`，不要每支重寫一次。做法來自看過的教學（references/blender.md「精細與流暢」有來源）：
+精細：三層細節（大形 → 面板溝 → 鉚釘小件）、每條邊都倒角＋加權法線、倒角面用「磨損材質」、粗糙度要有變化。
+流暢：腳著地時跟地面同速（不滑步）、擺盪腳走半橢圓、脊椎先動四肢跟上、頭穩、尾巴一節一節延遲、翅膀根部先動翼尖慢半拍。
+角色用一張連續的皮（重新網格化＋骨架權重），不要用一段一段的管子拼關節。
+"""
+import math
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+TAU = 2 * math.pi
+
+
+# ---------------------------------------------------------------- 材質
+def paint(name, col, rough=.4, metal=0., coat=0., worn=None, grime=.35, scale=6., micro=.12):
+    """有生命的表面：粗糙度大小兩層變化、凹處髒污色差、細微凹凸。worn＝(露出的底色, 比例)：給倒角面用的磨損版。"""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    tc = N.new("ShaderNodeTexCoord")
+
+    def noise(s, detail=6, r=.6):
+        n = N.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value, n.inputs["Detail"].default_value, n.inputs["Roughness"].default_value = s, detail, r
+        L.new(tc.outputs["Object"], n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    def remap(sock, a, z, lo, hi):
+        n = N.new("ShaderNodeMapRange")
+        for k, v in zip(("From Min", "From Max", "To Min", "To Max"), (a, z, lo, hi)):
+            n.inputs[k].default_value = v
+        L.new(sock, n.inputs["Value"])
+        return n.outputs["Result"]
+
+    def mix(fac, c1, c2):
+        n = N.new("ShaderNodeMix")
+        n.data_type = "RGBA"
+        A = next(s for s in n.inputs if s.name == "A" and s.type == "RGBA")
+        B = next(s for s in n.inputs if s.name == "B" and s.type == "RGBA")
+        L.new(fac, n.inputs[0])
+        for s, c in ((A, c1), (B, c2)):
+            if isinstance(c, tuple):
+                s.default_value = (*c[:3], 1)
+            else:
+                L.new(c, s)
+        return next(s for s in n.outputs if s.type == "RGBA")
+
+    big, small = noise(scale), noise(scale * 9, 4)
+    dirty = tuple(c * (1 - grime) for c in col)
+    base = mix(remap(big, .42, .68, 0, 1), col, dirty)
+    r = remap(small, .3, .7, max(.03, rough - .12), min(1, rough + .16))
+    if worn:
+        bare, share = worn
+        k = remap(noise(scale * 5, 8, .7), .62 - share * .4, .66 - share * .4, 0, 1)
+        base = mix(k, base, bare)
+        L.new(remap(k, 0, 1, metal, 1), b.inputs["Metallic"])
+    else:
+        b.inputs["Metallic"].default_value = metal
+    L.new(base, b.inputs["Base Color"])
+    L.new(r, b.inputs["Roughness"])
+    b.inputs["Coat Weight"].default_value = coat
+    bp = N.new("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = micro, .004
+    L.new(small, bp.inputs["Height"])
+    L.new(bp.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+# ---------------------------------------------------------------- 硬表面細節
+def finish(o, width, worn=None, segments=2, angle=30):
+    """每條硬邊倒角＋加權法線。worn 給材質時，倒角面自動換成那個材質（邊緣磨損，EEVEE 也能用、不會閃）。"""
+    for p in o.data.polygons:
+        p.use_smooth = True
+    b = o.modifiers.new("bevel", "BEVEL")
+    b.width, b.segments, b.limit_method, b.angle_limit = width, segments, "ANGLE", math.radians(angle)
+    b.use_clamp_overlap, b.harden_normals = True, True
+    if worn:
+        o.data.materials.append(worn)
+        b.material = len(o.data.materials) - 1
+    w = o.modifiers.new("wn", "WEIGHTED_NORMAL")
+    w.keep_sharp = True
+    return o
+
+
+def panels(o, group, gap, depth, skip=None):
+    """把面分組成面板，組和組之間留溝（depth 要給正值：面板往外浮，溝留在原位；給負值會變成面板下陷、鉚釘浮空）。group(面中心, 法線) → 任何可比較的值；None＝不動。溝的底面用 skip 材質編號。"""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    G = {}
+    for f in bm.faces:
+        k = group(f.calc_center_median(), f.normal)
+        if k is not None:
+            G.setdefault(k, []).append(f)
+    n = 0
+    for k in sorted(G, key=str):
+        faces = [f for f in G[k] if f.is_valid]
+        if not faces:
+            continue
+        r = bmesh.ops.inset_region(bm, faces=faces, thickness=gap, depth=0, use_even_offset=True, use_boundary=True)
+        bmesh.ops.inset_region(bm, faces=faces, thickness=depth * .5, depth=depth, use_even_offset=True, use_boundary=True)
+        if skip is not None:
+            for f in r["faces"]:
+                f.material_index = skip
+        n += 1
+    bm.to_mesh(o.data)
+    bm.free()
+    return n
+
+
+def rivets(name, spots, r, mat, parent=None, seg=10):
+    """一次做很多顆鉚釘（同一個網格，不拖慢）。spots＝[(位置, 法線)]。圓頂，不是球。"""
+    V, F = [], []
+    prof = [(1, 0), (.92, .32), (.62, .58), (.2, .68)]
+    for p, n in spots:
+        q, p = Vector(n).normalized().to_track_quat("Z", "Y").to_matrix(), Vector(p)
+        i0 = len(V)
+        for rr, h in prof:
+            V += [tuple(p + q @ Vector((r * rr * math.cos(TAU * k / seg), r * rr * math.sin(TAU * k / seg), r * h))) for k in range(seg)]
+        for j in range(len(prof) - 1):
+            F += [(i0 + j * seg + k, i0 + j * seg + (k + 1) % seg, i0 + (j + 1) * seg + (k + 1) % seg, i0 + (j + 1) * seg + k) for k in range(seg)]
+        F.append(tuple(i0 + (len(prof) - 1) * seg + k for k in range(seg)))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(V, [], F)
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    o.parent = parent
+    return o
+
+
+# ---------------------------------------------------------------- 連續的皮
+def skin(name, parts, bones, mat, voxel=.012, smooth=6):
+    """parts：重疊的網格物件（靜止姿勢）→ 合成一張連續的皮，綁到 bones {名: (頭, 尾)}。
+    骨頭全部不設父子：每格直接用 pose() 給頭尾的位置，不會有誤差累積。靜止座標存在屬性 rest，花紋用它就不會在身上游走。"""
+    sc, vl = bpy.context.scene, bpy.context.view_layer
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in parts:
+        p.select_set(True)
+    vl.objects.active = parts[0]
+    bpy.ops.object.join()
+    o = parts[0]
+    o.name = name
+    for kind, kw in (("REMESH", dict(mode="VOXEL", voxel_size=voxel)), ("SMOOTH", dict(factor=.5, iterations=smooth))):
+        md = o.modifiers.new(kind, kind)
+        for k, v in kw.items():
+            setattr(md, k, v)
+        bpy.ops.object.modifier_apply(modifier=md.name)
+    o.data.materials.clear()
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    at = o.data.attributes.new("rest", "FLOAT_VECTOR", "POINT")
+    at.data.foreach_set("vector", [c for v in o.data.vertices for c in v.co])
+    ad = bpy.data.armatures.new(name + "_rig")
+    arm = bpy.data.objects.new(name + "_rig", ad)
+    sc.collection.objects.link(arm)
+    bpy.ops.object.select_all(action="DESELECT")
+    vl.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for n, (h, t) in bones.items():
+        eb = ad.edit_bones.new(n)
+        eb.head, eb.tail = h, t
+    bpy.ops.object.mode_set(mode="OBJECT")
+    o.select_set(True)
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    left = sum(1 for v in o.data.vertices if not v.groups)
+    if left:
+        raise RuntimeError(f"{name}：有 {left} 個點沒有骨架權重，骨頭要在身體裡面")
+    arm.hide_render = True
+    return o, arm
+
+
+def pose(arm, joints):
+    """joints {骨名: (頭, 尾)}（骨架物件的座標）。長度照靜止骨頭，不拉長。"""
+    for n, (h, t) in joints.items():
+        pb = arm.pose.bones[n]
+        rest = pb.bone.matrix_local
+        d = (Vector(t) - Vector(h)).normalized()
+        q = (rest.to_3x3() @ Vector((0, 1, 0))).rotation_difference(d)
+        pb.matrix_basis = rest.inverted() @ (Matrix.Translation(h) @ q.to_matrix().to_4x4() @ rest.to_3x3().to_4x4())
+
+
+def ik(a, c, l1, l2, bend):
+    """兩段骨頭：回傳中間關節和實際摸得到的末端。bend＝關節往哪邊彎的方向向量。"""
+    a, c = Vector(a), Vector(c)
+    d = c - a
+    L = max(1e-6, d.length)
+    top, k = (l1 + l2) * .995, (l1 + l2) * .93          # 快伸直時慢慢煞住：直接夾住會讓膝蓋頓一下
+    reach = L if L <= k else k + (top - k) * (1 - math.exp(-(L - k) / (top - k)))
+    u = d / L
+    c = a + u * reach
+    x = (l1 * l1 - l2 * l2 + reach * reach) / (2 * reach)
+    h = math.sqrt(max(0, l1 * l1 - x * x))
+    p = Vector(bend) - u * Vector(bend).dot(u)
+    return a + u * x + p.normalized() * h, c
+
+
+# ---------------------------------------------------------------- 動作
+def foot(phase, duty, speed, freq, lift, mid=0.):
+    """一隻腳在一個步態週期裡的 (前後, 高度, 是否著地)。著地時往後的速度＝地面速度（不滑步）；
+    擺盪用三次曲線接回來，兩端速度也等於地面速度，所以落地不會頓一下。speed 公尺/秒、freq 步態週期/秒。"""
+    p = phase % 1
+    half = speed * duty / freq / 2
+    if p < duty:
+        return mid + half - speed * p / freq, 0., True
+    T = (1 - duty) / freq
+    u = (p - duty) / (1 - duty)
+    v = -speed * T
+    h00, h10, h01, h11 = 2 * u**3 - 3 * u * u + 1, u**3 - 2 * u * u + u, -2 * u**3 + 3 * u * u, u**3 - u * u
+    y = h00 * -half + h10 * v + h01 * half + h11 * v
+    return mid + y, lift * math.sin(math.pi * u) ** 2 * (1.15 - .3 * u), False
+
+
+def beat(phase, peak=0.):
+    """週期訊號：phase＝peak 時是 1，差半圈是 −1。脊椎、起伏都用它，不同部位給不同 peak 就有先後。"""
+    return math.cos(TAU * (phase - peak))
+
+
+def flap(phase, amp=.75, lag=.13, twist=.45, down=.55):
+    """拍翅：回傳 (翼根角, 翼尖多出的角, 扭轉)。下拍占 down、比上拍慢；翼尖慢半拍；下拍前緣朝下、上拍前緣朝上。"""
+    p = phase % 1
+    w = p / down * .5 if p < down else .5 + (p - down) / (1 - down) * .5
+    return amp * math.cos(TAU * w), amp * .55 * math.cos(TAU * (w - lag)) - amp * .25, -twist * math.sin(TAU * w)
+
+
+class Follow:
+    """延遲跟隨（尾巴、耳朵、天線、鬆的布）：目標動了，它晚一點才到、還會稍微過頭。
+    用時間直接積分，同一格不管從哪裡開始渲都一樣：每次從 t−warm 秒算起。"""
+
+    def __init__(self, target, hz=3., damp=.45, warm=1.2, step=1 / 240):
+        self.target, self.w, self.z, self.warm, self.dt = target, TAU * hz, damp, warm, step
+
+    def __call__(self, t):
+        n = int(round(self.warm / self.dt))
+        s = t - n * self.dt
+        x, v = self.target(s), 0.
+        for k in range(1, n + 1):
+            a = self.w * self.w * (self.target(s + k * self.dt) - x) - 2 * self.z * self.w * v
+            v += a * self.dt
+            x += v * self.dt
+        return x
