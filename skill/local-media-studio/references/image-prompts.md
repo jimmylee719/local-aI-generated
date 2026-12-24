@@ -93,6 +93,9 @@
 - 不要寫相機器材（`shot on a full-frame camera with an 85mm lens`）：畫面會出現一台相機。改 `85mm lens look, f/1.8 shallow depth of field`。
 - 共用畫風前綴不要放主體細節（`fine fur strands, realistic eyes`）：所有鏡頭都會長出毛茸茸大眼生物。前綴只放光線、色調、鏡頭感，主體細節寫在每一張自己的描述。
 - 寫實照片系列不要混插畫字眼（`illustration-like lighting`）：整張會變扁平插畫。開頭寫明媒材（`A warm photorealistic interior photograph of…`）。
+- 不要靠 `desaturated, high-contrast bleach-bypass color` 調出低飽和高反差：木頭、杯子照樣很暖，反差沒變高（2026-12-24 同場景同種子比過，1 次）。改生成後調色。
+- 不要靠 `a halation glow around the highlights` 做亮部光暈：燈罩邊緣還是乾淨的，沒有光暈（同上，1 次）。改後製加。
+- 不要在有白天窗景的畫面只加 `lit only by practical lamps visible in the scene`：窗外天光一樣亮，跟沒寫差不多（同上，1 次）。要只靠燈，場景裡就不要有亮的窗。
 - 不要只寫風格名稱（`watercolor`）：只得到乾淨的卡通。改寫看得到的特徵（暈開的邊、紙紋、留白、細墨線）。
 - 要動的寫實起始圖不要用柔焦、霧面、低對比的畫風：見 `video.md` §4 第一條。
 
