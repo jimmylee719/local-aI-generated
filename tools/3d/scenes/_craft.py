@@ -86,8 +86,9 @@ def finish(o, width, worn=None, segments=2, angle=30):
     return o
 
 
-def panels(o, group, gap, depth, skip=None):
-    """把面分組成面板，組和組之間留溝（depth 要給正值：面板往外浮，溝留在原位；給負值會變成面板下陷、鉚釘浮空）。group(面中心, 法線) → 任何可比較的值；None＝不動。溝的底面用 skip 材質編號。"""
+def panels(o, group, gap, depth, skip=None, even=True):
+    """把面分組成面板，組和組之間留溝（depth 要給正值：面板往外浮，溝留在原位；給負值會變成面板下陷、鉚釘浮空）。group(面中心, 法線) → 任何可比較的值；None＝不動。溝的底面用 skip 材質編號。
+    曲面收尖或面很細長的外殼給 even=False：等寬內縮在尖角會射出一根根長刺（Alvin 首版）。"""
     bm = bmesh.new()
     bm.from_mesh(o.data)
     G = {}
@@ -100,8 +101,8 @@ def panels(o, group, gap, depth, skip=None):
         faces = [f for f in G[k] if f.is_valid]
         if not faces:
             continue
-        r = bmesh.ops.inset_region(bm, faces=faces, thickness=gap, depth=0, use_even_offset=True, use_boundary=True)
-        bmesh.ops.inset_region(bm, faces=faces, thickness=depth * .5, depth=depth, use_even_offset=True, use_boundary=True)
+        r = bmesh.ops.inset_region(bm, faces=faces, thickness=gap, depth=0, use_even_offset=even, use_boundary=True)
+        bmesh.ops.inset_region(bm, faces=faces, thickness=depth * .5, depth=depth, use_even_offset=even, use_boundary=True)
         if skip is not None:
             for f in r["faces"]:
                 f.material_index = skip
@@ -132,6 +133,19 @@ def rivets(name, spots, r, mat, parent=None, seg=10):
     bpy.context.scene.collection.objects.link(o)
     o.parent = parent
     return o
+
+
+def blend_root(part, body, weight, name="root"):
+    """接縫消失：零件根部的法線改用身體的法線（CG Boost、Shieverski 兩支教學同一招：Data Transfer 自訂法線）。
+    weight＝每個頂點 0–1（根部 1、往外漸漸 0）。形狀要先插進身體一點，這個函數只騙光影、不補洞。變形後每格自動重算。"""
+    g = part.vertex_groups.new(name=name)
+    for i, w in enumerate(weight):
+        if w > .004:
+            g.add([i], min(1., float(w)), "REPLACE")
+    m = part.modifiers.new("blend_root", "DATA_TRANSFER")
+    m.object, m.use_loop_data, m.data_types_loops = body, True, {"CUSTOM_NORMAL"}
+    m.loop_mapping, m.vertex_group = "POLYINTERP_NEAREST", g.name
+    return m
 
 
 # ---------------------------------------------------------------- 連續的皮

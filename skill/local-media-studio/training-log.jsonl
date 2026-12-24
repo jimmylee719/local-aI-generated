@@ -35,3 +35,8 @@
 {"date": "2026-12-24", "kind": "3d-model", "name": "craft_bathysphere", "by": "studio", "scores": [80, 82], "gaps": ["看不懂"], "result": "trial", "lesson": "絞股鋼索、真螺栓、流鏽加掉漆一次到 80；窗戶要做深筒加燈加玻璃，不要貼發光圓片；重物擺動要慢，管線晚一拍"}
 {"date": "2026-12-24", "kind": "3d-model", "name": "craft_snailfish", "by": "studio", "scores": [66], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "薄膜鰭的鰭條要細、根部順著身體彎，不要沿直線切；深海角色背景要全黑加攝影燈"}
 {"date": "2026-12-25", "kind": "blender-scene", "name": "how_click_pen", "by": "shorts-pilot", "scores": [81, 84, 86, 86], "gaps": ["看不懂", "構圖", "材質"], "result": "passed", "lesson": "零件位置由接觸幾何算，不調關鍵格；會動的零件點白點、原本位置留白圈，高度差一看就懂；單向箭頭會被誤讀成受力，改雙頭尺寸線；提示箭頭避開字卡區"}
+{"date": "2026-12-25", "kind": "3d-model", "name": "craft_snailfish", "by": "studio", "scores": [66, 72, 73], "gaps": ["材質"], "result": "trial", "lesson": "左右擺尾的魚從斜上方拍，動作 64 到 76；鰭條細、根部順著皮膚量出來的弧；根部法線轉移消接縫"}
+{"date": "2026-12-25", "kind": "3d-model", "name": "craft_dumbo_octopus", "by": "studio", "scores": [80, 81], "gaps": ["材質"], "result": "trial", "lesson": "膜和腕共用一個參數曲面就不會脫開；法線轉移不能用在薄殼上，會抓到內側而發黑"}
+{"date": "2026-12-25", "kind": "3d-model", "name": "craft_submersibles", "by": "studio", "scores": [84, 80, 80, 82], "gaps": ["穿模", "材質"], "result": "trial", "lesson": "Alvin、Trieste、Limiting Factor、威爾斯鋼球：先查實物照和原文；機器只漂浮動作卡 70，要給它一件看得懂的事做；曲面板縫用材質畫"}
+{"date": "2026-12-25", "kind": "3d-model", "name": "craft_nautilus", "by": "studio", "scores": [86, 86], "gaps": ["材質"], "result": "trial", "lesson": "照原著尺寸和描述設計，窗裡放有深度的房間；升降翼先動船身後動；疊板後緣要薄，鼓起會像磚牆"}
+{"date": "2026-12-25", "kind": "3d-model", "name": "craft_penguin_diver", "by": "studio", "scores": [73, 74, 72], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "企鵝動作 77 是目前最高，次要動作靠羽毛氣泡；人用一張皮加每格重新放樣的手臂，肩口接縫還沒解決"}
