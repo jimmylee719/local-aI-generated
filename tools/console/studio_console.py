@@ -38,6 +38,7 @@ HISTORY = os.path.join(WORK, "history.json")
 COMFY = "http://127.0.0.1:8188"
 PY_COMFY = os.path.join(STUDIO, "comfyui/.venv/bin/python")
 PY = {"sfx": os.path.join(STUDIO, "sfx-env/bin/python"), "tts": os.path.join(STUDIO, "tts-zh-env/bin/python"),
+      "vox": os.path.join(STUDIO, "voxcpm-env/bin/python"),
       "3d": os.path.join(STUDIO, "3d-env/bin/python")}
 S = os.path.join(STUDIO, "scripts")
 PORT = int(os.environ.get("STUDIO_PORT", "8790"))
@@ -108,7 +109,7 @@ def sh(argv):
 
 # 屬於 AI 工作室的程式（合併成一項顯示，括號裡列出各自佔用）
 STUDIO_PARTS = [("comfyui/main.py", "ComfyUI"), ("main.py --listen 127.0.0.1 --port 8188", "ComfyUI"), ("sfx-env", "音效"),
-                ("tts-zh-env", "配音"), ("tts-env", "英文配音"), ("3d-env", "3D"), ("studio_console.py", "控制台"),
+                ("tts-zh-env", "配音"), ("voxcpm-env", "配音"), ("tts-env", "英文配音"), ("3d-env", "3D"), ("studio_console.py", "控制台"),
                 ("ai-studio/", "其他工具"), ("ffmpeg", "ffmpeg")]
 FRIENDLY = [("ollama", "Ollama"), ("openclaw", "龍蝦 OpenClaw"), ("Blender", "Blender")]
 
@@ -287,6 +288,16 @@ def build(kind, p, jid):
                "seed": rand_seed()} for i in range(n)]}
         argv, comfy, out = [PY["sfx"], "-I", os.path.join(S, "gen-sfx.py"), jf], False, "sfx"
         title = f"音效 ×{n}（{secs} 秒）"
+    elif kind == "voice" and p.get("engine") == "vox":
+        need_text()
+        if not os.path.isfile(PY["vox"]):
+            raise ValueError("還沒安裝 VoxCPM2：先跑 zsh setup/install.sh，再跑 python3 -I setup/download_models.py --only voice-vox")
+        desc = (p.get("instruct") or "").strip()
+        if not desc:
+            raise ValueError("請描述想要的聲音，例如「年老的男巫師，沙啞低沉」")
+        cfg = {"folder": folder, "jobs": [{"name": f"voice_{stamp}", "text": text, "voice": desc, "seed": rand_seed()}]}
+        argv, comfy, out = [PY["vox"], "-I", os.path.join(S, "gen-voice-vox.py"), jf], False, "voice"   # 腳本自己排隊
+        title = f"配音（自己描述：{desc[:12]}）"
     elif kind == "voice":
         need_text()
         sp = p.get("speaker") if p.get("speaker") in VOICES else "Serena"

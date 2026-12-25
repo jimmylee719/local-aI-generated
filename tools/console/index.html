@@ -532,8 +532,11 @@ const FORMS = {
       <div><label class="f">調性</label><select data-field="key">${opt(["C major","G major","D major","A major","E major","F major","Bb major","Eb major","A minor","E minor","B minor","D minor","G minor","C minor","F minor"].map(k => [k, k]))}</select></div>
       <div><label class="f">歌詞語言</label><select data-field="language">${opt([["en","英文"],["zh","中文"],["ja","日文"],["ko","韓文"]])}</select></div></div>`),
   voice: () => sec("① 台詞", "繁體即可；數字寫成要唸的樣子（3 隻→三隻）", `<textarea data-field="text" style="min-height:120px" placeholder="歡迎來到我的頻道，今天要介紹一個完全在本機跑的 AI 工作室。"></textarea>`)
-    + sec("② 聲音與語氣", "語氣會組成右邊的「語氣指示」", `<div class="grid2"><div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div>
+    + sec("② 聲音與語氣", "會組成右邊的指示", `<label class="f">聲音來源</label><select data-field="engine">${opt([["qwen","固定聲音（Qwen3-TTS）"],["vox","自己描述聲音（VoxCPM2，抑揚頓挫多：頻道旁白、遊戲角色）"]])}</select>
+      <div class="grid2" data-eng="qwen"><div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div>
       <div><label class="f">語言</label><select data-field="language">${opt([["Chinese","中文"],["English","英文"],["Japanese","日文"],["Korean","韓文"]])}</select></div></div>
+      <div data-eng="vox" style="display:none"><label class="f">描述想要的聲音</label><input type="text" data-field="vdesc" placeholder="年老的男巫師，沙啞低沉，神祕緩慢">
+      <div class="hint">寫性別年齡、音色、情緒、語速。每次生成的聲音會有點不同，喜歡的請留著那一段；整支片要同一個聲音，請 Claude 拿那一段當參考聲音來做。一次念一兩句就好，太長很吃記憶體。</div></div>
       <div class="group"><div class="gl">語氣<em>可複選</em></div><div class="chips">${P.voice_tones.map(([zh, ins]) => `<button type="button" class="pick multi" data-g="tone" data-en="${esc(ins)}">${esc(zh)}</button>`).join("")}</div></div>`),
   sfx: () => sec("① 聲音描述", "聲源＋動作＋材質（中英文都可）", `<textarea data-field="text" placeholder="heavy rain drumming on a tin roof"></textarea>${groupsHTML(P.sfx_groups)}`)
     + sec("② 參數", "", `<div class="grid2"><div><label class="f">長度（秒）</label><input type="number" data-field="seconds" value="5" min="1" max="30"></div>
@@ -565,7 +568,9 @@ function compose() {
   } else if (kind === "sfx") {
     text = join([field("text"), ...P.sfx_groups.flatMap(g => pick(g.key))]); info = "聲源＋動作＋材質＋空間＋距離";
   } else if (kind === "voice") {
-    text = pick("tone").join("，"); info = "這是「語氣指示」；台詞在左邊";
+    const vox = field("engine") === "vox";
+    document.querySelectorAll("[data-eng]").forEach(e => { e.style.display = (e.dataset.eng === "vox") === vox ? "" : "none"; });
+    text = [vox ? field("vdesc") : "", ...pick("tone")].filter(Boolean).join("，"); info = vox ? "這是「聲音描述」；台詞在左邊" : "這是「語氣指示」；台詞在左邊";
   } else if (kind === "post") {
     text = ["【旁白】" + ({none: "不要", tts: "現在生成", file: "現成音檔"}[field("narr_mode")] || "不要"),
             "【配樂】" + ({none: "不要", gen: "自動生成：" + field("music_tags"), file: "現成音樂"}[field("music_mode")] || "不要"),
@@ -1044,7 +1049,7 @@ $("#go").onclick = async () => {
   else if (kind === "video") params = {text: pv, file: st.file, size: f.size, seconds: f.seconds};
   else if (kind === "music") params = {tags: pv, lyrics: f.lyrics, seconds: f.seconds, bpm: f.bpm, key: f.key, language: f.language};
   else if (kind === "sfx") params = {text: pv, seconds: f.seconds, count: f.count};
-  else if (kind === "voice") params = {text: f.text, instruct: pv, speaker: f.speaker, language: f.language};
+  else if (kind === "voice") params = {text: f.text, instruct: pv, engine: f.engine, speaker: f.speaker, language: f.language};
   else if (kind === "subs") params = {file: st.file, language: f.language, soft: !!f.soft};
   else if (kind === "3d") params = {file: st.file, dims: f.dims, faces: f.faces};
   else if (kind === "post") params = {video: st.files.video, narr_file: st.files.narr, music_file: st.files.music, narr_mode: f.narr_mode,
@@ -1315,6 +1320,8 @@ const HELP = [
 
   ["配音", "[data-field='text']", "voice", "台詞", "要念的內容；數字寫成要唸的樣子（3 隻→三隻）。", "照字念，錯字也會念出來。"],
   ["配音", "[data-field='language']", "voice", "語言", "台詞的語言。", "要和台詞一致。"],
+  ["配音", "[data-field='engine']", "voice", "聲音來源", "固定聲音（Qwen3-TTS），或自己描述聲音（VoxCPM2）。", "選「自己描述」時不用選聲音和語言；約吃 6GB 記憶體，會排隊等別的大工作；長文請拆成一兩句一段，一次念 20 秒會到 9GB。"],
+  ["配音", "[data-field='vdesc']", "voice", "描述想要的聲音", "性別年齡、音色、情緒、語速，例如「年老的男巫師，沙啞低沉」。", "決定整段的聲音；同樣的描述每次也會有點不同。"],
 
   ["音效", "[data-field='text']", "sfx", "聲音描述", "聲源＋動作＋材質，例如 heavy rain on a tin roof。", "越具體越像。"],
   ["音效", "[data-field='seconds']", "sfx", "長度", "音效幾秒。", "不影響生成時間（模型每次都算 30 秒）。"],

@@ -14,7 +14,7 @@
 | 項目 | 需求 |
 |---|---|
 | 電腦 | Apple Silicon Mac（M1 以後），**16GB 統一記憶體以上**（8GB 跑不動影片與音效） |
-| 硬碟 | 至少 **65GB** 可用空間（模型約 47GB、軟體約 8GB、暫存與成品） |
+| 硬碟 | 至少 **70GB** 可用空間（模型約 51GB、軟體約 8GB、暫存與成品） |
 | 系統 | macOS 14 以後 |
 | 網路 | 安裝時要下載約 55GB；之後可以離線使用 |
 | 時間 | 軟體 10–20 分鐘；模型下載看網速（100Mbps 約 1–1.5 小時） |
@@ -113,7 +113,7 @@ zsh setup/install.sh
 
 # 3-4. 看模型清單，再下載（可續傳、會驗證 SHA-256）
 python3 -I setup/download_models.py --list
-python3 -I setup/download_models.py                       # 全部，約 47GB
+python3 -I setup/download_models.py                       # 全部，約 51GB
 #   或只裝部分，例如：
 #   python3 -I setup/download_models.py --only image music voice-zh ears listen
 
@@ -141,6 +141,7 @@ open ~/ai-studio/"AI 工作室.app"
 | `sfx` | MOSS-SoundEffect v2.0（照描述生音效） | 11.2GB | Apache-2.0 |
 | `voice` | Kokoro-82M（英文配音） | 0.35GB | Apache-2.0 |
 | `voice-zh` | Qwen3-TTS 1.7B（中文等 10 語配音） | 4.5GB | Apache-2.0 |
+| `voice-vox` | VoxCPM2 8-bit（用一句話描述聲音的配音） | 3.2GB | Apache-2.0 |
 | `ears` | Whisper large-v3-turbo（聽打、字幕） | 0.87GB | MIT |
 | `listen` | earshot 聆聽模型 CLAP＋AST（讓 AI 判斷聲音） | 1.1GB | Apache-2.0／BSD-3-Clause |
 | `3d` | TripoSR（圖轉 3D） | 1.7GB | MIT |

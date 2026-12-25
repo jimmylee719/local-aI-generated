@@ -11,7 +11,7 @@
 #   2. 用 Homebrew 安裝 ffmpeg、espeak-ng、uv、git、whisper-cpp（耳朵：語音轉文字）、opencc（簡轉繁）（Homebrew 本身需要你先裝好，它要輸入密碼）
 #   3. 讓 ~/ai-studio 指到這個資料夾（所有腳本預設都找 ~/ai-studio）
 #   4. 安裝 ComfyUI v0.49.0（固定版本）＋官方 Registry 的 ComfyUI-GGUF 1.1.10
-#   5. 建立音效環境 sfx-env（MOSS-SoundEffect）、英文配音環境 tts-env（Kokoro）、中文配音環境 tts-zh-env（Qwen3-TTS）、
+#   5. 建立音效環境 sfx-env（MOSS-SoundEffect）、英文配音環境 tts-env（Kokoro）、中文配音環境 tts-zh-env（Qwen3-TTS）、描述聲音配音環境 voxcpm-env（VoxCPM2）、
 #      圖轉 3D 環境 3d-env（TripoSR），以及 earshot（秒出音效＋聆聽分析，指令裝到 ~/.local/bin/earshot）
 #   6. 把工作流程放進 ComfyUI 側邊欄、建立輸出資料夾 ~/Desktop/AI素材
 # 不需要 sudo。重複執行是安全的：已裝好的步驟會跳過。
@@ -37,12 +37,12 @@ MEM_GB=$(( $(sysctl -n hw.memsize) / 1073741824 ))
 FREE_GB=$(df -g "$ROOT" | awk 'NR==2{print $4}')
 echo "  晶片：$(sysctl -n machdep.cpu.brand_string)　記憶體：${MEM_GB}GB　可用硬碟：${FREE_GB}GB"
 (( MEM_GB >= 16 )) || warn "記憶體少於 16GB：影片與音效可能跑不動"
-(( FREE_GB >= 60 )) || warn "可用硬碟少於 60GB：模型約 43GB，另需暫存空間"
+(( FREE_GB >= 60 )) || warn "可用硬碟少於 60GB：模型約 51GB，另需暫存空間"
 
 if (( CHECK )); then
   for t in brew ffmpeg espeak-ng uv git whisper-cli opencc; do have $t && echo "  ✓ $t" || echo "  ✗ $t"; done
   [[ -L "$HOME/ai-studio" || -d "$HOME/ai-studio" ]] && echo "  ✓ ~/ai-studio → $(cd ~/ai-studio && pwd -P)" || echo "  ✗ ~/ai-studio"
-  for p in comfyui/.venv/bin/python comfyui/custom_nodes/ComfyUI-GGUF/nodes.py sfx-env/bin/python vendor/moss-tts/moss_soundeffect_v2 tts-env/bin/python tts-zh-env/bin/python 3d-env/bin/python vendor/TripoSR/tsr; do
+  for p in comfyui/.venv/bin/python comfyui/custom_nodes/ComfyUI-GGUF/nodes.py sfx-env/bin/python vendor/moss-tts/moss_soundeffect_v2 tts-env/bin/python tts-zh-env/bin/python voxcpm-env/bin/python 3d-env/bin/python vendor/TripoSR/tsr; do
     [[ -e "${AI_STUDIO:-$ROOT}/$p" ]] && echo "  ✓ $p" || echo "  ✗ $p"; done
   have earshot && echo "  ✓ earshot（$(earshot --version 2>/dev/null)）" || echo "  ✗ earshot"
   python3 -I "$ROOT/setup/download_models.py" --verify --no-hash || true
@@ -134,6 +134,11 @@ say "中文配音環境 tts-zh-env（Qwen3-TTS，qwen-tts 0.1.1）"
 [[ -x tts-zh-env/bin/python ]] || uv venv --python 3.12 tts-zh-env
 VIRTUAL_ENV="$ROOT/tts-zh-env" uv pip install -r setup/requirements-tts-zh.lock.txt
 
+# ---------- 5d-2. 描述聲音的配音環境 ----------
+say "配音環境 voxcpm-env（VoxCPM2，mlx-audio 0.6.13）"
+[[ -x voxcpm-env/bin/python ]] || uv venv --python 3.12 voxcpm-env
+VIRTUAL_ENV="$ROOT/voxcpm-env" uv pip install -r setup/requirements-voxcpm.lock.txt
+
 # ---------- 5e. earshot（音效＋聆聽） ----------
 say "earshot（MIT，commit ${EARSHOT_COMMIT:0:7}）"
 if have earshot; then
@@ -153,6 +158,6 @@ say "AI 工作室控制台 App（雙擊開啟，不用 Claude 也能操作全部
 zsh setup/make-console-app.sh || echo "  （App 沒建成也沒關係：zsh scripts/studio-console.sh 一樣能開）"
 
 say "軟體安裝完成。下一步下載模型："
-echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 48GB，含聆聽模型）"
-echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image image-control music video sfx voice voice-zh ears listen 3d"
+echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 51GB，含聆聽模型）"
+echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image image-control music video sfx voice voice-zh voice-vox ears listen 3d"
 echo "然後雙擊 ~/ai-studio/「AI 工作室.app」開啟控制台（會自動啟動 ComfyUI）；使用說明見 docs/CONSOLE.md"

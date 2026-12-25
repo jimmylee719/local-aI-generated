@@ -17,7 +17,7 @@ queue.json：
     {"kind": "cmd",     "argv": ["zsh", "~/ai-studio/tools/subtitles/auto_subs.sh", "in.mp4", "out.mp4", "zh"]}
   ]}
 相對路徑以 queue.json 所在資料夾為準。kind：image、inpaint、img2img、music、music_best、sfx、video、chain、
-voice_zh、cmd（任意指令，argv 清單）。
+voice_zh、voice_vox、cmd（任意指令，argv 清單）。
 
 做的事：
 - 開跑前檢查記憶體（可用比例、swap、Ollama 是否載入模型、最吃記憶體的程式），只提醒、不關任何程式。
@@ -42,6 +42,7 @@ COMFY = "http://127.0.0.1:8188"
 PY_COMFY = os.path.join(STUDIO, "comfyui/.venv/bin/python")
 PY_SFX = os.path.join(STUDIO, "sfx-env/bin/python")
 PY_TTSZH = os.path.join(STUDIO, "tts-zh-env/bin/python")
+PY_VOX = os.path.join(STUDIO, "voxcpm-env/bin/python")
 S = os.path.join(STUDIO, "scripts")
 
 KINDS = {  # kind: (直譯器, 腳本, 需要 ComfyUI)
@@ -54,6 +55,7 @@ KINDS = {  # kind: (直譯器, 腳本, 需要 ComfyUI)
     "chain": (PY_COMFY, os.path.join(STUDIO, "tools/video/chain_i2v.py"), True),
     "sfx": (PY_SFX, os.path.join(S, "gen-sfx.py"), False),
     "voice_zh": (PY_TTSZH, os.path.join(S, "gen-voice-zh.py"), False),
+    "voice_vox": (PY_VOX, os.path.join(S, "gen-voice-vox.py"), False),
 }
 
 

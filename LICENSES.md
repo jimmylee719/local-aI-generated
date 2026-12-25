@@ -80,8 +80,15 @@
 
 | 項目 | 來源 | 授權 | 用途／備註 |
 |---|---|---|---|
-| Qwen3-TTS-12Hz-1.7B-CustomVoice（model.safetensors 3.83GB＋speech_tokenizer 0.68GB） | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice | Apache-2.0 | 中文配音測試，環境 `tts-zh-env`，存於 `models-tts-zh/`；**實測中，尚未加入正式流程** |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice（model.safetensors 3.83GB＋speech_tokenizer 0.68GB） | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice | Apache-2.0 | 中文配音，環境 `tts-zh-env`，存於 `models-tts-zh/` |
 | qwen-tts 0.1.1（Python 套件） | https://pypi.org/project/qwen-tts/ | Apache-2.0 | 上面模型的執行程式 |
 | earshot 1.0.0 | https://github.com/Leonxlnx/earshot | MIT | 音效生成（公有領域／CC0 錄音學習而來，輸出可商用免標示）與聆聽分析，安裝在 `~/.local/share/earshot/venv` |
 | laion/larger_clap_general（約 776MB） | https://huggingface.co/laion/larger_clap_general | Apache-2.0 | earshot 聆聽：聲音與文字比對（只分析，不產生素材） |
 | MIT/ast-finetuned-audioset-10-10-0.4593（約 346MB） | https://huggingface.co/MIT/ast-finetuned-audioset-10-10-0.4593 | **BSD-3-Clause** | earshot 聆聽：AudioSet 分類（只分析，不產生素材）；使用者 2026-12-14 同意安裝 |
+
+## 2026-12-26 加入
+
+| 項目 | 來源 | 授權 | 用途／備註 |
+|---|---|---|---|
+| VoxCPM2 8-bit（model.safetensors 3.22GB，sha256 c07c59ac…4a72f） | https://huggingface.co/mlx-community/VoxCPM2-8bit （原始模型 https://huggingface.co/openbmb/VoxCPM2） | Apache-2.0 | 用文字描述聲音的配音，環境 `voxcpm-env`，存於 `models-voxcpm2/`。官方說明禁止冒充他人或詐騙，並建議標示 AI 生成 |
+| mlx-audio 0.6.13（Python 套件） | https://pypi.org/project/mlx-audio/ | MIT | 上面模型的執行程式 |
