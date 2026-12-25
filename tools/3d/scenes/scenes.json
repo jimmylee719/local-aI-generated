@@ -943,5 +943,122 @@
     },
     "est_min": 30,
     "trial": "2026-12-25 新片型（shorts-pilot 每日自動補），待使用者評估"
+  },
+  "phys_tube_drop": {
+    "title": "同樣 18 公斤的鋼管，三角、方、圓各挨 1 公噸重錘",
+    "kind": "physics",
+    "summary": "三根一樣重、一樣高的鋼管只有剖面形狀不同，1,000 公斤重錘用 50 km/h 砸下：三角管壓扁 60 公分、方管 49、圓管 37。慢動作看皺褶一褶一褶形成，發亮處是鋼板被拉長的地方（角上或整圈），切開看裡面，最後倒帶回第 1 格。壓扁長度用薄壁管壓潰公式算。",
+    "script": "world_phys_tube_drop.py",
+    "framing": [
+      {
+        "frames": [
+          1,
+          46,
+          318,
+          324,
+          468
+        ],
+        "objects": [
+          "plate1",
+          "plate3"
+        ],
+        "min_w": 0.6,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          1,
+          46,
+          318,
+          324,
+          468
+        ],
+        "objects": [
+          "wbody1",
+          "wbody3"
+        ],
+        "min_w": 0.4,
+        "max_out": 0.0
+      },
+      {
+        "frames": [
+          100,
+          124
+        ],
+        "objects": [
+          "tube1"
+        ],
+        "min_w": 0.25,
+        "max_out": 0.6
+      },
+      {
+        "frames": [
+          150,
+          170
+        ],
+        "objects": [
+          "tube2"
+        ],
+        "min_w": 0.25,
+        "max_out": 0.6
+      },
+      {
+        "frames": [
+          195,
+          215
+        ],
+        "objects": [
+          "tube3"
+        ],
+        "min_w": 0.25,
+        "max_out": 0.6
+      },
+      {
+        "frames": [
+          258,
+          272
+        ],
+        "objects": [
+          "tube2"
+        ],
+        "min_w": 0.25,
+        "max_out": 0.6
+      }
+    ],
+    "clip": [
+      {
+        "frames": [
+          60,
+          150,
+          260,
+          324
+        ],
+        "parts": [
+          "tube"
+        ],
+        "solids": [
+          "wfoot",
+          "anvil",
+          "tower",
+          "rails"
+        ],
+        "max_in": 0.02
+      }
+    ],
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 1080,
+      "h": 1920,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60
+    },
+    "est_min": 20,
+    "trial": "2026-12-25 新片型（shorts-pilot 每日自動補），待使用者評估"
   }
 }
