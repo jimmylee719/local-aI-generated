@@ -66,6 +66,7 @@ def neoprene(name, col, panel, seams):
 
 class FreeDiver:
     L, freq, soft = 3.3, .30, True
+    tstill, t0 = 3., .6
     mview = ((.30, .84, .20), (0, 0, .165), 42)
 
     def __init__(self, parent=None, seed=6):
@@ -316,8 +317,8 @@ class FreeDiver:
             an = np.tile(np.linspace(0, TAU, seg, endpoint=False), n)
             at = o.data.attributes["rest"]                                             # 材質用「攤直的手臂」當座標，皺紋不會因為彎手而亂跑
             at.data.foreach_set("vector", np.stack([.05 * np.cos(an) + s * .4, .05 * np.sin(an), q * .6], -1).astype("f").ravel())
-            S.paint_attr(o, "panel", S.smooth(np.cos(an - 1.2), .25, .55) * S.smooth(q, .10, .22) * S.smooth(-q, -.93, -.88))
-            C.blend_root(o, self.body, 1 - S.smooth(q, .10, .27))
+            S.paint_attr(o, "panel", S.smooth(np.cos(an - 1.2), .25, .55) * S.smooth(q, .335, .36) * S.smooth(-q, -.93, -.88))
+            C.blend_root(o, self.body, np.maximum(1 - S.smooth(q, .08, .16), C.near_weight(o, self.body, .004, .030)) * (q < .34))
             h = K.empty("hand", m)
             self._hand(h, glove, s)
             if s > 0:                                                                  # 腕上的深度錶
@@ -330,14 +331,26 @@ class FreeDiver:
 
     def _hand(self, h, mat, s):
         """握拳的手（局部：+Y＝手指根方向、手心朝 −Z、握住沿 X 的把手）。手掌＋四指各三節彎曲＋拇指，融合成一張皮。"""
+        live = s > 0                                                                   # 右手的食指和拇指每格重畫：握把手 → 兩指捏鼻
         P = [sections("palm", [((0, -.020, .004), .027, .021, 2.2), ((0, .010, .006), .033, .020, 2.4), ((0, .045, .010), .041, .0185, 2.6), ((0, .078, .008), .041, .0165, 2.6), ((0, .094, .001), .036, .013, 2.4)], mat, h, 36, 8)]
         for i, (x, r_, ln) in enumerate(((.030, .0098, .98), (.010, .0104, 1.06), (-.010, .0100, 1.0), (-.029, .0088, .84))):
             c, R = np.array([x, .078, -.022]), .0265 * ln                               # 手指繞著把手彎：圓弧
             pts = [c + np.array([-.002 * i * q, R * math.cos(1.25 - 3.9 * q), R * math.sin(1.25 - 3.9 * q)]) for q in np.linspace(0, 1, 22)]
             rr = [r_ * (1 + .09 * math.cos(q * TAU * 2.6)) * (1 - .16 * q) * math.sqrt(max(.05, 1 - max(0, (q - .93) / .072) ** 2)) for q in np.linspace(0, 1, 22)]
+            if live and i == 3:
+                T1 = K.spline([(-.029, .070, .004), (-.026, .106, -.002), (-.014, .134, -.024), (-.002, .130, -.062), (-.002, .120, -.078)], 22)
+                self.dig = [(K.tube("index", pts, rr, mat, h, 14), np.array(pts), np.array(T1), np.array(rr))]
+                continue
             P.append(K.tube("finger", pts, rr, mat, h, 14))
+        P += [K.tube("knuckle", [(x, y_, z_) for y_, z_ in ((.070, .012), (.082, .0175), (.094, .010))], [.0085, .0118, .0095], mat, h, 12) for x in (.030, .010, -.010, -.029)]      # 指節
         T = K.spline([(s * -.024, .012, -.004), (s * -.046, .036, -.016), (s * -.044, .064, -.036), (s * -.024, .084, -.050), (s * -.008, .092, -.052)], 24)
-        P.append(K.tube("thumb", T, [.0135 - .0038 * q for q in np.linspace(0, 1, 24)], mat, h, 14))
+        rt = [(.0135 - .0038 * q) * math.sqrt(max(.05, 1 - max(0, (q - .92) / .083) ** 2)) for q in np.linspace(0, 1, 24)]
+        th = K.tube("thumb", T, rt, mat, h, 14)
+        if live:
+            T1 = K.spline([(-.022, .012, -.004), (-.050, .036, -.022), (-.060, .070, -.046), (-.046, .104, -.068), (-.035, .116, -.077)], 24)
+            self.dig.append((th, np.array(T), np.array(T1), np.array(rt)))
+        else:
+            P.append(th)
         bpy.ops.object.select_all(action="DESELECT")
         for o in P:
             o.select_set(True)
@@ -364,14 +377,16 @@ class FreeDiver:
         if s < 0:
             return g, gd, gb
         k = self.pinch(t)
-        n, nd, nb = Vector((.062, .235, .655)), Vector((-.50, -.42, .74)), Vector((.30, .86, .40))
+        nd, nb = Vector((-.30, -.34, .89)).normalized(), Vector((.52, .80, .30))         # 手從下面伸上來，鏡頭才看得到鼻子和兩指
+        nx = nd.cross(nb).normalized()
+        n = Vector((0, .155, .704)) - (nx * -.018 + nd * .118 + nx.cross(nd) * -.076)   # 指尖剛好夾在鼻袋兩側
         mid = math.sin(math.pi * k) * .055
         p = g.lerp(n, k) + Vector((.5 * mid, mid, 0))
         return p, gd.lerp(nd, k).normalized(), gb.lerp(nb, k).normalized()
 
     def _armv(self, s, t):
         n, seg = 90, 40
-        sh = Vector((s * .172, .005, .456))
+        sh = Vector((s * .172, .005, .456)) + (Vector((-.006, .014, .016)) * self.pinch(t) if s > 0 else Vector())      # 舉手時肩頭跟著往前上抬
         w, d, b = self._target(s, t)
         el, w = C.ik(sh, w, .285, .262, (s * .85, -.35, -.75))
         # 肩→肘→腕：關節附近用圓滑的彎，不是折角
@@ -427,12 +442,21 @@ class FreeDiver:
         br = 1 + .010 * math.sin(t * .8) * np.exp(-((z - .34) / .12) ** 2)
         Y, Z = y * br - np.sin(nod) * (z - .60) * (z > .56) + kn, z + np.sin(nod) * (y - .0)
         X = x * br + a * np.maximum(z, 0) * .5
+        g = k * np.exp(-((x - .172) / .062) ** 2 - ((z - .462) / .070) ** 2)               # 肩頭（和 _armv 的肩同一個位移）
+        X, Y, Z = X - .006 * g, Y + .014 * g, Z + .016 * g
+        X = X - .034 * k * np.exp(-((x - .205) / .035) ** 2 - ((z - .425) / .050) ** 2)       # 手抬起來時，三角肌下緣收進去，不然會翹出一片邊
         self.body.data.vertices.foreach_set("co", np.stack([X, Y, Z], -1).astype("f").ravel())
         self.body.data.update()
         return nod.max() if nod.max() > 0 else nod.min(), .045 * math.sin(t * .9)
 
     def update(self, t):
         nod, a = self.update_body(t)
+        k = self.pinch(t)
+        c = float(S.smooth(k, .35, .95))                                               # 手快到鼻子時兩指才張開捏上去
+        for o, A, B, rr in self.dig:
+            P = A * (1 - c) + B * c
+            o.data.vertices.foreach_set("co", np.asarray(K.Bathysphere._tv(P, rr[:, None, None], 14), "f").ravel())
+            o.data.update()
         for o in [c for c in self.man.children if c.name.split(".")[0] in ("hoodrim", "skirt", "rim", "lens", "nose", "strap", "block", "bk", "mask")]:
             if o.name.startswith("block") and o.data.vertices[0].co.z < .6:
                 continue
@@ -456,7 +480,8 @@ class FreeDiver:
             o.data.vertices.foreach_set("co", K.Bathysphere._tv(P, .0045, 8).astype("f").ravel())
             o.data.update()
         q = np.linspace(0, 1, 40)
-        P = np.stack([.16 + .10 * q + .05 * q * np.sin(t * 3.4 - 6 * q), -.12 - .05 * q + .05 * q * np.sin(t * 2.9 - 5 * q + 1), .20 + .72 * q], -1)
+        w_ = np.sin(math.pi * q)                                                       # 兩頭都接著東西（腰帶、立柱），中間被水流帶著擺
+        P = np.stack([.16 * (1 - q) + .15 * w_ + .035 * w_ * np.sin(t * 3.4 - 6 * q), -.12 - .035 * q - .03 * w_ + .035 * w_ * np.sin(t * 2.9 - 5 * q + 1), .20 + .80 * q], -1)
         self.lan.data.vertices.foreach_set("co", K.Bathysphere._tv(P, .0042, 8).astype("f").ravel())
         self.lan.data.update()
         self.bub.data.vertices.foreach_set("co", self._bubv(t).astype("f").ravel())

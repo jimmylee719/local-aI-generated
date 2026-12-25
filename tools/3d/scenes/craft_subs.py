@@ -431,6 +431,9 @@ class Alvin:
     前下方露出鈦合金載人球（前面 3 個窗、兩側各 1 個）、甲板前緣一圈 LED、兩支機械手、採樣籃、7 具推進器（尾 3、垂直 2、側向 2）。頭朝 +Y。"""
     L, deep = 7.2, True
 
+    mview, tstill, t0 = ((.80, 1.12, .07), (.02, .21, -.085), 58), 3.2, .7
+    dt = .68
+
     def __init__(self, parent=None, seed=11):
         rng = random.Random(seed)
         self.root = empty("alvin", parent)
@@ -669,6 +672,8 @@ class Alvin:
         for i in range(6):                                                             # 採泥管一排，T 形把手
             x = -.62 + .115 * i
             q = empty("core", b, (x, .30, .02), (0, .10, 1))
+            if i == 5:
+                self.core = (q, Vector((x, .30, .02)))                                 # 右手會夾起來的那一支
             C.finish(drum([(0, .038), (.36, .038)], 24, [M["clear"]], q, "tube"), .004, None, 2)
             C.finish(drum([(.34, .046), (.41, .044)], 24, [M["dark"]], q, "cap"), .005, None, 2)
             bar((0, .40, 0), (0, .50, 0), .009, M["steel"], q)
@@ -721,19 +726,38 @@ class Alvin:
             p.rotation_euler = (0, sp * (t + .55 * math.sin(t * .6 + sp) / .6 * .5), 0)
         for s, c in self.cams:
             c.rotation_euler = (-.32 + .16 * math.sin(t * .5 + s), 0, -s * .22 + .34 * math.sin(t * .37 + 1.3 * s))
-        self._move_arms(t, lambda s, ph: Vector((s * (.55 + .27 * math.sin(ph * 1.2)), 2.94 + .22 * math.sin(ph * 1.0 + .7), -.58 + .27 * math.sin(ph * 1.4 + 1.5))))
+        self._move_arms(t, lambda s, ph: Vector((s * (.62 + .12 * math.sin(ph * .8)), 2.86 + .08 * math.sin(ph * .7 + .7), -.42 + .07 * math.sin(ph * .9 + 1.5))), self._pick(t))
 
-    def _move_arms(self, t, target):
+    def _pick(self, t):
+        """右手夾起一支採泥管、舉起來、再插回去（6.5 秒一輪）。先決定管子在哪裡，再反推手腕，所以夾爪一定剛好夾在管柄上。"""
+        g = lambda a, b: float(S.smooth(u, a, b))
+        u = (t / 6.5) % 1
+        lift, far, shut = g(.22, .42) - g(.60, .80), 1 - g(.0, .15) + g(.87, 1.), g(.13, .20) - g(.81, .87)
+        q, p0 = self.core
+        turn = .30 * lift * math.sin(TAU * (u - .22) / .58)                           # 舉在半空時慢慢轉給燈看
+        q.location = p0 + Vector((.06 * lift ** 1.5, .10 * lift, .50 * lift))
+        axis = Vector((.16 * lift + .5 * turn * lift, .10, 1)).normalized()
+        q.rotation_euler = axis.to_track_quat("Y", "Z").to_euler()
+        ang = Vector((-.55, .70, -.45 + .22 * lift)).normalized()
+        grip = Vector((0, 2.75, -1.30)) + q.location + axis * .455
+        return grip - ang * (.41 + .20 * far), ang, .05 + .42 * (1 - shut)
+
+    def _move_arms(self, t, target, pick=None):
+        """pick＝(手腕位置, 手腕方向, 夾爪張角)：右手照它做，左手照 target 慢慢擺。"""
         for s, sh, a, jaws in self.arm:
             ph = t * .55 + (0 if s > 0 else 2.1)
             tgt = target(s, ph)
+            busy = pick is not None and s > 0
+            if busy:
+                tgt = pick[0]
             el, end = C.ik(sh, tgt, .72, .62, (s * .75, -.15, .75))
-            ang = Vector((s * -.10 + .1 * math.sin(ph * .9), .62, -.75 + .18 * math.sin(ph - .6))).normalized()
+            ang = Vector((s * -.10 + .1 * math.sin(ph * .9), .62, -.75 + .18 * math.sin(ph - .6))).normalized() if not busy else pick[1]
             for k, p, d in (("up", sh, el - sh), ("fore", el, end - el), ("wrist", end, ang)):
                 a[k].location, a[k].rotation_euler = p, d.to_track_quat("Y", "Z").to_euler()
-            a["wrist"].rotation_euler.rotate_axis("Y", .5 * math.sin(ph * .7))
+            if not busy:
+                a["wrist"].rotation_euler.rotate_axis("Y", .5 * math.sin(ph * .7))
             for d, j in jaws:
-                j.rotation_euler = (0, 0, -d * (.24 + .20 * math.sin(ph * 1.1)))
+                j.rotation_euler = (0, 0, -d * (pick[2] if busy else .24 + .20 * math.sin(ph * 1.1)))
 
 
 def float_paint(name, col, band, top, step=2., half=.17, z_top=1.18):
@@ -1436,7 +1460,7 @@ class Nautilus:
     """鸚鵡螺號，照凡爾納 1870 年原著的規格：70 公尺長、最寬 8 公尺，兩端圓錐的長筒；疊板像大型爬蟲的鱗片；鋼撞角；
     平台前面的駕駛艙有透鏡形玻璃窗、後面是探照燈艙；中段兩側斜板控制升降；四葉螺旋槳直徑 6 公尺；兩側大廳有大玻璃窗。頭朝 +Y。"""
     L, deep = 70., True
-    mview = ((.56, -.86, .17), (0, -.17, 0), 40)
+    mview, dt = ((.52, -.72, .16), (0, -.10, 0), 42), 1.1
 
     def __init__(self, parent=None, seed=41):
         rng = np.random.default_rng(seed)
@@ -1444,7 +1468,7 @@ class Nautilus:
         M = self.M = sub_mats("na_")
         skin = plate_metal("na_plate", (.135, .125, .108), (.265, .225, .165))
         iron = C.paint("na_iron", (.105, .098, .088), .42, .75, scale=1.1, grime=.45)
-        brass = C.paint("na_brass", (.62, .40, .15), .28, 1, scale=1.6, grime=.5)
+        brass = C.paint("na_brass", (.62, .40, .15), .28, 1, scale=.45, grime=.35)
         H = 33.
         rad = S.curve([-H, -30, -24, -15, -4, 8, 18, 25, 30, H], [.62, 1.35, 2.65, 3.65, 4.0, 4.0, 3.55, 2.55, 1.30, .42])
         row, nc = .92, 44                                                               # 疊板：每排 0.92 公尺、一圈 44 塊，隔排錯半塊
@@ -1460,13 +1484,13 @@ class Nautilus:
 
         def relief(V, A):
             i, fu, j, fv = cells(V[..., 1], A)
-            w = np.sin(math.pi * np.clip(fv, 0, 1)) ** .35                                # 鱗片：後緣翹起、圓角，左右邊壓低
-            tip = np.clip(fu - .10 * (1 - w), 0, 1)
-            h = .085 * (1 - tip) * w                                                     # 船頭那邊的板壓在後面那片上：往船尾漸高
-            h = .085 * tip * w * np.clip(rad(V[..., 1]) / 2.4, .25, 1)
+            e = np.minimum(fv, 1 - fv)                                                    # 板面是平的，只有最靠邊一格壓下去；鼓起來會像磚牆（評審 12-25）
+            w = .55 + .45 * S.smooth(e, .02, .11)
+            h = .10 * np.clip(fu, 0, 1) * w * np.clip(rad(V[..., 1]) / 2.4, .25, 1)       # 往船頭漸高，邊緣一道薄階梯壓在下一片上
             d = dwin(V[..., 1], A)
             return h * S.smooth(d, 1.12, 1.35)
         hull = S.loft("hull", ys, lambda Y, A: (rad(Y) * np.cos(A), rad(Y) * np.sin(A)), skin, r, nc * 8, relief)
+        hull.data.set_sharp_from_angle(angle=math.radians(24))                          # 階梯邊要利；全部平滑會糊成枕頭
         V = S.SpermWhale._co(hull)
         a0 = np.tile(np.linspace(0, TAU, nc * 8, endpoint=False), len(ys))
         y0 = np.repeat(ys, nc * 8)
@@ -1519,16 +1543,16 @@ class Nautilus:
     @staticmethod
     def spin(t):
         """螺旋槳角度：轉速慢慢變（角度是轉速的積分）。"""
-        return 3.6 * (t + .25 * np.sin(t * .5))
+        return 3.6 * (t + .8 * np.sin(t * .55))
 
     def _wake(self, t):
         T = 3.6
         fr = (self.wa + t / T) % 1                                                     # 每顆自己的年齡，循環不會跳
         age = fr * T
-        an = TAU * self.wk / 4 + self.spin(t - age) * 1. + .10 + self.wd[:, 1] * .10 * age
-        R = 2.95 * (1 - .22 * S.smooth(age, 0, .8) + .10 * age) + self.wd[:, 0] * (.03 + .26 * age ** 1.5)
-        y = -34.4 - 5.2 * age - .55 * self.wd[:, 1] * age ** 1.2
-        P = np.stack([R * np.cos(an), y, -R * np.sin(an) + .10 * age ** 1.5 + self.wd[:, 2] * .26 * age ** 1.5], -1)
+        an = TAU * self.wk / 4 + self.spin(t - age) * 1. + .10 + self.wd[:, 1] * .035 * age
+        R = 2.95 * (1 - .22 * S.smooth(age, 0, .8) + .10 * age) + self.wd[:, 0] * (.03 + .10 * age ** 1.5)
+        y = -34.4 - 5.2 * age - .25 * self.wd[:, 1] * age ** 1.2
+        P = np.stack([R * np.cos(an), y, -R * np.sin(an) + .10 * age ** 1.5 + self.wd[:, 2] * .10 * age ** 1.5], -1)
         rr = .030 * self.wr * S.smooth(fr, 0, .03) * (1 - S.smooth(fr, .45, 1.)) * (.7 + .25 * age)
         return (P[:, None] + self.ws[None] * rr[:, None, None]).reshape(-1, 3)
 
@@ -1629,7 +1653,8 @@ class Nautilus:
                     drum([(.02, .28), (.10, .22), (.14, .12), (.155, .01)], 48, [lens], q, "bull").data.polygons.foreach_set("use_smooth", [True] * (48 * 3 + 2))
                     hexbolts("lb", [((.335 * math.cos(TAU * k / 10), .12, .335 * math.sin(TAU * k / 10)), (0, 1, 0), .2) for k in range(10)], .022, .025, iron, q)
             if kind == "lamp":                                                           # 原著：平台後面那個艙裡是照路的探照燈，朝前
-                self._lamp(r, Vector((0, y + .95, zb + h + .42)), (0, 1, -.03), brass, 1.55, True)
+                self.search = empty("sweep", r, (0, y + .95, zb + h + .42))
+                self._lamp(self.search, (0, 0, 0), (0, 1, -.03), brass, 1.55, True)
 
     def _lamp(self, r, p, aim, brass, k, beam):
         q = empty("search", r, p, aim)
@@ -1645,6 +1670,28 @@ class Nautilus:
             o = bpy.data.objects.new("search", d)
             bpy.context.scene.collection.objects.link(o)
             o.parent, o.location, o.rotation_euler = q, (0, .5 * k, 0), (math.pi / 2, 0, 0)
+            m = S.Nodes("na_shaft")                                                      # 看得見的光束：水裡的微粒被照亮，越遠越淡、邊緣柔
+            y = m.N.new("ShaderNodeSeparateXYZ")
+            m.L.new(m.rest(), y.inputs[0])
+            f = m.N.new("ShaderNodeLayerWeight")
+            f.inputs["Blend"].default_value = .5
+            al = m.math("MULTIPLY", m.math("POWER", m.ramp(y.outputs[1], .5, 25., .42, 0.), 2.), m.math("POWER", m.math("SUBTRACT", 1., f.outputs["Facing"]), 2.2))
+            m.put(m.b.inputs["Alpha"], al)
+            m.put(m.b.inputs["Base Color"], (0., 0., 0.))
+            m.put(m.b.inputs["Emission Color"], (1., .90, .66))
+            m.b.inputs["Emission Strength"].default_value, m.b.inputs["Specular IOR Level"].default_value = 1.6, 0.
+            tr, em, ad = m.N.new("ShaderNodeBsdfTransparent"), m.N.new("ShaderNodeEmission"), m.N.new("ShaderNodeAddShader")
+            em.inputs[0].default_value = (1., .90, .66, 1)                               # 只加光、不遮後面的東西；也不吃距離霧，不然岩壁上會有一塊暗影
+            m.put(em.inputs[1], m.math("MULTIPLY", al, 1.1))
+            m.L.new(tr.outputs[0], ad.inputs[0])
+            m.L.new(em.outputs[0], ad.inputs[1])
+            m.L.new(ad.outputs[0], next(n for n in m.N if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+            m.m["sea"] = 1
+            m.m.surface_render_method = "BLENDED"
+            yy, aa = np.linspace(.5, 26, 40), np.linspace(0, TAU, 64, endpoint=False)
+            V = [(math.cos(a_) * (.40 * k + .20 * y_), y_, math.sin(a_) * (.40 * k + .20 * y_)) for y_ in yy for a_ in aa]
+            c_ = S.mesh("shaft", V, [(i * 64 + j, i * 64 + (j + 1) % 64, (i + 1) * 64 + (j + 1) % 64, (i + 1) * 64 + j) for i in range(39) for j in range(64)], m.m, q)
+            c_.visible_shadow = False
 
     def _fins(self, M, brass, iron, skin, rad):
         """斜板（中段升降翼）、十字尾翼、舵、四葉槳。"""
@@ -1682,13 +1729,15 @@ class Nautilus:
 
     def update(self, t):
         r = self.root
-        r.rotation_euler = (-.03 + .085 * math.sin(t * .55 + .2), .045 * math.sin(t * .5 + 1), .06 * math.sin(t * .33))
-        r.location = (0, 0, .9 * math.sin(t * .55 - 1.))
+        w, tn = TAU / 11, .10 * math.sin(t * .33)                                       # 11 秒一次下潛再拉平：斜板先翻、船頭晚一點壓下去、深度最後才變
+        r.rotation_euler = (-.06 + .17 * math.sin(w * t + .2), .10 * math.sin(t * .33 + .5), tn)
+        r.location = (0, 0, -7. * .17 / w * math.cos(w * t + .2))                         # 深度＝速度 × 俯仰角的積分
+        self.search.rotation_euler = (-.10 + .12 * math.sin(t * .7), 0, .75 * math.sin(t * .62 + .6))
         self.prop.rotation_euler = (0, float(self.spin(t)), 0)
         self.wake.data.vertices.foreach_set("co", self._wake(t).astype("f").ravel())
         self.wake.data.update()
         for s, e in self.planes:                                                        # 斜板先動、船身晚一點跟上
-            e.rotation_euler = (-.10 + .42 * math.sin(t * .55 + 1.15), 0, 0)
+            e.rotation_euler = (-.10 + .58 * math.sin(w * t + 1.15), 0, 0)
         self.rud.rotation_euler = (0, 0, .32 * math.sin(t * .33 + 1.1))
 
 
@@ -1749,12 +1798,12 @@ def _demo(which, out, mode, w):
         sc.render.filepath = os.path.join(out, name)
         bpy.ops.render.render(write_still=True)
     if mode == "still":
-        a.update(1.3)
+        a.update(getattr(a, "tstill", 1.3))
         for i, v in enumerate(VIEWS[which]):
             shot(v, f"s{i}.png")
     else:
         for i in range(9):
-            a.update(2 + i * .45)
+            a.update(getattr(a, "t0", 2.) + i * getattr(a, "dt", .45))
             shot(getattr(a, "mview", None) or VIEWS[which][0], f"m{i}.png")
     dg = bpy.context.evaluated_depsgraph_get()
     print("TRIS", sum(len(o.evaluated_get(dg).to_mesh().loop_triangles) for o in sc.objects if o.type == "MESH"))

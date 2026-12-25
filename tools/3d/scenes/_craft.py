@@ -148,6 +148,20 @@ def blend_root(part, body, weight, name="root"):
     return m
 
 
+def near_weight(part, body, near, far):
+    """給 blend_root 用的權重：離身體表面 near 以內 1、far 以外 0，而且兩邊的面要朝同一側。
+    扁的零件（尾鰭、背鰭）一定用這個：只照距離根部幾公分給權重，會抓到身體另一面的法線，整塊發黑（鯨尾 12-25）。"""
+    from mathutils.bvhtree import BVHTree
+    b = BVHTree.FromPolygons([v.co for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons])
+    out = []
+    for v in part.data.vertices:
+        co, n, _, d = b.find_nearest(v.co)
+        u = min(1., max(0., (far - d) / (far - near)))
+        g = min(1., max(0., (n.dot(v.normal) - .15) / .45))
+        out.append(u * u * (3 - 2 * u) * g)
+    return out
+
+
 # ---------------------------------------------------------------- 連續的皮
 def skin(name, parts, bones, mat, voxel=.012, smooth=6):
     """parts：重疊的網格物件（靜止姿勢）→ 合成一張連續的皮，綁到 bones {名: (頭, 尾)}。

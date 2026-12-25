@@ -190,9 +190,9 @@ def whale_skin(name, dark, mid, pale, wrinkle=1., marks=None):
         k.put(k.b.inputs["Base Color"], col)
     fine = k.noise(k.rest((1, .30, 1)), 15, 6, .55, .5)              # 縱向細皺
     pore = k.noise(p, 95, 4, .6)
-    k.put(k.b.inputs["Roughness"], k.ramp(k.noise(p, 9, 6, .65), .3, .72, .46, .72))
-    k.b.inputs["Specular IOR Level"].default_value = .42
-    k.b.inputs["Coat Weight"].default_value, k.b.inputs["Coat Roughness"].default_value = .07, .35
+    k.put(k.b.inputs["Roughness"], k.ramp(k.noise(p, 7, 6, .65), .3, .72, .34, .66))
+    k.b.inputs["Specular IOR Level"].default_value = .5
+    k.b.inputs["Coat Weight"].default_value, k.b.inputs["Coat Roughness"].default_value = .14, .42
     n = k.bump(fine, .34 * wrinkle, .05)
     if hm:
         n = k.bump(hm, .35, .012, n)
@@ -316,7 +316,7 @@ def fillet(V, c, half, h, fall):
 
 class SpermWhale:
     """抹香鯨，雄性約 15 公尺。大方頭占身長三分之一、噴氣孔偏左前、下顎細長、背上是低矮的峰和一串疙瘩。"""
-    L, freq = 15., .22
+    L, freq, deep, rim = 15., .22, True, 11
 
     def __init__(self, parent=None, seed=5):
         self.root = bpy.data.objects.new("sperm_whale", None)
@@ -352,8 +352,8 @@ class SpermWhale:
         # 站位（頭 +7.5 → 尾 −7.0）：半寬、上高、下深、中心高、方圓度
         ys = [-7.0, -6.4, -5.4, -4.0, -2.4, -.6, 1.2, 2.6, 3.8, 5.2, 6.4, 7.05, 7.36, 7.5]
         rx = [.86, .36, .30, .62, 1.05, 1.36, 1.42, 1.30, 1.18, 1.14, 1.06, 1.02, 1.0, .99]
-        rt = [.075, .165, .46, .82, 1.15, 1.34, 1.36, 1.34, 1.36, 1.42, 1.41, 1.39, 1.38, 1.37]
-        rb = [.075, .175, .52, .86, 1.18, 1.44, 1.42, 1.18, .92, .78, .73, .71, .70, .70]
+        rt = [.012, .165, .46, .82, 1.15, 1.34, 1.36, 1.34, 1.36, 1.42, 1.41, 1.39, 1.38, 1.37]
+        rb = [.012, .175, .52, .86, 1.18, 1.44, 1.42, 1.18, .92, .78, .73, .71, .70, .70]
         cz = [.10, .10, .04, 0, 0, 0, 0, .02, .06, .12, .18, .20, .22, .24]
         ee = [.95, 1.35, 1.9, 2, 2, 2.05, 2.1, 2.25, 2.5, 2.75, 2.8, 2.6, 2.3, 2]
         fx, ft, fb, fc, fe = (curve(ys, v) for v in (rx, rt, rb, cz, ee))
@@ -374,7 +374,7 @@ class SpermWhale:
             y, side = V[..., 1], np.abs(np.cos(A))
             P = V.reshape(-1, 3)
             w = fbm(P * [1, .28, 1], 4.2, 1).reshape(y.shape)
-            zone = smooth(-y, -2.5, -.8) * smooth(y, -6.2, -4.6)       # 「梅乾皮」：頭後面細密、大致縱向、斷斷續續的皺褶
+            zone = smooth(-y + 1.0 * fbm(P * [1, .6, 1], 1.3, 51, 3).reshape(y.shape), -3.2, .2) * smooth(y, -6.2, -4.6)       # 「梅乾皮」：頭後面細密、大致縱向、斷斷續續的皺褶
             Pl = P * [1, .22, 1]
             w2, br = fbm(Pl, 7.5, 21).reshape(y.shape), fbm(P * [1, .5, 1], 2.2, 22).reshape(y.shape)
             arc = A * 1.25                                             # 沿著斷面量，皺紋才會平行身體
@@ -456,12 +456,16 @@ class SpermWhale:
             o = foil("flipper", [((-s * .30, 1.05, .26), (-s * .30, -1.10, .26), 1.25), ((s * .02, .74, .08), (s * .02, -.80, .08), .98), ((s * .34, .47, -.10), (s * .30, -.60, -.10), .62), ((s * .85, .22, -.30), (s * .74, -.64, -.30), .38),
                                  ((s * 1.20, -.04, -.47), (s * 1.06, -.74, -.46), .22), ((s * 1.40, -.30, -.55), (s * 1.28, -.70, -.54), .10), ((s * 1.47, -.50, -.58), (s * 1.44, -.60, -.58), .02)], skin, self.root)
             self._plain(o)
-            self.fl.append((s, o, self._co(o)))
+            W = self._co(o)
+            C.blend_root(o, self.body, 1 - smooth(W[:, 0] * s, .02, .42))
+            self.fl.append((s, o, W))
         # 尾鰭：中間有缺口的三角，後緣微彎
         half = [(.0, .50, -.50, .50), (.20, .47, -.62, .52), (.50, .35, -.74, .48), (.95, .10, -.80, .40), (1.45, -.22, -.86, .27), (1.95, -.56, -.95, .15), (2.26, -.84, -1.03, .06), (2.38, -1.0, -1.07, .012)]
         st = [((q * x_, le - 6.72, .10), (q * x_, te - 6.72, .10), h) for q, H in ((-1, half[:0:-1]), (1, half)) for x_, le, te, h in H]
         o = foil("fluke", st, skin, self.root, 56, 16)              # 左右一整片，中段厚，尾柄攤平後埋進去
         self._plain(o, 14)
+        W = self._co(o)
+        C.blend_root(o, self.body, np.array(C.near_weight(o, self.body, .015, .16)) * smooth(W[:, 1], -6.66, -6.42))
         self.fluke = [o]
         self.b = Bender([self.body, self.jaw, self.gum, self.teeth, *self.eyes, *self.fluke], 1.2, -7.)
         self.update(0)
@@ -508,7 +512,7 @@ class SpermWhale:
                 W[:, 2] += .20 * tip * -effort * math.cos(TAU * (ph - 8.2 / 17. - .05))
                 return W
             if o in (self.jaw, self.gum, self.teeth):                          # 下顎微張、慢慢呼吸般開合
-                a = -(.035 + .022 * math.sin(t * .8))
+                a = -(.050 + .050 * math.sin(t * .8))
                 W = V.copy()
                 dy, dz = V[:, 1] - 2.9, V[:, 2] + .8
                 W[:, 1], W[:, 2] = 2.9 + dy * math.cos(a) - dz * math.sin(a), -.8 + dy * math.sin(a) + dz * math.cos(a)
@@ -533,14 +537,14 @@ class SpermWhale:
 
 class BeakedWhale:
     """柯氏喙鯨，約 6 公尺：雪茄形身體、短喙、下彎的嘴角、背鰭在後三分之一、雄鯨頭頸灰白、滿身長刮痕和圓形咬痕、尾鰭中間沒有缺口。"""
-    L, freq = 6., .34
+    L, freq, deep, rim = 6., .34, True, 11
 
     def __init__(self, parent=None, seed=9):
         self.root = bpy.data.objects.new("beaked_whale", None)
         bpy.context.scene.collection.objects.link(self.root)
         self.root.parent = parent
         rng = random.Random(seed)
-        lines = [(rng.choice((-1, 1)), rng.uniform(-2.2, 2.3), rng.uniform(-.35, .6), rng.gauss(.1, .45), rng.uniform(.3, 1.5), rng.uniform(-.10, .10), rng.uniform(.45, 1), rng.choice((1, 2, 2))) for _ in range(75)]
+        lines = [(rng.choice((-1, 1)), rng.uniform(-2.3, 2.3), rng.uniform(-.35, .62), rng.gauss(.1, .5), rng.uniform(.25, 1.4), rng.uniform(-.10, .10), rng.uniform(.4, 1), rng.choice((1, 2, 2))) for _ in range(135)]
         bites = [(rng.choice((-1, 1)), rng.uniform(-2.4, 1.6), rng.uniform(-.5, .35), rng.uniform(.018, .034), rng.uniform(.5, 1)) for _ in range(46)]
 
         def draw(Y, Z, side):
@@ -561,12 +565,12 @@ class BeakedWhale:
                     d = np.hypot((Y - a) * .75, Z - b) / (r0 * (1 + .1 * np.sin(3 * an + k)))
                     A = np.maximum(A, smooth(-d, -1.15, -.75) * amt * (.55 + .45 * smooth(d, .3, .9)))
             return A
-        skin = whale_skin("beaked_skin", (.040, .034, .030), (.110, .092, .080), (.27, .245, .215), .8, marks=side_marks("beaked_marks", 6.2, -3.1, 1.7, -.8, draw))
-        ys = [-2.75, -2.5, -2.05, -1.4, -.6, .2, 1.0, 1.55, 1.95, 2.25, 2.38, 2.50, 2.63, 2.80]
-        rx = [.33, .145, .145, .29, .49, .58, .53, .43, .37, .32, .275, .23, .185, .155]
-        rt = [.030, .088, .17, .32, .47, .53, .47, .40, .37, .345, .30, .235, .160, .105]
-        rb = [.030, .094, .20, .37, .55, .62, .56, .46, .39, .325, .27, .215, .165, .13]
-        cz = [.04, .04, .03, .01, 0, 0, 0, -.01, -.02, -.035, -.06, -.085, -.095, -.09]
+        skin = whale_skin("beaked_skin", (.034, .017, .010), (.115, .062, .036), (.34, .29, .225), .8, marks=side_marks("beaked_marks", 6.2, -3.1, 1.7, -.8, draw))
+        ys = [-2.75, -2.62, -2.5, -2.05, -1.4, -.6, .2, 1.0, 1.55, 1.95, 2.25, 2.38, 2.50, 2.63, 2.80]
+        rx = [.31, .235, .165, .140, .29, .49, .58, .53, .43, .37, .32, .275, .23, .185, .155]
+        rt = [.004, .016, .062, .17, .32, .47, .53, .47, .40, .37, .345, .30, .235, .160, .105]
+        rb = [.004, .016, .066, .20, .37, .55, .62, .56, .46, .39, .325, .27, .215, .165, .13]
+        cz = [.04, .04, .04, .03, .01, 0, 0, 0, -.01, -.02, -.035, -.06, -.085, -.095, -.09]
         fx, ft, fb, fc = (curve(ys, v) for v in (rx, rt, rb, cz))
 
         def sec(Y, A):
@@ -589,7 +593,7 @@ class BeakedWhale:
                 r -= .022 * np.exp(-((V[..., 0] - s * (.055 + .16 * (2.42 - y))) / .012) ** 2) * .5 * smooth(-np.sin(A), .3, .7) * smooth(y, 1.72, 1.95) * smooth(-y, -2.42, -2.32)
             c = np.sqrt(((y - 2.02 + .5 * V[..., 0] ** 2 / .05) / .022) ** 2 + (V[..., 0] / .10) ** 2)      # 新月形噴氣孔
             r -= .012 * np.exp(-(c / .8) ** 2) * smooth(np.sin(A), .5, .8)
-            r += fillet(V, (1.02, -.33), .17, .060, .11) * side * smooth(np.abs(V[..., 0]), .1, .25)
+            r += fillet(V, (1.04, -.33), .12, .070, .13) * side * smooth(np.abs(V[..., 0]), .1, .25)
             r += .035 * np.exp(-(np.abs(V[..., 0]) / .055) ** 1.6) * smooth(y, -1.45, -1.05) * smooth(-y, .45, .85) * smooth(np.sin(A), .5, .9)
             return r
         y = np.concatenate([np.linspace(-2.75, 2.64, 420), 2.64 + .1599 * np.sin(np.linspace(0, math.pi / 2, 24))[1:]])
@@ -600,7 +604,7 @@ class BeakedWhale:
         x, yy, z = V.T
         head = smooth(yy + .55 * z + .10 * fbm(V, 4, 31), 1.35, 2.25)                            # 雄鯨灰白的頭和上背
         back = smooth(z + .07 * fbm(V, 3.2, 32), .22, .52) * smooth(yy, -.4, 1.6) * .75
-        paint_attr(self.body, "pale", np.maximum(head * .92, back) * (.50 + .50 * smooth(fbm(V, 9, 33), -.5, .5)))
+        paint_attr(self.body, "pale", np.maximum(head * .92, back * .7) * (.42 + .58 * smooth(fbm(V, 7, 33), -.55, .35)))
         paint_attr(self.body, "scar", smooth(fbm(V, 7, 34), .62, .9) * smooth(-z, .1, .4) * .35)
         eyd = np.sqrt(((yy - 1.93) / .085) ** 2 + ((z + .075) / .058) ** 2)
         paint_attr(self.body, "shade", np.exp(-eyd ** 2) * .85)
@@ -613,24 +617,30 @@ class BeakedWhale:
             F = [(i * 24 + j, i * 24 + (j + 1) % 24, (i + 1) * 24 + (j + 1) % 24, (i + 1) * 24 + j) for i in range(14) for j in range(24)]
             self.bits.append(mesh("eye", c + S * [.020, .027, .022], F, eye, self.root))
             for up in (-1, 1):
-                P = [(c[0] + s * .014 * math.sin(math.pi * q / 14), c[1] + .050 * math.cos(math.pi * q / 14), c[2] + up * .0185 * math.sin(math.pi * q / 14)) for q in range(15)]
-                self.bits.append(SpermWhale._tube(self, "lid", P, [.003 + .0035 * math.sin(math.pi * q / 14) for q in range(15)], skin))
+                P = [(c[0] + s * .008 * math.sin(math.pi * q / 14), c[1] + .046 * math.cos(math.pi * q / 14), c[2] + up * .0185 * math.sin(math.pi * q / 14)) for q in range(15)]
+                self.bits.append(SpermWhale._tube(self, "lid", P, [.0012 + .0048 * math.sin(math.pi * q / 14) for q in range(15)], skin))
             t0 = Vector((s * .040, 2.755, -.135))                                                # 下顎尖端兩顆外露的牙
             self.bits.append(SpermWhale._tube(self, "tusk", [t0 + Vector((s * .004 * q, .009 * q, .012 * q)) for q in range(6)], [.013, .0125, .011, .0088, .0055, .001], tooth))
         dors = [((0, -.40, .30), (0, -1.36, .20), .36), ((0, -.68, .43), (0, -1.20, .36), .20), ((0, -.86, .52), (0, -1.17, .46), .115), ((0, -1.01, .59), (0, -1.19, .55), .055), ((0, -1.12, .625), (0, -1.21, .605), .024), ((0, -1.20, .64), (0, -1.235, .633), .006)]
         self.dorsal = foil("dorsal", dors, skin, self.root, 48, 14)
         self._plain(self.dorsal)
+        C.blend_root(self.dorsal, self.body, 1 - smooth(co(self.dorsal)[:, 2], .44, .53))
         half = [(.0, .22, -.26, .20), (.10, .205, -.265, .21), (.26, .13, -.27, .185), (.48, -.01, -.28, .145), (.70, -.17, -.32, .085), (.88, -.31, -.38, .035), (.95, -.38, -.405, .006)]
         st = [((q * x_, le - 2.62, .04), (q * x_, te - 2.62, .04), h) for q, H in ((-1, half[:0:-1]), (1, half)) for x_, le, te, h in H]
         o = foil("fluke", st, skin, self.root, 52, 14)
         self._plain(o)
+        W = co(o)
+        paint_attr(o, "shade", .50 * smooth(np.abs(W[:, 0]), .0, .30) + .12)            # 尾鰭平、吃光多，壓暗一點才和身體同色
+        C.blend_root(o, self.body, np.array(C.near_weight(o, self.body, .006, .065)) * smooth(W[:, 1], -2.545, -2.45))
         self.fluke = [o]
         self.fl = []
         for s in (-1, 1):
-            o = foil("flipper", [((-s * .12, .20, .09), (-s * .12, -.22, .09), .26), ((s * .02, .16, .02), (s * .02, -.18, .02), .21), ((s * .16, .09, -.05), (s * .15, -.17, -.05), .14), ((s * .36, -.04, -.15), (s * .32, -.24, -.14), .085),
+            o = foil("flipper", [((-s * .12, .16, .09), (-s * .12, -.10, .09), .26), ((s * .02, .145, .02), (s * .02, -.105, .02), .22), ((s * .10, .115, -.02), (s * .095, -.125, -.02), .17), ((s * .19, .07, -.065), (s * .175, -.155, -.065), .125), ((s * .36, -.04, -.15), (s * .32, -.24, -.14), .085),
                                  ((s * .50, -.20, -.22), (s * .47, -.30, -.21), .035), ((s * .555, -.29, -.245), (s * .545, -.32, -.243), .006)], skin, self.root)
             self._plain(o)
-            self.fl.append((s, o, co(o)))
+            W = co(o)
+            C.blend_root(o, self.body, 1 - smooth(W[:, 0] * s, .0, .13))
+            self.fl.append((s, o, W))
         self.b = Bender([self.body, self.dorsal, *self.bits, *self.fluke], .5, -2.7)
         self.update(0)
 
@@ -1201,10 +1211,10 @@ class EmperorPenguin:
         line = curve([-1.1, -.9, -.55, -.1, .3, .55, .72], [-20, -8, 4, 9, 6, -2, -12])(yy)       # 背腹分界：從脖子斜到腰
         back = smooth(an + wob, line - 1.6, line + 1.6)
         rim = np.exp(-((an + wob - line) / 4.2) ** 2) * smooth(-yy, -.70, -.62) * smooth(yy, -.95, -.8)      # 分界那條黑邊
-        head = smooth(yy + .010 * fbm(V, 12, 34, 3) + .055 * smooth(-an, 10, 80), .725, .755)
-        ear = 1 - smooth(np.hypot((yy - .800 + .0012 * (an + 8)) / .078, (an + 14 + wob) / 27.) + .07 * fbm(V, 14, 36, 3), .70, 1.08)
-        ear2 = smooth(yy, .56, .74) * smooth(-yy, -.80, -.72) * np.exp(-((an + 34 + 120 * (.74 - yy)) / 19) ** 2)      # 金斑往胸口收成細帶
-        gold = np.clip(ear + .95 * ear2, 0, 1)
+        head = smooth(yy + .010 * fbm(V, 12, 34, 3) + .055 * smooth(-an, 10, 80), .712, .768)
+        ear = 1 - smooth(np.hypot((yy - .800 + .0012 * (an + 8)) / .078, (an + 14 + wob) / 27.) + .07 * fbm(V, 14, 36, 3), .62, 1.12 + .55 * smooth(-an, 12, 48) * smooth(-yy, -.80, -.70))
+        ear2 = smooth(yy, .56, .74) * smooth(-yy, -.80, -.72) * np.exp(-((an + 34 + 120 * (.74 - yy)) / 27) ** 2)      # 金斑往胸口收成細帶
+        gold = np.clip(1 - (1 - ear * (1 - .55 * smooth(-an, 22, 60))) * (1 - .82 * ear2), 0, 1)
         cream = smooth(yy, .22, .66) * (1 - head) * smooth(-an, -8, 24) * (1 - .6 * smooth(-yy, -.45, -.2))
         paint_attr(self.body, "dark", np.clip(np.maximum(head, rim * .95), 0, 1))
         paint_attr(self.body, "back", back)
@@ -1220,7 +1230,7 @@ class EmperorPenguin:
             q = W[:, 1].copy()
             W[:, 1] = 1.035 + ln * q
             u = q * ln / (.235 if nm == "up" else .212)                                     # 彎度和收尖照嘴的長度算，亮帶才會貼著下嘴
-            W[:, 2] += dz * (1 - .75 * u) + bend(u * .8) + .012
+            W[:, 2] += dz * (1 - .92 * u ** 1.7) + bend(u * .8) + .012
             o.data.vertices.foreach_set("co", W.astype("f").ravel())
             self.bits.append(o)
         eye, iris = simple("peng_eye", (.006, .005, .005), .04, 1.), simple("peng_iris", (.055, .026, .014), .2, .7)
@@ -1232,22 +1242,22 @@ class EmperorPenguin:
                 self.bits.append(mesh("eye", c + [s * off, 0, 0] + Sp * rr, [(i * 28 + j, i * 28 + (j + 1) % 28, (i + 1) * 28 + (j + 1) % 28, (i + 1) * 28 + j) for i in range(16) for j in range(28)], mat, self.root))
         # 尾巴：一束硬尾羽；腳：三趾帶蹼，爪子，收在後面當舵
         foot, claw, quill = simple("peng_foot", (.020, .018, .018), .72, .0), simple("peng_claw", (.045, .038, .032), .3, .4), simple("peng_quill", (.012, .013, .016), .42, .2)
-        for i in range(13):
-            a = (i - 6) / 6
+        for i in range(17):
+            a = (i - 8) / 8
             ln = .235 * (1 - .22 * a * a)
             b, tip = np.array([.066 * a, -1.02, .030 - .016 * a * a]), np.array([.128 * a, -1.02 - ln, .000 - .030 * a * a + .004 * (i % 2)])
             n = np.array([1., .25 * a, .35 * a])
-            self.bits.append(foil("quill", [(tuple(b + n * .014), tuple(b - n * .014), .010), (tuple(b * .4 + tip * .6 + n * .013), tuple(b * .4 + tip * .6 - n * .013), .007), (tuple(tip + n * .003), tuple(tip - n * .003), .003)], quill, self.root, 16, 6))
+            self.bits.append(foil("quill", [(tuple(b + n * .022), tuple(b - n * .022), .010), (tuple(b * .4 + tip * .6 + n * .023), tuple(b * .4 + tip * .6 - n * .023), .007), (tuple(tip + n * .003), tuple(tip - n * .003), .003)], quill, self.root, 16, 6))
         self.feet = []
         for s in (-1, 1):
             G = []
             o = [foil("ankle", [((s * .100, -.70, -.120), (s * .100, -.90, -.060), .20), ((s * .105, -.83, -.158), (s * .105, -.96, -.110), .14), ((s * .108, -.94, -.176), (s * .108, -1.03, -.140), .075)], foot, self.root, 28, 6)]
             tips = []
             for k in (-1, 0, 1):
-                P = [(s * .108 + k * .062 * q, -.96 - .235 * q * (1 - .10 * abs(k)), -.160 - .018 * math.sin(math.pi * q) - .012 * q) for q in np.linspace(0, 1, 16)]
-                o.append(SpermWhale._tube(self, "toe", P, [.0215 * (1 - .45 * q) + .003 * math.sin(q * 19) for q in np.linspace(0, 1, 16)], foot, 16))
+                P = [(s * .108 + k * .062 * q, -.96 - .185 * q * (1 - .10 * abs(k)), -.160 - .018 * math.sin(math.pi * q) - .012 * q) for q in np.linspace(0, 1, 16)]
+                o.append(SpermWhale._tube(self, "toe", P, [.0275 * (1 - .40 * q) + .002 * math.sin(q * 19) for q in np.linspace(0, 1, 16)], foot, 16))
                 e = Vector(P[-1])
-                o.append(SpermWhale._tube(self, "claw", [e + Vector((k * .006 * q, -.050 * q, .010 * q * (1 - q) * 4 - .012 * q)) for q in np.linspace(0, 1, 9)], [.0125 * (1 - q) ** .7 + .0008 for q in np.linspace(0, 1, 9)], claw, 12))
+                o.append(SpermWhale._tube(self, "claw", [e + Vector((k * .006 * q, -.030 * q, .006 * q * (1 - q) * 4 - .008 * q)) for q in np.linspace(0, 1, 9)], [.0125 * (1 - q) ** .7 + .0008 for q in np.linspace(0, 1, 9)], claw, 12))
                 tips.append(P)
             Vw, Fw = [], []
             for a_, b_ in ((0, 1), (1, 2)):                                                      # 蹼
@@ -1395,26 +1405,31 @@ def area(p, tgt, size, energy, col, shape="SQUARE"):
     return o
 
 
-def snow(n, box, seed=3, r=.0055):
-    """海雪：大小不一的碎屑，慢慢往上飄（鏡頭在下潛）。"""
+def snow(n, box, seed=3, r=.0055, near=None):
+    """海雪：大小不一的碎屑，慢慢往上飄（鏡頭在下潛）。離鏡頭 near 以內淡掉：貼著鏡頭的顆粒會變成白色三角碎片（評審 12-25 扣分）。"""
     rng = np.random.default_rng(seed)
     P = rng.uniform(-1, 1, (n, 3)) * box
     R = r * np.minimum(rng.lognormal(0, .5, n), 1.8)
-    o4 = np.array([(1, 0, -.6), (-.6, .9, -.4), (-.5, -.8, -.5), (0, .1, 1)])
-    V = (P[:, None] + o4[None] * R[:, None, None]).reshape(-1, 3)
-    F = [tuple(i * 4 + k for k in f) for i in range(n) for f in ((0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3))]
-    m = simple("snow", (.20, .25, .27), .95)
-    next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = .0
-    return mesh("snow", V, F, m, rest=False)
+    o6 = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float)
+    q = rng.uniform(.55, 1., (n, 6, 1))                                                  # 每顆形狀不一樣
+    V = (P[:, None] + o6[None] * q * R[:, None, None]).reshape(-1, 3)
+    F = [tuple(i * 6 + k for k in f) for i in range(n) for f in ((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5))]
+    near = near or 900 * r
+    k = Nodes("snow")
+    cd = k.N.new("ShaderNodeCameraData")
+    k.put(k.b.inputs["Base Color"], (.20, .25, .27))
+    k.b.inputs["Roughness"].default_value = .95
+    k.put(k.b.inputs["Alpha"], k.ramp(cd.outputs["View Distance"], near, near * 1.7))
+    return mesh("snow", V, F, k.m, rest=False)
 
 
-def deep_light(k, n=1500):
+def deep_light(k, n=1500, rim=17):
     """2,000 公尺以下：沒有陽光，背景全黑；只有潛水器的攝影燈（前上方一主一副）和一點冷色輪廓光。"""
     snow(n, np.array([.93, 1.07, .6]) * k, r=.00030 * k)
     ocean((.00035, .0011, .0020), 3.2 * k)
     area((k * .80, k * .80, k * .55), (0, k * .1, 0), k * .16, 22 * k * k, (.93, .97, 1), "DISK")
-    area((k * 1.0, -k * .25, -k * .05), (0, 0, 0), k * .30, 5 * k * k, (.62, .82, 1), "DISK")
-    area((-k * .55, -k * .45, k * .55), (0, 0, 0), k * .30, 17 * k * k, (.42, .70, 1), "DISK")
+    area((k * 1.0, -k * .25, -k * .05), (0, 0, 0), k * .75, 7 * k * k, (.62, .82, 1), "DISK")      # 側燈要大：小燈在長身體上會切出一條垂直的明暗界線
+    area((-k * .55, -k * .45, k * .55), (0, 0, 0), k * .30, rim * k * k, (.64, .83, 1), "DISK")
     area((k * .70, -k * 1.1, k * .10), (0, -k * .2, 0), k * .35, 7 * k * k, (.80, .90, 1), "DISK")
 
 
@@ -1425,7 +1440,7 @@ def _demo(which, out, mode, w):
     a = globals()[which]()
     k = a.L * getattr(a, "k", 1.)
     if getattr(a, "deep", False):
-        deep_light(k)
+        deep_light(k, rim=getattr(a, "rim", 17))
     else:
         snow(2600, np.array([.93, 1.07, .6]) * k, r=.00037 * k)
         ocean((.006, .034, .062), 4 * k)
