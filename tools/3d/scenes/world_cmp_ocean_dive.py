@@ -24,16 +24,16 @@ import craft_subs as K  # noqa: E402
 ST = {
     "freediver": dict(c=D.FreeDiver, env="blue", col=(.007, .042, .078), t0=.2, cam=[(0, (.62, 1.25, .22), (.04, 0, .05), 40), (.45, (.30, .84, .20), (.03, 0, .165), 42), (1, (.02, .92, .10), (.0, 0, .10), 38)]),
     "penguin": dict(c=S.EmperorPenguin, env="blue", col=(.0045, .028, .056), cam=[(0, (1.20, .10, .30), (0, -.02, -.03), 36), (.5, (1.04, .60, .20), (0, .03, -.03), 38), (1, (.62, .92, .08), (0, .08, -.02), 36)]),
-    "bathysphere": dict(c=K.Bathysphere, env="blue", far=1.2, col=(.0016, .011, .025), cam=[(0, (1.45, 1.25, .60), (0, 0, .22), 34), (.55, (1.05, 1.35, .22), (0, 0, .06), 38), (1, (.45, 1.30, -.02), (0, 0, .03), 38)]),
+    "bathysphere": dict(c=K.Bathysphere, env="blue", far=1.2, sx=-.015, col=(.0016, .011, .025), cam=[(0, (1.45, 1.25, .60), (0, 0, .22), 34), (.55, (1.05, 1.35, .22), (0, 0, .06), 38), (1, (.45, 1.30, -.02), (0, 0, .03), 38)]),
     "sperm": dict(c=S.SpermWhale, env="deep", glow=3.4, cam=[(0, (1.05, -.60, .34), (0, -.08, -.03), 36), (.5, (1.22, .22, .12), (0, -.01, -.04), 36), (1, (.72, .86, -.02), (0, .24, -.03), 38)]),
     "beaked": dict(c=S.BeakedWhale, env="deep", glow=2.2, cam=[(0, (1.20, .50, .06), (0, 0, -.04), 37), (.55, (.80, .84, -.04), (0, .20, -.03), 40), (1, (1.02, .20, .26), (0, .02, -.04), 36)]),
-    "alvin": dict(c=K.Alvin, env="deep", floor=.262, far=1.13, slope=.22, cam=[(0, (1.10, 1.10, .30), (0, .06, .01), 36), (.35, (.98, 1.14, .16), (0, .10, .0), 39), (.75, (.62, 1.06, .02), (.02, .26, -.10), 50), (1, (.98, 1.05, .14), (0, .08, .01), 37)]),
-    "dumbo": dict(c=S.DumboOctopus, env="deep", floor=1.0, far=1.10, wall=1, cam=[(0, (1.62, .30, .28), (0, -.17, -.05), 36), (.5, (1.35, .85, .12), (0, -.12, -.04), 36), (1, (1.50, -.20, .30), (0, -.15, -.05), 36)]),
-    "wells": dict(c=K.ElsteadSphere, env="deep", sparks=1, below=(.0016, .0125, .0120), glow=1.2, cam=[(0, (1.10, 1.45, .24), (0, 0, -.02), 33), (.5, (.84, 1.30, .10), (0, 0, -.01), 34), (1, (.40, 1.42, .04), (0, 0, -.02), 34)]),
+    "alvin": dict(c=K.Alvin, env="deep", floor=.262, far=1.13, sand=.42, cam=[(0, (1.10, 1.10, .30), (0, .06, .01), 36), (.35, (.98, 1.14, .16), (0, .10, .0), 39), (.75, (.62, 1.06, .02), (.02, .26, -.10), 50), (1, (.98, 1.05, .14), (0, .08, .01), 37)]),
+    "dumbo": dict(c=S.DumboOctopus, env="deep", floor=1.0, far=1.16, wall=1, sx=.03, cam=[(0, (1.62, .30, .28), (0, -.17, -.05), 36), (.5, (1.35, .85, .12), (0, -.12, -.04), 36), (1, (1.50, -.20, .30), (0, -.15, -.05), 36)]),
+    "wells": dict(c=K.ElsteadSphere, env="deep", sparks=1, sx=-.03, below=(.0016, .0125, .0120), glow=1.2, cam=[(0, (1.10, 1.45, .24), (0, 0, -.02), 33), (.5, (.84, 1.30, .10), (0, 0, -.01), 34), (1, (.40, 1.42, .04), (0, 0, -.02), 34)]),
     "snailfish": dict(c=S.Snailfish, env="deep", floor=.62, sand=.42, slope=.42, flip=1, cam=[(0, (1.12, .20, .62), (0, -.04, -.0), 37), (.5, (1.0, -.30, .70), (0, -.03, .0), 37), (1, (.98, .70, .26), (0, .03, .0), 38)]),
     "trieste": dict(c=K.Trieste, env="deep", floor=.335, cam=[(0, (.98, .98, .14), (0, 0, .0), 34), (.5, (.86, .86, -.04), (0, .01, -.01), 35), (1, (.52, 1.02, -.12), (0, .02, -.01), 34)]),
     "limiting": dict(c=K.LimitingFactor, env="deep", floor=.42, far=1.22, cam=[(0, (.88, 1.12, .30), (0, 0, .02), 36), (.5, (.38, 1.32, .08), (0, 0, .01), 38), (1, (-.35, 1.25, -.04), (0, 0, -.01), 37)]),
-    "nautilus": dict(c=K.Nautilus, env="deep", rock=1, far=1.08, cam=[(0, (.56, -.92, .22), (0, -.12, 0), 36), (.45, (1.08, .16, .16), (0, .02, 0), 35), (.8, (.60, .70, .12), (0, .10, .01), 38), (1, (.66, .86, .10), (0, .06, 0), 36)]),
+    "nautilus": dict(c=K.Nautilus, env="deep", rock=1, far=1.2, cam=[(0, (.56, -.92, .22), (0, -.12, 0), 36), (.45, (1.08, .16, .16), (0, .02, 0), 35), (.8, (.60, .70, .12), (0, .10, .01), 38), (1, (.66, .86, .10), (0, .06, 0), 36)]),
 }
 # 片頭、片尾是快切：每一小段用哪一站、佔幾成時間、從那一站鏡頭路線的哪裡取到哪裡
 CUTS = {"intro": [("freediver", .21, .38, .52), ("sperm", .18, .72, .95), ("snailfish", .17, .35, .6), ("limiting", .16, .3, .6), ("nautilus", .28, .62, .98)],
@@ -194,7 +194,7 @@ def main():
             sc.collection.objects.link(o)
             o.parent = q
     if cfg.get("rock"):
-        for o in snows:
+        for o in [*snows, a.wake]:                                                      # 岩石裡沒有海雪、也沒有氣泡
             o.hide_render = True
     cam0 = Vector(cfg["cam"][0][1])                                                     # 繩子放在選手後面、畫面左邊三分之一
     vd = Vector((-cam0.x, -cam0.y, 0)).normalized()
@@ -269,7 +269,7 @@ def main():
             off -= 2.1 * e ** 2.6 if s1 < TEND - .01 else 0
         h = Vector((noise.noise((t * .35, 0, 0)), noise.noise((0, t * .31, 5)), noise.noise((3, 0, t * .33)))) * .006 * d      # 手持感：慢而小
         p = tg + Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))) * d + h + Vector((0, 0, off))
-        tg = tg + Vector((0, 0, off * .94))
+        tg = tg + Vector((0, 0, off))
         return p * k, (tg - p).to_track_quat("-Z", "Y"), lens, off
 
     def scroll(t):
@@ -288,7 +288,7 @@ def main():
             setattr(ee, n_, v)
     r.use_motion_blur, r.motion_blur_shutter = P.get("blur", True), .4
     sc.view_settings.look = next((i.identifier for i in type(sc.view_settings).bl_rna.properties["look"].enum_items if "Medium High" in i.identifier), sc.view_settings.look)
-    cam.data.shift_x, cam.data.shift_y = -.05 if cfg.get("flip") else .05, -.045                                                              # 主體往左讓開深度尺、往上讓開字卡
+    cam.data.shift_x, cam.data.shift_y = -.05 if cfg.get("flip") else cfg.get("sx", .05), -.045                                                              # 主體往左讓開深度尺、往上讓開字卡
     cam.rotation_mode = "QUATERNION"
 
     def frame(f, seg):

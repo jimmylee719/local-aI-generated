@@ -16,7 +16,7 @@ for d in glob.glob("F_*"):
 CUTS=[(TZ,14),(st["orbit"],16),(st["globe"],16)]     # 白閃轉場
 def ax(s): a,b=math.log10(6e9),math.log10(.08); return 130+(W-260)*(math.log10(s)-a)/(b-a)
 def ez(x): x=max(0,min(1,x)); return 1-(1-x)**3
-def shadow(d,xy,t,f,c,a="la"): d.text((xy[0]+2,xy[1]+3),t,font=f,fill=(0,0,0,170),anchor=a); d.text(xy,t,font=f,fill=c,anchor=a)
+def shadow(d,xy,t,f,c,a="la"): d.text((xy[0]+2,xy[1]+3),t,font=f,fill=(0,0,0,int(170*(c[3] if len(c)>3 else 255)/255)),anchor=a); d.text(xy,t,font=f,fill=c,anchor=a)
 NUM=[("forty thousand kilometers","40,000 kilometers"),("sixteen racers","16 racers"),("ninety-five years","95 years"),("fifty meters","50 meters"),("eighteen seventy-two","1872"),("eighty days","80 days"),("forty-five kilometers","45 kilometers"),("thirty-seven days","37 days"),("fifty miles","50 miles"),("twenty-one days","21 days"),("one hundred and four.","104 km/h."),("sixteen days","16 days"),("three hundred and eighty-nine.","389 km/h."),("Four days and seven hours","4 days and 7 hours"),("a hundred and twenty meters","120 meters"),("six hundred and three.","603 km/h."),("nineteen ninety-seven","1997"),("thirty-three hours","33 hours"),("eleven hours","11 hours"),("eighteen sixty-five","1865"),("sixty minutes, fifty-two seconds","60 minutes, 52 seconds"),("sixty minutes, sixteen seconds","60 minutes, 16 seconds"),("thirty-six seconds","36 seconds"),("twenty twenty-four","2024")]
 def digits(t):
     for a,b in NUM: t=t.replace(a,b)
