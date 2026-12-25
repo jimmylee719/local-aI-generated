@@ -110,8 +110,8 @@ class FreeDiver:
         N = N.reshape(-1, 3).astype(float)
         x, y, z = V.T
         # 融合後再推起伏：衣服皺褶（膝後、腰、腳踝）、肌肉、臉
-        fold = lambda c, w, n, amp, ph=0.: amp * np.sin((z - c) * n + 3.0 * S.fbm(V, 7, 12, 3) + ph) * np.exp(-((z - c) / w) ** 2)
-        h = fold(-.50, .075, 190, .0030) * S.smooth(-y, -.10, -.02) + fold(.06, .10, 120, .0028) + fold(-.90, .045, 260, .0026) + fold(-.11, .055, 150, .0026)
+        fold = lambda c, w, n, amp, ph=0.: amp * np.sin((z - c) * n * .8 + 7.0 * S.fbm(V, 7, 9, 3) + ph) * np.exp(-((z - c) / w) ** 2)
+        h = fold(-.50, .075, 190, .0022) * S.smooth(-y, -.10, -.02) + fold(.06, .10, 120, .0018) + fold(-.90, .045, 260, .0026) + fold(-.11, .055, 150, .0026)
         h += .0022 * S.fbm(V * [1, 1, .5], 16, 13, 3) * S.smooth(-z, -.56, -.50)
         h += -.006 * np.exp(-(x / .012) ** 2) * S.smooth(z, .10, .2) * S.smooth(-z, -.46, -.40) * (y > 0)
         h += -.007 * np.exp(-(x / .014) ** 2) * S.smooth(z, -.02, .1) * S.smooth(-z, -.46, -.36) * (y < 0)
@@ -265,7 +265,7 @@ class FreeDiver:
             K.tube("handle", K.spline([(0, Y, .20), (s * .13, Y - .01, .20), (s * .262, -.03, .235), (s * .275, .16, .285), (s * .215, .268, self.hz), (s * .03, .292, self.hz)], 70), .0125, al, X, 16)
             K.tube("grip", K.spline([(s * .245, .235, self.hz - .003), (s * .200, .275, self.hz), (s * .120, .288, self.hz)], 40), [.0165 + .0010 * math.sin(i * 1.6) for i in range(40)], M["rubber"], X, 16)
         C.finish(drum([(-.055, .017), (.055, .017)], 28, [M["dark"]], K.empty("clamp", X, (0, .292, self.hz), (1, 0, 0)), "clamp"), .003, None, 2)
-        K.tube("brake", K.spline([(.02, .295, self.hz - .012), (.09, .325, self.hz - .030), (.17, .318, self.hz - .040), (.215, .295, self.hz - .040)], 26), .0055, M["orange"], X, 10)
+        K.tube("brake", K.spline([(.02, .295, self.hz - .012), (.09, .325, self.hz - .030), (.17, .318, self.hz - .040), (.215, .295, self.hz - .040)], 26), .0055, al, X, 10)      # 金屬色：橘色會和安全繩混成「斷掉的管子」
         K.tube("brakec", K.spline([(.01, .300, self.hz - .02), (-.02, .30, .12), (-.10, .10, .02), (-.05, Y + .01, -.10), (-.02, Y - .02, -.90)], 60), .0040, M["rubber"], X, 8)
         # 深度電腦：夾在把手中間，亮著
         q = K.empty("comp", X, (0, .305, self.hz + .045), (0, -.55, .83))
@@ -293,6 +293,10 @@ class FreeDiver:
         self.webs = [K.tube("web", [(0, 0, q) for q in np.linspace(0, 1, 24)], .0045, M["dark"], X, 8) for _ in range(4)]
         # 腕繩：另一條會飄的東西
         self.lan = K.tube("lanyard", [(0, 0, q) for q in np.linspace(0, 1, 40)], .0042, M["orange"], X, 8)
+        rail = np.asarray(K.spline([(0, Y, .20), (.13, Y - .01, .20), (.262, -.03, .235), (.275, .16, .285), (.215, .268, self.hz), (.03, .292, self.hz)], 70))
+        i = int(np.argmin(np.abs(rail[:35, 1] - .02)))                                 # 握環側邊的扣環：繩子末端一定要接在東西上
+        self.lan0 = rail[i]
+        K.tube("clamp", rail[i - 2:i + 3], .0185, M["dark"], X, 16)
 
     def _bagv(self, t):
         u = np.linspace(0, 1, self.bn)[:, None]
@@ -481,7 +485,8 @@ class FreeDiver:
             o.data.update()
         q = np.linspace(0, 1, 40)
         w_ = np.sin(math.pi * q)                                                       # 兩頭都接著東西（腰帶、立柱），中間被水流帶著擺
-        P = np.stack([.16 * (1 - q) + .15 * w_ + .035 * w_ * np.sin(t * 3.4 - 6 * q), -.12 - .035 * q - .03 * w_ + .035 * w_ * np.sin(t * 2.9 - 5 * q + 1), .20 + .80 * q], -1)
+        x0, y0, z0 = self.lan0
+        P = np.stack([x0 * (1 - q) + .10 * w_ + .035 * w_ * np.sin(t * 3.4 - 6 * q), y0 * (1 - q) - .155 * q - .03 * w_ + .035 * w_ * np.sin(t * 2.9 - 5 * q + 1), z0 + (1.0 - z0) * q], -1)
         self.lan.data.vertices.foreach_set("co", K.Bathysphere._tv(P, .0042, 8).astype("f").ravel())
         self.lan.data.update()
         self.bub.data.vertices.foreach_set("co", self._bubv(t).astype("f").ravel())
