@@ -40,3 +40,4 @@
 {"date": "2026-12-25", "kind": "3d-model", "name": "craft_submersibles", "by": "studio", "scores": [84, 80, 80, 82], "gaps": ["穿模", "材質"], "result": "trial", "lesson": "Alvin、Trieste、Limiting Factor、威爾斯鋼球：先查實物照和原文；機器只漂浮動作卡 70，要給它一件看得懂的事做；曲面板縫用材質畫"}
 {"date": "2026-12-25", "kind": "3d-model", "name": "craft_nautilus", "by": "studio", "scores": [86, 86], "gaps": ["材質"], "result": "trial", "lesson": "照原著尺寸和描述設計，窗裡放有深度的房間；升降翼先動船身後動；疊板後緣要薄，鼓起會像磚牆"}
 {"date": "2026-12-25", "kind": "3d-model", "name": "craft_penguin_diver", "by": "studio", "scores": [73, 74, 72], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "企鵝動作 77 是目前最高，次要動作靠羽毛氣泡；人用一張皮加每格重新放樣的手臂，肩口接縫還沒解決"}
+{"date": "2026-12-25", "kind": "blender-scene", "name": "phys_boulder_cans", "by": "shorts-pilot", "scores": [82, 83, 85, 86], "gaps": ["看不懂", "材質", "構圖"], "result": "passed", "lesson": "輾壓的瞬間從外面一定被主角擋住，直接切掉近側看剖面；近遠兩種精細度平均顏色要一樣；評審給的分剛好等於它上輪預測時換人盲評"}
