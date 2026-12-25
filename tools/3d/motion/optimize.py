@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 BASE, NAME = sys.argv[1], sys.argv[2]
 ACT = os.environ.get("ACT", "Walk"); END = os.environ.get("END", "28"); KIND = os.environ.get("KIND", "walk")   # KIND=run 用 Muybridge 奔跑參考
 D = os.path.expanduser("~/ai-studio/projects/blender-lab/cat/realcat"); OPT = f"{D}/motion/opt"; os.makedirs(OPT, exist_ok=True)
-B = "/Applications/Blender.app/Contents/MacOS/Blender"; PY = os.path.expanduser("~/ai-studio/comfyui/.venv/bin/python")
+B = os.path.expanduser("~/ai-studio/tools/3d/blender"); PY = os.path.expanduser("~/ai-studio/comfyui/.venv/bin/python")
 P = dict(FL=0.0, FR=0.0, BL=0.0, BR=0.0, stridef=1.0, strideh=1.0, sf=0.0, sh=0.0, liftf=1.0, lifth=1.0, head=0.0, tilt=0.0, body=0.0)
 STEP = dict(head=0.015, tilt=0.01, body=0.01, FL=1.0, FR=1.0, BL=1.0, BR=1.0, stridef=0.12, strideh=0.12, sf=0.012, sh=0.012, liftf=0.3, lifth=0.3)
 LIM = dict(stridef=(0.6, 1.5), strideh=(0.6, 1.5), liftf=(0.5, 2.0), lifth=(0.5, 2.0), sf=(-0.05, 0.05), sh=(-0.05, 0.05))

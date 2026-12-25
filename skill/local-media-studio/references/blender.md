@@ -288,6 +288,7 @@ Blender 裡看起來對，不代表放進遊戲也對。匯出 .glb 之後一定
 
 ### 場景片型：認可過的整支片做成範本（2026-12-18）
 使用者認可的程式建模短片，登記在 `tools/3d/scenes/scenes.json`（腳本、格數、fps、渲染參數、約幾分鐘），用 `render_scene.py` 渲染：
+- **背景 Blender 全機一次只跑一個**：自己下指令時用 `~/ai-studio/tools/3d/blender -b …`（會自動排隊），不直接叫 `/Applications/Blender.app`、不用 `&` 或 `xargs -P` 同時開兩個。2026-12-25 兩個同時算圖各吃約 8GB，16GB 的 Mac 一天當機兩次。`render_scene.py`、檢查工具、指揮台都已經走這條隊伍。
 - `python3 -I tools/3d/scenes/render_scene.py list` 列出；`render <場景> <資料夾>` 渲成 `render.mp4`（PNG 到齊才合成，合成後刪 PNG）；`--preview 幀,幀` 只渲幾格。
 - 變化版（2026-12-20，shorts-pilot 片庫用）：`--params-json '{"masses":[12,15,18]}'`（JSON 字串或檔案）蓋過 scenes.json 的 params，指紋含合併後參數，每組各自快取；`info <場景> --params-json …` 看這組參數的指紋；`--sim-only` 只跑模擬、把 `stats.json` 複製到輸出資料夾（腳本要支援 `sim_only`，例如 `world_phys_wrecking_v2.py`，約 2–3 分鐘）。物理變化版一定先 sim-only 量結果，再寫旁白。
 - 指紋＝腳本內容＋參數＋模型檔修改時間；同一個指紋只渲一次（`done.json`），shorts-pilot 放在 `AI素材/3d/scenes/<場景>/<指紋>/`。

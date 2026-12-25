@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blender 的替身：背景算圖（-b）先排隊，全機一次只跑一個（見 tools/heavy.py）；其他用法照常直接開。
+APP="${BLENDER_APP:-/Applications/Blender.app/Contents/MacOS/Blender}"
+for a in "$@"; do
+  case "$a" in
+    --) break ;;
+    -b|--background) exec /usr/bin/python3 -I "$(dirname "$(readlink -f "$0")")/../heavy.py" "$APP" "$@" ;;
+  esac
+done
+exec "$APP" "$@"

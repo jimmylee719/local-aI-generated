@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Blender 鏡頭腳本：一個 JSON 描述「主體、攝影機運動、燈光風格」，背景渲染成 MP4（全部本機、不開 Blender 視窗）。
 
-需要：Blender 4.2 以上（實測 5.3.1，從 blender.org 安裝；不在預設位置就設環境變數 BLENDER）、ffmpeg。
+需要：Blender 4.2 以上（實測 5.3.1，從 blender.org 安裝；不在預設位置就設環境變數 BLENDER_APP）、ffmpeg。
 用法（系統 python3 就能跑，不需要其他套件）：
   python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json            # 正式渲染
   python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json --still 1  # 只渲染第 1 格看構圖（存 PNG）
@@ -34,7 +34,7 @@ import os
 import subprocess
 import sys
 
-BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+BLENDER = os.environ.get("BLENDER", os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender"))   # 排隊用的替身：全機一次只跑一個
 
 try:
     import bpy  # noqa: F401

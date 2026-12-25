@@ -255,7 +255,7 @@ python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json
 
 ### 動漫打鬥：Blender＋CC0 VRoid 角色出拳
 ```bash
-B=/Applications/Blender.app/Contents/MacOS/Blender
+B=~/ai-studio/tools/3d/blender   # 會自動排隊，全機一次只跑一個 Blender
 $B -b --factory-startup -noaudio -P tools/3d/blender_punch.py -- examples/blender-punch/punch.json out_punch   # 渲染 34 格
 python3 -I tools/3d/punch_retime.py out_punch out_punch/punch      # 排成動漫節奏（一拍二、一拍一、定格）＋特效設定
 ~/ai-studio/comfyui/.venv/bin/python -I tools/video/anime_fx.py out_punch/punch_raw.mp4 一拳.mp4 out_punch/punch_fx.json   # 閃光、衝擊波、速度線、震動
@@ -264,7 +264,7 @@ python3 -I tools/3d/punch_retime.py out_punch out_punch/punch      # 排成動�
 
 ### 程式生成整個世界：場景不受限於找得到的素材
 ```bash
-B=/Applications/Blender.app/Contents/MacOS/Blender
+B=~/ai-studio/tools/3d/blender   # 會自動排隊，全機一次只跑一個 Blender
 $B -b --factory-startup -noaudio -P tools/3d/world_temple_dusk.py -- examples/blender-world/temple_dusk.json out_world
 ffmpeg -framerate 24 -i out_world/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 黃昏山寺.mp4
 ```

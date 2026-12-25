@@ -8,7 +8,7 @@
 
 - 先渲 PNG 序列（中途當掉重跑會接著做），全部格數到齊才用 ffmpeg 合成 <輸出資料夾>/render.mp4（crf 14），
   合成成功後刪掉 PNG（一支 1080×1920 約 3GB）。--preview 只渲那幾格 PNG，不合成。
-- 不開 Blender 視窗；`--factory-startup` 不讀使用者設定。Blender 不在預設位置時設環境變數 BLENDER。
+- 不開 Blender 視窗；`--factory-startup` 不讀使用者設定。Blender 不在預設位置時設環境變數 BLENDER_APP。
 - params 有 out_fps（例如 60）時輸出那個格率，總秒數不變；場景腳本用 _smooth.py 在 24 格之間補中間狀態。
 - 完成時寫 <輸出資料夾>/done.json（場景、參數、腳本指紋、格數、秒數），同一份設定再跑會直接跳過。
 - --params-json（2026-12-20，給 shorts-pilot 的「變化版」）：JSON 字串或 .json 檔，蓋過 scenes.json 的 params 同名鍵
@@ -28,7 +28,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+BLENDER = os.environ.get("BLENDER", os.path.join(os.path.dirname(HERE), "blender"))   # 排隊用的替身：全機一次只跑一個 Blender
 
 
 def scenes():

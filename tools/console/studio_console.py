@@ -1414,7 +1414,7 @@ def other_blender_bg():
     for line in sh(["ps", "-axo", "pid=,args="]).splitlines():
         bits = line.strip().split(None, 1)
         if len(bits) == 2 and "MacOS/Blender" in bits[1] and re.search(r"\s(-b|--background)(\s|$)", bits[1]) \
-                and int(bits[0]) != mine and "sandbox-exec" not in bits[1]:
+                and int(bits[0]) != mine and "sandbox-exec" not in bits[1] and "heavy.py" not in bits[1]:
             return int(bits[0])
     return None
 
@@ -1536,7 +1536,7 @@ def bl_make_job(op, target, p):
     return {"id": jid, "op": op, "title": title, "target": target, "params": {k: v for k, v in params.items() if k != "code"},
             "status": "排隊中", "created": now(), "spec": spec_path, "out_dir": spec["out_dir"],
             "log": os.path.join(BL_LOG, f"{datetime.now():%Y%m%d_%H%M%S}_{op}_{jid}.log"), "outputs": [], "result": None,
-            "argv": bl_argv(op, target, spec_path)}
+            "argv": ["/usr/bin/python3", "-I", os.path.join(STUDIO, "tools", "heavy.py")] + bl_argv(op, target, spec_path)}   # 全機排隊
 
 
 def bl_worker():

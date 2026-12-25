@@ -3,7 +3,7 @@
 （2026-12-17 為動漫打鬥寫；解決「逐格動畫」關鍵格之間鏡頭距離、朝向亂跳的問題。）
 
 用法：
-  /Applications/Blender.app/Contents/MacOS/Blender -b -P pose_proxy.py -- poses.json 輸出資料夾
+  ~/ai-studio/tools/3d/blender -b -P pose_proxy.py -- poses.json 輸出資料夾
 poses.json：
 {"w": 1280, "h": 720, "lens": 16, "dutch": 12,
  "cam": [0, -1.7, 0.95], "target": [0, 0, 1.05], "near": 0.4, "far": 3.5, "ground": true,
