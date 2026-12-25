@@ -16,7 +16,9 @@ for d in glob.glob("F_*"):
 CUTS=[(TZ,14),(st["orbit"],16),(st["globe"],16)]     # 白閃轉場
 def ax(s): a,b=math.log10(6e9),math.log10(.08); return 130+(W-260)*(math.log10(s)-a)/(b-a)
 def ez(x): x=max(0,min(1,x)); return 1-(1-x)**3
-def shadow(d,xy,t,f,c,a="la"): d.text((xy[0]+2,xy[1]+3),t,font=f,fill=(0,0,0,int(170*(c[3] if len(c)>3 else 255)/255)),anchor=a); d.text(xy,t,font=f,fill=c,anchor=a)
+def shadow(d,xy,t,f,c,a="la"):
+    if len(c)>3 and c[3]<6: return                  # 全透明的字會在底部漸層上挖洞，變成鬼影
+    d.text((xy[0]+2,xy[1]+3),t,font=f,fill=(0,0,0,int(170*(c[3] if len(c)>3 else 255)/255)),anchor=a); d.text(xy,t,font=f,fill=c,anchor=a)
 NUM=[("forty thousand kilometers","40,000 kilometers"),("sixteen racers","16 racers"),("ninety-five years","95 years"),("fifty meters","50 meters"),("eighteen seventy-two","1872"),("eighty days","80 days"),("forty-five kilometers","45 kilometers"),("thirty-seven days","37 days"),("fifty miles","50 miles"),("twenty-one days","21 days"),("one hundred and four.","104 km/h."),("sixteen days","16 days"),("three hundred and eighty-nine.","389 km/h."),("Four days and seven hours","4 days and 7 hours"),("a hundred and twenty meters","120 meters"),("six hundred and three.","603 km/h."),("nineteen ninety-seven","1997"),("thirty-three hours","33 hours"),("eleven hours","11 hours"),("eighteen sixty-five","1865"),("sixty minutes, fifty-two seconds","60 minutes, 52 seconds"),("sixty minutes, sixteen seconds","60 minutes, 16 seconds"),("thirty-six seconds","36 seconds"),("twenty twenty-four","2024")]
 def digits(t):
     for a,b in NUM: t=t.replace(a,b)
@@ -51,7 +53,7 @@ def hud(n):
     d.text((130,34),"TIME FOR ONE LAP OF EARTH  (40,075 KM)",font=fK,fill=(255,255,255,235))
     if c and not(t>=S["outro"]["start"]+.2):
         a=ez((t-S[c]["start"]-.35-LATE(c))/.5); dx=int(-70*(1-a)); kd=KIND.get(c,"REAL"); k=COL[kd]; A=int(255*a); y0=838
-        b=d.textbbox((0,0),kd,font=fL); d.rounded_rectangle((90+dx,y0-52,90+dx+b[2]+28,y0-14),6,fill=(*k,A)); d.text((104+dx,y0-33),kd,font=fL,fill=(10,12,18,A),anchor="lm")
+        b=d.textbbox((0,0),kd,font=fL); A>5 and d.rounded_rectangle((90+dx,y0-52,90+dx+b[2]+28,y0-14),6,fill=(*k,A)); A>5 and d.text((104+dx,y0-33),kd,font=fL,fill=(10,12,18,A),anchor="lm")
         shadow(d,(90+dx,y0-6),REC[c][1],fN,(255,255,255,A)); shadow(d,(90+dx,y0+72),REC[c][3],fS,(*k,A))
         q=ez((t-S[c]["start"]-.5-LATE(c))/1.1); p=sec[cur[-2]] if len(cur)>1 else 3.6e9; v=math.exp(math.log(p)*(1-q)+math.log(sec[c])*q) if q<1 else sec[c]
         shadow(d,(W-90-dx,y0-30),"ONE LAP",fL,(*k,A),"ra"); shadow(d,(W-90-dx,y0+4),lap(C/v*3600).upper().replace(" S"," SEC"),fT,(255,255,255,A),"ra")
