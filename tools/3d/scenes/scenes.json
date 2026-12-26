@@ -461,21 +461,11 @@
     "kind": "build",
     "fps": 24,
     "frames": 468,
-    "est_min": 12,
-    "params": {
-      "w": 720,
-      "h": 1280,
-      "samples": 16,
-      "anim": true,
-      "frames": [
-        1,
-        468
-      ],
-      "out_fps": 60,
-      "blur": false
-    },
-    "summary": "皮革錶墊上的背透機械錶以真實每秒 8 拍在走，時間變慢、近側錶殼／主夾板／夾板切開（亮橘切面），看擺輪＋游絲、衝擊釘撥擒縱叉、紅寶石放開與鎖住擒縱輪；最後回到真實速度、合回錶背接回第 1 格。",
-    "trial": "2026-12-21 new-scene 自動做：評審 3 輪 40→50→55 分沒到 70，沒進 shorts-pilot 片庫；腳本留著，修好再評"
+    "est_min": 20,
+    "params": {"w": 720, "h": 1280, "samples": 32, "anim": true, "frames": [1, 468], "out_fps": 60, "blur": true},
+    "summary": "真人尺寸的手錶立在筆記本上，錶盤的窗看得到擺輪以真實每秒 8 拍在擺；窗口像光圈打開（切面亮橘），從錶盤那面看機構：綠色擒縱輪被紅寶石擋住，金色擺輪的衝擊釘撥動藍色擒縱叉，放開一齒、輪齒推紅寶石，另一顆紅寶石擋住下一齒（滴）；最後回到真實速度、光圈合起，接回第 1 格。",
+    "trial": "2026-12-26 整支重做（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [{"frames": [1, 100], "objects": ["escape_wheel", "fork_lever", "bal_rim"], "min_w": 0.15, "max_out": 0.0}, {"frames": [150, 236, 268], "objects": ["escape_wheel", "stone_in", "stone_out"], "min_w": 0.5, "max_out": 0.2}, {"frames": [1], "objects": ["case"], "min_w": 0.7, "max_out": 0.0}, {"frames": [330, 370], "objects": ["bal_rim", "escape_wheel"], "min_w": 0.4, "max_out": 0.0}]
   },
   "how_differential": {
     "title": "3D 原理：汽車差速器（20 秒循環版）",
