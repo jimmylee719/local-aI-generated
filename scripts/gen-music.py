@@ -10,6 +10,11 @@ music_jobs.json 格式：
 import os
 import json, random, sys, time, urllib.request
 
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] not in ("-h", "--help") and os.environ.get("STUDIO_LOCK_HELD") != "1":
+    # 全機一次只跑一個大程式：自己去排隊（tools/heavy.py），輪到了再重新執行這支
+    os.execv("/usr/bin/python3", ["python3", "-I", os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "tools", "heavy.py"),
+                                  "--comfy", sys.executable, "-I", os.path.abspath(__file__), *sys.argv[1:]])
+
 URL = "http://127.0.0.1:8188"
 UNET, TE_SMALL, TE_LM, VAE = ("acestep_v1.5_turbo.safetensors", "qwen_0.6b_ace15.safetensors",
                               "qwen_1.7b_ace15.safetensors", "ace_1.5_vae.safetensors")

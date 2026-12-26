@@ -72,7 +72,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 - **ComfyUI 擴充節點只從官方 ComfyUI Registry 裝**，能用內建節點就不要裝。
 - **ComfyUI 只聽 127.0.0.1**，不能改成 `0.0.0.0` 或 `--listen` 不帶位址。
 - 不動使用者其他 AI 代理或本機 LLM 服務（例如 OpenClaw、Ollama）的檔案與模型；生成前請使用者先把它們的模型卸載以釋放記憶體。
-- **同時只跑一條管線**（16GB）：音效、配音、影片都很吃記憶體。跑非 ComfyUI 的工具前，先送 `POST http://127.0.0.1:8188/free {"unload_models":true,"free_memory":true}`。
+- **同時只跑一條管線**（16GB）：音效、配音、影片都很吃記憶體。跑非 ComfyUI 的工具前，先送 `POST http://127.0.0.1:8188/free {"unload_models":true,"free_memory":true}`。生成腳本、`img2glb.py` 和 `tools/3d/blender` 會自己排全機的隊，輪到了才開 ComfyUI；印「[排隊]」就是在等別人，不要重送也不要中斷。
 - 不確定 ComfyUI 的做法時查 docs.comfy.org 或 STUDIO/comfyui 原始碼，不要憑記憶。
 - **報告要老實**：Claude 聽不到聲音、看圖也可能看錯；數據正常不等於好聽好看，沒確認就說沒確認。
 - 使用者資料（未發表研究、公司內部資料）不要送到雲端服務；本工具包全部本機執行就是為了這點。

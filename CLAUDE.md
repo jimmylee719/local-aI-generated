@@ -24,7 +24,7 @@
 - 模型只用 Apache-2.0、MIT 或 BSD（2-Clause／3-Clause）這類可商用的寬鬆授權（2026-12-18 起含 BSD）；新模型下載前列出檔名、大小、授權，取得同意。
 - 刪除任何檔案、超過 10GB 的單一下載、改系統設定、需要 sudo：先問。
 - ComfyUI 只聽 127.0.0.1；擴充節點只從官方 Registry 裝。
-- 16GB 同時只跑一條管線。控制台（127.0.0.1:8790）開著時，大工作優先排進控制台佇列（POST /api/jobs，標頭 `X-Studio: 1`），不要另外並行跑。
+- 16GB 同時只跑一條管線。`scripts/` 的生成腳本、`img2glb.py` 和 `tools/3d/blender` 會自己排全機的隊（`tools/heavy.py`；印「[排隊]」就是在等別人，不要重送）；其他吃好幾 GB 的指令自己加 `python3 -I tools/heavy.py`。控制台（127.0.0.1:8790）開著時，大工作優先排進控制台佇列（POST /api/jobs，標頭 `X-Studio: 1`），不要另外並行跑。
 - 成品資料夾以 `AI_OUTPUT` → `~/ai-studio/settings.json` 的 `output` → `~/Desktop/AI素材` 的順序決定。
 - 聽不到的聲音、沒仔細看過的圖，不要說「很好」；照實回報。
 

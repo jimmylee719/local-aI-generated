@@ -745,24 +745,14 @@ def run(job):
             log.flush()
         with lock:
             job.update(status="執行中", started=now())
-        if job["comfy"]:
-            if not comfy_up():
-                note("ComfyUI 沒開，正在啟動（約 20–60 秒）…")
-            if not comfy_start():
-                with lock:
-                    job.update(status="失敗", ended=now(), error="ComfyUI 啟動失敗，看 ~/ai-studio/logs/comfyui.log")
-                return
-        else:
-            note("先請 ComfyUI 釋放模型，讓出記憶體")
-            comfy_free()
         note("開始：" + " ".join(os.path.basename(a) if i < 3 else a for i, a in enumerate(job["argv"])))
         env = dict(os.environ, PYTHONUNBUFFERED="1", STUDIO_JOB=job["id"],
                    PHONEMIZER_ESPEAK_LIBRARY="/opt/homebrew/lib/libespeak-ng.dylib")
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + env.get("PATH", "")
         argv = job["argv"]
         if job["kind"] not in LIGHT:   # 全機一次只跑一個大程式：和別的專案排同一條隊
-            argv = ["/usr/bin/python3", "-I", os.path.join(STUDIO, "tools", "heavy.py")] + argv
-            env.setdefault("HEAVY_MIN_FREE", "15")   # ComfyUI 會留著上一個模型，門檻不能太高
+            argv = ["/usr/bin/python3", "-I", os.path.join(STUDIO, "tools", "heavy.py"),
+                    "--comfy" if job["comfy"] else "--free"] + argv   # 輪到了才開 ComfyUI／請它放掉模型
         try:
             proc = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, cwd=JOBDIR, env=env,
                                     start_new_session=True)
@@ -1918,7 +1908,7 @@ def bl_make_job(op, target, p):
     return {"id": jid, "op": op, "title": title, "target": target, "params": {k: v for k, v in params.items() if k != "code"},
             "status": "排隊中", "created": now(), "spec": spec_path, "out_dir": spec["out_dir"],
             "log": os.path.join(BL_LOG, f"{datetime.now():%Y%m%d_%H%M%S}_{op}_{jid}.log"), "outputs": [], "result": None,
-            "argv": ["/usr/bin/python3", "-I", os.path.join(STUDIO, "tools", "heavy.py")] + bl_argv(op, target, spec_path)}   # 全機排隊
+            "argv": ["/usr/bin/python3", "-I", os.path.join(STUDIO, "tools", "heavy.py"), "--free"] + bl_argv(op, target, spec_path)}   # 全機排隊
 
 
 def bl_worker():
@@ -1944,7 +1934,6 @@ def bl_run(job):
         def note(msg):
             log.write(f"[指揮台 {now()}] {msg}\n")
             log.flush()
-        comfy_free()   # 先請 ComfyUI 釋放模型，讓出記憶體
         try:           # 檔名的時間和日期資料夾用「開始執行」的時間
             spec = json.load(open(job["spec"], encoding="utf-8"))
             spec.update(stamp=datetime.now().strftime("%Y%m%d_%H%M%S"), out_dir=bl_out())

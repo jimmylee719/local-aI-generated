@@ -12,6 +12,12 @@
 5. 輸出 .glb（貼圖包在裡面），可選輸出 4 個角度的預覽圖。
 """
 import argparse, os, sys, time
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] not in ("-h", "--help") and os.environ.get("STUDIO_LOCK_HELD") != "1":
+    # 全機一次只跑一個大程式：自己去排隊（tools/heavy.py），輪到了再重新執行這支
+    os.execv("/usr/bin/python3", ["python3", "-I", os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "heavy.py"),
+                                  "--free", sys.executable, "-I", os.path.abspath(__file__), *sys.argv[1:]])
+
 import numpy as np
 import torch
 import trimesh

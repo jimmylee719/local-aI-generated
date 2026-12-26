@@ -19,6 +19,11 @@
 """
 import argparse, importlib.util, json, os, shutil, sys, time
 
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] not in ("-h", "--help") and os.environ.get("STUDIO_LOCK_HELD") != "1":
+    # 全機一次只跑一個大程式：自己去排隊（tools/heavy.py），輪到了再重新執行這支
+    os.execv("/usr/bin/python3", ["python3", "-I", os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "tools", "heavy.py"),
+                                  "--comfy", sys.executable, "-I", os.path.abspath(__file__), *sys.argv[1:]])
+
 STUDIO = os.environ.get("AI_STUDIO", os.path.expanduser("~/ai-studio"))
 OUT = os.environ.get("AI_OUTPUT", os.path.expanduser("~/Desktop/AI素材"))
 
