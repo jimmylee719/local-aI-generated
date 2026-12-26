@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中文等 10 語配音（Qwen3-TTS）、用一句話描述聲音的配音（VoxCPM2）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）、Blender 3D 動畫影片（商品轉台、環繞鏡頭，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中英文旁白與角色配音（VoxCPM2，首選）、日韓文與方言配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）、Blender 3D 動畫影片（商品轉台、環繞鏡頭，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -178,7 +178,24 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - 中文聽打預設轉繁體（台灣用詞）、切成每段約 18 字；專有名詞、人名一定要人工或依腳本修正後再燒。
 - 雙語：聽打得到一種語言，Claude 逐段翻譯另一種（時間軸不動），再用 `--en --zh` 燒。
 
-**中文配音（Qwen3-TTS 1.7B，Apache-2.0，環境 tts-zh-env）**：也支援英日韓等 10 種語言，約 1 秒做 1 秒語音（M6 16GB 實測）。
+**配音首選：VoxCPM2（2B，Apache-2.0，環境 voxcpm-env）**：所有旁白、頻道、角色配音都先用這個，中英文都可以。使用者 2026-12-26 試聽中英文整篇後認可：「有抑揚頓挫，比較像真正的人在講話」「非常好」。
+```bash
+~/ai-studio/voxcpm-env/bin/python -I ~/ai-studio/scripts/gen-voice-vox.py vox_jobs.json     # 會自己排隊，不用包 heavy.py
+```
+```json
+{"folder": "專案", "jobs": [
+  {"name": "s01", "text": "Ever wonder how a rice cooker knows the rice is done?", "ref": "warm_female"},
+  {"name": "s02", "text": "The secret is a magnet hidden under the pot.", "ref": "warm_female"},
+  {"name": "wizard", "text": "年輕人，你終於來了。", "voice": "年老的男巫師，沙啞低沉，神祕緩慢", "seed": 1}]}
+```
+- **旁白預設 `"ref": "warm_female"`**：使用者認可的溫柔女聲，依文字自動用中文或英文版（檔案在 `~/ai-studio/voices/`，沒有時自動用同描述＋種子重做，結果相同）。後製合成、短片的預設也是它。
+- **要別的聲線**：先用 `voice` 做一段給使用者聽，認可後把那段存成 `~/ai-studio/voices/<名字>.wav`，之後 `"ref": "<名字>"`。整支片每一句都用同一個 `ref`，不要每句只寫 `voice`（實測音色差距 44–60 → 13–22）。
+- **記憶體**：約 6GB，做完就釋放。長文腳本會自動拆成一兩句一段再接起來；不要和算圖、生影片同時跑：腳本會排全機的隊，也會等 ComfyUI（含遠端送來的生圖）做完；等太久會以代碼 75 結束，不會硬跑。
+- **排程**：一支片的所有句子放同一份工作檔，不要一句跑一次（每次都要重新排隊、載入模型）；配音本身約 1 秒做 1 秒語音，時間都花在等別的大工作，急用就排在算圖前面。
+- `ref` 只能用 AI 生成的聲音、使用者自己的聲音，或本人同意的錄音；不模仿真人。
+- 音量自動拉到 -18 LUFS，同名不覆蓋。做完用 §7b 聽打比對；狀聲詞（喀、咔）容易被聽成別的字，要人耳確認。
+
+**備用：Qwen3-TTS（日文、韓文、方言，或指定要這些聲音時才用；1.7B，Apache-2.0，環境 tts-zh-env）**：也支援英日韓等 10 種語言，約 1 秒做 1 秒語音（M6 16GB 實測）。
 ```bash
 ~/ai-studio/tts-zh-env/bin/python -I ~/ai-studio/scripts/gen-voice-zh.py voice_jobs.json
 ```
@@ -189,23 +206,7 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - **文字照寫繁體**：模型主要學簡體，繁體專用字（獵、導、縮、壓、裹…）會被唸成別的字（獵人→「迪安人」、包裹→「寶貨」）。腳本送進模型前會自動用 OpenCC（`tw2s`，只換字不換詞）轉簡體，字幕仍用繁體原稿；`"simplify": false` 可關掉。2026-12-14 實測一支 42 秒旁白：錯字從十幾處降到 0–1 處。
 - 取樣預設 `temperature 0.7`、`top_p 0.9`（官方是 0.9／1.0）：2026-12-15 實測錯字從 1–5 個降到 0，音高起伏沒變小，使用者聽了覺得舒服很多。要更有變化可在工作檔寫 `"gen": {"temperature": 0.9}`。
 - 做完一定用 §7b `transcribe --lang zh` 聽打回來比對；還有錯的那段換一次再生（每次取樣不同），通常 1–2 次就對。牠／他／它、導／倒這類同音字是 Whisper 的限制，不算錯。口音是否接受由使用者試聽決定。
-- 旁白影片（`tools/narrated-video/`）目前只接 Kokoro 英文；中文旁白先用本腳本做 wav，再用 ffmpeg 配圖、`auto_subs.sh` 上字幕。
-
-**自己描述聲音的配音（VoxCPM2 2B，Apache-2.0，環境 voxcpm-env）**：頻道旁白、遊戲角色用這個。使用者 2026-12-26 認可：「有抑揚頓挫，比較像真正的人在講話」。固定聲音仍用 Qwen3-TTS／Kokoro（預設）。約 1 秒做 1 秒語音。
-```bash
-~/ai-studio/voxcpm-env/bin/python -I ~/ai-studio/scripts/gen-voice-vox.py vox_jobs.json     # 會自己排隊，不用包 heavy.py
-```
-```json
-{"folder": "專案", "jobs": [
-  {"name": "ref", "text": "先念一兩句當參考聲音。", "voice": "台灣年輕女性，聲音溫柔自然，語速平穩的旁白", "seed": 1},
-  {"name": "s01", "text": "正式的第一句。", "ref": "ref", "seed": 11},
-  {"name": "s02", "text": "正式的第二句。", "ref": "ref", "seed": 12}]}
-```
-- **整支片要同一個人**：先做一段滿意的參考聲音，之後每一句（含第一句）都用它當 `ref`。不要每句只寫 `voice` 描述，改用 `ref`（實測音色差距 44–60 → 13–22）；參考音檔留著，下一支片可以直接用路徑當 `ref`。
-- **記憶體**：一兩句一段（80 字以內）尖峰約 6GB；不要整篇一次念，改成拆句（20 秒一次念約 9GB）。做完程式結束就釋放。不要和算圖、生影片同時跑，腳本會自己等。
-- **排程**：一支片的所有句子放同一份工作檔，不要一句跑一次（每次都要重新排隊、載入模型）；配音本身很快（4 句 13 秒），時間都花在等別的大工作，急用就排在算圖前面。
-- `ref` 只能用 AI 生成的聲音、使用者自己的聲音，或本人同意的錄音；不模仿真人。
-- 音量自動拉到 -18 LUFS，同名不覆蓋。做完一樣用 §7b 聽打比對；狀聲詞（喀、咔）容易被聽成別的字，要人耳確認。
+- 旁白影片（`tools/narrated-video/`）目前只接 Kokoro 英文；中文旁白先用 VoxCPM2 做 wav，再用 ffmpeg 配圖、`auto_subs.sh` 上字幕。
 
 ## 7b. 耳朵：音訊分析與語音轉文字（Claude 聽不到聲音時用）
 
@@ -336,7 +337,7 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 | 起始圖、插畫 | §3 Z-Image |
 | AI 影片、長鏡頭 | §6 FastWan（1280×704，佇列夜間跑） |
 | 程式動畫、圖表、字卡 | scene_loop／hyperframes／remotion／manim |
-| 配樂、音效、配音 | §4 ACE-Step、§5 MOSS＋earshot、§7 Kokoro／Qwen3-TTS／VoxCPM2 |
+| 配樂、音效、配音 | §4 ACE-Step、§5 MOSS＋earshot、§7 VoxCPM2（首選）／Qwen3-TTS／Kokoro |
 | 聽打、字幕 | §7b whisper.cpp → srt；燒字幕 §7 或 ffmpeg-skill caption |
 | 剪接、拍點、混音 | ffmpeg-skill；口播用 video-editing-skill；音效拍點用 sound-effects |
 | 驗收 | §8 抽格、audio_check、earshot `critique`、ffmpeg-skill `check.py` |

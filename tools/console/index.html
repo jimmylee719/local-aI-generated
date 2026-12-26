@@ -475,6 +475,7 @@ function bindUpload() {
 
 /* ---------- 表單 ---------- */
 const VOICES = [["Serena","Serena 溫柔女聲"],["Vivian","Vivian 明亮女聲"],["Uncle_Fu","Uncle_Fu 低沉男聲"],["Dylan","Dylan 北京腔男聲"],["Eric","Eric 四川腔男聲"],["Ryan","Ryan 英文男聲"],["Aiden","Aiden 英文男聲"],["Ono_Anna","Ono_Anna 日文女聲"],["Sohee","Sohee 韓文女聲"]];
+const WARM = ["warm_female", "溫柔女聲（推薦，中英文）"];
 const opt = (arr, cur) => arr.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
 const sec = (title, sub, body, open = true) => `<details class="sec" ${open ? "open" : ""}><summary><span>${title}<small>${sub || ""}</small></span></summary><div class="body">${body}</div></details>`;
 
@@ -502,7 +503,7 @@ const FORMS = {
     + sec("② 旁白", "現在生成、或用現成音檔", `<div class="grid3">
       <div><label class="f">旁白來源</label><select data-field="narr_mode">${opt([["none","不要旁白"],["tts","現在生成（用下面的稿）"],["file","用現成音檔"]])}</select></div>
       <div><label class="f">配音語言</label><select data-field="lang">${opt([["zh","念中文稿"],["en","念英文稿"]])}</select></div>
-      <div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div></div>
+      <div><label class="f">聲音</label><select data-field="speaker">${opt([WARM, ...VOICES])}</select></div></div>
       <div class="grid2"><div><label class="f">中文稿（也當中文字幕）</label><textarea data-field="zh" placeholder="這是我們第一次看到這片森林。"></textarea></div>
       <div><label class="f">English script (also English subtitles)</label><textarea data-field="en" placeholder="This is the first time we saw this forest."></textarea></div></div>
       <label class="f">語氣（選填）</label><input type="text" data-field="instruct" placeholder="自然平穩的旁白語氣，語速稍慢">
@@ -532,12 +533,13 @@ const FORMS = {
       <div><label class="f">調性</label><select data-field="key">${opt(["C major","G major","D major","A major","E major","F major","Bb major","Eb major","A minor","E minor","B minor","D minor","G minor","C minor","F minor"].map(k => [k, k]))}</select></div>
       <div><label class="f">歌詞語言</label><select data-field="language">${opt([["en","英文"],["zh","中文"],["ja","日文"],["ko","韓文"]])}</select></div></div>`),
   voice: () => sec("① 台詞", "繁體即可；數字寫成要唸的樣子（3 隻→三隻）", `<textarea data-field="text" style="min-height:120px" placeholder="歡迎來到我的頻道，今天要介紹一個完全在本機跑的 AI 工作室。"></textarea>`)
-    + sec("② 聲音與語氣", "會組成右邊的指示", `<label class="f">聲音來源</label><select data-field="engine">${opt([["qwen","固定聲音（Qwen3-TTS）"],["vox","自己描述聲音（VoxCPM2，抑揚頓挫多：頻道旁白、遊戲角色）"]])}</select>
-      <div class="grid2" data-eng="qwen"><div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div>
+    + sec("② 聲音與語氣", "會組成右邊的指示", `<label class="f">聲音來源</label><select data-field="engine">${opt([["warm","溫柔女聲（推薦：旁白、頻道，中文英文都可以）"],["vox","自己描述聲音（遊戲角色、其他聲線）"],["qwen","其他固定聲音（Qwen3-TTS，含日文韓文、方言）"]])}</select>
+      <div class="hint" data-eng="warm">每次都是同一個聲音，依台詞自動用中文或英文版。長文會自動拆句，不用自己分段。</div>
+      <div class="grid2" data-eng="qwen" style="display:none"><div><label class="f">聲音</label><select data-field="speaker">${opt(VOICES)}</select></div>
       <div><label class="f">語言</label><select data-field="language">${opt([["Chinese","中文"],["English","英文"],["Japanese","日文"],["Korean","韓文"]])}</select></div></div>
       <div data-eng="vox" style="display:none"><label class="f">描述想要的聲音</label><input type="text" data-field="vdesc" placeholder="年老的男巫師，沙啞低沉，神祕緩慢">
-      <div class="hint">寫性別年齡、音色、情緒、語速。每次生成的聲音會有點不同，喜歡的請留著那一段；整支片要同一個聲音，請 Claude 拿那一段當參考聲音來做。一次念一兩句就好，太長很吃記憶體。</div></div>
-      <div class="group"><div class="gl">語氣<em>可複選</em></div><div class="chips">${P.voice_tones.map(([zh, ins]) => `<button type="button" class="pick multi" data-g="tone" data-en="${esc(ins)}">${esc(zh)}</button>`).join("")}</div></div>`),
+      <div class="hint">寫性別年齡、音色、情緒、語速。每次生成的聲音會有點不同，喜歡的請留著那一段；要固定用某個聲音，請 Claude 把那一段存成常用聲音。長文會自動拆句。</div></div>
+      <div class="group" data-eng="vox qwen" style="display:none"><div class="gl">語氣<em>可複選</em></div><div class="chips">${P.voice_tones.map(([zh, ins]) => `<button type="button" class="pick multi" data-g="tone" data-en="${esc(ins)}">${esc(zh)}</button>`).join("")}</div></div>`),
   sfx: () => sec("① 聲音描述", "聲源＋動作＋材質（中英文都可）", `<textarea data-field="text" placeholder="heavy rain drumming on a tin roof"></textarea>${groupsHTML(P.sfx_groups)}`)
     + sec("② 參數", "", `<div class="grid2"><div><label class="f">長度（秒）</label><input type="number" data-field="seconds" value="5" min="1" max="30"></div>
       <div><label class="f">做幾個版本</label><input type="number" data-field="count" value="2" min="1" max="4"></div></div>`),
@@ -568,9 +570,9 @@ function compose() {
   } else if (kind === "sfx") {
     text = join([field("text"), ...P.sfx_groups.flatMap(g => pick(g.key))]); info = "聲源＋動作＋材質＋空間＋距離";
   } else if (kind === "voice") {
-    const vox = field("engine") === "vox";
-    document.querySelectorAll("[data-eng]").forEach(e => { e.style.display = (e.dataset.eng === "vox") === vox ? "" : "none"; });
-    text = [vox ? field("vdesc") : "", ...pick("tone")].filter(Boolean).join("，"); info = vox ? "這是「聲音描述」；台詞在左邊" : "這是「語氣指示」；台詞在左邊";
+    const eng = field("engine") || "warm", vox = eng === "vox";
+    document.querySelectorAll("[data-eng]").forEach(e => { e.style.display = e.dataset.eng.split(" ").includes(eng) ? "" : "none"; });
+    text = eng === "warm" ? "" : [vox ? field("vdesc") : "", ...pick("tone")].filter(Boolean).join("，"); info = eng === "warm" ? "溫柔女聲不用寫指示；填台詞就好" : vox ? "這是「聲音描述」；台詞在左邊" : "這是「語氣指示」；台詞在左邊";
   } else if (kind === "post") {
     text = ["【旁白】" + ({none: "不要", tts: "現在生成", file: "現成音檔"}[field("narr_mode")] || "不要"),
             "【配樂】" + ({none: "不要", gen: "自動生成：" + field("music_tags"), file: "現成音樂"}[field("music_mode")] || "不要"),
@@ -614,7 +616,7 @@ function filmForm() {
       <div class="grid2" style="margin-top:8px"><button class="btn" id="f_add">＋ 新增一鏡</button><button class="btn ghost" id="f_clear">清空分鏡</button></div>`)
     + sec("③ 聲音與字幕", "", `<div class="grid4">
       <div><label class="f">配音</label><select id="f_vl">${opt([["zh","中文旁白"],["en","英文旁白"],["none","不配音"]], film.voice_lang)}</select></div>
-      <div><label class="f">聲音</label><select id="f_sp">${opt(VOICES, film.speaker)}</select></div>
+      <div><label class="f">聲音</label><select id="f_sp">${opt([WARM, ...VOICES], film.speaker)}</select></div>
       <div><label class="f">字幕</label><select id="f_subs">${opt([["both","中英雙語"],["zh","繁體中文"],["en","英文"],["none","不要字幕"]], film.subs)}</select></div>
       <div><label class="f">配樂</label><select id="f_music">${opt([["1","自動配樂（依片型）"],["","不要配樂"]], film.music ? "1" : "")}</select></div></div>
       <div class="hint">配音只念你選的語言那一欄；另一種語言的字幕會對齊同一句的時間。英文旁白請選 Ryan／Aiden。</div>`, false)
@@ -1294,7 +1296,7 @@ const HELP = [
 
   ["後製合成", "[data-field='narr_mode']", "post", "旁白來源", "不要旁白、現在用下面的稿生成，或用現成音檔。", "選「現在生成」會多花配音的時間。"],
   ["後製合成", "[data-field='lang']", "post", "配音語言", "念中文稿還是英文稿。", "只念選的那一欄。"],
-  ["後製合成", "[data-field='speaker']", "", "聲音", "用哪個 AI 聲音。", "Ryan／Aiden 適合英文，其他適合中文；不影響畫面。"],
+  ["後製合成", "[data-field='speaker']", "", "聲音", "用哪個 AI 聲音。", "溫柔女聲中英文都可以；Ryan／Aiden 適合英文，其他適合中文。語氣欄只對溫柔女聲以外的聲音有效。"],
   ["後製合成", "[data-field='zh']", "post", "中文稿", "中文旁白稿，也當中文字幕。", "字幕選「照稿」時直接用這段。"],
   ["後製合成", "[data-field='en']", "post", "英文稿", "英文旁白稿，也當英文字幕。", "字幕選「照稿」時直接用這段。"],
   ["後製合成", "[data-field='instruct']", "", "語氣", "描述念的語氣，例如「自然平穩、語速稍慢」。", "只影響配音的語氣。"],
@@ -1320,7 +1322,7 @@ const HELP = [
 
   ["配音", "[data-field='text']", "voice", "台詞", "要念的內容；數字寫成要唸的樣子（3 隻→三隻）。", "照字念，錯字也會念出來。"],
   ["配音", "[data-field='language']", "voice", "語言", "台詞的語言。", "要和台詞一致。"],
-  ["配音", "[data-field='engine']", "voice", "聲音來源", "固定聲音（Qwen3-TTS），或自己描述聲音（VoxCPM2）。", "選「自己描述」時不用選聲音和語言；約吃 6GB 記憶體，會排隊等別的大工作；長文請拆成一兩句一段，一次念 20 秒會到 9GB。"],
+  ["配音", "[data-field='engine']", "voice", "聲音來源", "溫柔女聲（推薦）、自己描述聲音，或其他固定聲音（Qwen3-TTS）。", "前兩種是 VoxCPM2：約吃 6GB 記憶體，會排隊等別的大工作；長文自動拆句。"],
   ["配音", "[data-field='vdesc']", "voice", "描述想要的聲音", "性別年齡、音色、情緒、語速，例如「年老的男巫師，沙啞低沉」。", "決定整段的聲音；同樣的描述每次也會有點不同。"],
 
   ["音效", "[data-field='text']", "sfx", "聲音描述", "聲源＋動作＋材質，例如 heavy rain on a tin roof。", "越具體越像。"],

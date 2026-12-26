@@ -14,7 +14,7 @@
 | 影片 | FastWan2.2-TI2V-5B（GGUF Q6_K） | Apache-2.0 | 3 步蒸餾，比 Wan2.2 5B 快 7.7 倍、動作更完整 |
 | 英文配音 | Kokoro-82M | Apache-2.0 | 小、快、自然；82M 參數 |
 | 中文等 10 語配音 | Qwen3-TTS-12Hz-1.7B（CustomVoice） | Apache-2.0 | 2026-12-14 實測後採用（`tts-zh-env`）；約 1 秒做 1 秒語音；繁體先轉簡體、溫度 0.7 後錯字 0–1 處 |
-| 描述聲音的配音（頻道旁白、遊戲角色） | VoxCPM2 2B（MLX 8-bit） | Apache-2.0 | 2026-12-26 使用者試聽後採用（`voxcpm-env`）：有抑揚頓挫、像真人；約 1 秒做 1 秒語音，記憶體約 6GB（一兩句一段；一次念 20 秒約 9GB）；和 Qwen3-TTS 並存 |
+| 配音首選（中英文旁白、頻道、遊戲角色） | VoxCPM2 2B（MLX 8-bit） | Apache-2.0 | 2026-12-26 使用者試聽後採用（`voxcpm-env`）：有抑揚頓挫、像真人；約 1 秒做 1 秒語音，記憶體約 6GB（一兩句一段；一次念 20 秒約 9GB）；Qwen3-TTS 留作日韓文、方言備用 |
 | 日常音效＋聆聽 | earshot（工具）＋ CLAP（laion/larger_clap_general）＋ AST | MIT／Apache-2.0／BSD-3-Clause | 2026-12-14 安裝；UI 音、循環底噪約 2 秒／個；聆聽功能讓 Claude 用數字判斷聲音 |
 | 耳朵（語音轉文字） | Whisper large-v3-turbo（whisper.cpp ggml Q8_0） | MIT | 多語言、Metal 加速，36 秒語音不到 2 秒 |
 | 耳朵（音樂分析） | librosa | ISC | 速度、調性、段落、響度 |

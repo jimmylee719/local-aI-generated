@@ -61,14 +61,16 @@ Z-Image 的文字編碼器是大型語言模型，**看得懂完整的英文句�
 寫成一句完整的描述：**聲源＋動作＋材質＋空間＋距離**。
 例：`heavy rain drumming on a tin roof, recorded from inside a small wooden cabin, distant thunder rolling`。
 
-## 中文配音：Qwen3-TTS
+## 備用配音：Qwen3-TTS
 
 - `instruct` 寫語氣、口音、速度、情緒，例如 `用台灣口音、自然有精神的短影音旁白語氣說，語速稍快`。
 - 文字寫繁體即可（腳本會自動轉簡體以免唸錯，見 SKILL.md）。數字、英文縮寫寫成要唸出來的樣子（「3 隻」→「三隻」）。
 - 取樣溫度預設 `temperature 0.7`、`top_p 0.9`（實測與理由見 `prompt-recipes.md`「配音」）。
 - 做完用耳朵（§7b）聽打回來核對；也可以量音高起伏、語速、停頓比例，確認沒有變平板。
 
-## 自己描述聲音：VoxCPM2
+## 配音首選：VoxCPM2
+
+- 一般旁白不用寫描述，直接 `"ref": "warm_female"`。
 
 - `voice` 寫「性別年齡＋音色＋情緒＋語速」，例如 `台灣年輕女性，聲音溫柔自然，語速平穩的旁白`、`年老的男巫師，沙啞低沉，神祕緩慢`。
 - 描述只用來做第一段參考聲音；之後每句都用 `ref`，一兩句一段（理由見 SKILL.md §7）。

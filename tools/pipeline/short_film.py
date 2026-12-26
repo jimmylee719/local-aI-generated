@@ -10,7 +10,7 @@ film.json：
  "style": "共用畫風句（每張起始圖前面）",
  "motion_tail": "每鏡動作後面共用的一句（光線、背景保持不變、運鏡）",
  "shots": [{"image": "起始圖畫面描述", "motion": "動作描述", "zh": "中文旁白", "en": "英文旁白", "seconds": 3.4}],
- "voice": {"lang": "zh|en|none", "speaker": "Serena", "instruct": "語氣"},
+ "voice": {"lang": "zh|en|none", "speaker": "warm_female（預設，VoxCPM2）或 Serena 等 Qwen 聲音", "instruct": "語氣（只有 Qwen 用）"},
  "subs": "zh|en|both|none", "music": {"tags": "曲風…", "bpm": 90, "key": "D minor"} 或 null,
  "letterbox": true, "grade": "teal_orange|warm|cool|bw|none", "fade": 0.25}
 輸出：AI素材/videos/<folder>/<name>.mp4（有字幕）、<name>_nosub.mp4、<name>_zh.srt／_en.srt、report.md
@@ -37,6 +37,13 @@ os.makedirs(WORK, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 t0 = time.time()
 report = [f"# 短片 {NAME}", "", f"開始：{time.strftime('%Y-%m-%d %H:%M')}，{len(SHOTS)} 鏡，{W}×{H}", ""]
+
+
+VOX = os.path.join(STUDIO, "voxcpm-env/bin/python")
+
+
+def warm(sp):   # 配音首選 VoxCPM2；沒裝就退回 Qwen3-TTS
+    return sp in (None, "", "warm_female") and os.path.isfile(VOX) and os.path.isfile(os.path.join(STUDIO, "models-voxcpm2/model.safetensors"))
 
 
 def log(msg):
@@ -134,14 +141,19 @@ if lang != "none" and any(narr):
     if todo:
         comfy_free()
         log(f"2/6 配音：{len(todo)} 句")
-        jobs = []
+        jobs, use_vox, sp = [], warm(VOICE.get("speaker")), VOICE.get("speaker")
+        if sp in (None, "", "warm_female"):
+            sp = "Serena" if lang == "zh" else "Ryan"
         for i in todo:
-            j = {"name": sid(i), "text": narr[i], "speaker": VOICE.get("speaker", "Serena" if lang == "zh" else "Ryan"),
+            if use_vox:
+                jobs.append({"name": sid(i), "text": narr[i], "ref": "warm_female"})
+                continue
+            j = {"name": sid(i), "text": narr[i], "speaker": sp,
                  "language": "Chinese" if lang == "zh" else "English"}
             if VOICE.get("instruct"):
                 j["instruct"] = VOICE["instruct"]
             jobs.append(j)
-        run([PY_TTS, "-I", os.path.join(S, "gen-voice-zh.py"), write("voice.json", {"folder": FOLDER, "jobs": jobs})])
+        run([VOX if use_vox else PY_TTS, "-I", os.path.join(S, "gen-voice-vox.py" if use_vox else "gen-voice-zh.py"), write("voice.json", {"folder": FOLDER, "jobs": jobs})])
 voices = [os.path.join(voice_dir, sid(i) + ".wav") if narr[i] and lang != "none" else None for i in range(len(SHOTS))]
 voices = [v if v and os.path.exists(v) else None for v in voices]
 

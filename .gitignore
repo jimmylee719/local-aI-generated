@@ -12,6 +12,7 @@ models-ears/
 models-3d/
 models-tts-zh/
 models-voxcpm2/
+voices/
 logs/
 build/
 **/build/

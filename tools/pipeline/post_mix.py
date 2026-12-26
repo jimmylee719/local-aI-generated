@@ -4,7 +4,7 @@
 用法：python3 -I ~/ai-studio/tools/pipeline/post_mix.py post.json
 post.json：
 {"name": "post_221500", "folder": "console/20261215/post_221500", "video": "/絕對路徑/in.mp4",
- "narration": {"mode": "none|tts|file", "zh": "中文稿", "en": "English script", "lang": "zh|en", "speaker": "Serena",
+ "narration": {"mode": "none|tts|file", "zh": "中文稿", "en": "English script", "lang": "zh|en", "speaker": "warm_female（預設，VoxCPM2 溫柔女聲）或 Serena 等 Qwen 聲音",
                "instruct": "語氣", "file": "/現成旁白.wav", "start": 0.5},
  "music": {"mode": "none|gen|file", "tags": "曲風…", "bpm": 90, "file": "/現成音樂.mp3", "volume": 0.5},
  "keep_original": 0.0,            # 原影片聲音保留比例（0＝不要，1＝原音量）
@@ -26,6 +26,13 @@ OUT = os.path.join(OUTPUT, "videos", FOLDER)
 os.makedirs(WORK, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 N, M, SB = C.get("narration") or {"mode": "none"}, C.get("music") or {"mode": "none"}, C.get("subs") or {"mode": "none"}
+
+
+VOX = os.path.join(STUDIO, "voxcpm-env/bin/python")
+
+
+def warm(sp):   # 配音首選 VoxCPM2；沒裝就退回 Qwen3-TTS
+    return sp in (None, "", "warm_female") and os.path.isfile(VOX) and os.path.isfile(os.path.join(STUDIO, "models-voxcpm2/model.safetensors"))
 
 
 def log(m):
@@ -94,13 +101,17 @@ elif N.get("mode") == "tts" and script.strip():
     if not os.path.exists(narr):
         comfy(False)
         log("1/4 生成旁白")
-        j = {"name": "narration", "text": script.strip(), "speaker": N.get("speaker", "Serena" if lang == "zh" else "Ryan"),
-             "language": "Chinese" if lang == "zh" else "English"}
-        if N.get("instruct"):
+        use_vox, sp = warm(N.get("speaker")), N.get("speaker")
+        if sp in (None, "", "warm_female"):
+            sp = "Serena" if lang == "zh" else "Ryan"
+        j = {"name": "narration", "text": script.strip(), "ref": "warm_female"} if use_vox else {
+             "name": "narration", "text": script.strip(), "speaker": sp, "language": "Chinese" if lang == "zh" else "English"}
+        if N.get("instruct") and not use_vox:
             j["instruct"] = N["instruct"]
         jf = os.path.join(WORK, "voice.json")
         json.dump({"folder": FOLDER, "jobs": [j]}, open(jf, "w"), ensure_ascii=False)
-        run([os.path.join(STUDIO, "tts-zh-env/bin/python"), "-I", os.path.join(STUDIO, "scripts/gen-voice-zh.py"), jf])
+        run([VOX, "-I", os.path.join(STUDIO, "scripts/gen-voice-vox.py"), jf] if use_vox else
+            [os.path.join(STUDIO, "tts-zh-env/bin/python"), "-I", os.path.join(STUDIO, "scripts/gen-voice-zh.py"), jf])
 nlen = dur(narr) if narr else 0.0
 total = max(vlen, start + nlen + 0.6) if (narr and C.get("extend", True)) else vlen
 

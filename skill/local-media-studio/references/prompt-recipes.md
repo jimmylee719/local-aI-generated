@@ -80,7 +80,12 @@
 - `voice`：`台灣年輕女性，聲音溫柔自然，語速平穩的旁白`，種子 1，其餘用 `scripts/gen-voice-vox.py` 預設。
 - 為什麼好：語調有起伏，不像逐字念。
 - 整篇旁白（同日使用者確認：4 句「像」同一個人，「可以用」）：種子 1 那段當 `ref`，4 句各自生成（種子 11–14，不寫 `voice`），句間留 0.35 秒接起來，共 23 秒。
-- 還沒確認：英文整篇。中文的 `ref` 不保證適合英文，英文頻道先用英文做一段參考聲音，整篇試聽過再用。
+- 現在直接寫 `"ref": "warm_female"` 就是這個聲音。
+
+### 2026-12-26 英文女聲旁白（使用者確認：「可以用，非常好」，英文頻道與所有配音都可以用）
+- 參考聲音 `voice`：`Young American woman, warm and gentle voice, natural storytelling narration, steady relaxed pace`，種子 1，台詞 `Hi there, and welcome back. Today, let's take a closer look at something you use every day.`
+- 正式稿：每段一兩句，`"ref": "warm_female"`（英文自動用這個聲音），試聽版種子 11–14，句間 0.35 秒，4 句共 23 秒。
+- 為什麼好：同一段參考聲音讓整篇像同一個人；語調自然，聽打和原稿一字不差。各句音高差到 2.8 半音，使用者聽了仍認可。
 
 ## 配音（Qwen3-TTS）
 

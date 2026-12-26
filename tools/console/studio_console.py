@@ -239,7 +239,7 @@ def rand_seed():
 # ---------- 表單 → 指令 ----------
 IMG_SIZES = ["1024x1024", "1920x1088", "1088x1920", "1152x864", "864x1152"]
 VID_SIZES = ["1280x704", "960x544", "704x1280"]
-VOICES = ["Serena", "Vivian", "Uncle_Fu", "Dylan", "Eric", "Ryan", "Aiden", "Ono_Anna", "Sohee"]
+VOICES = ["warm_female", "Serena", "Vivian", "Uncle_Fu", "Dylan", "Eric", "Ryan", "Aiden", "Ono_Anna", "Sohee"]
 
 
 def build(kind, p, jid):
@@ -288,19 +288,19 @@ def build(kind, p, jid):
                "seed": rand_seed()} for i in range(n)]}
         argv, comfy, out = [PY["sfx"], "-I", os.path.join(S, "gen-sfx.py"), jf], False, "sfx"
         title = f"音效 ×{n}（{secs} 秒）"
-    elif kind == "voice" and p.get("engine") == "vox":
+    elif kind == "voice" and p.get("engine") in ("warm", "vox"):
         need_text()
         if not os.path.isfile(PY["vox"]):
             raise ValueError("還沒安裝 VoxCPM2：先跑 zsh setup/install.sh，再跑 python3 -I setup/download_models.py --only voice-vox")
-        desc = (p.get("instruct") or "").strip()
-        if not desc:
+        warm, desc = p.get("engine") == "warm", (p.get("instruct") or "").strip()
+        if not desc and not warm:
             raise ValueError("請描述想要的聲音，例如「年老的男巫師，沙啞低沉」")
-        cfg = {"folder": folder, "jobs": [{"name": f"voice_{stamp}", "text": text, "voice": desc, "seed": rand_seed()}]}
+        cfg = {"folder": folder, "jobs": [{"name": f"voice_{stamp}", "text": text, "seed": rand_seed(), **({"ref": "warm_female"} if warm else {"voice": desc})}]}
         argv, comfy, out = [PY["vox"], "-I", os.path.join(S, "gen-voice-vox.py"), jf], False, "voice"   # 腳本自己排隊
-        title = f"配音（自己描述：{desc[:12]}）"
+        title = "配音（溫柔女聲）" if warm else f"配音（自己描述：{desc[:12]}）"
     elif kind == "voice":
         need_text()
-        sp = p.get("speaker") if p.get("speaker") in VOICES else "Serena"
+        sp = p.get("speaker") if p.get("speaker") in VOICES[1:] else "Serena"
         job = {"name": f"voice_{stamp}", "text": text, "speaker": sp, "language": p.get("language") or "Chinese"}
         if (p.get("instruct") or "").strip():
             job["instruct"] = p["instruct"].strip()
@@ -338,7 +338,7 @@ def build(kind, p, jid):
         w, h = size(p.get("size"), VID_SIZES, "1280x704")
         name = f"film_{stamp}"
         lang = p.get("voice_lang") if p.get("voice_lang") in ("zh", "en", "none") else "zh"
-        voice = {"lang": lang, "speaker": p.get("speaker") if p.get("speaker") in VOICES else ("Serena" if lang == "zh" else "Ryan")}
+        voice = {"lang": lang, "speaker": p.get("speaker") if p.get("speaker") in VOICES else "warm_female"}
         if (p.get("instruct") or "").strip():
             voice["instruct"] = p["instruct"].strip()
         film = {"name": name, "folder": f"{folder}/{name}", "w": w, "h": h, "seed": rand_seed() % 100000,
@@ -366,7 +366,7 @@ def build(kind, p, jid):
         name = f"post_{stamp}"
         cfg = {"name": name, "folder": f"{folder}/{name}", "video": vid,
                "narration": {"mode": nm, "zh": (p.get("zh") or "").strip(), "en": (p.get("en") or "").strip(), "lang": lang,
-                             "speaker": p.get("speaker") if p.get("speaker") in VOICES else ("Serena" if lang == "zh" else "Ryan"),
+                             "speaker": p.get("speaker") if p.get("speaker") in VOICES else "warm_female",
                              "instruct": (p.get("instruct") or "").strip(), "file": opt_file("narr_file") if nm == "file" else "", "start": 0.5},
                "music": {"mode": mm, "tags": (p.get("music_tags") or "").strip(), "bpm": clamp(p.get("bpm"), 40, 200, 90),
                          "file": opt_file("music_file") if mm == "file" else "", "volume": max(0.05, min(1.0, float(p.get("music_volume") or 0.5)))},
