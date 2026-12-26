@@ -375,12 +375,21 @@ class MoonGround:
             r = bmesh.ops.convex_hull(bm, input=list(bm.verts))
             bmesh.ops.delete(bm, geom=list({v for v in r["geom_interior"] + r["geom_unused"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
             bmesh.ops.bevel(bm, geom=list(bm.edges), offset=.07, segments=2, affect="EDGES", profile=.6)
+            pts = np.array([tuple(v.co) for v in bm.verts])                                     # 倒角會留下翻出去的薄片和長刺：用倒角後的點重新包一次凸殼
+            pts *= np.minimum(1, 1.15 / (np.linalg.norm(pts, axis=1, keepdims=True) + 1e-9))
+            bm.free()
+            bm = bmesh.new()
+            for q in pts:
+                bm.verts.new(q)
+            r = bmesh.ops.convex_hull(bm, input=list(bm.verts))
+            bmesh.ops.delete(bm, geom=list({v for v in r["geom_interior"] + r["geom_unused"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
             bmesh.ops.triangulate(bm, faces=list(bm.faces))
             if s > .12:
                 bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=2, use_grid_fill=True)
             bm.verts.index_update()
             q = np.array([tuple(v.co) for v in bm.verts])
             q = q * (1 + .11 * S.fbm(q + i * 3.7, 2.1, i % 9, 4)[:, None])
+            q *= np.minimum(1, 1.12 * np.percentile(np.linalg.norm(q, axis=1), 85) / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9))                 # 倒角偶爾會射出長刺（評審：像天線），超出的點拉回來
             z = self.height(np.array([c[0]]), np.array([c[1]]))[0]
             V.append(q * s + np.array([c[0], c[1], z + s * rng.uniform(-.12, .28)]))
             F += [tuple(v.index + i0 for v in f.verts) for f in bm.faces]

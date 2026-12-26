@@ -1831,6 +1831,8 @@ MVIEW = {"SteamTrain": ((11.8, 12.6, 2.3), (.2, .75, 2.0), 32), "Elevator": ((5.
 SUN = {"Elevator": (.80, .35, .48), "Concorde": (.62, -.40, .66), "VerneShell": (.30, -.62, .72), "SteamTrain": (.86, .02, .50)}
 DRIFT = {"SteamTrain": (-.05, -.24, .05), "Concorde": (.9, -.9, .25), "VerneShell": (-.05, .05, 0), "Elevator": (-.16, .03, .03)}      # 試片每格鏡頭滑多少
 EARTH = {"Elevator": ((-52, -95, -66), 52), "Concorde": ((-470, -300, -330), 215), "VerneShell": ((-46, -34, -13), 17), "SteamTrain": ((-330, -250, 62), 92)}
+FILL, STRIP = {"Concorde": 700}, {"VerneShell": 180}                      # 補光、長條燈強度
+SUNE = {"Concorde": 6.8, "VerneShell": 2.6}                                 # 太陽強度
 MOON = {"Elevator": ((-88, -58, 9), 9)}
 
 
@@ -1849,13 +1851,13 @@ def _demo(which, out, mode, w):
     mode = mode[:5] if mode.startswith("still") else mode
     s = Vector(SUN[which]).normalized()
     X.studio_world(s, (.17, .18, .20))
-    X.sunlight(s, dict(Concorde=6.8, VerneShell=2.6).get(which, 5.2))
+    X.sunlight(s, SUNE.get(which, 5.2))
     if which in EARTH:
         eb = EarthBall(*EARTH[which], s)
     if which in MOON:
         MoonBall(*MOON[which])
-    S.area(Vector((-15, 9, 6)), (0, 0, 1.5), 14, 700 if which == "Concorde" else 900, (.50, .68, 1), "DISK")
-    for x, z, en in ((7.5, 9.5, 180 if which == "VerneShell" else 700), (-6, 8, 350)):                          # 長條燈：亮面漆要有一條連續的反光才看得出曲面
+    S.area(Vector((-15, 9, 6)), (0, 0, 1.5), 14, FILL.get(which, 900), (.50, .68, 1), "DISK")
+    for x, z, en in ((7.5, 9.5, STRIP.get(which, 700)), (-6, 8, STRIP.get(which, 700) * .5 if which in STRIP and which != "VerneShell" else 350)):                          # 長條燈：亮面漆要有一條連續的反光才看得出曲面
         l = S.area(Vector((x, 0, z)), (0, 0, 2.6), 30, en, (.92, .95, 1), "RECTANGLE") or bpy.context.scene.collection.objects[-1]
         l.data.size, l.data.size_y = (30, 1.1)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
