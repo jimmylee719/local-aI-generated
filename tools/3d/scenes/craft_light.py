@@ -51,7 +51,7 @@ def beam_mat(name, col, power, soft=2.2):
 
 class LightPulse:
     """period 秒一輪：脈衝從天上落下 → 100 顆稜鏡由中間往外亮起 → 光照原路彈回去。畫面速度放慢（真的光一格就過去了）。"""
-    period, hit = 2.4, .95
+    period, hit, v = 2.4, .95, 25.                                       # v：畫面上脈衝每秒幾公尺
     tstill, t0, dt = 1.07, .60, .085
 
     def __init__(self, parent=None, ground=True):
@@ -272,7 +272,7 @@ class LightPulse:
     def phase(self, t):
         """回傳 (下行脈衝前緣離鏡面的距離, 上行脈衝離鏡面的距離, 鏡面亮度)。畫面上每秒 25 公尺（真的光快 1,200 萬倍）。"""
         u = (t % self.period) - self.hit
-        v = 25.
+        v = self.v
         return -u * v, u * v, u
 
     def lum(self, s, t, way=None):

@@ -139,56 +139,159 @@ def livery(name, col, seams=(), region=None, rough=.20, w=.007, streak=.5, span=
 
 
 class MoonBall:
-    """遠景的月球：真的有坑的球（坑照冪次分布）、月海、放射紋。center、R 自己給；不投影子。"""
+    """月球正面：真實位置的月海、放射紋坑和大坑（經緯度），其他坑照冪次分布。center、R 自己給；face＝正面（經緯 0,0）朝哪裡，不給就朝原點；不投影子。
+    做法（2026-12-27，Two Dancing Clams「Procedural Moon Generator」）：由大到小一層一層打，新坑先抹平舊地形再挖；月海把底下的坑填平、只留少數新坑。
+    網格以 face 為極點，看得到的半球密、背面粗。nu＝看得到那半球的圈數：佔滿畫面用 760，遠景小月亮 260 就夠。"""
+    # 月海：緯度、經度（東正）、南北半徑、東西半徑（度）
+    MARE = [(33, -16, 17, 19), (28, 17.5, 10, 11.5), (8.5, 31, 11, 14), (17, 59, 6.5, 9), (-8, 51, 13, 9), (-15.5, 35, 5.5, 5.5), (-21, -16, 10, 12), (-24, -39, 6.5, 6.5), (24, -56, 15, 13), (9, -51, 13, 15),
+            (-4, -44, 10, 12), (42, -56, 10, 10), (-10, -23, 6, 7), (7, -31, 8, 9), (56, 5, 3.5, 32), (54, -32, 4, 14), (44, -32, 5, 6), (13, 87, 8, 5), (-3, 86, 6, 5)]
+    # 有名的坑：緯度、經度、半徑（度）、新不新（放射紋長度，度）、坑底是不是深色
+    NAMED = [(-43.3, -11.4, 1.45, 62, 0), (9.6, -20.1, 1.6, 21, 0), (8.1, -38, .62, 13, 0), (23.7, -47.4, .75, 13, 0), (16.1, 46.8, .5, 9, 0), (-8.9, 61.1, 2.2, 10, 0), (51.6, -9.4, 1.75, 0, 1), (-58.4, -14.4, 3.7, 0, 0),
+             (-9.2, -1.8, 2.6, 0, .35), (-5.2, -68.6, 2.8, 0, 1), (-11.4, 26.4, 1.7, 0, 0), (-13.4, -2.8, 1.9, 0, .2), (-18.2, -1.9, 1.6, 0, 0), (-32.5, .5, 1.9, 0, 0), (-41, 14, 1.9, 0, 0), (-50, 6, 2.3, 0, 0), (29.7, -4, 1.4, 0, .9),
+             (46.7, 44.4, 1.45, 0, 0), (-25.3, 60.4, 2.9, 0, 0), (-44.3, -55, 3.5, 0, .5), (-49.5, 24, 2.3, 0, 0), (32, 30, 1.6, 0, .3), (-8.9, 38, .5, 8, 0), (36, 40, 1., 0, 0), (-66, -50, 2.4, 0, 0), (63, 60, 2, 7, 0)]
 
-    def __init__(self, center, R, parent=None, seed=3, craters=2600, nu=420):
+    def __init__(self, center, R, parent=None, seed=3, craters=15000, nu=420, face=None):
         rng = np.random.default_rng(seed)
-        th, ph = np.linspace(.0008, math.pi - .0008, nu), np.linspace(0, TAU, nu * 2, endpoint=False)
-        T, P = np.meshgrid(th, ph, indexing="ij")
-        D = np.stack([np.sin(T) * np.cos(P), np.sin(T) * np.sin(P), np.cos(T)], -1).reshape(-1, 3)
-        f = S.fbm(D, 1.3, seed, 5)
-        f = (f - f.mean()) / f.std()
-        mare = S.smooth(f, .25, .75)
-        g = S.fbm(D, 5, seed + 1, 5)
-        h = .0012 * g / g.std() * (1 - .8 * mare)
-        ray, rays = np.zeros(len(D)), 0
-        for i in range(craters):
-            c = rng.normal(size=3)
-            c /= np.linalg.norm(c)
-            a = min(.085, .007 * (1 - rng.random()) ** (-1 / 2.3))
-            q = D @ c
-            m = np.nonzero(q > math.cos(min(1.4, a * 2.6)))[0]
-            if len(m) == 0 or (a < .03 and mare[m].mean() > .6 and rng.random() < .7):
-                continue
-            r = np.arccos(np.clip(q[m], -1, 1)) / a
-            h[m] += a * (np.where(r < 1, -(1 - r ** 2) * .055, 0) + .020 * np.exp(-((r - 1.02) / .20) ** 2)) * rng.uniform(.5, 1.)
-            if a > .035 and rays < 4 and mare[m].mean() < .5:
-                rays += 1                                               # 年輕的坑：放射紋
-                m = np.nonzero(q > math.cos(a * 9))[0]
-                t = np.cross(c, [.3, .5, .8])
-                t /= np.linalg.norm(t)
-                b = np.cross(c, t)
-                g = np.arctan2(D[m] @ b, D[m] @ t)
-                r = np.arccos(np.clip(q[m], -1, 1)) / a
-                ray[m] += np.clip(np.sin(g * 7 + 2 * np.sin(g * 3)) * .5 + np.sin(g * 17) * .5, 0, 1) * np.exp(-r / 3.2) * (r > .9)
+        fw = Vector(face) if face is not None else -Vector(center)
+        fw = fw.normalized() if fw.length > 1e-6 else Vector((0, 1, 0))
+        east = Vector((0, 0, 1)).cross(fw).normalized()                                       # 從地球看：北在上、東經在右
+        B_ = np.array([fw, east, fw.cross(east)], float)                                      # 月面座標 (正面, 東, 北) → 世界
+        th = np.concatenate([np.linspace(.0008, math.radians(97), nu), np.linspace(math.radians(97), math.pi - .001, 22)[1:]])
         n = nu * 2
-        F = [(i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n) for i in range(nu - 1) for k in range(n)]
+        ph = np.linspace(0, TAU, n, endpoint=False)
+        T, P = np.meshgrid(th, ph, indexing="ij")
+        D3 = np.stack([np.cos(T), np.sin(T) * np.cos(P), np.sin(T) * np.sin(P)], -1)
+        D = D3.reshape(-1, 3)
+
+        def at(lat, lon):
+            a, o = math.radians(lat), math.radians(lon)
+            return np.array([math.cos(a) * math.cos(o), math.cos(a) * math.sin(o), math.sin(a)])
+
+        def nrm(f):
+            return (f - f.mean()) / f.std()
+        warp = np.stack([S.fbm(D, 3.2, seed + q, 5) for q in (11, 12, 13)], -1)
+        w2 = np.stack([S.fbm(D, 11, seed + q, 6) for q in (14, 15, 16)], -1)                  # 大小兩層扭曲：海岸才會有海灣和岬角，不是橢圓貼紙
+        W = D + warp / warp.std() * .072 + w2 / w2.std() * .026
+        W /= np.linalg.norm(W, axis=1, keepdims=True)
+        lat, lon = np.degrees(np.arcsin(np.clip(W[:, 2], -1, 1))), np.degrees(np.arctan2(W[:, 1], W[:, 0]))
+        g1, g2 = nrm(S.fbm(D, 5, seed + 1, 6)), nrm(S.fbm(D, 17, seed + 2, 5))
+        keep = np.ones(len(D))
+        for la, lo, a, b in self.MARE:
+            dl = (lon - lo + 180) % 360 - 180
+            q = np.hypot((lat - la) / a, dl * math.cos(math.radians(la)) / b)
+            keep *= S.smooth(q + .10 * g2, .82, 1.24)
+        mare = 1 - keep
+        h = .0022 * g1 + .0009 * g2
+        fresh = np.zeros(len(D))
+        shp = T.shape
+        h2, m2, f2 = h.reshape(shp), mare.reshape(shp), fresh.reshape(shp)
+        dph = TAU / n
+
+        def dig(c, a, mix, fr, peak, k=1.):
+            """c 單位向量、a 半徑（弧度）。只算附近的格子。"""
+            tc, pc = math.acos(max(-1, min(1, c[0]))), math.atan2(c[2], c[1])
+            w = a * 2.3
+            i0, i1 = np.searchsorted(th, tc - w), np.searchsorted(th, tc + w)
+            if i1 - i0 < 1 or tc > 1.75:
+                return
+            if tc - w < .02 or w / math.sin(tc) > 1.4:
+                J = np.arange(n)
+            else:
+                hw = int(w / math.sin(max(tc - w, .02)) / dph) + 2
+                J = (np.arange(-hw, hw + 1) + int(round(pc / dph))) % n if hw < n // 2 else np.arange(n)
+            I = np.ix_(np.arange(i0, i1), J)
+            q = D3[I] @ c
+            r = np.arccos(np.clip(q, -1, 1)) / a
+            r = r * (1 + .07 * np.sin(3 * np.arctan2(D3[I][..., 2] - c[2], D3[I][..., 1] - c[1]) + a * 900))      # 不是正圓
+            H = h2[I]
+            ins = 1 - S.smooth(r, .75, 1.15)
+            base = (H * ins).sum() / max(ins.sum(), 1e-6)
+            H = H + (base - H) * ins * mix                                                    # 新坑把舊地形抹掉
+            dep = a * (.21 if a < .012 else .21 * (.012 / a) ** .55) * k                      # 大坑比較淺、底是平的
+            fl = .30 if a < .012 else .62
+            bowl = -dep * (1 - S.smooth(r, fl, 1.0))
+            rim = dep * .32 * np.exp(-((np.maximum(r, .9) - 1.0) / .28) ** 2) * S.smooth(r, .8, 1.0)
+            pk = dep * .45 * np.exp(-(r / .13) ** 2) if peak else 0
+            h2[I] = H + bowl + rim + pk
+            if fr:
+                f2[I] = np.maximum(f2[I], fr * np.exp(-np.maximum(r - .9, 0) / .55) * (r < 2.2))
+        lim = 1.6 * math.radians(97) / nu                                                     # 比網格還小的坑不挖
+        sz = np.sort(np.minimum(.055, .0042 * (1 - rng.random(craters)) ** (-1 / 1.9)))[::-1]
+        old = int(craters * .62)
+        order = rng.permutation(craters)
+        pre = np.sort(sz[order[:old]])[::-1]
+        for a in pre:                                                                         # 月海流出來以前的坑
+            if a > lim:
+                dig(self._dir(rng), a, .8, 0, a > .02 and rng.random() < .5, rng.uniform(.45, 1.))
+        flat = np.median(h2[m2 > .9]) - .0035 if (m2 > .9).any() else 0.
+        h2[:] = h2 * (1 - m2 * .93) + m2 * .93 * flat                                          # 熔岩填平
+        ridge = nrm(S.fbm(D * [1, 1, .6], 4.5, seed + 5, 4)).reshape(shp)
+        h2 += m2 * .0011 * np.exp(-(ridge / .10) ** 2)                                         # 月海的皺脊
+        dark = np.zeros(shp)
+        for la, lo, r_, ray, dk in self.NAMED:
+            c = at(la, lo)
+            dig(c, math.radians(r_), 1., .9 if ray else 0, r_ < 2.4 and dk < .3, 1.15)
+            if dk:
+                rr = np.arccos(np.clip(D3 @ c, -1, 1)) / math.radians(r_)
+                dark = np.maximum(dark, dk * (1 - S.smooth(rr, .62, .84)))
+        post = np.sort(sz[order[old:]])[::-1]
+        for a in post:
+            c = self._dir(rng)
+            i = min(len(th) - 1, np.searchsorted(th, math.acos(c[0])))
+            j = int(round(math.atan2(c[2], c[1]) / dph)) % n
+            if a > lim and (m2[i, j] < .5 or (a < .012 and rng.random() < .55)):
+                dig(c, a, .85, .55 * (rng.random() < .10), a > .02, rng.uniform(.7, 1.1))
+        ray = np.zeros(len(D))
+        for la, lo, r_, L, _ in self.NAMED:
+            if not L:
+                continue
+            c = at(la, lo)
+            t = np.cross(c, [.0, .0, 1.])
+            t /= np.linalg.norm(t)
+            b = np.cross(c, t)
+            m = np.nonzero(D @ c > math.cos(math.radians(min(L * 1.25, 100))))[0]
+            q = D[m]
+            r = np.degrees(np.arccos(np.clip(q @ c, -1, 1)))
+            az = np.arctan2(q @ b, q @ t)
+            wob = g2[m] * .10
+            v = .85 * np.exp(-np.maximum(r - r_, 0) / (r_ * 1.5)) * (.75 + .25 * g1[m].clip(-1, 1))      # 坑四周一圈亮的噴出物
+            for _ in range(90 if L > 40 else 70 if L > 15 else 34):
+                a0, le, wd = rng.uniform(-math.pi, math.pi), L * rng.uniform(.25, 1.) ** 1.2, rng.uniform(.10, .42) * (1 if L > 15 else .7)
+                da = np.abs((az - a0 + math.pi) % TAU - math.pi)
+                off = np.degrees(np.sin(np.minimum(da, 1.5)) * np.sin(np.radians(r)))
+                s = np.exp(-(off / (wd * (.6 + r / L * 1.3))) ** 2) * (da < 1.4) * (1 - S.smooth(r, le * .45, le)) * S.smooth(r, r_ * .9, r_ * 1.6)
+                v = np.maximum(v, s * np.clip(.42 + .34 * g2[m] + .2 * g1[m] + wob, .03, .85))
+            ray[m] = np.maximum(ray[m], v)
+        rows = len(th)
+        F = np.array([(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(rows - 1) for k in range(n)])
         k = S.Nodes("moonball")
-        self.o = o = S.mesh("moonball", D * (1 + h)[:, None] * R, F, k.m, parent, rest=False)
-        for nm, v in (("mare", mare), ("ray", np.clip(ray, 0, 1))):
+        self.o = o = S.mesh("moonball", (D * (1 + h2.reshape(-1))[:, None] * R) @ B_, F, k.m, parent, rest=False)
+        dkr = np.maximum(mare, dark.reshape(-1))
+        tone = np.clip(.5 + .16 * g1 + .13 * g2, 0, 1)
+        for nm, v in (("mare", dkr), ("ray", np.clip(np.maximum(ray, fresh), 0, 1)), ("tone", tone)):
             o.data.attributes.new(nm, "FLOAT", "POINT").data.foreach_set("value", v.astype("f"))
 
-        def at(nm):
+        def attr(nm):
             a = k.N.new("ShaderNodeAttribute")
             a.attribute_name = nm
             return a.outputs["Fac"]
         tc = k.N.new("ShaderNodeTexCoord").outputs["Object"]
-        c = k.mix(k.ramp(k.noise(tc, 9 / R, 8, .68), .3, .7), (.20, .195, .185), (.29, .283, .27))
-        c = k.mix(k.math("MULTIPLY", at("mare"), .82), c, (.085, .084, .083))
-        k.put(k.b.inputs["Base Color"], k.mix(k.math("MULTIPLY", at("ray"), .6), c, (.42, .41, .39)))
+        fine = k.noise(tc, 60 / R, 9, .72)
+        c = k.mix(attr("tone"), (.175, .168, .158), (.330, .320, .302))
+        d = k.mix(attr("tone"), (.044, .045, .048), (.125, .119, .110))
+        c = k.mix(k.math("MULTIPLY", attr("mare"), .93), c, d)
+        c = k.mix(k.math("MULTIPLY", attr("ray"), .72), c, (.50, .49, .465))
+        c = k.mix(k.ramp(fine, .30, .72, .34, 0), c, (.05, .049, .047))
+        k.put(k.b.inputs["Base Color"], c)
         k.b.inputs["Roughness"].default_value, k.b.inputs["Specular IOR Level"].default_value = 1., 0.
-        k.put(k.b.inputs["Normal"], k.bump(k.noise(tc, 40 / R, 9, .68), .35, .002 * R))
+        k.put(k.b.inputs["Normal"], k.bump(k.noise(tc, 95 / R, 9, .70), .45, .0035 * R, k.bump(k.noise(tc, 30 / R, 6, .6), .25, .004 * R)))
         o.location, o.visible_shadow = center, False
+
+    @staticmethod
+    def _dir(rng):
+        c = rng.normal(size=3)
+        c[0] = abs(c[0]) if rng.random() < .97 else c[0]                                       # 坑集中打在看得到的那一面
+        return c / np.linalg.norm(c)
 
 
 class EarthBall:
