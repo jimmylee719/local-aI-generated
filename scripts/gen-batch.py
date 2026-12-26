@@ -64,7 +64,7 @@ def main():
             job["_control"] = "ctrl_" + os.path.basename(job["control"])
             shutil.copy(job["control"], os.path.join(INPUT_DIR, job["_control"]))
         seed = job.get("seed", random.randint(0, 2**31))
-        pid = post("/prompt", {"prompt": build(job, cfg, cfgfile.get("style", ""), cfgfile.get("negative", ""),
+        pid = post("/prompt", {"extra_data": {"studio_job": os.environ.get("STUDIO_JOB", "")}, "prompt": build(job, cfg, cfgfile.get("style", ""), cfgfile.get("negative", ""),
                                                cfgfile.get("suffix", ""), seed)})["prompt_id"]
         t = time.time()
         while True:

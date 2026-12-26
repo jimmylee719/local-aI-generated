@@ -21,7 +21,7 @@ import time
 
 LOCK = os.environ.get("STUDIO_LOCK", os.path.expanduser("~/ai-studio/logs/studio.lock"))
 NEXT = LOCK + ".next"          # shorts-pilot 每晚做片在排隊時會一直更新這個檔：讓它先
-MIN_FREE = 30
+MIN_FREE = int(os.environ.get("HEAVY_MIN_FREE", 30))
 
 
 def say(m):

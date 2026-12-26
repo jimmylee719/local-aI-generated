@@ -33,7 +33,7 @@ qc = load(os.path.join(STUDIO, "tools", "audio", "music_qc.py"), "music_qc")
 
 
 def run_one(job, seed):
-    pid = gm.post("/prompt", {"prompt": gm.build(job, seed)})["prompt_id"]
+    pid = gm.post("/prompt", {"extra_data": {"studio_job": os.environ.get("STUDIO_JOB", "")}, "prompt": gm.build(job, seed)})["prompt_id"]
     t = time.time()
     while True:
         h = gm.get(f"/history/{pid}")

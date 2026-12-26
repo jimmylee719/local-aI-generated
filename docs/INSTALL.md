@@ -50,9 +50,9 @@ brew --version
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
 ```
 
-### 1-4.（選用）安裝 Blender：要做 3D 動畫影片才需要
+### 1-4.（選用）安裝 Blender：要用控制台的 3D 鏡頭、3D 場景、Blender 才需要
 
-商品轉台、環繞鏡頭這類 3D 動畫影片（`tools/3d/blender_shot.py`）要用 Blender。到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」即可（實測 5.3.1，免費、GPL）。不做 3D 動畫可以跳過。裝在別的位置時，用環境變數 `BLENDER=/路徑/Blender` 指定。
+商品轉台、環繞鏡頭這類 3D 動畫影片要用 Blender。圖轉 3D（做出 `.glb`）和成品庫裡的 3D 預覽不需要。到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」即可（實測 5.3.1，免費、GPL）。不做 3D 動畫可以跳過。裝在別的位置時，用環境變數 `BLENDER=/路徑/Blender` 指定。
 
 同一個 Blender 也用在「動漫打鬥」（`tools/3d/blender_punch.py`）和「程式生成整個世界」（`tools/3d/world_temple_dusk.py`）。世界範例不需要任何額外檔案；動漫打鬥要另外下載 VRoid 官方的 CC0 範例角色（不放在 repo 裡）：
 
@@ -86,7 +86,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
 | 軟體 | `zsh setup/install.sh`：ffmpeg、whisper-cpp、OpenCC、ComfyUI v0.49.0、各獨立環境、earshot | 等就好（不需要密碼） |
 | 模型清單 | `python3 -I setup/download_models.py --list` | **確認後回答「同意」**；也可以只裝部分 |
 | 下載模型 | 背景下載，可續傳，逐檔驗證 SHA-256 | 等（可以先做別的事） |
-| 全域 skill | 複製 `skill/local-media-studio/` 到 `~/.claude/skills/` | — |
+| 全域 skill | 在 `~/.claude/skills/` 建一個指到 `skill/local-media-studio/` 的捷徑 | — |
 | 測試 | `zsh examples/smoke-test/run.sh`（約 12 分鐘） | 聽聽看、看看成品 |
 
 4. 完成後直接說要什麼就好，例如：
@@ -128,7 +128,9 @@ zsh examples/smoke-test/run.sh
 open ~/ai-studio/"AI 工作室.app"
 ```
 
-裝好之後完全不用 Claude 也能用：雙擊「AI 工作室.app」，在網頁表單裡操作全部功能。說明見 [控制台使用手冊](CONSOLE.md)。成品資料夾可以在控制台的「⚙️ 設定」改。
+裝好之後完全不用 Claude 也能用：雙擊「AI 工作室.app」，在網頁表單裡操作全部功能。說明見 [控制台使用手冊](CONSOLE.md)。成品資料夾可以在控制台的「設定」改。
+
+只裝部分模型也可以開控制台：沒裝的功能會在選單上標「未安裝」，「設定」會列出要補裝哪一組。
 
 ### 模型分組（`--only` 可用的名稱）
 
@@ -160,7 +162,7 @@ python3 -I setup/download_models.py --verify        # 最後一行「全部完�
 
 測試成品在 `~/Desktop/AI素材/{images,music,sfx,videos,voice}/toolkit-demo/`。
 
-再雙擊 `~/ai-studio/AI 工作室.app`。瀏覽器打開控制台、頂列「引擎」亮綠燈，就代表一切就緒。
+再雙擊 `~/ai-studio/AI 工作室.app`。瀏覽器打開控制台後，按左下角「設定」，每一項都顯示「可以用」就代表一切就緒。第一次想試的話，在首頁選「寫實短影音」，從第一步生一張圖開始（約 2 分鐘）。
 
 ---
 
@@ -174,6 +176,9 @@ python3 -I setup/download_models.py --verify        # 最後一行「全部完�
 | 「大小或雜湊不符」 | 那個檔案已自動刪除，重跑即可 |
 | 生圖或影片很慢、卡住 | 關掉其他吃記憶體的 App 與本機 LLM（例如 Ollama 的模型先卸載）；同時只跑一條管線 |
 | ComfyUI 開不起來 | `scripts/start-comfyui.sh` 看錯誤；它只聽 127.0.0.1（本機），不會開放到網路 |
+| 控制台的功能標「未安裝」 | 按左下角「設定」，照那一列的指令補裝，再重新整理網頁 |
+| 更新後控制台還是舊畫面 | 按左下角「關閉工作室」再重開 App |
+| 3D 鏡頭一直在等 | 16GB 一次只跑一個 Blender，會等別的算完自動開始；原因寫在那一項的紀錄裡 |
 | 硬碟不夠 | 用 `--only` 只裝需要的組；不需要影片可以先不裝 `video` |
 | 出現 `SoX could not be found` | 中文配音的無害提示，可以忽略 |
 
@@ -192,7 +197,7 @@ Claude Code 每次對話開始時，會讀一份「已安裝 skill 清單」來�
 
 ## 6. 更新與移除
 
-- **更新**：在專案資料夾 `git pull`，再跑一次 `zsh setup/install.sh` 和 `python3 -I setup/download_models.py`（只會補新的部分），最後重新複製全域 skill（3-5）。控制台開著的話，按「⏻ 關閉工作室」再重開，新功能就會生效；新功能列在控制台右上角版本號裡的版本紀錄。
+- **更新**：在專案資料夾 `git pull`，再跑一次 `zsh setup/install.sh` 和 `python3 -I setup/download_models.py`（只會補新的部分），全域 skill 是捷徑，會跟著更新（以前用複製的，請照 3-5 換成捷徑）。控制台開著的話，按左下角「關閉工作室」再重開，新功能就會生效；改了什麼，點左下角的版本號看。
 - **移除**：刪除專案資料夾（含「AI 工作室.app」與 settings.json）、`~/ai-studio` 捷徑、`~/.claude/skills/local-media-studio`，以及 earshot 的聆聽模型快取 `~/.cache/earshot`。成品在 `~/Desktop/AI素材`，要不要留由你決定。
 
 ## 7. 授權與規則摘要

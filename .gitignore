@@ -26,6 +26,7 @@ build/
 *.wav
 *.png
 *.jpg
+!docs/images/*.jpg
 !skill/**/*.png
 __pycache__/
 .DS_Store

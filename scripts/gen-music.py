@@ -7,6 +7,7 @@ music_jobs.json 格式：
 純音樂：lyrics 填 "[Instrumental]"。gain_db（預設 -4）在存檔前調整音量：ACE-Step 輸出常超過上限，不降會削波破音。有歌詞時用 [Verse] [Chorus] 等段落標記，language 設成歌詞語言（中文用 zh）。
 輸出：桌面「AI素材」/<root>/<folder>/<name>_00001_.mp3
 """
+import os
 import json, random, sys, time, urllib.request
 
 URL = "http://127.0.0.1:8188"
@@ -53,7 +54,7 @@ def main():
     for i, job in enumerate(jobs, 1):
         job.setdefault("root", cfgfile.get("root", "music"))
         seed = job.get("seed", random.randint(0, 2**31))
-        pid = post("/prompt", {"prompt": build(job, seed)})["prompt_id"]
+        pid = post("/prompt", {"extra_data": {"studio_job": os.environ.get("STUDIO_JOB", "")}, "prompt": build(job, seed)})["prompt_id"]
         t = time.time()
         while True:
             h = get(f"/history/{pid}")

@@ -10,10 +10,11 @@
 - 把表單轉成各腳本的工作檔（存在 projects/_console/jobs/），一次只跑一項（16GB 規則）。
 - ComfyUI 的工作前確認 ComfyUI 有開；非 ComfyUI 的工作前先請 ComfyUI 釋放模型。
 - 成品一律新檔名（加時間），不覆蓋舊檔；存在 AI素材/<類別>/console/<日期>/。
-- 不刪任何檔案。只標準函式庫，不用額外安裝。
+- 不會自己刪檔案；成品庫的「移到垃圾桶」要使用者按下並確認，檔案移到 macOS 垃圾桶，可以拿回來。
+- 只用標準函式庫，不用額外安裝。
 """
-import json, os, re, shutil, signal, subprocess, sys, threading, time, urllib.request, uuid
-from datetime import datetime
+import glob, hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time, urllib.request, uuid
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -158,13 +159,24 @@ def memory():
             "ollama_loaded": bool(sh(["pgrep", "-f", "ollama/llama-server"]).strip()), "top": top_memory()}
 
 
+def disk_free():
+    try:
+        return round(shutil.disk_usage(OUTPUT if os.path.isdir(OUTPUT) else os.path.expanduser("~")).free / 1e9)
+    except OSError:
+        return None
+
+
+history_gate = threading.Lock()   # 網頁請求和工作執行緒可能同時存檔
+
+
 def save_history():
-    with lock:
-        data = [{k: v for k, v in j.items() if k != "argv"} for j in jobs[-200:]]
-    tmp = HISTORY + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, HISTORY)
+    with history_gate:
+        with lock:
+            data = [{k: v for k, v in j.items() if k != "argv"} for j in jobs[-200:]]
+        tmp = HISTORY + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, HISTORY)
 
 
 def load_history():
@@ -242,10 +254,101 @@ VID_SIZES = ["1280x704", "960x544", "704x1280"]
 VOICES = ["warm_female", "Serena", "Vivian", "Uncle_Fu", "Dylan", "Eric", "Ryan", "Aiden", "Ono_Anna", "Sohee"]
 
 
+SHOT_SIZES = ["1280x720", "1920x1080", "1080x1920", "720x1280", "1080x1080"]
+SHOT_MOVES = {"turntable": "物件自轉", "orbit": "鏡頭環繞", "push": "慢慢推近", "crane": "由低升高"}
+SHOT_LIGHTS = {"studio": "白棚", "warm": "暖色", "night": "冷色夜晚", "sunset": "夕陽"}
+WATCH = {}   # 工作 id → 算圖資料夾與總格數（數 PNG 算進度）
+
+
+def seed_of(p):
+    """使用者指定的種子；空白就隨機。"""
+    s = str(p.get("seed") or "").strip()
+    return int(s) % 2 ** 31 if s.isdigit() else rand_seed()
+
+
+def prep_image(src, name, *args):
+    """整理成管線能用的尺寸，存成工作用的複本（原檔不動）。"""
+    dst = os.path.join(UPLOADS, f"{datetime.now():%Y%m%d_%H%M%S}_{name}")
+    r = subprocess.run([PY_COMFY, "-I", os.path.join(STUDIO, "tools/images/prep.py"), src, dst, *args], capture_output=True, text=True, timeout=60)
+    if r.returncode or not os.path.isfile(dst):
+        raise ValueError("這張圖讀不出來，請換 PNG、JPG 或 WebP")
+    return dst
+
+
+def loop_effects(items, secs):
+    """網頁上框的範圍（0–1 的比例）換成 scene_loop.py 的座標（1920×1080）。"""
+    cfg, k = {}, secs / 30
+    turns = lambda n: max(1, round(n * k))   # 每種週期都是整數圈，首尾才接得起來
+    for e in (items or [])[:24]:
+        t = e.get("t")
+        try:
+            x0, x1 = sorted(max(0.0, min(1.0, float(e[a]))) * 1920 for a in ("x0", "x1"))
+            y0, y1 = sorted(max(0.0, min(1.0, float(e[a]))) * 1080 for a in ("y0", "y1"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        cx, cy, rx, ry = (int(v) for v in ((x0 + x1) / 2, (y0 + y1) / 2, max(8, (x1 - x0) / 2), max(8, (y1 - y0) / 2)))
+        box = [int(x0), int(y0), int(max(x1, x0 + 16)), int(max(y1, y0 + 16))]
+        if t == "glow":
+            cfg.setdefault("glow", []).append({"cx": cx, "cy": cy, "r": max(rx, ry)})
+        elif t == "steam":
+            cfg.setdefault("steam", []).append({"x": cx, "y": box[3], "h": ry * 2, "cycles": turns(10), "alpha": 36, "r0": max(5, rx // 5), "grow": max(12, rx // 2)})
+        elif t == "fire":
+            cfg.setdefault("fire", []).append({"cx": cx, "cy": cy, "rx": rx, "ry": ry, "amp": 5, "light_r": max(300, rx * 6), "core_r": rx, "core_base": 0.03,
+                                               "n1": turns(47), "n2": turns(61)})
+        elif t == "embers":
+            cfg.setdefault("embers", []).append({"x": cx, "y": box[3], "h": ry * 2, "spread": rx, "count": 22})
+        elif t == "breath":
+            cfg.setdefault("breath", []).append({"cx": cx, "cy": cy, "rx": rx, "ry": ry, "period": 3.0 if secs % 3 == 0 else secs / turns(10)})
+        elif t == "shimmer":
+            cfg.setdefault("shimmer", []).append({"box": box, "amp": 2.0, "n": turns(15)})
+        elif t == "record":
+            cfg.setdefault("record", []).append({"cx": cx, "cy": cy, "a": rx, "b": ry, "revs": turns(17), "static_light": True})
+        elif t == "rain":
+            cfg["rain"] = {"box": box, "count": 220}
+        elif t == "dust":
+            cfg["dust"] = {"x": [box[0], box[2]], "y": [box[1], box[3]], "count": 30}
+        elif t == "sweep":
+            cfg["sweep"] = [{"passes": turns(6), "width": 500, "alpha": 0.10, "color": [255, 170, 90]}]
+    if not cfg:
+        raise ValueError("請至少加一種會動的效果")
+    return cfg
+
+
+def scene_list():
+    """tools/3d/scenes/scenes.json 裡的程式建模場景，附上缺不缺素材。"""
+    try:
+        data = json.load(open(os.path.join(STUDIO, "tools/3d/scenes/scenes.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for k, v in data.items():
+        if k.startswith("_"):
+            continue
+        miss = [n for n in v.get("needs") or [] if not glob.glob(os.path.expanduser(str((v.get("params") or {}).get(n) or "")))]
+        if not os.path.isfile(os.path.join(STUDIO, "tools/3d/scenes", v.get("script") or "")):
+            miss.append(v.get("script") or "場景腳本")
+        out.append({"id": k, "title": v.get("title") or k, "summary": v.get("summary") or "", "kind": v.get("kind"), "est_min": v.get("est_min"),
+                    "frames": int(v.get("frames") or 0), "seconds": round((v.get("frames") or 0) / (v.get("fps") or 24)),
+                    "approved": bool(v.get("accepted")), "ready": not miss, "missing": miss})
+    return out
+
+
+_stamp = {"last": ""}
+
+
+def next_stamp():
+    """成品檔名用的時間。同一秒送出兩項時往後加一秒，才不會互相覆蓋。"""
+    t = datetime.now()
+    while t.strftime("%Y%m%d%H%M%S") <= _stamp["last"]:
+        t += timedelta(seconds=1)
+    _stamp["last"] = t.strftime("%Y%m%d%H%M%S")
+    return t.strftime("%H%M%S")
+
+
 def build(kind, p, jid):
     """回傳 (標題, argv, 需要 ComfyUI, 成品資料夾)。"""
     day = datetime.now().strftime("%Y%m%d")
-    stamp = datetime.now().strftime("%H%M%S")
+    stamp = next_stamp()
     folder = f"console/{day}"
     jf = os.path.join(JOBDIR, f"{day}_{stamp}_{kind}_{jid}.json")
     text = (p.get("text") or "").strip()
@@ -263,9 +366,9 @@ def build(kind, p, jid):
     if kind == "image":
         need_text()
         w, h = size(p.get("size"), IMG_SIZES, "1024x1024")
-        n = clamp(p.get("count"), 1, 8, 1)
+        n, seed0 = clamp(p.get("count"), 1, 8, 1), seed_of(p)
         cfg = {"root": "images", "cfg": 1, "style": (p.get("style") or "").strip(),
-               "jobs": [{"folder": folder, "name": f"img_{stamp}_{i + 1}", "text": text, "seed": rand_seed(),
+               "jobs": [{"folder": folder, "name": f"img_{stamp}_{i + 1}", "text": text, "seed": seed0 + i,
                          "w": w, "h": h} for i in range(n)]}
         argv, comfy, out = ["python3", "-I", os.path.join(S, "gen-batch.py"), jf], True, "images"
         title = f"圖片 ×{n}（{w}×{h}）"
@@ -405,12 +508,111 @@ def build(kind, p, jid):
                 "--faces", str(clamp(p.get("faces"), 1000, 50000, 8000)), "--preview", base + "_preview.png"]
         cfg, comfy, out = None, False, "3d"
         title = f"圖轉 3D（{dims} 公尺）"
+    elif kind == "edit":
+        need_text()
+        src = need_file()
+        n = clamp(p.get("count"), 1, 4, 1)
+        paint = p.get("mode") == "inpaint"
+        img = prep_image(src, f"edit_{jid}.png", "--fit", "1920")
+        base_seed, name = seed_of(p), f"edit_{stamp}"
+        if paint:
+            m = prep_image(need_file("mask"), f"edit_{jid}_mask.png", "--fit", "1920", "--mask")
+            cfg = {"jobs": [{"image": img, "mask": m, "text": text, "name": f"{name}_{i + 1}", "folder": folder, "seed": base_seed + i,
+                             "denoise": 1.0, "feather": clamp(p.get("feather"), 0, 60, 12)} for i in range(n)]}
+            argv = [PY_COMFY, "-I", os.path.join(S, "gen-inpaint.py"), jf]
+        else:
+            den = max(0.15, min(0.9, float(p.get("strength") or 0.45)))
+            cfg = {"jobs": [{"image": img, "text": text, "name": f"{name}_{i + 1}", "folder": folder, "seed": base_seed + i,
+                             "denoise": den} for i in range(n)]}
+            argv = ["python3", "-I", os.path.join(S, "img2img.py"), jf]
+        comfy, out = True, "images"
+        title = f"修圖 ×{n}（{'局部重畫' if paint else '整張改'}）"
+    elif kind == "loop":
+        img = prep_image(need_file(), f"loop_{jid}.png", "--cover", "1920x1080")
+        secs = clamp(p.get("seconds"), 10, 60, 30)
+        cfg = {"image": img, **loop_effects(p.get("effects"), secs)}
+        outdir = os.path.join(OUTPUT, "videos", folder)
+        os.makedirs(outdir, exist_ok=True)
+        argv = [PY_COMFY, "-I", os.path.join(STUDIO, "tools/video/scene_loop.py"), jf]
+        if p.get("still"):
+            argv += ["--preview", "3", os.path.join(outdir, f"loop_{stamp}_preview.png")]
+        else:
+            argv += [os.path.join(outdir, f"loop_{stamp}.mp4"), "--seconds", str(secs)]
+        comfy, out = False, "videos"
+        title = "無縫循環：先看一格" if p.get("still") else f"無縫循環 {secs} 秒"
+    elif kind == "longplay":
+        loop = need_file("loop")
+        songs = [os.path.realpath(x) for x in (p.get("songs") or [])[:60] if isinstance(x, str) and allowed_path(x) and os.path.isfile(x)]
+        if not songs:
+            raise ValueError("請至少選一首音樂")
+        mins = clamp(p.get("minutes"), 5, 180, 60)
+        name = f"longplay_{stamp}"
+        cfg = {"out": os.path.join(OUTPUT, "videos", folder, name), "keep": 600, "sets": {"songs": songs},
+               "videos": [{"name": name, "loop": loop, "set": "songs", "minutes": mins}]}
+        argv = ["/bin/zsh", "-c", 'python3 -I "$0" "$1" master && python3 -I "$0" "$1" video', os.path.join(STUDIO, "tools/video/longplay.py"), jf]
+        comfy, out = False, f"videos/{folder}/{name}"
+        title = f"長播放 {mins} 分鐘（{len(songs)} 首）"
+        folder = f"{folder}/{name}"
+    elif kind == "shot3d":
+        if not os.path.exists(BLENDER):
+            raise ValueError("找不到 Blender，請先到 blender.org 安裝（免費）")
+        if p.get("subject") == "perfume":
+            subject, who = {"builtin": "perfume"}, "示範香水瓶"
+        else:
+            f = (p.get("file") or "").strip()
+            f = os.path.realpath(os.path.expanduser(f)) if f else ""
+            if not f or not os.path.isfile(f) or not (allowed_path(f) or bl_target(f)) or not f.lower().endswith((".glb", ".gltf", ".obj", ".fbx")):
+                raise ValueError("請選一個 3D 模型（.glb、.obj 或 .fbx）")
+            subject, who = {"model": f, "height": 1.0, "yaw": clamp(p.get("yaw"), -180, 270, 0)}, os.path.basename(f)
+            if str(p.get("action") or "").strip():
+                subject["action"] = str(p["action"]).strip()[:120]
+        w, h = size(p.get("size"), SHOT_SIZES, "1280x720")
+        secs = clamp(p.get("seconds"), 2, 15, 6)
+        move = p.get("move") if p.get("move") in SHOT_MOVES else "turntable"
+        hexc = p.get("backdrop") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(p.get("backdrop") or "")) else "#d1ccc7"
+        eng = "cycles" if p.get("engine") == "cycles" else "eevee"
+        name = f"shot_{stamp}"
+        outdir = os.path.join(OUTPUT, "videos", folder)
+        os.makedirs(outdir, exist_ok=True)
+        cfg = {"out": os.path.join(outdir, name + ".mp4"), "seconds": secs, "fps": 24, "w": w, "h": h, "engine": eng,
+               "samples": 64, "subject": subject, "move": move, "degrees": clamp(p.get("degrees"), 20, 720, 360 if move == "turntable" else 120),
+               "light": p.get("light") if p.get("light") in SHOT_LIGHTS else "studio",
+               "backdrop": [round((int(hexc[i:i + 2], 16) / 255) ** 2.2, 4) for i in (1, 3, 5)],   # 網頁色碼 → Blender 線性色
+               "pedestal": bool(p.get("pedestal", True)), "lens": clamp(p.get("lens"), 24, 135, 70), "elev": clamp(p.get("elev"), -5, 60, 12),
+               "fit": max(0.6, min(1.8, float(p.get("fit") or 1))),
+               "live": {"title": f"3D 鏡頭：{who}", "prompt": f"{SHOT_MOVES[move]}・{SHOT_LIGHTS.get(p.get('light'), '白棚')}・{w}x{h}・{secs} 秒・{eng}"}}
+        argv = ["python3", "-I", os.path.join(STUDIO, "tools/3d/blender_shot.py"), jf]
+        if p.get("still"):
+            argv += ["--still", "1" if move in ("turntable", "orbit") else str(secs * 12)]   # 自轉、環繞看第一格，和取景器同一個角度
+        else:
+            WATCH[jid] = {"dir": os.path.join(outdir, name + "_frames"), "n": secs * 24}
+        comfy, out = False, "videos"
+        title = f"3D 鏡頭：{who}（{'先看一格' if p.get('still') else SHOT_MOVES[move] + f' {secs} 秒'}）"
+    elif kind == "scene3d":
+        if not os.path.exists(BLENDER):
+            raise ValueError("找不到 Blender，請先到 blender.org 安裝（免費）")
+        sc = next((x for x in scene_list() if x["id"] == p.get("scene")), None)
+        if not sc:
+            raise ValueError("請選一個 3D 場景")
+        if not sc["ready"]:
+            raise ValueError("這個場景缺少素材檔：" + "、".join(sc["missing"]))
+        name = f"scene_{sc['id']}_{stamp}"
+        outdir = os.path.join(OUTPUT, "videos", folder, name)
+        argv = ["python3", "-I", os.path.join(STUDIO, "tools/3d/scenes/render_scene.py"), "render", sc["id"], outdir]
+        if p.get("still"):
+            n = sc["frames"]
+            argv += ["--preview", f"{n // 4},{n // 2},{n * 9 // 10}"]
+        else:
+            WATCH[jid] = {"dir": os.path.join(outdir, "frames"), "n": sc["frames"]}
+        cfg, comfy, out = None, False, f"videos/{folder}/{name}"
+        folder = f"{folder}/{name}"
+        title = f"3D 場景：{sc['title']}（{'先看 3 格' if p.get('still') else '整段'}）"
     else:
         raise ValueError("不認得的工作類型")
     if cfg is not None:
         with open(jf, "w") as f:
             json.dump(cfg, f, ensure_ascii=False, indent=1)
-    return title, argv, comfy, os.path.join(OUTPUT, out) if kind in ("film", "anim", "post") else os.path.join(OUTPUT, out, folder)
+    return title, argv, comfy, os.path.join(OUTPUT, out) if kind in ("film", "anim", "post", "longplay", "scene3d") else os.path.join(OUTPUT, out, folder)
 
 
 # ---------- 進度估計 ----------
@@ -444,6 +646,18 @@ def estimate(kind, p):
             return 150
         if kind == "3d":
             return 120
+        if kind == "edit":
+            return clamp(p.get("count"), 1, 4, 1) * 110 + 20
+        if kind == "loop":
+            return 25 if p.get("still") else clamp(p.get("seconds"), 10, 60, 30) * 6 + 20
+        if kind == "longplay":
+            return 30 + len(p.get("songs") or []) * 15 + clamp(p.get("minutes"), 5, 180, 60) * 2
+        if kind == "shot3d":
+            per = 6 if p.get("engine") == "cycles" else 0.8
+            return 30 if p.get("still") else clamp(p.get("seconds"), 2, 15, 6) * 24 * per + 20
+        if kind == "scene3d":
+            sc = next((x for x in scene_list() if x["id"] == p.get("scene")), {})
+            return 120 if p.get("still") else (sc.get("est_min") or 20) * 60
     except Exception:
         pass
     return 300
@@ -463,6 +677,12 @@ def progress(j):
             text = f.read()[-200000:].decode("utf-8", "replace")
     except Exception:
         text = ""
+    waits = [x for x in text.splitlines() if x.startswith("[排隊]")]
+    if waits:
+        m = re.search(r"輪到了（等了 (\d+) 分鐘）", " ".join(waits))
+        if not m:
+            return {"wait": waits[-1][5:]}
+        elapsed = max(1, elapsed - int(m.group(1)) * 60)
     stage = item = None
     for line in text.splitlines():
         m = re.match(r"\[(?:逐格|短片|後製)[^\]]*\]\s*(\d+)/(\d+)\s", line)
@@ -481,6 +701,12 @@ def progress(j):
         pct = sum(w[:k - 1]) + w[k - 1] * sub
     elif item and item[1] > 1:
         pct = item[0] / item[1]
+    w = WATCH.get(j.get("id"))
+    if w and pct is None:   # Blender 算圖：數已經算好的格數
+        try:
+            pct = sum(f.endswith(".png") for f in os.listdir(w["dir"])) / max(1, w["n"])
+        except OSError:
+            pass
     tpct = min(0.95, elapsed / est)
     if pct is None or pct < 0.02:
         pct, how = tpct, "time"
@@ -492,6 +718,9 @@ def progress(j):
 
 
 # ---------- 執行佇列（一次一項） ----------
+LIGHT = ("loop", "longplay", "subs")   # 只吃 CPU 或不到 1GB，不用排全機的隊
+
+
 def worker():
     while True:
         job = None
@@ -527,11 +756,15 @@ def run(job):
             note("先請 ComfyUI 釋放模型，讓出記憶體")
             comfy_free()
         note("開始：" + " ".join(os.path.basename(a) if i < 3 else a for i, a in enumerate(job["argv"])))
-        env = dict(os.environ, PYTHONUNBUFFERED="1",
+        env = dict(os.environ, PYTHONUNBUFFERED="1", STUDIO_JOB=job["id"],
                    PHONEMIZER_ESPEAK_LIBRARY="/opt/homebrew/lib/libespeak-ng.dylib")
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + env.get("PATH", "")
+        argv = job["argv"]
+        if job["kind"] not in LIGHT:   # 全機一次只跑一個大程式：和別的專案排同一條隊
+            argv = ["/usr/bin/python3", "-I", os.path.join(STUDIO, "tools", "heavy.py")] + argv
+            env.setdefault("HEAVY_MIN_FREE", "15")   # ComfyUI 會留著上一個模型，門檻不能太高
         try:
-            proc = subprocess.Popen(job["argv"], stdout=log, stderr=subprocess.STDOUT, cwd=JOBDIR, env=env,
+            proc = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, cwd=JOBDIR, env=env,
                                     start_new_session=True)
         except Exception as e:
             with lock:
@@ -564,7 +797,7 @@ def collect(d, since):
     for root, _, files in os.walk(d):
         for f in files:
             p = os.path.join(root, f)
-            if not f.startswith(".") and os.path.getmtime(p) >= since - 1:
+            if not f.startswith(".") and os.path.getmtime(p) >= since:
                 found.append(p)
     return sorted(found)
 
@@ -581,17 +814,27 @@ def cancel(jid):
             return "已結束，不用取消"
         job["status"] = "取消中"
         proc = current["proc"]
-    if job["comfy"] and comfy_up():  # 腳本送進 ComfyUI 的工作也要停
-        for path, data in (("/queue", {"clear": True}), ("/interrupt", {})):
-            try:
-                http(path, data)
-            except Exception:
-                pass
     try:
         os.killpg(proc.pid, signal.SIGTERM)  # 只停這項工作自己開的程式
     except Exception:
         pass
+    if job["comfy"] and comfy_up():
+        stop_prompts(jid)
     return "取消中"
+
+
+def stop_prompts(jid):
+    """停掉這項工作送進 ComfyUI 的部分。引擎是大家共用的，別的程式送的不能動。"""
+    try:
+        q = json.loads(http("/queue"))
+        mine = lambda k: [x[1] for x in q.get(k, []) if (x[3] or {}).get("studio_job") == jid]
+        waiting = mine("queue_pending")
+        if waiting:
+            http("/queue", {"delete": waiting})
+        for pid in mine("queue_running"):
+            http("/interrupt", {"prompt_id": pid})
+    except Exception:
+        pass
 
 
 def notify(title, msg):
@@ -655,6 +898,134 @@ def recent_files(limit=60):
     found.sort(reverse=True)
     return [{"path": p, "name": os.path.relpath(p, OUTPUT), "time": datetime.fromtimestamp(t).strftime("%m-%d %H:%M")}
             for t, p in found[:limit]]
+
+
+LIB_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".mp3", ".wav", ".flac", ".m4a", ".mp4", ".mov", ".glb", ".blend")
+LIB_TYPES = {"image": (".png", ".jpg", ".jpeg", ".webp"), "video": (".mp4", ".mov"), "audio": (".mp3", ".wav", ".flac", ".m4a"), "3d": (".glb", ".blend")}
+SEQ_MIN = 12   # 同一個資料夾、同一個名字、只差編號的圖超過這個數量，就當成動畫分格收成一張
+
+
+def library(typ="", q="", offset=0, limit=60):
+    """成品庫：分類、搜尋、分頁；算圖的連續分格收成一張，不會洗版。"""
+    exts = LIB_TYPES.get(typ, LIB_EXTS)
+    words = [w for w in q.lower().split() if w]
+    singles, groups = [], {}
+    for sub in ("images", "music", "sfx", "voice", "videos", "3d"):
+        for root, dirs, files in os.walk(os.path.join(OUTPUT, sub)):
+            dirs[:] = [d for d in dirs if not d.startswith(".") and d != "_live" and not d.endswith("_frames")
+                       and not (d == "masters" and os.path.basename(root).startswith("longplay_"))]
+            for f in files:
+                if f.startswith(".") or not f.lower().endswith(exts):
+                    continue
+                if f.startswith("edit_") and f.endswith("_00001_.png") and f[:-11] + ".png" in files:   # 局部重畫的中間檔
+                    continue
+                p = os.path.join(root, f)
+                try:
+                    st = os.stat(p)
+                except OSError:
+                    continue
+                it = (st.st_mtime, p, st.st_size)
+                m = re.match(r"(.*?)(\d{2,})(\.(?:png|jpe?g|webp))$", f, re.I)
+                if m:
+                    groups.setdefault((root, m.group(1), m.group(3).lower()), []).append(it)
+                else:
+                    singles.append(it + (0,))
+    for g in groups.values():
+        if len(g) >= SEQ_MIN:
+            g.sort(key=lambda x: x[1])
+            mid = g[len(g) // 2]
+            singles.append((max(x[0] for x in g), mid[1], sum(x[2] for x in g), len(g)))
+        else:
+            singles += [x + (0,) for x in g]
+    if words:
+        singles = [x for x in singles if all(w in os.path.relpath(x[1], OUTPUT).lower() for w in words)]
+    singles.sort(reverse=True)
+    with lock:
+        owner = {o: j for j in jobs for o in (j.get("outputs") or [])}
+    items = []
+    for t, p, sz, n in singles[offset:offset + limit]:
+        j = owner.get(p)
+        items.append({"path": p, "name": os.path.relpath(p, OUTPUT), "time": datetime.fromtimestamp(t).strftime("%m-%d %H:%M"), "bytes": sz, "seq": n,
+                      "job": j["id"] if j else "", "prompt": (j.get("prompt") or j.get("summary") or "") if j else "", "reuse": bool(j and j.get("ui"))})
+    return {"items": items, "total": len(singles)}
+
+
+THUMBS = os.path.join(WORK, "thumbs")
+os.makedirs(THUMBS, exist_ok=True)
+thumb_gate = threading.Semaphore(3)
+
+
+def make_thumb(p):
+    """成品庫用的小圖（480px JPG，有快取）：圖片用 macOS 內建 sips，影片用 ffmpeg 抓一格。做不出來回傳 None。"""
+    rp = os.path.realpath(os.path.expanduser(p or ""))
+    if not allowed_path(rp) or not os.path.isfile(rp):
+        return None
+    ext = os.path.splitext(rp)[1].lower()
+    if ext == ".glb":   # 圖轉 3D 會附一張預覽圖
+        rp, ext = os.path.splitext(rp)[0] + "_preview.png", ".png"
+        if not os.path.isfile(rp):
+            return None
+    out = os.path.join(THUMBS, hashlib.sha1(f"{rp}|{os.path.getmtime(rp)}".encode()).hexdigest()[:24] + ".jpg")
+    if os.path.isfile(out):
+        return out
+    tmp = out[:-4] + f".{threading.get_ident()}.jpg"
+    ff = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
+    grab = lambda ss: [ff, "-y", "-loglevel", "error", "-ss", ss, "-i", rp, "-frames:v", "1", "-vf", "scale=480:-2", tmp]
+    with thumb_gate:
+        try:
+            for cmd in ([["sips", "-s", "format", "jpeg", "-Z", "480", rp, "--out", tmp]] if ext in LIB_TYPES["image"]
+                        else [grab("1"), grab("0")] if ext in LIB_TYPES["video"] else []):
+                subprocess.run(cmd, capture_output=True, timeout=30)
+                if os.path.isfile(tmp) and os.path.getsize(tmp):
+                    os.replace(tmp, out)
+                    return out
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    return None
+
+
+def prune_thumbs(keep=3000):
+    fs = sorted((os.path.join(THUMBS, f) for f in os.listdir(THUMBS)), key=os.path.getmtime, reverse=True)
+    for f in fs[keep:]:
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+
+
+def trash(p):
+    """把一個成品移到 macOS 垃圾桶（可以拿回來）。只准動成品資料夾裡的檔案。"""
+    rp = os.path.realpath(os.path.expanduser(p or ""))
+    if not rp.startswith(os.path.realpath(OUTPUT) + os.sep) or not os.path.isfile(rp) or not rp.lower().endswith(LIB_EXTS):
+        raise ValueError("只能移動成品資料夾裡的檔案")
+    with lock:
+        if any(j["status"] in ("執行中", "取消中") for j in jobs + bjobs):
+            raise ValueError("有工作正在跑，做完再清（避免移走它正在用的檔案）")
+    base, ext = os.path.splitext(os.path.basename(rp))
+    bin_dir, n = os.path.expanduser("~/.Trash"), 1
+    dst = os.path.join(bin_dir, base + ext)
+    while os.path.exists(dst):
+        n += 1
+        dst = os.path.join(bin_dir, f"{base} {n}{ext}")
+    shutil.move(rp, dst)
+    return dst
+
+
+def ready_status():
+    """每個功能的環境和模型裝好沒（只看檔案在不在、大小對不對），給設定頁和選單用。"""
+    have = {}
+    try:
+        for f in json.load(open(os.path.join(STUDIO, "setup/models.json"), encoding="utf-8"))["files"]:
+            p = os.path.join(STUDIO, f["dest"])
+            have.setdefault(f["group"], []).append(os.path.isfile(p))
+    except (OSError, ValueError, KeyError):
+        pass
+    g = lambda name: all(have.get(name) or [True])
+    comfy = os.path.exists(PY_COMFY)
+    ex = os.path.exists
+    return {"image": comfy and g("image"), "video": comfy and g("video"), "music": comfy and g("music"), "sfx": ex(PY["sfx"]) and g("sfx"),
+            "voice": ex(PY["vox"]) and g("voice-vox"), "voice_qwen": ex(PY["tts"]) and g("voice-zh"), "subs": g("ears"),
+            "3d": ex(PY["3d"]) and g("3d"), "blender": ex(BLENDER)}
 
 
 # ---------- 即時監看（Live）：ComfyUI 生成過程 + Blender 3D 快照 ----------
@@ -1367,7 +1738,7 @@ def bl_argv(op, target, spec_path):
 
 
 def bl_env():
-    env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", AI_OUTPUT=OUTPUT, AI_STUDIO=STUDIO)
+    env = dict(os.environ, PYTHONUNBUFFERED="1", STUDIO_JOB=job["id"], PYTHONDONTWRITEBYTECODE="1", AI_OUTPUT=OUTPUT, AI_STUDIO=STUDIO)
     env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + env.get("PATH", "")
     return env
 
@@ -1778,7 +2149,7 @@ def mcp_exec(code):
 # ---------- 網頁伺服器 ----------
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png",
         ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav",
-        ".flac": "audio/flac", ".mp4": "video/mp4", ".mov": "video/quicktime", ".glb": "model/gltf-binary",
+        ".flac": "audio/flac", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".mov": "video/quicktime", ".glb": "model/gltf-binary",
         ".srt": "text/plain; charset=utf-8", ".json": "application/json", ".csv": "text/csv; charset=utf-8"}
 
 
@@ -1818,7 +2189,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/status":
             seen["t"] = time.time()
             with lock:
-                lst = [{k: v for k, v in j.items() if k != "argv"} for j in jobs[-40:]]
+                lst = [{**{k: v for k, v in j.items() if k not in ("argv", "ui")}, "reuse": bool(j.get("ui"))} for j in jobs[-40:]]
             qpos = 0
             for j in lst:
                 if j["status"] in ("執行中", "取消中") or (j.get("error") and j["status"] == "失敗"):
@@ -1829,7 +2200,8 @@ class H(BaseHTTPRequestHandler):
                     qpos += 1
                     j["queue_pos"] = qpos
             return self.send(200, {"comfy": comfy_up(), "memory": memory(), "jobs": lst[::-1], "output": OUTPUT,
-                                   "auto_close": AUTO_CLOSE})
+                                   "auto_close": AUTO_CLOSE, "disk_gb": disk_free(),
+                                   "bl_active": sum(j["status"] in ("排隊中", "執行中", "取消中") for j in bjobs)})
         if u.path == "/api/live":
             seen["t"] = time.time()
             return self.send(200, live_status())
@@ -1857,6 +2229,33 @@ class H(BaseHTTPRequestHandler):
             return self.serve_file(os.path.realpath(f))
         if u.path == "/api/files":
             return self.send(200, recent_files())
+        if u.path == "/api/library":
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            return self.send(200, library(q.get("type", ""), q.get("q", "")[:200], clamp(q.get("offset"), 0, 10 ** 6, 0), clamp(q.get("limit"), 1, 200, 60)))
+        if u.path == "/thumb":
+            t = make_thumb(parse_qs(u.query).get("p", [""])[0])
+            return self.serve_file(t) if t else self.send(404, {"error": "沒有縮圖"})
+        if u.path == "/api/ready":
+            return self.send(200, ready_status())
+        if u.path == "/api/scenes":
+            return self.send(200, scene_list())
+        if u.path == "/api/job/ui":
+            jid = parse_qs(u.query).get("id", [""])[0]
+            with lock:
+                j = next((x for x in jobs if x["id"] == jid), None)
+            return self.send(200, {"kind": j["kind"], "ui": j["ui"]}) if j and j.get("ui") else self.send(404, {"error": "這一筆沒有留下設定（舊版做的）"})
+        if u.path == "/model":   # 3D 檢視器讀模型：成品資料夾、上傳的，或專案裡的 .glb
+            p = parse_qs(u.query).get("p", [""])[0]
+            rp = bl_target(p) or (os.path.realpath(os.path.expanduser(p)) if p and allowed_path(p) else "")
+            if not rp or not rp.lower().endswith(".glb") or not os.path.isfile(rp):
+                return self.send(404, {"error": "找不到或不允許"})
+            return self.serve_file(rp)
+        if u.path.startswith("/lib/"):
+            base = os.path.realpath(os.path.join(HERE, "lib"))
+            rp = os.path.realpath(os.path.join(HERE, u.path.lstrip("/")))
+            if not rp.startswith(base + os.sep) or not rp.endswith(".js") or not os.path.isfile(rp):
+                return self.send(404, {"error": "not found"})
+            return self.send(200, open(rp, "rb").read(), "text/javascript; charset=utf-8")
         if u.path == "/api/blender/files":
             return self.send(200, bl_files())
         if u.path == "/api/blender/status":
@@ -1961,12 +2360,21 @@ class H(BaseHTTPRequestHandler):
                    "status": "排隊中", "created": now(), "argv": argv, "comfy": comfy, "outdir": outdir,
                    "log": os.path.join(LOGDIR, f"{datetime.now():%Y%m%d_%H%M%S}_{jid}.log"), "outputs": [],
                    "est": int(estimate(body.get("kind"), body.get("params") or {}))}
+            pr = body.get("params") or {}
+            job["prompt"] = str(pr.get("text") or pr.get("tags") or pr.get("theme") or "")[:4000]
+            if isinstance(body.get("ui"), dict) and len(json.dumps(body["ui"])) < 200_000:
+                job["ui"] = body["ui"]   # 表單內容：之後可以「用同樣設定再做」
             with lock:
                 jobs.append(job)
             save_history()
             return self.send(200, {"id": jid})
         if u.path.startswith("/api/blender/"):
             return self.blender_post(u.path, body)
+        if u.path == "/api/trash":
+            try:
+                return self.send(200, {"to": trash(body.get("path"))})
+            except (ValueError, OSError, shutil.Error) as e:
+                return self.send(400, {"error": str(e)})
         if u.path == "/api/cancel":
             r = cancel(body.get("id"))
             save_history()
@@ -2083,6 +2491,7 @@ def main():
     if "--port" in sys.argv:
         PORT = int(sys.argv[sys.argv.index("--port") + 1])
     load_history()
+    prune_thumbs()
     threading.Thread(target=worker, daemon=True).start()
     bl_load()
     threading.Thread(target=bl_worker, daemon=True).start()

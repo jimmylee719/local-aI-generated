@@ -50,7 +50,7 @@ def main():
         shutil.copy(job["image"], os.path.join(INPUT_DIR, fn))
         job["_input"] = fn
         seed = job.get("seed", random.randint(0, 2**31))
-        pid = post("/prompt", {"prompt": build(job, cfg.get("style", ""), seed)})["prompt_id"]
+        pid = post("/prompt", {"extra_data": {"studio_job": os.environ.get("STUDIO_JOB", "")}, "prompt": build(job, cfg.get("style", ""), seed)})["prompt_id"]
         t = time.time()
         while True:
             h = get(f"/history/{pid}")

@@ -14,6 +14,7 @@ shot.json 範例：
   "samples": 96,                 # cycles 取樣數（有降噪，64–128 就夠）
   "subject": {"builtin": "perfume"},          # 或 {"model": "/路徑/物件.glb"}（.glb/.gltf/.obj/.fbx）
                                  # 有骨架動作的模型可加 "action": "walk"（循環播放）、"action_speed": 1.0；
+                                 # 模型背對鏡頭加 "yaw": 180（度，先轉好再開始運鏡）
                                  # 不知道有哪些動作：blender_shot.py --actions 物件.glb
   "move": "turntable",           # turntable 物件自轉｜orbit 攝影機繞｜push 慢慢推近｜crane 由低升高
   "degrees": 360,                # turntable/orbit 轉幾度（360＝可無縫循環）
@@ -168,7 +169,11 @@ def blender_main():
                 o.parent = holder
         holder.scale = (s, s, s)
         holder.location = (-(lo.x + hi.x) / 2 * s, -(lo.y + hi.y) / 2 * s, -lo.z * s)
-        holder.parent = root
+        turner = bpy.data.objects.new("model_yaw", None)   # 模型背對鏡頭時轉正；和自轉動畫分開
+        sc.collection.objects.link(turner)
+        holder.parent = turner
+        turner.rotation_euler = (0, 0, math.radians(float(sub.get("yaw", 0))))
+        turner.parent = root
         top = (hi.z - lo.z) * s
         width = max(hi.x - lo.x, hi.y - lo.y) * s
         act = sub.get("action")

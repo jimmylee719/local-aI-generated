@@ -3,378 +3,252 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI STUDIO · 本機生成控制台</title>
+<title>AI 工作室</title>
 <style>
+  /* 剪輯室的中性灰：看圖、調色時不會被介面顏色影響。每種素材一個固定顏色，和剪輯軟體的軌道一樣。 */
   :root {
-    --bg:#05070d; --panel:rgba(14,22,40,.72); --line:rgba(80,200,255,.18); --line2:rgba(80,200,255,.35);
-    --ink:#e6f1ff; --mute:#8193b2; --cyan:#3ee8ff; --violet:#9b7bff; --pink:#ff4fd8; --ok:#3dffa8; --warn:#ffb547; --bad:#ff5d73;
-    --mono: "SF Mono", ui-monospace, Menlo, monospace; --h:36px; --r:10px;
+    --bg:#1d1f21; --panel:#272a2d; --raise:#303438; --well:#17191b; --line:#3b3f43; --line2:#565b60;
+    --ink:#f1efeb; --mute:#abb0b4; --ok:#5fcb9f; --warn:#f0b64a; --bad:#ff7a72;
+    --pic:#f0b64a; --mov:#74abff; --snd:#5fcb9f; --obj:#d897ea; --mix:#ff906d; --accent:var(--ink);
+    --cyan:var(--accent); --violet:var(--accent); --mono:"SF Mono", ui-monospace, Menlo, monospace; --h:38px; --r:7px;
   }
-  * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.55 -apple-system, "PingFang TC", sans-serif; }
-  body::before { content:""; position:fixed; inset:0; z-index:-2;
-    background: radial-gradient(1200px 600px at 10% -10%, rgba(62,232,255,.13), transparent 60%),
-                radial-gradient(900px 600px at 110% 10%, rgba(155,123,255,.16), transparent 60%),
-                radial-gradient(800px 500px at 50% 120%, rgba(255,79,216,.08), transparent 60%), var(--bg); }
-  body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
-    background-image: linear-gradient(rgba(62,232,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(62,232,255,.06) 1px, transparent 1px);
-    background-size: 42px 42px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%); }
+  .t-pic { --accent:var(--pic); } .t-mov { --accent:var(--mov); } .t-snd { --accent:var(--snd); } .t-obj { --accent:var(--obj); } .t-mix { --accent:var(--mix); }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "PingFang TC", -apple-system, sans-serif; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  ::selection { background:var(--accent); color:#17191b; }
+  * { scrollbar-color:var(--line2) transparent; scrollbar-width:thin; }
 
-  header { position:sticky; top:0; z-index:10; backdrop-filter: blur(14px); background:rgba(5,7,13,.72); border-bottom:1px solid var(--line);
-    padding:10px 22px; display:grid; grid-template-columns:auto 1fr; gap:10px 18px; align-items:center; }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .logo { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; font:700 15px var(--mono); color:#001;
-    background: conic-gradient(from 200deg, var(--cyan), var(--violet), var(--pink), var(--cyan)); box-shadow:0 0 18px rgba(62,232,255,.45); }
-  .brand b { font:700 15px var(--mono); letter-spacing:.18em; }
-  .brand small { display:block; color:var(--mute); font-size:11.5px; letter-spacing:.08em; }
-  .status { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 12px; border-radius:99px; border:1px solid var(--line);
-    background:rgba(10,16,30,.7); font:12.5px var(--mono); color:var(--mute); white-space:nowrap; }
-  .chip b { color:var(--ink); font-weight:600; }
-  .led { width:8px; height:8px; border-radius:50%; background:var(--mute); }
-  .led.on { background:var(--ok); box-shadow:0 0 10px var(--ok); } .led.off { background:var(--bad); box-shadow:0 0 8px var(--bad); }
-  .led.busy { background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity:.35; } }
+  /* 版面：左邊選單、上面狀態、中間做事、右邊看結果 */
+  #app { display:grid; grid-template-columns:204px minmax(0,1fr); min-height:100vh; }
+  #rail { position:sticky; top:0; height:100vh; overflow:auto; background:var(--well); border-right:1px solid var(--line); padding:16px 10px 14px; display:flex; flex-direction:column; gap:1px; }
+  .brand { font-size:17px; font-weight:600; padding:0 10px 12px; }
+  .rgroup { font-size:12.5px; color:var(--mute); padding:8px 10px 2px; line-height:1.4; }
+  .nav { display:flex; align-items:center; gap:10px; width:100%; min-height:29px; padding:0 10px; border:0; border-radius:6px; background:none; color:var(--ink); font:inherit; font-size:14.5px; text-align:left; cursor:pointer; white-space:nowrap; }
+  .nav::before { content:""; width:5px; height:17px; border-radius:2px; background:var(--accent); opacity:.6; flex:none; }
+  .nav.plain::before { display:none; }
+  .nav:hover { background:var(--panel); } .nav.on { background:var(--accent); color:#17191b; font-weight:600; }
+  .nav.on::before { background:#17191b; opacity:1; }
+  .nav .miss { margin-left:auto; font-size:11.5px; color:var(--mute); } .nav.on .miss { color:#17191b; }
+  .nav .cnt { margin-left:auto; min-width:20px; text-align:center; border-radius:10px; background:var(--warn); color:#17191b; font-size:12px; font-weight:600; line-height:20px; padding:0 6px; }
+  #rail .foot { margin-top:auto; padding-top:12px; display:grid; grid-template-columns:1fr 1fr; } #rail .foot .nav { padding:0 6px 0 10px; }
+  #rail .foot .nav { color:var(--mute); font-size:13.5px; min-height:30px; } #rail .foot .nav:hover { color:var(--ink); }
+  #helpmode.on { background:var(--warn); color:#17191b !important; }
+
+  #page { min-width:0; }
+  #bar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px; min-height:56px; padding:8px 26px; background:var(--bg); border-bottom:1px solid var(--line); }
+  #bar h1 { margin:0; font-size:19px; font-weight:600; white-space:nowrap; } #bar p { margin:0; color:var(--mute); font-size:13.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .status { margin-left:auto; display:flex; gap:8px; flex:none; }
+  .chip { min-height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 11px; border-radius:6px; border:1px solid var(--line); background:none; color:var(--mute); font:inherit; font-size:13px; white-space:nowrap; }
+  .chip b { color:var(--ink); font-weight:600; } button.chip { cursor:pointer; } button.chip:hover { border-color:var(--line2); }
+  .led { width:8px; height:8px; border-radius:50%; background:var(--line2); flex:none; } .led.on { background:var(--ok); } .led.off { background:var(--line2); } .led.busy { background:var(--warn); }
   .warn { color:var(--warn) !important; }
-  .actions { grid-column:1 / -1; display:grid; grid-template-columns:repeat(8, 1fr); gap:8px; }
-  @media (min-width:1900px) { header { grid-template-columns:auto 1fr auto; } .actions { grid-column:auto; grid-template-columns:repeat(8, 118px); } }
-  @media (max-width:820px) { .actions { grid-template-columns:repeat(4, 1fr); } }
-  .chip.ver { cursor:pointer; color:var(--violet); border-color:rgba(155,123,255,.4); }
-  #modal { position:fixed; inset:0; z-index:35; background:rgba(2,4,10,.82); display:none; align-items:flex-start; justify-content:center; padding:40px 20px; overflow:auto; }
-  #modal .box { max-width:860px; width:100%; background:#0b1224; border:1px solid var(--cyan); border-radius:18px; padding:24px 28px; box-shadow:0 0 40px rgba(62,232,255,.25); }
-  #modal h3 { font:700 14px var(--mono); color:var(--cyan); letter-spacing:.12em; margin:22px 0 8px; }
-  #modal h3:first-of-type { margin-top:6px; }
-  #modal li { margin:4px 0; color:#cfe3ff; } #modal b { color:#fff; }
-  .send { display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-top:4px; }
-  .send .btn { height:26px; font-size:11.5px; padding:0 6px; }
-  .recipes { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
+  .pop { position:relative; } .pop > summary { list-style:none; cursor:pointer; } .pop > summary::-webkit-details-marker { display:none; }
+  .pop > div { position:absolute; right:0; top:38px; width:310px; padding:14px; border-radius:9px; background:var(--raise); border:1px solid var(--line2); display:grid; gap:8px; z-index:30; box-shadow:0 14px 34px rgba(0,0,0,.45); font-size:13.5px; }
+  .pop p { margin:0; color:var(--mute); }
+  #bgbar { display:none; padding:7px 26px; font-size:13.5px; background:var(--raise); border-bottom:1px solid var(--line); }
+  .view { padding:22px 26px 70px; max-width:1500px; } .view[hidden] { display:none; }
+  .work { display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,410px); gap:26px; align-items:start; }
+  .side { display:flex; flex-direction:column; gap:22px; min-width:0; position:sticky; top:76px; max-height:calc(100vh - 92px); overflow:auto; padding-right:4px; }
+  .shead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; } .shead h2 { margin:0; font-size:15.5px; font-weight:600; }
 
-  .btn { height:var(--h); width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 12px;
-    border-radius:var(--r); border:1px solid var(--line2); background:rgba(62,232,255,.06); color:var(--ink);
-    font:500 13px -apple-system, "PingFang TC", sans-serif; cursor:pointer; transition:.15s; white-space:nowrap; text-decoration:none; }
-  .btn:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(62,232,255,.25); background:rgba(62,232,255,.12); }
-  .btn:disabled { opacity:.45; cursor:default; }
-  .btn.danger { border-color:rgba(255,93,115,.45); color:#ffc2cb; background:rgba(255,93,115,.07); }
-  .btn.danger:hover { border-color:var(--bad); box-shadow:0 0 14px rgba(255,93,115,.3); }
-  .btn.primary { height:48px; font-size:15px; font-weight:700; letter-spacing:.06em; border:0; color:#00131a;
-    background:linear-gradient(90deg, var(--cyan), var(--violet)); box-shadow:0 0 22px rgba(62,232,255,.35); }
-  .btn.primary:hover { filter:brightness(1.08); }
-  .btn.ghost { background:transparent; }
-  .btn.sm { height:30px; font-size:12.5px; }
+  /* 首頁：每條製作流程畫成一條時間軸，色塊寬度大約等於要等多久 */
+  .lede { max-width:46em; margin:0 0 20px; color:var(--mute); }
+  .lane { display:grid; grid-template-columns:270px minmax(0,1fr); width:100%; border:0; border-top:1px solid var(--line); background:none; color:inherit; font:inherit; text-align:left; padding:0; cursor:pointer; }
+  .lane:last-child { border-bottom:1px solid var(--line); }
+  .lane .who { padding:13px 18px 13px 0; } .lane b { font-size:16px; font-weight:600; display:block; } .lane small { color:var(--mute); font-size:13px; line-height:1.45; display:block; }
+  .clips { display:flex; gap:3px; align-items:stretch; padding:9px 0 9px 14px; border-left:1px solid var(--line); min-width:0; }
+  .clip { min-width:0; flex:var(--w,1) 1 86px; border-radius:4px; padding:8px 11px; background:color-mix(in srgb, var(--accent) 26%, var(--panel)); border-left:4px solid var(--accent); font-size:14px; line-height:1.35; overflow:hidden; }
+  .clip span { display:block; font-size:12.5px; color:var(--mute); white-space:nowrap; }
+  .lane:hover .clip { background:color-mix(in srgb, var(--accent) 44%, var(--panel)); } .lane:hover .clip span { color:var(--ink); }
+  .homeh { font-size:17px; font-weight:600; margin:34px 0 12px; display:flex; justify-content:space-between; align-items:center; }
+  .strip { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
 
-  #bgbar { display:none; text-align:center; padding:8px 20px; font-size:13.5px; color:#00131a; font-weight:600;
-    background:linear-gradient(90deg, var(--cyan), var(--violet)); }
+  #flow { display:none; align-items:center; gap:12px; margin-bottom:18px; } #flow.on { display:flex; }
+  #flow .clips { flex:1; border:0; padding:0; } #flow .clip { cursor:pointer; border-top:0; border-right:0; border-bottom:0; color:var(--ink); font:inherit; font-size:14px; text-align:left; flex:1 1 90px; }
+  #flow .clip.now { background:var(--accent); color:#17191b; font-weight:600; } #flow .clip.now span { color:#17191b; font-weight:400; } #flow .clip.past { opacity:.6; }
 
-  main { max-width:1440px; margin:0 auto; padding:20px 22px 60px; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr); gap:20px; }
-  @media (max-width:1050px) { main { grid-template-columns:1fr; } }
-  .panel { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; backdrop-filter:blur(10px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 40px rgba(0,0,0,.35); }
-  .panel::before { content:""; position:absolute; left:18px; right:18px; top:-1px; height:1px; background:linear-gradient(90deg, transparent, var(--cyan), transparent); opacity:.7; }
-  .ptitle { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px; flex-wrap:wrap; }
-  .ptitle h2 { margin:0; font:700 13px var(--mono); letter-spacing:.2em; color:var(--cyan); text-transform:uppercase; }
-  .ptitle h2 span { color:var(--mute); letter-spacing:.05em; font-weight:500; margin-left:8px; font-family:-apple-system,"PingFang TC",sans-serif; }
-  .side { display:flex; flex-direction:column; gap:20px; min-width:0; }
-  .sticky { position:sticky; top:84px; }
-  .full { grid-column:1 / -1; }
+  .btn { min-height:var(--h); width:100%; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 13px; border-radius:var(--r); border:1px solid var(--line2); background:var(--raise); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; white-space:nowrap; text-decoration:none; }
+  .btn:hover { border-color:var(--accent); } .btn:disabled { opacity:.45; cursor:default; border-color:var(--line); }
+  .btn.ghost { background:none; border-color:var(--line); } .btn.ghost:hover { border-color:var(--line2); }
+  .btn.sm { min-height:31px; font-size:13px; padding:0 10px; } .btn.auto { width:auto; }
+  .btn.danger { color:var(--bad); background:none; border-color:color-mix(in srgb, var(--bad) 45%, var(--line)); } .btn.danger:hover { border-color:var(--bad); }
+  .btn.primary { min-height:48px; font-size:16px; font-weight:600; border:0; color:#17191b; background:var(--accent); } .btn.primary:hover { filter:brightness(1.08); }
+  .btn.on2 { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 24%, var(--raise)); }
+  .gobar { position:sticky; bottom:0; z-index:5; display:flex; gap:10px; margin-top:20px; padding:12px 0; background:var(--bg); border-top:1px solid var(--line); } .gobar #go2 { width:auto; min-height:48px; min-width:150px; }
 
-  .tabs { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:16px; }
-  .tab { height:58px; border-radius:12px; border:1px solid var(--line); background:rgba(10,16,30,.6); color:var(--mute); cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:600 13.5px -apple-system,"PingFang TC",sans-serif; transition:.15s; }
-  .tab i { font-style:normal; font-size:18px; line-height:1; }
-  .tab:hover { color:var(--ink); border-color:var(--line2); }
-  .tab.on { color:var(--ink); border-color:var(--cyan); background:linear-gradient(180deg, rgba(62,232,255,.16), rgba(155,123,255,.10)); box-shadow:0 0 18px rgba(62,232,255,.2) inset; }
+  .sec { border-top:1px solid var(--line); margin:0; } .sec .sec { border:1px solid var(--line); border-radius:var(--r); }
+  .sec > summary { list-style:none; cursor:pointer; padding:14px 2px; display:flex; justify-content:space-between; align-items:center; font-size:15.5px; font-weight:600; } .sec .sec > summary { padding:9px 12px; font-size:14px; }
+  .sec > summary::-webkit-details-marker { display:none; } .sec > summary::after { content:""; width:8px; height:8px; border:solid var(--mute); border-width:0 2px 2px 0; transform:rotate(45deg); margin:0 6px 4px 12px; flex:none; } .sec[open] > summary::after { transform:rotate(-135deg); margin-bottom:-4px; }
+  .sec > summary small { color:var(--mute); font-weight:400; margin-left:10px; font-size:13.5px; } .sec .body { padding:0 2px 18px; } .sec .sec .body { padding:0 12px 12px; }
+  label.f { display:block; font-size:13.5px; color:var(--mute); margin:14px 0 6px; } .body > label.f:first-child { margin-top:0; }
+  textarea, input[type=text], input[type=number], input[type=search], select { width:100%; font:inherit; font-size:14.5px; color:var(--ink); background:var(--well); border:1px solid var(--line); border-radius:var(--r); padding:9px 12px; }
+  input[type=text], input[type=number], input[type=search], select { height:var(--h); padding:0 12px; } input[type=color] { width:100%; height:var(--h); padding:3px; border:1px solid var(--line); border-radius:var(--r); background:var(--well); }
+  input[type=range] { width:100%; accent-color:var(--accent); } input[type=checkbox] { accent-color:var(--accent); width:16px; height:16px; }
+  textarea { min-height:76px; resize:vertical; line-height:1.55; } ::placeholder { color:#7d8388; opacity:1; }
+  textarea:focus, input:focus, select:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .grid2, .grid3, .grid4 { display:grid; gap:12px; } .grid2 { grid-template-columns:repeat(2, minmax(0,1fr)); } .grid3 { grid-template-columns:repeat(3, minmax(0,1fr)); } .grid4 { grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .hint { font-size:13.5px; color:var(--mute); margin-top:8px; line-height:1.55; } .hint b { color:var(--ink); font-weight:600; }
+  .group { margin:14px 0 0; } .group .gl { font-size:13.5px; color:var(--mute); margin-bottom:6px; } .group .gl em { font-style:normal; font-size:12.5px; margin-left:8px; opacity:.8; }
+  .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:6px; } .recipes { display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:6px; }
+  .pick { min-height:34px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; font:inherit; font-size:13.5px; padding:0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pick:hover { border-color:var(--line2); } .pick.wide { grid-column:span 2; } .pick.wider { grid-column:span 3; } .pick.wrap { white-space:normal; height:auto; padding:4px 8px; line-height:1.3; }
+  .pick.on { color:#17191b; font-weight:600; border-color:var(--accent); background:var(--accent); }
+  .filebox { display:grid; grid-template-columns:112px minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:10px; border:1px dashed var(--line2); border-radius:9px; margin-bottom:16px; }
+  .filebox.over { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); } .filebox .btn { width:auto; }
+  .filebox .thumbm { width:112px; height:70px; border-radius:5px; background:var(--well) center/cover; } .filebox .name { font-size:13.5px; color:var(--mute); overflow-wrap:anywhere; } .filebox input { display:none; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:8px; }
+  .scard { border-radius:var(--r); border:1px solid var(--line); background:var(--panel); padding:10px 12px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; } .scard b { display:block; font-size:14px; } .scard small { color:var(--mute); font-size:12.5px; line-height:1.4; display:block; margin-top:3px; }
+  .scard:hover { border-color:var(--line2); } .scard.on { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 22%, var(--panel)); } .scard:disabled { opacity:.5; cursor:default; }
+  .scenes { max-height:430px; overflow:auto; padding-right:4px; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); }
+  .shot { border:1px solid var(--line); border-radius:9px; padding:12px 14px; margin:10px 0; background:var(--panel); } .shot .sh { display:grid; grid-template-columns:auto 1fr 84px 84px 84px; gap:8px; align-items:center; margin-bottom:8px; } .shot .no { font-weight:600; color:#17191b; background:var(--accent); border-radius:4px; padding:1px 8px; font-size:13px; } .shot .sh span { font-size:13.5px; }
+  .preview { font-size:13.5px; min-height:170px; } .pmeta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--mute); }
 
-  .sec { border:1px solid var(--line); border-radius:12px; margin:12px 0; background:rgba(5,8,16,.45); }
-  .sec > summary { list-style:none; cursor:pointer; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:600; }
-  .sec > summary::-webkit-details-marker { display:none; }
-  .sec > summary::after { content:"＋"; color:var(--cyan); font-family:var(--mono); }
-  .sec[open] > summary::after { content:"－"; }
-  .sec > summary small { color:var(--mute); font-weight:400; margin-left:8px; }
-  .sec .body { padding:0 14px 14px; }
-  label.f { display:block; font-size:12.5px; color:var(--mute); margin:12px 0 6px; letter-spacing:.03em; }
-  .body > label.f:first-child { margin-top:2px; }
-  textarea, input[type=text], input[type=number], select {
-    width:100%; font:inherit; color:var(--ink); background:rgba(3,6,12,.7); border:1px solid var(--line); border-radius:var(--r); padding:9px 12px; outline:none; }
-  input[type=text], input[type=number], select { height:var(--h); padding:0 12px; }
-  textarea { min-height:74px; resize:vertical; line-height:1.5; }
-  textarea:focus, input:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(62,232,255,.12); }
-  .grid2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
-  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-  .grid4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
-  @media (max-width:700px) { .grid3, .grid4 { grid-template-columns:repeat(2, 1fr); } }
-  .hint { font-size:12.5px; color:var(--mute); margin-top:8px; }
-  .hint b { color:var(--ink); font-weight:600; }
+  /* 遮罩塗抹、循環效果框選、3D 檢視器 */
+  .stage { position:relative; border-radius:7px; overflow:hidden; background:var(--well); touch-action:none; user-select:none; line-height:0; } .stage img, .stage canvas { width:100%; height:auto; display:block; } .stage canvas.ink { position:absolute; inset:0; height:100%; cursor:crosshair; opacity:.55; }
+  .stage.wide { aspect-ratio:16/9; cursor:crosshair; } .stage.wide img { height:100%; object-fit:cover; pointer-events:none; }
+  .fx { position:absolute; border:2px solid var(--mov); background:color-mix(in srgb, var(--mov) 18%, transparent); border-radius:4px; pointer-events:none; } .fx i { position:absolute; left:-2px; top:-22px; font:600 12px/20px "PingFang TC", sans-serif; padding:0 7px; background:var(--mov); color:#17191b; border-radius:4px 4px 0 0; white-space:nowrap; } .fx.top i { top:0; left:0; border-radius:0 0 4px 0; }
+  .fxlist { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .tools { display:flex; gap:10px; align-items:center; margin:0 0 10px; flex-wrap:wrap; } .tools label { font-size:13.5px; color:var(--mute); display:flex; gap:8px; align-items:center; } .tools input[type=range] { width:140px; }
+  .v3 { position:relative; aspect-ratio:16/9; max-height:56vh; margin:0 auto 10px; border-radius:7px; overflow:hidden; background:var(--well); cursor:grab; } .v3 canvas { width:100% !important; height:100% !important; display:block; } .v3-wait { position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); font-size:14px; padding:16px; text-align:center; }
 
-  .group { margin:12px 0 0; }
-  .group .gl { font-size:12px; color:var(--mute); margin-bottom:6px; display:flex; justify-content:space-between; }
-  .group .gl em { font-style:normal; color:var(--violet); font-family:var(--mono); font-size:11px; }
-  .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:6px; }
-  .pick { height:32px; border-radius:8px; border:1px solid var(--line); background:rgba(10,16,30,.7); color:var(--mute); cursor:pointer;
-    font:12.5px -apple-system,"PingFang TC",sans-serif; padding:0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:.12s; }
-  .pick:hover { color:var(--ink); border-color:var(--line2); }
-  .pick.wide { grid-column:span 2; } .pick.wider { grid-column:span 3; }
-  .pick.wrap { white-space:normal; height:auto; min-height:32px; padding:4px 8px; line-height:1.3; }
-  .pick.on { color:#00131a; font-weight:600; border-color:transparent; background:linear-gradient(90deg, var(--cyan), #8fe9ff); box-shadow:0 0 12px rgba(62,232,255,.35); }
-  .pick.multi.on { background:linear-gradient(90deg, var(--violet), #c3b1ff); box-shadow:0 0 12px rgba(155,123,255,.35); }
+  .job { border-top:1px solid var(--line); padding:12px 0; } .job:first-child { border-top:0; padding-top:0; } .job .top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; } .job .top b { font-size:14.5px; font-weight:600; }
+  .st { font-size:12.5px; color:var(--mute); white-space:nowrap; } .st.run { color:var(--warn); } .st.done { color:var(--ok); } .st.fail { color:var(--bad); }
+  .bar { height:4px; border-radius:2px; background:var(--well); overflow:hidden; margin-top:8px; } .bar i { display:block; height:100%; width:40%; background:var(--accent); animation:scan 1.4s linear infinite; } @keyframes scan { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+  .pbar { position:relative; height:18px; border-radius:4px; background:var(--well); overflow:hidden; margin-top:8px; } .pbar > i { display:block; height:100%; background:var(--accent); opacity:.55; transition:width .8s ease; } .pbar > span { position:absolute; inset:0; display:grid; place-items:center; font-size:12px; } .pinfo { font-size:12.5px; color:var(--mute); margin-top:4px; display:flex; justify-content:space-between; gap:8px; }
+  .jbtns { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .jbtns .btn { width:auto; } .next { display:grid; margin-top:8px; }
+  pre { background:var(--well); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:12px/1.5 var(--mono); white-space:pre-wrap; word-break:break-word; max-height:170px; overflow:auto; margin:8px 0 0; }
+  .outs { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:6px; margin-top:8px; } .outs video, .outs audio { width:100%; grid-column:1 / -1; border-radius:6px; } .outs a.btn { grid-column:1 / -1; overflow:hidden; text-overflow:ellipsis; justify-content:flex-start; }
 
-  .filebox { display:grid; grid-template-columns:96px 1fr 120px; gap:10px; align-items:center; padding:10px; border:1px dashed var(--line2); border-radius:12px; }
-  .filebox .thumbm { width:96px; height:60px; border-radius:8px; background:#000 center/cover; border:1px solid var(--line); }
-  .filebox .name { font-size:12.5px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .filebox input { display:none; }
+  .libbar { display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap; } .libbar input { width:280px; } .filters { display:flex; gap:6px; } .filters .btn { width:auto; } .libbar .hint { margin:0 0 0 auto; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(186px, 1fr)); gap:16px 12px; }
+  .gitem { min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; display:block; }
+  .gitem .thumb { position:relative; aspect-ratio:4/3; border-radius:6px; overflow:hidden; background:var(--well); display:grid; place-items:center; border-bottom:3px solid var(--accent); } .gitem .thumb img { width:100%; height:100%; object-fit:cover; display:block; } .gitem:hover .thumb { outline:2px solid var(--accent); outline-offset:1px; } .gitem.on .thumb { outline:3px solid var(--accent); outline-offset:1px; }
+  .gitem .thumb em { font-style:normal; color:var(--accent); font-size:14px; } .gitem .tag { position:absolute; right:6px; bottom:6px; background:rgba(20,22,24,.82); border-radius:4px; font-size:12px; padding:0 7px; line-height:20px; }
+  .gitem b { display:block; font-weight:400; font-size:13.5px; margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .gitem small { color:var(--mute); font-size:12.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
-  .scard { min-height:74px; border-radius:12px; border:1px solid var(--line); background:rgba(10,16,30,.7); padding:10px 12px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; }
-  .scard b { display:block; font-size:13.5px; } .scard small { color:var(--mute); font-size:11.5px; line-height:1.35; display:block; margin-top:3px; }
-  .scard:hover { border-color:var(--line2); }
-  .scard.on { border-color:var(--cyan); background:linear-gradient(160deg, rgba(62,232,255,.16), rgba(155,123,255,.12)); box-shadow:0 0 16px rgba(62,232,255,.2); }
+  #modal, #picker, #viewer { position:fixed; inset:0; z-index:70; background:rgba(12,13,14,.8); display:none; padding:34px 20px; overflow:auto; } #modal .box, #picker .box { max-width:900px; margin:0 auto; background:var(--panel); border:1px solid var(--line2); border-radius:11px; padding:22px 26px; } #picker .box { max-width:1060px; }
+  #modal h3 { font-size:16.5px; margin:24px 0 8px; } #modal li { margin:4px 0; } .mhead { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; font-size:18px; font-weight:600; }
+  #viewer { padding:0; background:var(--bg); overflow:hidden; } #viewer .vg { display:grid; grid-template-columns:minmax(0,1fr) 350px; height:100%; } .vmain { position:relative; display:grid; place-items:center; min-width:0; min-height:0; background:var(--well); padding:20px 66px; } .vmain img, .vmain video { max-width:100%; max-height:calc(100vh - 40px); object-fit:contain; } .vmain audio { width:min(560px,100%); } .vmain .v3 { width:100%; height:calc(100vh - 40px); max-height:none; aspect-ratio:auto; margin:0; }
+  .vnav { position:absolute; top:50%; width:42px; height:64px; margin-top:-32px; border:0; border-radius:7px; background:var(--panel); color:var(--ink); font-size:22px; cursor:pointer; } .vnav.l { left:12px; } .vnav.r { right:12px; } .vside { padding:18px; overflow:auto; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:10px; } .vside h2 { font-size:16px; margin:0; overflow-wrap:anywhere; } .vside pre { max-height:34vh; margin:0; font-family:inherit; font-size:13.5px; }
+  .toast { position:fixed; left:50%; transform:translateX(-50%); bottom:26px; z-index:120; padding:11px 18px; border-radius:8px; background:var(--ink); color:#17191b; font-size:14.5px; display:none; max-width:min(560px,90vw); }
+  body.helpmode [data-help] { outline:2px dashed var(--warn); outline-offset:2px; cursor:help !important; } body.helpmode [data-help]:hover { outline-style:solid; } #helpbar { display:none; position:sticky; top:0; z-index:60; padding:8px 26px; background:var(--warn); color:#17191b; font-size:14px; } body.helpmode #helpbar { display:block; }
+  #helppop { display:none; position:fixed; z-index:200; max-width:360px; padding:12px 14px; border-radius:9px; background:var(--ink); color:#17191b; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.5); } #helppop b { display:block; margin-bottom:4px; } #helppop .ef { margin-top:6px; } #helppop .ef::before { content:"影響："; font-weight:600; }
+  .helpref td { padding:5px 8px; vertical-align:top; border-bottom:1px solid var(--line); font-size:13.5px; } .helpref td:first-child { white-space:nowrap; font-weight:600; }
+  .frow { display:grid; grid-template-columns:minmax(0,1fr) 168px; gap:10px; margin-top:8px; } .frow .btn.primary { min-height:var(--h); font-size:14px; } .ready td { padding:5px 12px 5px 0; font-size:14px; }
 
-  .shot { border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; background:rgba(5,8,16,.5); }
-  .shot .sh { display:grid; grid-template-columns:auto 1fr 84px 84px 84px; gap:8px; align-items:center; margin-bottom:8px; }
-  .shot .no { font:700 12px var(--mono); color:#00131a; background:var(--cyan); border-radius:6px; padding:3px 8px; }
-  .shot .sh span { color:var(--mute); font-size:12px; }
+  .live { display:grid; grid-template-columns:1fr 1fr; gap:22px; } .lpane { display:flex; flex-direction:column; gap:8px; min-width:0; } .lpane h3 { margin:0; font-size:15.5px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; } .lpane h3 .btn { width:auto; }
+  .lscreen { position:relative; aspect-ratio:16/10; background:var(--well); border-radius:7px; overflow:hidden; display:flex; align-items:center; justify-content:center; user-select:none; } .lscreen img, .lscreen video { max-width:100%; max-height:100%; object-fit:contain; } .lscreen.drag { cursor:grab; } .lscreen .cap { position:absolute; left:0; right:0; bottom:0; padding:8px 12px; font-size:13px; background:rgba(18,20,22,.8); } .lscreen .idle { color:var(--mute); font-size:13.5px; text-align:center; padding:20px; } .lscreen.stale img, .lscreen.stale video { opacity:.5; }
+  .side .lpane.quiet .lscreen, .side .lpane.quiet .lbar, .side .lpane.quiet .lstrip { display:none; }
+  .lbar { height:5px; border-radius:3px; background:var(--well); overflow:hidden; } .lbar i { display:block; height:100%; width:0; background:var(--ok); transition:width .3s; } .lstrip { display:flex; gap:6px; overflow-x:auto; } .lstrip:empty { display:none; } .lstrip img { height:54px; border-radius:5px; cursor:pointer; opacity:.75; } .lstrip img:hover { opacity:1; }
+  #rec { position:fixed; inset:0; z-index:80; background:var(--bg); display:none; flex-direction:column; } #rec .rbar, #rec .rctl { display:flex; align-items:center; gap:10px; padding:10px 16px; } #rec .rbar { border-bottom:1px solid var(--line); } #rec .rctl { border-top:1px solid var(--line); flex-wrap:wrap; } #rec .btn { width:auto; } #rec .seg { display:flex; gap:6px; } #rec .sp { flex:1; } #rec .btn.on { border-color:var(--warn); color:var(--warn); }
+  #rec .rmain { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 380px; } #rec .rstage { position:relative; display:flex; align-items:center; justify-content:center; min-height:0; background:var(--well); } #rec .rstage img { max-width:100%; max-height:100%; object-fit:contain; } #rec .rstage .idle { color:var(--mute); } #rec .rcap { position:absolute; left:0; right:0; bottom:0; padding:12px 20px; background:rgba(18,20,22,.8); } #rec .rbadge { position:absolute; top:14px; left:16px; font-size:13px; padding:2px 10px; border-radius:5px; background:rgba(18,20,22,.8); } #rec .rbadge.live { background:#d8453e; }
+  #rec aside { border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:14px; gap:10px; } #rec aside h4 { margin:0; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; } #rec pre { margin:0; flex:0 0 auto; max-height:42vh; } #rec .rlist { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:6px; } #rec .ritem { text-align:left; padding:8px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; font:inherit; font-size:13.5px; } #rec .ritem.on { border-color:var(--warn); } #rec .ritem .t { font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #rec .ritem .m { color:var(--mute); font-size:12.5px; } #rec .rctl input[type=range] { flex:1; min-width:160px; } #rec .rctl .tm { font-size:13px; color:var(--mute); min-width:120px; text-align:center; } #rec .rctl .primary { min-height:var(--h); font-size:14px; }
 
-  .preview { font:12.5px/1.6 var(--mono); min-height:190px; color:#bfefff; background:rgba(0,10,20,.75); border-color:var(--line2); }
-  .pmeta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font:11.5px var(--mono); color:var(--mute); }
+  .bllist { max-height:280px; overflow:auto; margin-top:10px; border:1px solid var(--line); border-radius:var(--r); } .blfile { display:grid; grid-template-columns:54px minmax(0,1fr) 86px 72px 128px; gap:10px; align-items:center; padding:7px 10px; cursor:pointer; border-bottom:1px solid var(--line); font-size:13.5px; } .blfile:hover { background:var(--panel); } .blfile.on { background:color-mix(in srgb, var(--accent) 26%, var(--panel)); } .blfile b { font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .blfile small { color:var(--mute); font-size:12.5px; } .blfile .ext { font-size:11.5px; font-weight:600; color:#17191b; background:var(--accent); border-radius:4px; text-align:center; }
+  .blinfo, .blout { margin-top:12px; padding:14px; border-radius:9px; background:var(--panel); border:1px solid var(--line); } .blchips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; } .bltab { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; font-variant-numeric:tabular-nums; } .bltab th, .bltab td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); white-space:nowrap; } .bltab th { color:var(--mute); font-weight:600; position:sticky; top:0; background:var(--panel); } .bltab tr.dim td { opacity:.5; } .bltab.num td { text-align:right; } .bltab tr.stat td { color:var(--warn); } .bltscroll, .blinfo .body { max-height:300px; overflow:auto; }
+  .blcards { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; } .blcard { display:flex; flex-direction:column; gap:4px; padding:14px; border-radius:9px; background:var(--panel); border:1px solid var(--line); } .blcard > small { color:var(--mute); font-size:13px; line-height:1.45; } .blcard label.f { margin:8px 0 3px; } .blcard > .btn { margin-top:auto; } .blchecks { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13.5px; }
+  .blwarn { border-left:4px solid var(--warn); background:var(--panel); padding:10px 14px; font-size:13.5px; } code { font:12.5px var(--mono); } .blout .top { display:flex; gap:10px; align-items:center; } .blhist { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; } .blh { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:8px; align-items:center; padding:5px 8px; border:1px solid var(--line); border-radius:6px; cursor:pointer; } .blh small { color:var(--mute); font-size:12.5px; white-space:nowrap; } .blh code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .blsum { margin-top:8px; font-size:13.5px; }
 
-  .job { border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:10px; background:rgba(5,8,16,.5); }
-  .job .top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
-  .job .top b { font-size:13.5px; }
-  .st { font:11.5px var(--mono); padding:2px 9px; border-radius:99px; border:1px solid var(--line2); color:var(--mute); white-space:nowrap; }
-  .st.run { color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 10px rgba(62,232,255,.3); }
-  .st.done { color:var(--ok); border-color:var(--ok); } .st.fail { color:var(--bad); border-color:var(--bad); }
-  .bar { height:3px; border-radius:2px; background:rgba(62,232,255,.12); overflow:hidden; margin-top:8px; }
-  .bar i { display:block; height:100%; width:40%; background:linear-gradient(90deg, transparent, var(--cyan), transparent); animation:scan 1.4s linear infinite; }
-  .pbar { position:relative; height:16px; border-radius:8px; background:rgba(62,232,255,.08); border:1px solid var(--line); overflow:hidden; margin-top:8px; }
-  .pbar > i { display:block; height:100%; background:linear-gradient(90deg, rgba(62,232,255,.35), var(--cyan)); box-shadow:0 0 12px rgba(62,232,255,.45); transition:width .8s ease; }
-  .pbar > i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); animation:scan 2s linear infinite; }
-  .pbar > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:11px var(--mono); color:#e8fbff; text-shadow:0 0 4px #000; }
-  .pinfo { font:11.5px var(--mono); color:var(--mute); margin-top:4px; display:flex; justify-content:space-between; gap:8px; }
-  @keyframes scan { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
-  body.helpmode [data-help] { outline:1px dashed rgba(255,196,0,.75); outline-offset:2px; cursor:help !important; }
-  body.helpmode [data-help]:hover { outline:2px solid #ffc400; }
-  #helpbar { display:none; position:sticky; top:0; z-index:60; padding:8px 16px; background:#3a2c00; color:#ffd54a; font-size:13px; text-align:center; border-bottom:1px solid #ffc400; }
-  body.helpmode #helpbar { display:block; }
-  #helpmode.on { border-color:#ffc400; color:#ffc400; }
-  #helppop { display:none; position:fixed; z-index:200; max-width:360px; padding:12px 14px; border:1px solid #ffc400; border-radius:12px; background:#121a2b; box-shadow:0 10px 30px rgba(0,0,0,.5); font-size:13px; line-height:1.6; }
-  #helppop b { color:#ffd54a; display:block; margin-bottom:4px; } #helppop .ef { margin-top:6px; color:var(--mute); }
-  #helppop .ef::before { content:"影響："; color:#ffd54a; }
-  .helpref td { padding:4px 8px; vertical-align:top; border-bottom:1px solid var(--line); font-size:12.5px; } .helpref td:first-child { white-space:nowrap; color:var(--cyan); }
-  .jbtns { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; }
-  pre { background:rgba(0,8,16,.8); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:11.5px/1.5 var(--mono); color:#9fdcff;
-    white-space:pre-wrap; word-break:break-all; max-height:170px; overflow:auto; margin:8px 0 0; }
-  .outs { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:6px; margin-top:8px; }
-  .outs img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:zoom-in; }
-  .outs video { width:100%; grid-column:1 / -1; border-radius:8px; background:#000; }
-  .outs audio { width:100%; grid-column:1 / -1; }
-
-  .filters { display:grid; grid-template-columns:repeat(5, 110px); gap:6px; }
-  .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
-  .gitem { background:rgba(5,8,16,.55); border:1px solid var(--line); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:7px; min-width:0; }
-  .gitem.pickable { cursor:pointer; } .gitem.pickable:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(62,232,255,.2); }
-  .gitem .thumb { width:100%; aspect-ratio:16/10; border-radius:9px; overflow:hidden; background:#000; display:flex; align-items:center; justify-content:center; }
-  .gitem .thumb.audio { background:linear-gradient(160deg, rgba(62,232,255,.1), rgba(155,123,255,.1)); aspect-ratio:auto; padding:16px 8px; flex-direction:column; gap:8px; }
-  .gitem .thumb .icon { font-size:28px; }
-  .gitem .thumb.file { font-size:30px; background:rgba(62,232,255,.06); }
-  .gitem .thumb img { width:100%; height:100%; object-fit:cover; cursor:zoom-in; display:block; }
-  .gitem .thumb video { width:100%; height:100%; object-fit:contain; display:block; }
-  .gitem .thumb audio { width:100%; }
-  .gitem .meta { font-size:12px; color:var(--mute); line-height:1.4; }
-  .gitem .meta b { display:block; color:var(--ink); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .gitem .meta span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none; align-items:center; justify-content:center; z-index:30; }
-  #lightbox img { max-width:94vw; max-height:94vh; border-radius:8px; box-shadow:0 0 40px rgba(62,232,255,.3); }
-  .toast { position:fixed; right:22px; bottom:22px; z-index:40; padding:12px 16px; border-radius:12px; background:rgba(10,16,30,.95);
-    border:1px solid var(--cyan); box-shadow:0 0 22px rgba(62,232,255,.35); font-size:13.5px; display:none; }
-
-  /* ---- 即時監看 ---- */
-  .live { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:1050px) { .live { grid-template-columns:1fr; } }
-  .lpane { background:rgba(4,8,16,.55); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
-  .lpane h3 { margin:0; font-size:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .lscreen { position:relative; aspect-ratio:16/10; background:#02040a; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; user-select:none; }
-  .lscreen img, .lscreen video { max-width:100%; max-height:100%; object-fit:contain; }
-  .lscreen.drag { cursor:grab; } .lscreen.drag:active { cursor:grabbing; }
-  .lscreen .cap { position:absolute; left:0; right:0; bottom:0; padding:8px 12px; font-size:13px; background:linear-gradient(transparent, rgba(0,0,0,.75)); color:#fff; }
-  .lscreen .idle { color:var(--mute); font-size:13px; text-align:center; padding:20px; }
-  .lbar { height:6px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
-  .lbar i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--cyan), #9b7bff); transition:width .3s; }
-  .lstrip { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
-  .lstrip img { height:54px; border-radius:6px; border:1px solid var(--line); cursor:pointer; opacity:.75; }
-  .lstrip img.on, .lstrip img:hover { opacity:1; border-color:var(--cyan); }
-  .lpane:fullscreen { background:#000; padding:0; border:0; border-radius:0; }
-  .lpane:fullscreen h3, .lpane:fullscreen .lbar, .lpane:fullscreen .lstrip, .lpane:fullscreen .lmeta { display:none; }
-  .lpane:fullscreen .lscreen { aspect-ratio:auto; height:100vh; border-radius:0; }
-  .lpane:fullscreen .cap { font-size:22px; padding:18px 28px; }
-  /* 錄影模式 */
-  #rec { position:fixed; inset:0; z-index:40; background:#02040a; display:none; flex-direction:column; }
-  #rec .rbar { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); }
-  #rec .rbar b { font:700 14px var(--mono); letter-spacing:.12em; color:var(--cyan); white-space:nowrap; }
-  #rec .rbar .seg { display:flex; gap:6px; } #rec .rbar .seg .btn { width:auto; min-width:118px; }
-  #rec .rbar .sp { flex:1; }
-  #rec .rbar .seg .btn.on { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 12px rgba(62,232,255,.35); }
-  #rec .rmain { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 380px; }
-  #rec .rstage { position:relative; display:flex; align-items:center; justify-content:center; min-height:0; background:#000; }
-  #rec .rstage img { max-width:100%; max-height:100%; object-fit:contain; }
-  #rec .rstage .idle { color:var(--mute); }
-  #rec .rcap { position:absolute; left:0; right:0; bottom:0; padding:14px 20px; font-size:16px; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.8)); }
-  #rec .rbadge { position:absolute; top:14px; left:16px; font:700 12px var(--mono); letter-spacing:.1em; padding:4px 10px; border-radius:99px; background:rgba(0,0,0,.6); border:1px solid var(--line2); }
-  .lscreen.stale img, .lscreen.stale video { opacity:.45; filter:grayscale(.5); }
-  .lscreen .idle b { color:var(--cyan); }
-  #rec .rbadge.live { color:#fff; background:rgba(255,40,70,.85); border-color:transparent; }
-  #rec aside { border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:14px; gap:10px; background:#060a14; }
-  #rec aside h4 { margin:0; font:700 12px var(--mono); letter-spacing:.12em; color:var(--cyan); display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  #rec aside h4 .btn { width:auto; padding:0 10px; }
-  #rec pre { margin:0; flex:0 0 auto; max-height:42vh; overflow:auto; white-space:pre-wrap; word-break:break-word; font:12.5px/1.6 var(--mono); color:#bfefff; background:rgba(0,10,20,.75); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  #rec .rlist { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:6px; }
-  #rec .ritem { text-align:left; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:rgba(14,22,40,.6); color:var(--ink); cursor:pointer; font:inherit; font-size:12.5px; }
-  #rec .ritem:hover { border-color:var(--line2); } #rec .ritem.on { border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) inset; }
-  #rec .ritem .t { font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #rec .ritem .m { color:var(--mute); font-size:11.5px; }
-  #rec .rctl { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--line); }
-  #rec .rctl .btn { width:auto; min-width:44px; height:34px; padding:0 12px; }
-  #rec .rctl .btn.on { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 12px rgba(62,232,255,.35); }
-  #rec .rctl input[type=range] { flex:1; accent-color:var(--cyan); }
-  #rec .rctl .tm { font:12px var(--mono); color:var(--mute); min-width:120px; text-align:center; }
-  @media (max-width: 900px) { #rec .rmain { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) 40%; } #rec aside { border-left:0; border-top:1px solid var(--line); } }
-  /* 設定視窗：同一排的輸入框和按鈕一樣高、左右對齊 */
-  .frow { display:grid; grid-template-columns:minmax(0,1fr) 168px; gap:10px; align-items:stretch; margin-top:8px; }
-  .frow > * { height:var(--h); } .frow .btn { width:100%; }
-  .frow .btn.primary { height:var(--h); font-size:14px; }
-
-  /* ---- 🧊 Blender ---- */
-  .blbar { display:flex; gap:10px; align-items:center; margin-bottom:4px; } .blbar .btn { width:150px; flex:none; }
-  .bllist { max-height:260px; overflow:auto; margin-top:10px; border:1px solid var(--line); border-radius:10px; background:rgba(3,6,12,.5); }
-  .blfile { display:grid; grid-template-columns:52px minmax(0,1fr) 78px 70px 118px; gap:8px; align-items:center; padding:6px 10px; cursor:pointer; border-bottom:1px solid rgba(80,200,255,.08); font-size:12.5px; }
-  .blfile:hover { background:rgba(62,232,255,.07); } .blfile.on { background:linear-gradient(90deg, rgba(62,232,255,.18), rgba(155,123,255,.12)); }
-  .blfile b { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .blfile small { color:var(--mute); font:11px var(--mono); }
-  .blfile .ext { font:700 10px var(--mono); color:#00131a; background:var(--violet); border-radius:5px; padding:2px 0; text-align:center; }
-  .blinfo { margin-top:12px; padding:12px; border:1px solid var(--line2); border-radius:12px; background:rgba(5,8,16,.55); }
-  .blchips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; } .blchips .chip { height:26px; font-size:11.5px; }
-  .bltab { width:100%; border-collapse:collapse; font:12px var(--mono); margin-top:6px; }
-  .bltab th, .bltab td { text-align:left; padding:4px 8px; border-bottom:1px solid rgba(80,200,255,.1); white-space:nowrap; }
-  .bltab th { color:var(--cyan); font-weight:600; position:sticky; top:0; background:#0a1224; } .bltab tr.dim td { color:var(--mute); opacity:.6; }
-  .bltab.num td { text-align:right; } .bltab tr.stat td { color:var(--warn); }
-  .bltscroll { max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
-  .blcards { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; }
-  .blcard { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(10,16,30,.6); }
-  .blcard > b { font-size:14px; } .blcard > small { color:var(--mute); font-size:12px; line-height:1.4; margin-bottom:2px; }
-  .blcard label.f { margin:6px 0 3px; } .blcard > .btn { margin-top:auto; } .blcard > .btn:not(:disabled) { border-color:var(--cyan); }
-  .blcard .grid2 { gap:8px; } .blcard > div[style*="flex:1"] { min-height:8px; }
-  .blchecks { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px; }
-  .blwarn { border:1px solid rgba(255,181,71,.5); background:rgba(255,181,71,.08); color:#ffe2b3; border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.6; }
-  .blwarn b { color:#fff; } code { font:12px var(--mono); color:#9fdcff; }
-  .btn.on2 { border-color:var(--cyan); background:linear-gradient(90deg, rgba(62,232,255,.22), rgba(155,123,255,.16)); color:#fff; }
-  .blout { margin-top:10px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; background:rgba(0,8,16,.6); }
-  .blout .top { display:flex; gap:10px; align-items:center; }
-  .blhist { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
-  .blh { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:8px; align-items:center; padding:5px 8px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-  .blh:hover { border-color:var(--cyan); } .blh small { color:var(--mute); font-size:11px; white-space:nowrap; }
-  .blh code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .outs a.btn { grid-column:1 / -1; overflow:hidden; text-overflow:ellipsis; justify-content:flex-start; }
-  .blsum { margin-top:8px; font-size:12.5px; color:#cfe3ff; line-height:1.6; }
+  @media (max-width:1180px) { .work { grid-template-columns:1fr; } .side { position:static; max-height:none; overflow:visible; } #bar p { display:none; } }
+  @media (max-width:820px) {
+    #app { display:block; } #rail { position:static; height:auto; flex-direction:row; overflow-x:auto; padding:8px; border-right:0; border-bottom:1px solid var(--line); gap:4px; } .brand, .rgroup { display:none; } .nav { width:auto; flex:none; } #rail .foot { display:flex; margin:0; padding:0; } 
+    #bar { padding:8px 16px; flex-wrap:wrap; } .status { margin-left:0; flex:1 1 100%; flex-wrap:wrap; } #bgbar { padding:7px 16px; } .pop > div { right:auto; left:0; } .view { padding:16px 16px 60px; } .grid3, .grid4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .lane { grid-template-columns:1fr; padding-bottom:12px; } .lane .who { padding-bottom:4px; } .clips { border-left:0; padding:0; flex-wrap:wrap; } #flow { flex-wrap:wrap; } .live, #viewer .vg, #rec .rmain { grid-template-columns:1fr; } #viewer { overflow:auto; } #viewer .vg { height:auto; } .vmain img, .vmain video { max-height:56vh; } .vmain .v3 { height:50vh; } .vside { border-left:0; } .libbar input { width:100%; }
+    .filebox { grid-template-columns:80px minmax(0,1fr); } .filebox .thumbm { width:80px; height:54px; } .blfile { grid-template-columns:54px minmax(0,1fr) 72px; } .blfile small:nth-of-type(1), .blfile small:nth-of-type(3) { display:none; } .shot .sh { grid-template-columns:auto 1fr; } .gallery { grid-template-columns:repeat(2, minmax(0,1fr)); } .sec > summary small { display:none; } #rec aside { border-left:0; border-top:1px solid var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration:0s !important; transition:none !important; } }
 </style>
+<script type="importmap">{"imports":{"three":"/lib/three/three.module.min.js","three/addons/":"/lib/three/addons/"}}</script>
 </head>
 <body>
-<header>
-  <div class="brand"><div class="logo">AI</div><div><b>AI STUDIO</b><small>本機生成控制台 · 100% OFFLINE</small></div></div>
-  <div class="status">
-    <span class="chip"><span id="cled" class="led"></span>引擎 <b id="ctext">檢查中</b></span>
-    <span class="chip" id="mem">MEM —</span>
-    <span class="chip"><span id="qled" class="led"></span>佇列 <b id="qtext">0</b></span>
-    <span class="chip" id="top" title="目前最吃記憶體的前 3 名；AI 工作室的程式（ComfyUI、音效、配音、控制台…）合併算一項">TOP —</span>
-    <span class="chip ver" id="ver" title="版本紀錄">v—</span>
+<div id="app">
+<nav id="rail" aria-label="功能選單">
+  <div class="brand">AI 工作室</div>
+  <div id="tabs" style="display:contents"></div>
+  <div class="foot">
+    <button class="nav plain" id="help">使用說明</button>
+    <button class="nav plain" id="helpmode">說明模式</button>
+    <button class="nav plain" id="settings">設定</button>
+    <button class="nav plain" id="ver">版本</button>
+    <button class="nav plain" id="shutdown" style="grid-column:1/-1">關閉工作室</button>
   </div>
-  <div class="actions">
-    <button class="btn" id="cstart">⚡ 啟動引擎</button>
-    <button class="btn" id="cstop">⏸ 停止引擎</button>
-    <a class="btn" href="http://127.0.0.1:8188" target="_blank">ComfyUI ↗</a>
-    <button class="btn" id="openout">📁 AI素材</button>
-    <button class="btn" id="help">📖 使用說明</button>
-    <button class="btn" id="helpmode">❔ 說明模式</button>
-    <button class="btn" id="settings">⚙️ 設定</button>
-    <button class="btn danger" id="shutdown">⏻ 關閉工作室</button>
+</nav>
+<div id="page">
+<div id="helpbar">說明模式：點任何虛線框起來的按鈕或欄位，看它做什麼、會影響什麼（這時候按了不會真的執行）。再按一次「說明模式」或 Esc 離開。</div>
+<header id="bar">
+  <h1 id="vtitle">首頁</h1><p id="vdesc"></p>
+  <div class="status">
+    <details class="pop" id="engpop"><summary class="chip"><span id="cled" class="led"></span>生成引擎<b id="ctext">檢查中</b></summary>
+      <div><p>送出圖片、影片、音樂時會自動啟動，平常不用管它。</p>
+        <div class="grid2"><button class="btn sm" id="cstart">啟動引擎</button><button class="btn sm" id="cstop">停止引擎</button></div>
+        <a class="btn sm ghost" href="http://127.0.0.1:8188" target="_blank" rel="noopener">開啟 ComfyUI 節點介面（進階）</a></div></details>
+    <details class="pop" id="mempop"><summary class="chip" id="mem">記憶體</summary><div id="top"></div></details>
+    <button class="chip" id="qchip"><span id="qled" class="led"></span><b id="qtext">閒置</b></button>
+    <button class="chip" id="openout">成品資料夾</button>
   </div>
 </header>
 <div id="bgbar"></div>
-<div id="helpbar">❔ 說明模式：點任何<b>黃色虛線框</b>的按鈕或欄位，看它是做什麼、會影響什麼（這時候按了不會真的執行）。再按「❔ 說明模式」或 Esc 離開。</div>
 <div id="helppop"></div>
 
-<main>
-  <section class="panel full" id="livepanel">
-    <div class="ptitle"><h2>Live<span>即時監看：AI 生成過程與 Blender 3D</span></h2>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <span class="hint" style="margin:0">每次生成都會自動錄影（含提示詞）；按「⏺ 錄影模式」回放，想留再存</span>
-        <button class="btn sm" id="lv-toggle" style="width:96px">收起</button></div></div>
-    <div class="live" id="livebody">
-      <div class="lpane" id="lv-a">
-        <h3><span>🎨 AI 生成（圖片／影片）</span><button class="btn sm ghost" data-rec="ai" style="width:118px">⏺ 錄影模式</button></h3>
-        <div class="lscreen" id="lv-cs"><div class="idle">待命中。開始生成時，這裡會即時顯示每一步的畫面（由模糊到清楚）。</div></div>
-        <div class="lbar"><i id="lv-cbar"></i></div>
-        <div class="hint lmeta" id="lv-cmeta" style="margin:0">—</div>
-      </div>
-      <div class="lpane" id="lv-b">
-        <h3><span>🧊 Blender 3D</span><span style="display:flex;gap:6px"><button class="btn sm" id="lv-tobl" style="width:124px" title="到「🧊 Blender」分頁下指令">🧊 Blender 指令</button><button class="btn sm ghost" data-rec="blender" style="width:118px">⏺ 錄影模式</button></span></h3>
-        <div class="lscreen" id="lv-bs"><div class="idle">待命中。Blender 建模、改模型、做動作時，每一步的畫面會出現在這裡；轉一圈的預覽可以用滑鼠拖著轉。</div></div>
-        <div class="lstrip" id="lv-bstrip"></div>
-        <div class="hint lmeta" id="lv-bmeta" style="margin:0">—</div>
-      </div>
+<section class="view" id="v-home" hidden>
+  <p class="lede">選一條想做的成品，照著色塊一步一步做，上一步的成品會自動帶到下一步。只想做單一素材，直接從左邊選。</p>
+  <div id="lanes"></div>
+  <div class="homeh"><span>最近做的</span><button class="btn sm ghost auto" data-go="lib">看全部成品</button></div>
+  <div class="gallery" id="recent"></div>
+</section>
+
+<section class="view" id="v-tool" hidden>
+  <div id="flow"></div>
+  <div class="work">
+    <div>
+      <div id="form"></div>
+      <div class="gobar" id="gobar"><button class="btn" id="go2" hidden>先看一格</button><button class="btn primary" id="go">加入生成佇列</button></div>
+      <div class="hint" id="gohint">一次跑一項，其餘自動排隊。可以一口氣排很多項，睡前按下去讓它跑。按 ⌘＋Enter 也能送出。</div>
     </div>
-  </section>
-  <section class="panel">
-    <div class="ptitle"><h2>Create<span>要做什麼？</span></h2></div>
-    <div class="tabs" id="tabs"></div>
-    <div id="form"></div>
-    <button class="btn primary" id="go" style="margin-top:16px">▶ 加入生成佇列</button>
-    <div class="hint">一次只跑一項（16GB 記憶體），其餘依序排隊。可以排很多項，睡前按下去讓它跑。</div>
-  </section>
-
-  <div class="side">
-    <section class="panel">
-      <div class="ptitle"><h2>Prompt<span id="ptitle">自動組合的提示詞</span></h2></div>
-      <textarea id="preview" class="preview" spellcheck="false"></textarea>
-      <div class="pmeta"><span id="pinfo">—</span><button class="btn sm ghost" id="recompose" style="width:120px">↻ 重新組合</button></div>
-      <div class="hint" id="ptips"></div>
-    </section>
-    <section class="panel">
-      <div class="ptitle"><h2>Queue<span>工作佇列</span></h2><button class="btn sm ghost" id="jobs-clear" style="width:118px" title="刪掉做完、失敗、取消的紀錄（成品檔案不會刪）">🧹 清除紀錄</button></div>
-      <div id="jobs"><div class="hint">還沒有工作</div></div>
-    </section>
+    <div class="side" id="side">
+      <div id="sidelive"></div>
+      <section id="promptbox"><div class="shead"><h2 id="ptitle">自動組合的提示詞</h2><button class="btn sm ghost auto" id="recompose">重新組合</button></div>
+        <textarea id="preview" class="preview" spellcheck="false" aria-labelledby="ptitle"></textarea>
+        <div class="pmeta"><span id="pinfo"></span></div></section>
+      <section id="blqueue" style="display:none"><div class="shead"><h2>Blender 工作</h2></div><div id="bl-gate" class="hint" style="margin:0 0 8px"></div><div id="bl-jobs"></div></section>
+      <section id="queuebox"><div class="shead"><h2>工作佇列</h2><button class="btn sm ghost auto" id="jobs-clear" title="刪掉做完、失敗、取消的紀錄（成品檔案不會刪）">清除紀錄</button></div>
+        <div id="jobs"></div></section>
+      <details class="sec" id="tipbox"><summary><span>寫法訣竅</span></summary><div class="body hint" id="ptips" style="margin:0"></div></details>
+    </div>
   </div>
+</section>
 
-  <section class="panel full">
-    <div class="ptitle"><h2>Library<span>最近的成品</span></h2>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="filters" id="filters"></div><button class="btn sm" id="refresh" style="width:110px">↻ 重新整理</button></div></div>
-    <div class="hint" id="pickhint" style="display:none;margin:-6px 0 12px">點一張成品，當作起始圖／來源檔。</div>
-    <div class="gallery" id="gallery"></div>
-  </section>
-</main>
-<div id="lightbox"></div>
-<div class="toast" id="toast"></div>
-<div id="modal"><div class="box" id="modalbox"></div></div>
+<section class="view" id="v-lib" hidden>
+  <div class="libbar"><input type="search" id="libq" placeholder="搜尋檔名或資料夾"><div class="filters" id="filters"></div><button class="btn sm ghost auto" id="refresh">重新整理</button><span class="hint" id="libn"></span></div>
+  <div class="gallery" id="gallery"></div>
+  <button class="btn" id="libmore" style="margin-top:18px" hidden>再顯示一些</button>
+</section>
+
+<section class="view" id="v-live" hidden>
+  <p class="lede">每次生成都會自動錄下過程和提示詞。按「回放」看每一步怎麼從模糊變清楚，喜歡再存成影片。</p>
+  <div class="live" id="livebody">
+    <div class="lpane" id="lv-a"><h3><span>AI 生成過程</span><button class="btn sm ghost" data-rec="ai">回放</button></h3>
+      <div class="lscreen" id="lv-cs"><div class="idle">開始生成時，這裡會顯示每一步的畫面。</div></div><div class="lbar"><i id="lv-cbar"></i></div><div class="hint lmeta" id="lv-cmeta" style="margin:0"></div></div>
+    <div class="lpane" id="lv-b"><h3><span>Blender 過程</span><button class="btn sm ghost" data-rec="blender">回放</button></h3>
+      <div class="lscreen" id="lv-bs"><div class="idle">Blender 建模、算圖時，每一步的畫面會出現在這裡。轉台預覽可以用滑鼠拖著轉。</div></div><div class="lstrip" id="lv-bstrip"></div><div class="hint lmeta" id="lv-bmeta" style="margin:0"></div></div>
+  </div>
+</section>
+</div></div>
+
+<div id="viewer" role="dialog" aria-label="成品檢視"></div>
+<div id="picker" role="dialog" aria-label="從成品庫選"><div class="box"><div class="mhead"><span id="pktitle">從成品庫選</span><button class="btn sm auto" id="pkclose">關閉</button></div>
+  <div class="libbar"><input type="search" id="pkq" placeholder="搜尋檔名或資料夾"><span class="hint" id="pkn"></span><button class="btn auto primary" id="pkok" style="min-height:var(--h);font-size:14px" hidden>用選的這些</button></div>
+  <div class="gallery" id="pkgrid"></div><button class="btn" id="pkmore" style="margin-top:16px" hidden>再顯示一些</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="modal" role="dialog"><div class="box" id="modalbox"></div></div>
 <div id="rec">
-  <div class="rbar"><b>⏺ 錄影模式</b>
-    <div class="seg"><button class="btn sm" data-rk="ai">🎨 AI 生成</button><button class="btn sm" data-rk="blender">🧊 Blender 3D</button></div>
-    <span class="sp"></span><span class="hint" style="margin:0">每次生成自動錄下，不會自己存檔；Esc 關閉</span>
-    <button class="btn sm" id="r-close" style="width:96px">✕ 關閉</button></div>
-  <div class="rmain">
-    <div class="rstage" id="r-stage"><div class="idle">還沒有錄影。開始生成後，這裡會自動錄下每一步。</div></div>
-    <aside>
-      <h4><span>提示詞 PROMPT</span><button class="btn sm ghost" id="r-copy">📋 複製</button></h4>
-      <pre id="r-prompt">—</pre>
-      <h4><span>自動錄下的紀錄</span><span style="display:flex;gap:8px;align-items:center"><span class="hint" style="margin:0;font:11px var(--mono)" id="r-count"></span><button class="btn sm ghost" id="r-clear" title="刪掉這一類的全部錄影（已存到 AI素材 的影片不會刪）">🧹 全部清除</button></span></h4>
-      <div class="rlist" id="r-list"></div>
-    </aside>
-  </div>
-  <div class="rctl">
-    <button class="btn" id="r-start" title="從頭播放">⏮ 從頭</button>
-    <button class="btn" id="r-play" style="min-width:96px">▶ 播放</button>
-    <button class="btn" data-rs="1">1×</button><button class="btn" data-rs="2">2×</button><button class="btn" data-rs="4">4×</button>
-    <input type="range" id="r-seek" min="0" max="0" value="0">
-    <span class="tm" id="r-tm">—</span>
-    <button class="btn" id="r-live" title="回到正在進行的這一次">🔴 即時</button>
-    <button class="btn" id="r-del" title="刪掉這一段錄影（已存到 AI素材 的影片不會刪）">🗑 刪除這段</button>
-    <button class="btn primary" id="r-save" style="height:34px;font-size:13.5px;min-width:150px">💾 存到 AI素材</button>
-  </div>
+  <div class="rbar"><b>回放生成過程</b><div class="seg"><button class="btn sm" data-rk="ai">AI 生成</button><button class="btn sm" data-rk="blender">Blender</button></div>
+    <span class="sp"></span><span class="hint" style="margin:0">自動錄下，不會自己存檔</span><button class="btn sm" id="r-close">關閉</button></div>
+  <div class="rmain"><div class="rstage" id="r-stage"><div class="idle">還沒有錄影。開始生成後，這裡會自動錄下每一步。</div></div>
+    <aside><h4><span>這次用的提示詞</span><button class="btn sm ghost" id="r-copy">複製</button></h4><pre id="r-prompt"></pre>
+      <h4><span>紀錄 <span class="hint" style="margin:0" id="r-count"></span></span><button class="btn sm ghost" id="r-clear" title="刪掉這一類的全部錄影（已存成影片的不會刪）">全部清除</button></h4><div class="rlist" id="r-list"></div></aside></div>
+  <div class="rctl"><button class="btn" id="r-start">從頭</button><button class="btn" id="r-play" style="min-width:96px">播放</button><button class="btn" data-rs="1">1×</button><button class="btn" data-rs="2">2×</button><button class="btn" data-rs="4">4×</button>
+    <input type="range" id="r-seek" min="0" max="0" value="0" aria-label="時間軸"><span class="tm" id="r-tm"></span><button class="btn" id="r-live">跟著即時</button><button class="btn" id="r-del">刪除這段</button><button class="btn primary" id="r-save">存成影片</button></div>
 </div>
 
 <script>
@@ -397,11 +271,6 @@ new MutationObserver(() => fitPicks()).observe(document.documentElement, {childL
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 3500); };
 
 let P = null;
-const TABS = [
-  ["image", "🖼️", "圖片"], ["video", "🎬", "圖生影片"], ["film", "🎞️", "短片"],
-  ["post", "🎚️", "後製合成"],
-  ["music", "🎵", "音樂"], ["voice", "🗣️", "配音"], ["sfx", "🔊", "音效"], ["subs", "💬", "自動字幕"], ["3d", "🧊", "圖轉 3D"], ["blender", "🧊", "Blender"],
-];
 let kind = "image";
 const state = {};
 const S = () => (state[kind] ||= {sel: {}, fields: {}, file: "", files: {}, manual: false});
@@ -421,13 +290,13 @@ function bindPicks(root) {
   const st = S();
   root.querySelectorAll(".pick").forEach(b => {
     const g = b.dataset.g, en = b.dataset.en;
-    b.classList.toggle("on", (st.sel[g] || []).includes(en));
+    b.classList.toggle("on", (st.sel[g] || []).includes(en)); b.setAttribute("aria-pressed", (st.sel[g] || []).includes(en));
     b.onclick = () => {
       const cur = st.sel[g] ||= [];
       if (findGroup(g)?.multi) { const i = cur.indexOf(en); i >= 0 ? cur.splice(i, 1) : cur.push(en); }
       else st.sel[g] = cur[0] === en ? [] : [en];
       root.querySelectorAll(`.pick[data-g="${g}"]`).forEach(x => x.classList.toggle("on", st.sel[g].includes(x.dataset.en)));
-      st.manual = false; compose();
+      st.manual = false; compose(); saveDraft();
     };
   });
 }
@@ -439,7 +308,7 @@ function bindFields(root) {
   root.querySelectorAll("[data-field]").forEach(el => {
     const n = el.dataset.field;
     if (st.fields[n] !== undefined) el.value = st.fields[n]; else st.fields[n] = el.value;
-    el.oninput = el.onchange = () => { st.fields[n] = el.value; st.manual = false; compose(); };
+    el.oninput = el.onchange = () => { st.fields[n] = el.value; st.manual = false; compose(); saveDraft(); };
   });
 }
 const sentence = s => { s = (s || "").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[.。]+$/, "") + "." : ""; };
@@ -448,28 +317,38 @@ const words = t => t.split(/\s+/).filter(Boolean).length;
 
 /* ---------- 檔案 ---------- */
 const getFile = slot => slot === "file" ? S().file : (S().files[slot] || "");
+const isPic = f => /\.(png|jpe?g|webp)$/i.test(f);
 function fileBox(accept, label, slot = "file") {
-  const f = getFile(slot);
-  return `<label class="f">${label}</label><div class="filebox" data-slot="${slot}">
-    <div class="thumbm" style="${f && /\.(png|jpe?g|webp)$/i.test(f) ? `background-image:url('${fileUrl(f)}')` : ""}"></div>
-    <div class="name">${f ? "已選：" + esc(f.split("/").pop()) : "上傳，或在下方成品庫按「送到」"}</div>
-    <label class="btn" style="margin:0">⬆ 上傳檔案<input type="file" accept="${accept}"></label></div>`;
+  const f = getFile(slot), type = accept.startsWith(".") ? "3d" : accept.split("/")[0];
+  return `<label class="f">${label}</label><div class="filebox" data-slot="${slot}" data-type="${type}">
+    <div class="thumbm" style="${f && type !== "audio" ? `background-image:url('${thumbUrl(f)}')` : ""}"></div>
+    <div class="name">${f ? esc(f.split("/").pop()) : "把檔案拖進來，或按右邊選"}</div>
+    <button type="button" class="btn" data-pickfile>從成品庫選</button><label class="btn" style="margin:0">上傳<input type="file" accept="${accept}"></label></div>`;
 }
 function setFile(p, slot = "file") {
   if (slot === "file") S().file = p; else S().files[slot] = p;
+  if (slot === "file" && kind === "edit") S().files.mask = "";
+  if (slot === "file" && kind === "loop") S().fx = [];
+  if (slot === "file" && kind === "shot3d") S().fields.action = "";
+  saveDraft();
+  if (["edit", "loop", "shot3d"].includes(kind)) return renderForm();
   const box = document.querySelector(`.filebox[data-slot="${slot}"]`); if (!box) return;
-  box.querySelector(".name").textContent = "已選：" + p.split("/").pop();
-  box.querySelector(".thumbm").style.backgroundImage = /\.(png|jpe?g|webp)$/i.test(p) ? `url('${fileUrl(p)}')` : "";
+  box.querySelector(".name").textContent = p.split("/").pop();
+  box.querySelector(".thumbm").style.backgroundImage = box.dataset.type !== "audio" ? `url('${thumbUrl(p)}')` : "";
+  if (kind === "post" && slot !== "video") { const n = {narr: "narr_mode", music: "music_mode"}[slot], el = document.querySelector(`[data-field=${n}]`); S().fields[n] = "file"; if (el) el.value = "file"; compose(); }
+}
+async function upload(blob, name) {
+  const r = await fetch("/api/upload", {method: "POST", headers: {"X-Studio": "1", "X-Filename": encodeURIComponent(name)}, body: blob});
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.path) throw new Error(j.error || "上傳失敗，再試一次"); return j.path;
 }
 function bindUpload() {
-  document.querySelectorAll(".filebox").forEach(box => {
-    const up = box.querySelector("input[type=file]"), slot = box.dataset.slot;
-    up.onchange = async () => {
-      const f = up.files[0]; if (!f) return;
-      box.querySelector(".name").textContent = "上傳中…";
-      const r = await fetch("/api/upload", {method: "POST", headers: {"X-Studio": "1", "X-Filename": encodeURIComponent(f.name)}, body: f}).then(r => r.json());
-      setFile(r.path, slot);
-    };
+  document.querySelectorAll("#form .filebox").forEach(box => {
+    const up = box.querySelector("input[type=file]"), slot = box.dataset.slot, name = box.querySelector(".name");
+    const take = async f => { if (!f) return; const was = name.textContent, at = kind; name.textContent = "上傳中"; try { const p = await upload(f, f.name); if (kind === at) setFile(p, slot); else { putFile(at, slot, p); saveDraft(); toast("上傳好了，已放進「" + toolOf(at)[1] + "」"); } } catch (e) { name.textContent = was; toast(e.message); } };
+    up.onchange = () => take(up.files[0]);
+    box.querySelector("[data-pickfile]").onclick = () => openPicker(box.dataset.type, p => setFile(p, slot));
+    box.ondragover = e => { e.preventDefault(); box.classList.add("over"); }; box.ondragleave = () => box.classList.remove("over");
+    box.ondrop = e => { e.preventDefault(); box.classList.remove("over"); take(e.dataTransfer.files[0]); };
   });
 }
 
@@ -488,8 +367,10 @@ const FORMS = {
     + sec("② 風格與媒材", "整體長相", groupsHTML(G("image", ["style"])))
     + sec("③ 鏡頭語言", "景別、角度、鏡頭、構圖", groupsHTML(G("image", ["shot", "angle", "lens", "composition"])), false)
     + sec("④ 燈光與色彩", "光源、光質、時段、調色、氛圍", groupsHTML(G("image", ["lighting", "time", "color", "mood", "detail"])), false)
-    + sec("⑤ 輸出", "", `<div class="grid2"><div><label class="f">尺寸</label><select data-field="size">${opt([["1024x1024","正方形 1024²（約 65 秒）"],["1920x1088","橫式 16:9（約 130 秒）"],["1088x1920","直式 9:16（約 130 秒）"],["1152x864","橫式 4:3"],["864x1152","直式 3:4"]])}</select></div>
-      <div><label class="f">張數（不同隨機種子）</label><input type="number" data-field="count" value="2" min="1" max="8"></div></div>`),
+    + sec("⑤ 輸出", "", `<div class="grid3"><div><label class="f">尺寸</label><select data-field="size">${opt([["1024x1024","正方形 1024²（約 65 秒）"],["1920x1088","橫式 16:9（約 130 秒）"],["1088x1920","直式 9:16（約 130 秒）"],["1152x864","橫式 4:3"],["864x1152","直式 3:4"]])}</select></div>
+      <div><label class="f">張數</label><input type="number" data-field="count" value="2" min="1" max="8"></div>
+      <div><label class="f">種子（留空＝隨機）</label><input type="text" inputmode="numeric" data-field="seed" placeholder="隨機"></div></div>
+      <div class="hint">想只改一個字看差別，就填同一個種子。每多一張，種子加 1。</div>`),
   video: () => fileBox("image/*", "起始圖（影片品質大半取決於它：清楚、單一主體、沒有文字）")
     + sec("① 動作", "只寫一個主要動作；不要重寫圖裡已經有的長相", `
       <textarea data-field="action" placeholder="the woman slowly lifts her gaze toward the sky in one smooth continuous motion"></textarea>
@@ -519,7 +400,7 @@ const FORMS = {
       <div><label class="f">字幕語言</label><select data-field="subs_langs">${opt([["both","中英雙語"],["zh","中文"],["en","英文"]])}</select></div>
       <div><label class="f">聽打語言</label><select data-field="whisper_lang">${opt([["auto","自動"],["zh","中文"],["en","英文"],["ja","日文"]])}</select></div>
       <div><label class="f">形式</label><select data-field="soft">${opt([["","燒進畫面"],["1","可開關字幕軌"]])}</select></div></div>
-      <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="loadsrt">📄 讀取這支影片原本的字幕來修改</button><span class="hint" style="align-self:center">讀到後字幕來源自動切到「自己寫／修改」</span></div>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="loadsrt">讀取這支影片原本的字幕來修改</button><span class="hint" style="align-self:center">讀到後字幕來源自動切到「自己寫／修改」</span></div>
       <div class="grid2"><div><label class="f">中文字幕（SRT，或一行一句自動排時間）</label><textarea data-field="srt_zh" style="min-height:120px;font-family:var(--mono);font-size:12px"></textarea></div>
       <div><label class="f">English subtitles (SRT or one line per cue)</label><textarea data-field="srt_en" style="min-height:120px;font-family:var(--mono);font-size:12px"></textarea></div></div>
       <div class="hint">改錯字只要改文字、不要動「00:00:01,000 --> …」那行。雙語字幕要兩邊都有內容（沒有 AI 時不會自動翻譯）。旁白比影片長，影片會停在最後一格自動拉長。</div>`),
@@ -554,6 +435,279 @@ const FORMS = {
       <div class="hint">約 8 秒。可先在「圖片」做：<b>white background, single object, centered</b>。</div>`),
 };
 
+/* ---------- 功能清單與畫面切換 ---------- */
+// [代號, 名稱, 分組, 顏色, 一句話說明, 需要裝好的項目]
+const TOOLS = [
+  ["image", "圖片", "畫面", "pic", "寫一段描述，點選畫風和鏡頭，生成插畫、照片或影片的起始圖。", "image"],
+  ["edit", "修圖", "畫面", "pic", "塗掉不滿意的地方重畫，或把整張圖改成另一種樣子。", "image"],
+  ["video", "圖生影片", "影片", "mov", "讓一張圖動起來。一段 3.4 秒，可以自動接到 15 秒。", "video"],
+  ["film", "短片", "影片", "mov", "填好分鏡，一次做完畫面、旁白、字幕和配樂。", "video"],
+  ["loop", "無縫循環", "影片", "mov", "在圖上框出要動的地方，做成首尾相接的背景動畫。", "image"],
+  ["music", "音樂", "聲音", "snd", "選曲風範本，做純音樂或有歌詞的歌。", "music"],
+  ["voice", "配音", "聲音", "snd", "貼上台詞，用固定的旁白聲音或自己描述的聲線念出來。", "voice"],
+  ["sfx", "音效", "聲音", "snd", "描述聲音，做環境聲、介面音和動作音效。", "sfx"],
+  ["3d", "圖轉 3D", "3D", "obj", "一張白底物件圖，變成可以放進遊戲的 .glb 模型。", "3d"],
+  ["shot3d", "3D 鏡頭", "3D", "obj", "幫 3D 模型打光、選運鏡，算成影片。", "blender"],
+  ["scene3d", "3D 場景", "3D", "obj", "用 Blender 程式建好的完整場景，選一個直接算成影片。", "blender"],
+  ["blender", "Blender", "3D", "obj", "檢查模型、算動作、匯出 .glb，或直接下 Python 指令。", "blender"],
+  ["post", "後製合成", "完成", "mix", "把旁白、配樂和字幕合到影片裡。", ""],
+  ["subs", "自動字幕", "完成", "mix", "聽影片裡的口白，自動打成字幕。", "subs"],
+  ["longplay", "長播放", "完成", "mix", "把循環動畫和一批音樂，接成一小時的背景音樂影片。", ""],
+];
+const TABS = TOOLS.map(t => [t[0], "", t[1]]);
+const toolOf = k => TOOLS.find(t => t[0] === k);
+const PAGES = {home: ["首頁", "想做什麼，從這裡開始。"], lib: ["成品庫", "所有做好的檔案。點一張放大，再決定下一步。"], live: ["生成過程", "看每一步怎麼長出來。"]};
+let view = "home", ready = {}, lastActive = 0;
+
+function go(k) {
+  const tool = toolOf(k);
+  view = tool ? "tool" : PAGES[k] ? k : "home";
+  if (tool) kind = k;
+  document.body.className = document.body.className.replace(/\bt-\w+/g, "").trim();
+  if (tool) document.body.classList.add("t-" + tool[3]);
+  for (const v of ["home", "tool", "lib", "live"]) $("#v-" + v).hidden = v !== view;
+  $("#vtitle").textContent = tool ? tool[1] : PAGES[view][0]; $("#vdesc").textContent = tool ? tool[4] : PAGES[view][1];
+  document.title = (tool ? tool[1] : PAGES[view][0]) + "｜AI 工作室";
+  if (location.hash !== "#" + (tool ? k : view)) history.pushState(null, "", "#" + (tool ? k : view));
+  drop3D(); renderTabs(); placeLive();
+  if (tool) renderForm(); else clearInterval(BL.timer);
+  if (view === "home") renderHome();
+  if (view === "lib") libLoad();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", () => go(location.hash.slice(1) || "home"));
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go);
+  document.querySelectorAll(".pop[open]").forEach(p => { if (!p.contains(e.target)) p.open = false; }); });
+
+function renderTabs() {
+  const cur = view === "tool" ? kind : view;
+  const nav = (k, t, cls = "", extra = "") => `<button class="nav ${cls} ${k === cur ? "on" : ""}" data-go="${k}" ${k === cur ? 'aria-current="page"' : ""}>${t}${extra}</button>`;
+  let h = nav("home", "首頁", "plain"), g = "";
+  for (const [k, t, group, tr, , need] of TOOLS) {
+    if (group !== g) { g = group; h += `<div class="rgroup">${g}</div>`; }
+    h += nav(k, t, "t-" + tr, need && ready[need] === false ? `<span class="miss">未安裝</span>` : "");
+  }
+  h += `<div class="rgroup">查看</div>` + nav("lib", "成品庫", "plain") + nav("live", "生成過程", "plain", lastActive ? `<span class="cnt">${lastActive}</span>` : "");
+  $("#tabs").innerHTML = h;
+}
+// 監看畫面放在正在用的功能旁邊；回到「生成過程」頁時兩個一起看
+function placeLive() {
+  const a = $("#lv-a"), b = $("#lv-b"), body = $("#livebody"), side = $("#sidelive");
+  body.append(a, b);
+  if (view === "tool") side.append(["shot3d", "scene3d", "blender"].includes(kind) ? b : a);
+}
+
+/* ---------- 製作流程（首頁的時間軸） ---------- */
+// 每一步：[功能, 這一步做什麼, 大約多久, 色塊寬度, 上一步成品放進哪一格, 預先填好的設定]
+const FLOWS = [
+  {id: "shorts", t: "寫實短影音", d: "一張圖動起來，加旁白和字幕，直式 9:16。", s: [["image", "生起始圖", "約 2 分鐘", 1.3, "", {size: "1088x1920", count: 2}], ["video", "讓它動起來", "約 10 分鐘", 3, "file", {size: "704x1280"}], ["post", "旁白、配樂、字幕", "約 4 分鐘", 1.8, "video", {}]]},
+  {id: "film", t: "多鏡頭短片", d: "選片型和分鏡模板，整支一次做完。", s: [["film", "分鏡、畫面、旁白、字幕、配樂", "4 鏡約 1 小時", 6, "", {}]]},
+  {id: "product", t: "商品 3D 展示", d: "一張商品圖變成 3D，打光轉一圈。", s: [["image", "白底商品圖", "約 1 分鐘", 1.2, "", {subject: "", scene: "white background, single object, centered", count: 2}], ["3d", "變成 3D 模型", "不到 1 分鐘", 1, "file", {}], ["shot3d", "打光和運鏡", "約 3 分鐘", 1.7, "file", {}], ["post", "加配樂", "約 3 分鐘", 1.6, "video", {music_mode: "gen", subs_mode: "none"}]]},
+  {id: "game", t: "遊戲道具", d: "從概念圖到檢查過的 .glb。", s: [["image", "單一物件圖", "約 1 分鐘", 1.3, "", {scene: "white background, single object, centered", count: 2}], ["3d", "轉成低面數模型", "不到 1 分鐘", 1, "file", {faces: "6000"}], ["blender", "檢查尺寸和面數", "約 1 分鐘", 1.2, "target", {}]]},
+  {id: "longplay", t: "一小時背景音樂", d: "循環畫面配一批音樂，附曲目時間軸。", s: [["image", "橫式場景圖", "約 2 分鐘", 1.2, "", {size: "1920x1088", count: 2}], ["loop", "做成無縫循環", "約 3 分鐘", 1.6, "file", {}], ["music", "做一批音樂", "每首約 4 分鐘", 2.4, "", {seconds: "180"}], ["longplay", "接成長影片", "約 3 分鐘", 1.6, "songs", {}]]},
+  {id: "dub", t: "幫現成影片配音上字幕", d: "自己拍的影片也可以。", s: [["post", "旁白、配樂、字幕", "約 4 分鐘", 4, "video", {}]]},
+];
+let flow = null;
+try { flow = JSON.parse(localStorage.getItem("flow")); } catch (e) {}
+const flowDef = () => flow && FLOWS.find(f => f.id === flow.id);
+const saveFlow = () => localStorage.setItem("flow", JSON.stringify(flow));
+const clipHTML = (s, tag, cls = "", attr = "") => `<${tag} class="clip t-${toolOf(s[0])[3]} ${cls}" style="--w:${s[3]}" ${attr}>${s[1]}<span>${toolOf(s[0])[1]}，${s[2]}</span></${tag}>`;
+
+function renderHome() {
+  $("#lanes").innerHTML = FLOWS.map(f => `<button class="lane" data-flow="${f.id}"><span class="who"><b>${f.t}</b><small>${f.d}</small></span><span class="clips">${f.s.map(s => clipHTML(s, "span")).join("")}</span></button>`).join("");
+  document.querySelectorAll("[data-flow]").forEach(b => b.onclick = () => { flow = {id: b.dataset.flow, i: -1}; flowTo(0); });
+  libFetch("", "", 0, 12).then(r => { $("#recent").innerHTML = r.items.map(cardHTML).join("") || `<div class="hint">還沒有成品。從上面選一條流程開始，第一張圖大約一分鐘就好。</div>`; bindCards($("#recent"), r.items); }).catch(() => {});
+}
+function flowTo(i, file) {
+  const f = flowDef(); if (!f || !f.s[i]) return;
+  const [k, , , , slot, init] = f.s[i], fresh = i > flow.i;
+  flow.i = i; saveFlow(); kind = k;
+  if (fresh) for (const [n, v] of Object.entries(init)) if (v !== "" && !S().fields[n]) S().fields[n] = v;
+  if (fresh && k === "film") film = null;
+  if (file) putFile(k, slot, file);
+  go(k);
+}
+function renderFlow() {
+  const f = flowDef(), on = !!f && f.s.length > 1 && f.s[flow.i]?.[0] === kind, el = $("#flow"); el.classList.toggle("on", on); if (!on) return;
+  el.innerHTML = `<b>${f.t}</b><div class="clips">${f.s.map((s, i) => clipHTML(s, "button", i === flow.i ? "now" : i < flow.i ? "past" : "", `data-step="${i}" type="button"`)).join("")}</div><button class="btn sm ghost auto" id="flowend">離開流程</button>`;
+  el.querySelectorAll("[data-step]").forEach(b => b.onclick = () => flowTo(+b.dataset.step));
+  $("#flowend").onclick = () => { flow = null; localStorage.removeItem("flow"); renderFlow(); lastJobs = ""; poll(); };
+}
+// 這個成品可以直接接到流程的下一步嗎
+function nextStep(jobKind, p) {
+  const f = flowDef(); if (!f || f.s[flow.i]?.[0] !== jobKind) return null;
+  const n = f.s[flow.i + 1]; if (!n) return null;
+  const t = typeOf(p), want = {image: "image", edit: "image", video: "video", loop: "video", shot3d: "video", music: "audio", "3d": "3d"}[jobKind];
+  return t === want ? n : null;
+}
+
+/* ---------- 把成品送到別的功能 ---------- */
+function putFile(k, slot, p) {
+  const st = state[k] ||= {sel: {}, fields: {}, file: "", files: {}, manual: false};
+  if (k === "blender") { BL.pending = p; return; }
+  if (k === "loop" && st.file !== p) st.fx = [];
+  if (k === "edit") st.files.mask = "";
+  if (slot === "songs") { st.songs = [...new Set([...(st.songs || []), p])]; return; }
+  if (slot === "loopfile") { st.files.loop = p; return; }
+  if (!slot) return;
+  if (slot === "file") st.file = p; else st.files[slot] = p;
+  if (k === "shot3d") { st.fields.subject = "file"; st.fields.action = ""; }
+  if (k === "post" && slot === "narr") st.fields.narr_mode = "file";
+  if (k === "post" && slot === "music") st.fields.music_mode = "file";
+}
+function sendsOf(p) {
+  const t = typeOf(p);
+  if (t === "image") return [["video", "file", "讓它動起來"], ["edit", "file", "修圖"], ["loop", "file", "做成循環"], ["3d", "file", "變成 3D"]];
+  if (t === "video") return [["post", "video", "加旁白配樂"], ["subs", "file", "自動上字幕"], ["longplay", "loopfile", "當長播放畫面"]];
+  if (t === "audio") return p.includes("/voice/") ? [["post", "narr", "當旁白"]] : p.includes("/music/") ? [["post", "music", "當配樂"], ["longplay", "songs", "加進長播放"]] : [["post", "music", "當背景聲"]];
+  if (t === "3d") return [...(p.endsWith(".glb") ? [["shot3d", "file", "拍 3D 鏡頭"]] : []), ["blender", "target", "用 Blender 檢查"]];
+  return [];
+}
+const sendBtns = p => sendsOf(p).map(([k, slot, t]) => `<button class="btn sm" data-send="${k}" data-slot="${slot}" data-p="${esc(p)}">${t}</button>`).join("");
+function bindSends(root) {
+  root.querySelectorAll("[data-send]").forEach(b => b.onclick = e => { e.stopPropagation(); closeViewer(); putFile(b.dataset.send, b.dataset.slot, b.dataset.p); go(b.dataset.send); toast("已放進「" + toolOf(b.dataset.send)[1] + "」"); });
+}
+
+/* ---------- 記住還沒送出的內容（重新整理也不會不見） ---------- */
+let saveTimer = 0;
+const snapshot = () => kind === "film" ? {film} : {st: {...S(), text: S().manual ? $("#preview").value : ""}};
+function saveDraft() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem("draft", JSON.stringify({state, film})); } catch (e) {} }, 500); }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem("draft")); if (d) { Object.assign(state, d.state || {}); film = d.film || null; } } catch (e) {} }
+async function reuse(id) {
+  try { const r = await api("/api/job/ui?id=" + id); if (r.ui.film) film = r.ui.film; else state[r.kind] = {sel: {}, fields: {}, files: {}, file: "", ...r.ui.st}; closeViewer(); go(r.kind); toast("已帶入那次的設定，改一個地方再試最看得出差別"); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- 3D 檢視器 ---------- */
+let v3 = null, v3n = 0;
+function drop3D() { v3n++; v3?.dispose(); v3 = null; }
+// 放大檢視（#v3big）和表單裡的預覽各用一個，關掉放大檢視時表單的預覽還在
+let big3 = null, big3n = 0;
+function dropBig() { big3n++; big3?.dispose(); big3 = null; }
+async function showBig(el, p) {
+  dropBig(); const n = big3n;
+  try { const m = await import("/lib/viewer.js"), v = await m.mount(el, "/model?p=" + encodeURIComponent(p)); if (n !== big3n) { v.dispose(); return null; } return big3 = v; }
+  catch (e) { if (n === big3n) el.innerHTML = `<div class="v3-wait">這個模型沒辦法在這裡預覽，還是可以照常使用。</div>`; return null; }
+}
+async function show3D(box, p, set, opt) {
+  drop3D(); const n = v3n, el = document.createElement("div"); el.style.cssText = "position:absolute;inset:0"; box.replaceChildren(el);   // 每次換新容器，較慢的舊模型不會蓋掉新的
+  try { const m = await import("/lib/viewer.js"); const v = await m.mount(el, "/model?p=" + encodeURIComponent(p), opt); if (n !== v3n) { v.dispose(); return null; } v3 = v; if (set) v.set(set); return v; }
+  catch (e) { if (n === v3n) el.innerHTML = `<div class="v3-wait">這個模型沒辦法在這裡預覽，還是可以照常使用。</div>`; return null; }
+}
+
+/* ---------- 新功能的表單 ---------- */
+Object.assign(FORMS, {
+  edit: () => fileBox("image/*", "要修的圖")
+    + sec("怎麼改", "", `<div class="grid2">${[["inpaint", "只重畫塗到的地方", "其他地方保持和原圖一樣"], ["restyle", "整張改", "保留構圖，換畫風、光線或細節"]].map(([v, t, d]) => `<button type="button" class="scard ${(S().fields.mode || "inpaint") === v ? "on" : ""}" data-mode="${v}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
+      <div id="paint" style="margin-top:14px"></div>
+      <div id="strength" style="margin-top:6px"><label class="f">改多少</label><select data-field="strength">${opt([["0.3", "一點點：修質感和小瑕疵"], ["0.45", "中等：換光線和細節"], ["0.65", "很多：換畫風，構圖大致保留"], ["0.8", "幾乎重畫"]], "0.45")}</select></div>`)
+    + sec("改成什麼", "描述整張圖，不只寫要改的地方（英文最準）", `<textarea data-field="text" placeholder="a ginger cat wearing a red scarf, sitting on a wooden porch, soft morning light"></textarea>`)
+    + sec("輸出", "", `<div class="grid2"><div><label class="f">做幾個版本</label><input type="number" data-field="count" value="2" min="1" max="4"></div><div><label class="f">種子（留空＝隨機）</label><input type="text" inputmode="numeric" data-field="seed" placeholder="隨機"></div></div>`),
+  loop: () => fileBox("image/*", "場景圖（橫式 16:9 最好，其他比例會置中裁切）")
+    + sec("會動的地方", "先選一種效果，再到圖上拖出範圍。兩三種最耐看", `<div class="chips" id="fxpick">${FX.map(([k, t, d]) => `<button type="button" class="pick" data-fx="${k}" title="${esc(d)}">${t}</button>`).join("")}</div>
+      <div class="hint" id="fxhint">選一種效果開始。</div><div id="fxstage" style="margin-top:26px"></div><div class="fxlist" id="fxlist"></div>`)
+    + sec("輸出", "1920×1080，首尾相接", `<label class="f">一圈多長</label><select data-field="seconds">${opt([["10", "10 秒"], ["15", "15 秒"], ["30", "30 秒（長播放建議）"], ["60", "60 秒"]], "30")}</select>`),
+  longplay: () => fileBox("video/*", "循環畫面（用「無縫循環」做的影片）", "loop")
+    + sec("音樂", "照這個順序播，播完一輪會重新洗牌", `<div id="songs"></div><button type="button" class="btn auto" id="addsongs" style="margin-top:10px">從成品庫選音樂</button>`)
+    + sec("長度", "", `<select data-field="minutes">${opt([["10", "10 分鐘（先試聽接得順不順）"], ["30", "30 分鐘"], ["60", "1 小時"], ["120", "2 小時"], ["180", "3 小時"]], "60")}</select><div class="hint">每首會自動淡入淡出、調成一樣大聲（-14 LUFS），並附一份曲目時間軸，可以貼到 YouTube 說明欄。</div>`),
+  shot3d: () => sec("主角", "", `<div class="grid2" style="margin-bottom:12px"><button type="button" class="scard ${S().fields.subject !== "perfume" ? "on" : ""}" data-subject="file"><b>我的 3D 模型</b><small>.glb、.obj、.fbx</small></button><button type="button" class="scard ${S().fields.subject === "perfume" ? "on" : ""}" data-subject="perfume"><b>示範香水瓶</b><small>還沒有模型時，先試打光和運鏡</small></button></div>
+      <div id="modelbox">${fileBox(".glb,.obj,.fbx", "3D 模型")}</div><div class="v3" id="v3shot"></div><div class="hint" id="v3info"></div><div class="grid2"><div><label class="f">轉向（背對鏡頭就轉 180 度）</label><select data-field="yaw">${opt([["0", "不轉"], ["90", "轉 90 度"], ["180", "轉 180 度"], ["270", "轉 270 度"]])}</select></div><div id="actbox" hidden><label class="f">模型動作</label><select data-field="action"></select></div></div>`)
+    + sec("運鏡", "", `<div class="grid3"><div><label class="f">鏡頭怎麼動</label><select data-field="move">${opt([["turntable", "物件自轉"], ["orbit", "鏡頭環繞"], ["push", "慢慢推近"], ["crane", "由低升高"]])}</select></div>
+      <div><label class="f">轉幾度</label><select data-field="degrees">${opt([["360", "360 度（可循環）"], ["180", "180 度"], ["120", "120 度"], ["60", "60 度"]])}</select></div>
+      <div><label class="f">長度</label><select data-field="seconds">${opt([["4", "4 秒"], ["6", "6 秒"], ["8", "8 秒"], ["12", "12 秒"]], "6")}</select></div></div>
+      <div class="grid3"><div><label class="f">鏡頭焦段 <span data-out="lens"></span></label><input type="range" data-field="lens" min="24" max="120" value="70"></div>
+      <div><label class="f">鏡頭高度 <span data-out="elev"></span></label><input type="range" data-field="elev" min="0" max="50" value="12"></div>
+      <div><label class="f">遠近 <span data-out="fit"></span></label><input type="range" data-field="fit" min="0.7" max="1.6" step="0.05" value="1"></div></div>`)
+    + sec("光線與背景", "", `<div class="grid3"><div><label class="f">燈光</label><select data-field="light">${opt([["studio", "白棚：乾淨明亮"], ["warm", "暖色：像室內燈"], ["night", "冷色夜晚"], ["sunset", "夕陽"]])}</select></div>
+      <div><label class="f">背景顏色</label><input type="color" data-field="backdrop" value="#5a5f66"></div><div><label class="f">展示台</label><select data-field="pedestal">${opt([["1", "放在圓台上"], ["", "直接放地上"]])}</select></div></div>`)
+    + sec("輸出", "", `<div class="grid2"><div><label class="f">尺寸</label><select data-field="size">${opt([["1280x720", "橫式 1280×720（快）"], ["1920x1080", "橫式 1920×1080"], ["1080x1920", "直式 1080×1920"], ["1080x1080", "正方形 1080"]])}</select></div>
+      <div><label class="f">算圖方式</label><select data-field="engine">${opt([["eevee", "快速（幾分鐘）"], ["cycles", "寫實：玻璃、金屬最真（慢很多）"]])}</select></div></div>`),
+  scene3d: () => sec("選一個場景", "整個場景都是 Blender 程式建模，不會變形", `<input type="search" id="scq" placeholder="搜尋場景，例如 火車、引擎"><div class="cards scenes" id="scenes" style="margin-top:10px"><div class="hint">讀取中</div></div>`)
+    + `<div class="hint">第一次先按「先看 3 格」確認喜歡再算整段。整段是無聲影片，做好後可以送到後製合成加聲音。</div>`,
+});
+
+/* 修圖：在圖上塗要重畫的地方 */
+const PT = {size: 60, erase: false, dirty: false};
+function bindEdit() {
+  const mode = S().fields.mode ||= "inpaint";
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { S().fields.mode = b.dataset.mode; S().files.mask = ""; renderForm(); });
+  $("#strength").style.display = mode === "restyle" ? "" : "none";
+  const box = $("#paint"); if (mode !== "inpaint") { box.innerHTML = ""; return; }
+  if (!S().file) { box.innerHTML = `<div class="hint">選好圖，就可以直接在圖上塗出要重畫的地方。</div>`; return; }
+  box.innerHTML = `<div class="tools"><label>筆刷大小<input type="range" id="pt-size" min="10" max="220" value="${PT.size}"></label><button type="button" class="btn sm auto" id="pt-erase">擦掉</button><button type="button" class="btn sm auto" id="pt-clear">全部清掉</button><span class="hint" style="margin:0">塗大一點，邊緣會自動融合</span></div><div class="stage"><img alt="要修的圖"><canvas class="ink"></canvas></div>`;
+  const img = box.querySelector("img"), cv = box.querySelector("canvas"), g = cv.getContext("2d"); PT.dirty = false; PT.cv = cv; PT.erase = false;
+  img.onload = () => { cv.width = img.naturalWidth; cv.height = img.naturalHeight; if (PT.strokes?.file === S().file) { const m = new Image(); m.onload = () => { g.drawImage(m, 0, 0); PT.dirty = true; }; m.src = PT.strokes.url; } else if (S().files.mask) { const m = new Image(); m.onload = () => { g.drawImage(m, 0, 0, cv.width, cv.height); g.globalCompositeOperation = "source-in"; g.fillStyle = "#f0b64a"; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = "source-over"; }; m.src = fileUrl(S().files.mask); } };
+  img.src = fileUrl(S().file);
+  let last = null; const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height, cv.width / r.width]; };
+  const line = (a, b) => { g.globalCompositeOperation = PT.erase ? "destination-out" : "source-over"; g.strokeStyle = "#f0b64a"; g.lineCap = g.lineJoin = "round"; g.lineWidth = PT.size * b[2]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1] + .01); g.stroke(); PT.dirty = true; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); last = pos(e); line(last, last); };
+  cv.onpointermove = e => { if (!last) return; const p = pos(e); line(last, p); last = p; };
+  cv.onpointerup = cv.onpointercancel = () => { if (last) { last = null; PT.strokes = {file: S().file, url: cv.toDataURL()}; } };
+  $("#pt-size").oninput = e => { PT.size = +e.target.value; };
+  $("#pt-erase").onclick = e => { PT.erase = !PT.erase; e.target.classList.toggle("on2", PT.erase); };
+  $("#pt-clear").onclick = () => { g.clearRect(0, 0, cv.width, cv.height); PT.dirty = false; PT.strokes = null; S().files.mask = ""; };
+}
+// 塗的地方存成黑白遮罩（白色＝重畫）
+async function uploadMask() {
+  if (!PT.dirty) return S().files.mask || "";
+  const c = document.createElement("canvas"), a = PT.cv; c.width = a.width; c.height = a.height; const g = c.getContext("2d");
+  const d = a.getContext("2d").getImageData(0, 0, a.width, a.height); let n = 0;
+  for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i + 3] > 40 ? 255 : 0; n += v ? 1 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  if (!n) return ""; g.putImageData(d, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, "image/png")); S().files.mask = await upload(blob, "mask.png"); PT.dirty = false; return S().files.mask;
+}
+
+/* 無縫循環：選效果、在圖上框範圍 */
+const FX = [["glow", "燈光呼吸", "框住燈泡或窗光，亮度會慢慢起伏"], ["steam", "熱氣", "從杯口往上框，框多高就飄多高"], ["fire", "火焰", "框住火焰本身"], ["embers", "火星", "從火堆往上框"], ["dust", "浮塵", "框住光線照到的空氣"], ["rain", "雨絲", "框住窗戶，只會畫在暗的地方"], ["shimmer", "水波", "框住水面"], ["breath", "呼吸", "框住人或動物的身體"], ["record", "唱片轉動", "框住唱片中間的圓標籤"], ["sweep", "路燈掃過", "不用框，整個畫面都有"]];
+const fxName = k => FX.find(f => f[0] === k)?.[1] || k;
+let fxCur = "";
+function bindLoop() {
+  const st = S(); st.fx ||= []; fxCur = "";
+  const draw = () => { const s = $("#fxstage .stage"); if (s) { s.querySelectorAll(".fx").forEach(x => x.remove()); st.fx.forEach(e => { if (e.t !== "sweep") s.append(fxEl(e)); }); }
+    $("#fxlist").innerHTML = st.fx.map((e, i) => `<button type="button" class="btn sm auto" data-fxdel="${i}">${fxName(e.t)}，移除</button>`).join("");
+    document.querySelectorAll("[data-fxdel]").forEach(b => b.onclick = () => { st.fx.splice(+b.dataset.fxdel, 1); draw(); saveDraft(); }); };
+  const fxEl = e => { const d = document.createElement("div"), [x, y, w, h] = [Math.min(e.x0, e.x1), Math.min(e.y0, e.y1), Math.abs(e.x1 - e.x0), Math.abs(e.y1 - e.y0)]; d.className = "fx" + (y < .06 ? " top" : ""); d.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; d.innerHTML = `<i>${fxName(e.t)}</i>`; return d; };
+  document.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => { const k = b.dataset.fx;
+    if (k === "sweep") { if (!st.fx.some(e => e.t === k)) st.fx.push({t: k, x0: 0, y0: 0, x1: 1, y1: 1}); draw(); saveDraft(); return; }
+    fxCur = k; document.querySelectorAll("[data-fx]").forEach(x => x.classList.toggle("on", x === b)); $("#fxhint").textContent = FX.find(f => f[0] === k)[2] + "。在圖上按住拖出範圍。"; });
+  const box = $("#fxstage"); if (!st.file) { box.innerHTML = `<div class="hint">先在上面選一張場景圖。</div>`; draw(); return; }
+  box.innerHTML = `<div class="stage wide"><img src="${fileUrl(st.file)}" alt="場景圖"></div>`;
+  const s = box.firstChild; let cur = null, el = null; const pos = e => { const r = s.getBoundingClientRect(), c = v => Math.max(0, Math.min(1, v)); return [c((e.clientX - r.left) / r.width), c((e.clientY - r.top) / r.height)]; };
+  s.onpointerdown = e => { if (!fxCur) return toast("先選一種效果"); s.setPointerCapture(e.pointerId); const [x, y] = pos(e); cur = {t: fxCur, x0: x, y0: y, x1: x, y1: y}; };
+  s.onpointermove = e => { if (!cur) return; [cur.x1, cur.y1] = pos(e); el?.remove(); el = fxEl(cur); s.append(el); };
+  s.onpointerup = () => { if (cur && Math.abs(cur.x1 - cur.x0) > .01 && Math.abs(cur.y1 - cur.y0) > .01) { if (["rain", "dust"].includes(cur.t)) st.fx = st.fx.filter(e => e.t !== cur.t); st.fx.push(cur); saveDraft(); } cur = el = null; draw(); };
+  draw();
+}
+
+function bindLongplay() {
+  const st = S(); st.songs ||= [];
+  const draw = () => { $("#songs").innerHTML = st.songs.map((p, i) => `<div class="tools" style="margin:0 0 6px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${i + 1}. ${esc(p.split("/").pop())}</span><audio src="${fileUrl(p)}" controls preload="none" style="height:32px;max-width:230px"></audio><button type="button" class="btn sm auto" data-up="${i}" ${i ? "" : "disabled"}>往前</button><button type="button" class="btn sm auto" data-rm="${i}">移除</button></div>`).join("") || `<div class="hint" style="margin:0">還沒有音樂。一小時的影片，建議準備 8 首以上，重複感比較低。</div>`;
+    $("#songs").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { st.songs.splice(+b.dataset.rm, 1); draw(); saveDraft(); });
+    $("#songs").querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; [st.songs[i - 1], st.songs[i]] = [st.songs[i], st.songs[i - 1]]; draw(); saveDraft(); }); };
+  $("#addsongs").onclick = () => openPicker("audio", ps => { st.songs = [...new Set([...st.songs, ...ps])]; draw(); saveDraft(); }, true); draw();
+}
+
+function bindShot3d() {
+  const st = S(), f = st.fields, demo = f.subject === "perfume";
+  document.querySelectorAll("[data-subject]").forEach(b => b.onclick = () => { f.subject = b.dataset.subject; renderForm(); });
+  $("#modelbox").style.display = demo ? "none" : "";
+  const look = () => { document.querySelectorAll("[data-out]").forEach(o => { const n = o.dataset.out, v = f[n] ?? document.querySelector(`[data-field=${n}]`).value; o.textContent = n === "lens" ? v + " mm" : n === "elev" ? v + " 度" : (v < 1 ? "近" : v > 1 ? "遠" : "標準"); });
+    const [w, h] = (f.size || "1280x720").split("x"); v3?.set({lens: +f.lens || 70, elev: +f.elev || 0, fit: +f.fit || 1, bg: f.backdrop || "#5a5f66", light: f.light || "studio", yaw: +f.yaw || 0, ratio: `${w} / ${h}`}); };
+  $("#form").addEventListener("input", look); $("#form").addEventListener("change", look);
+  const el = $("#v3shot"), glb = !demo && /\.glb$/i.test(st.file); el.style.display = glb ? "" : "none"; $("#v3info").textContent = demo ? "香水瓶是內建的示範模型，按「先看一格」就會算出來。" : st.file && !glb ? "這種格式不能即時預覽，按「先看一格」看實際畫面。" : glb ? "" : "選好模型後，這裡會變成取景器，調整下面的設定會馬上看到構圖。";
+  if (glb) show3D(el, st.file, null, {spin: false, front: true}).then(v => { if (!v) return; look(); const i = v.info; $("#v3info").textContent = `${i.tris.toLocaleString()} 個三角面，${i.materials} 種材質。這是構圖預覽，實際光線按「先看一格」確認。`;
+    if (i.actions.length) { const s = document.querySelector("[data-field=action]"); s.innerHTML = opt([["", "不播動作"], ...i.actions.map(a => [a, a])], f.action || ""); $("#actbox").hidden = false; s.addEventListener("change", () => v.play(s.value)); if (f.action) v.play(f.action); } });
+  look();
+}
+
+let SCENES = null;
+async function bindScene3d() {
+  const st = S(); SCENES ||= await api("/api/scenes").catch(() => []); if (kind !== "scene3d") return;
+  const draw = () => { const q = ($("#scq").value || "").toLowerCase(); $("#scenes").innerHTML = SCENES.filter(s => (s.title + s.summary).toLowerCase().includes(q)).map(s => `<button type="button" class="scard ${st.fields.scene === s.id ? "on" : ""}" data-scene="${s.id}" ${s.ready ? "" : "disabled"}><b>${esc(s.title)}</b><small>${esc(s.summary)}</small><small>${s.seconds} 秒，整段約算 ${s.est_min || 20} 分鐘${s.ready ? "" : "。缺素材檔，這台不能用"}</small></button>`).join("") || `<div class="hint">找不到符合的場景</div>`;
+    $("#scenes").querySelectorAll("[data-scene]").forEach(b => b.onclick = () => { st.fields.scene = b.dataset.scene; draw(); saveDraft(); }); };
+  $("#scq").oninput = draw; draw();
+}
+
 /* ---------- 組合提示詞 ---------- */
 function compose() {
   const st = S(); let text = "", info = "";
@@ -582,14 +736,15 @@ function compose() {
     text = filmPreview(); info = "短片：每一鏡會各自組合（這裡顯示第 1 鏡）";
   } else if (kind === "blender") {
     text = blSummary(); info = "選的檔案摘要（唯讀）";
-  } else { info = "這個功能不需要提示詞"; }
+  } 
   $("#ptitle").textContent = {voice: "語氣指示", music: "曲風標籤 tags", film: "短片設定預覽", blender: "Blender 檔案摘要"}[kind] || "自動組合的提示詞";
-  if (!st.manual) $("#preview").value = text;
+  $("#promptbox").style.display = ["image", "video", "music", "sfx", "voice", "post", "film"].includes(kind) ? "" : "none";
+  $("#preview").value = st.manual ? (st.text || "") : text;
   $("#pinfo").textContent = st.manual ? "已手動修改（送出用你改的版本）" : info;
   const tips = P.tips[kind] || [];
-  $("#ptips").innerHTML = tips.length ? tips.map(t => "💡 " + esc(t)).join("<br>") : "";
+  $("#ptips").innerHTML = `<ul style="margin:0;padding-left:1.2em">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`; $("#tipbox").style.display = tips.length ? "" : "none";
 }
-$("#preview").oninput = () => { if (["film", "anim", "blender"].includes(kind)) return; S().manual = true; $("#pinfo").textContent = "已手動修改（送出用你改的版本）"; };
+$("#preview").oninput = () => { if ($("#preview").readOnly) return; S().manual = true; S().text = $("#preview").value; saveDraft(); $("#pinfo").textContent = "已手動修改（送出用你改的版本）"; };
 $("#recompose").onclick = () => { S().manual = false; compose(); };
 
 /* ---------- 短片 ---------- */
@@ -610,7 +765,7 @@ function filmForm() {
       <div class="cards">${P.film_styles.map(s => `<button type="button" class="scard ${s.id === film.style ? "on" : ""}" data-style="${s.id}"><b>${esc(s.zh)}</b><small>${esc(s.desc)}</small></button>`).join("")}</div>
       <label class="f">分鏡模板（會取代下面的分鏡）</label>
       <div class="grid2"><select id="f_tpl">${opt([["", "選一個模板…"], ...P.film_templates.map(t => [t.id, `${t.zh}（${t.shots.length} 鏡）`])], film.template)}</select>
-      <button class="btn" id="f_apply">⤓ 套用模板</button></div>
+      <button class="btn" id="f_apply">套用模板</button></div>
       <div class="hint" id="f_tpldesc"></div>`)
     + sec("② 分鏡", "每鏡＝一張起始圖＋一段動作；旁白多長畫面就多長（3.4–10 秒）", `<div id="shots"></div>
       <div class="grid2" style="margin-top:8px"><button class="btn" id="f_add">＋ 新增一鏡</button><button class="btn ghost" id="f_clear">清空分鏡</button></div>`)
@@ -630,7 +785,7 @@ function renderShots() {
   const box = $("#shots"); if (!box) return;
   box.innerHTML = film.shots.map((s, i) => `<div class="shot" data-i="${i}">
     <div class="sh"><span class="no">#${String(i + 1).padStart(2, "0")}</span><span>${esc(s.beat || "")}</span>
-      <button class="btn sm ghost" data-act="up">↑ 上移</button><button class="btn sm ghost" data-act="down">↓ 下移</button><button class="btn sm danger" data-act="del">✕ 刪除</button></div>
+      <button class="btn sm ghost" data-act="up">↑ 上移</button><button class="btn sm ghost" data-act="down">↓ 下移</button><button class="btn sm danger" data-act="del">刪除</button></div>
     <div class="grid2">${shotSelect("s_shot", "shot", s.shot)}${shotSelect("s_cam", "camera", s.cam)}</div>
     <label class="f">畫面（起始圖：誰、在哪、長相、光）</label><textarea class="s_image" style="min-height:58px">${esc(s.image)}</textarea>
     <label class="f">動作（一個慢動作，不用重寫長相）</label><input type="text" class="s_motion" value="${esc(s.motion)}">
@@ -712,7 +867,7 @@ function filmPreview() {
 function bindPost() {
   $("#loadsrt").onclick = async () => {
     const v = S().files.video;
-    if (!v) return toast("先選影片（上傳或在成品庫按「→ 後製合成」）");
+    if (!v) return toast("先選影片（上傳或在成品庫按「加旁白配樂」）");
     const r = await fetch("/api/srt?video=" + encodeURIComponent(v)).then(r => r.json());
     if (!r.zh && !r.en) return toast("這支影片旁邊沒有字幕檔；可以直接在下面打字，一行一句");
     const st = S(); st.fields.srt_zh = r.zh || ""; st.fields.srt_en = r.en || ""; st.fields.subs_mode = "custom";
@@ -730,48 +885,46 @@ function bindMusic() {
   $("#lyrclear").onclick = () => { ly.value = ""; S().fields.lyrics = ""; };
 }
 
-/* ---------- 🧊 Blender 指令 ---------- */
+/* ---------- Blender 指令 ---------- */
 const BL = {files: [], q: "", root: "", target: "", info: null, infoErr: "", loading: false, mode: "bg", pyJob: "", hist: [], jobsKey: "", status: null, timer: null};
 const fmtB = n => n == null ? "?" : n > 1e9 ? (n / 1e9).toFixed(2) + " GB" : n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
 const fmtN = n => n == null ? "—" : Number(n).toLocaleString("en-US");
 const BL_SNIPS = [
-  ["📋 列出物件", `for o in bpy.data.objects:\n    print(f"{o.name:30s} {o.type:10s} 父物件={o.parent.name if o.parent else '-'}")`],
-  ["🎬 列出動作與格數", `for a in bpy.data.actions:\n    f0, f1 = (int(x) for x in a.frame_range)\n    print(f"{a.name:20s} 第 {f0}–{f1} 格（{f1 - f0 + 1} 格） 使用者 {a.users}")`],
-  ["⏭ 跳到第 10 格", `sc = bpy.context.scene\nsc.frame_set(10)   # 改成想看的格數\nprint("目前第", sc.frame_current, "格")`],
-  ["🦴 選取骨架", `arm = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE"), None)\nif arm:\n    for o in bpy.context.view_layer.objects:\n        o.select_set(False)\n    arm.select_set(True)\n    bpy.context.view_layer.objects.active = arm\n    print("已選取", arm.name, "，", len(arm.data.bones), "根骨頭")\nelse:\n    print("這個場景沒有骨架")`],
-  ["📷 用目前攝影機渲染 PNG", `import os, time\nsc = bpy.context.scene\nif sc.camera is None:\n    print("場景沒有攝影機；改用「即時監看快照」")\nelse:\n    # 注意：場景若用 Cycles 可能要很久；只想看構圖可以先改成 Workbench\n    im = sc.render.image_settings\n    if hasattr(im, "media_type"):\n        im.media_type = "IMAGE"\n    im.file_format = "PNG"\n    sc.render.filepath = os.path.join(OUT_DIR, "render_" + time.strftime("%H%M%S") + ".png")\n    bpy.ops.render.render(write_still=True)\n    print("已存：", sc.render.filepath)`],
-  ["📡 即時監看快照", `from live_view import Live\nlv = Live("指令快照")\nlv.snap("目前的樣子")   # Workbench 快速拍一張，馬上出現在「即時監看」\nlv.done("完成")`],
-  ["🔺 三角面統計", `tot = 0\nfor o in bpy.context.scene.objects:\n    if o.type == "MESH":\n        t = sum(len(p.vertices) - 2 for p in o.data.polygons)\n        tot += t\n        print(f"{o.name:30s} {t:>9,} 三角面")\nprint("合計", f"{tot:,}", "（未含細分等修改器）")`],
-  ["💾 另存新檔（不覆蓋原檔）", `bpy.ops.wm.save_as_mainfile(filepath=SAVE_AS, copy=True)\nprint("已另存：", SAVE_AS)`],
+  ["列出物件", `for o in bpy.data.objects:\n    print(f"{o.name:30s} {o.type:10s} 父物件={o.parent.name if o.parent else '-'}")`],
+  ["列出動作與格數", `for a in bpy.data.actions:\n    f0, f1 = (int(x) for x in a.frame_range)\n    print(f"{a.name:20s} 第 {f0}–{f1} 格（{f1 - f0 + 1} 格） 使用者 {a.users}")`],
+  ["跳到第 10 格", `sc = bpy.context.scene\nsc.frame_set(10)   # 改成想看的格數\nprint("目前第", sc.frame_current, "格")`],
+  ["選取骨架", `arm = next((o for o in bpy.context.scene.objects if o.type == "ARMATURE"), None)\nif arm:\n    for o in bpy.context.view_layer.objects:\n        o.select_set(False)\n    arm.select_set(True)\n    bpy.context.view_layer.objects.active = arm\n    print("已選取", arm.name, "，", len(arm.data.bones), "根骨頭")\nelse:\n    print("這個場景沒有骨架")`],
+  ["用目前攝影機渲染 PNG", `import os, time\nsc = bpy.context.scene\nif sc.camera is None:\n    print("場景沒有攝影機；改用「過程快照」")\nelse:\n    # 注意：場景若用 Cycles 可能要很久；只想看構圖可以先改成 Workbench\n    im = sc.render.image_settings\n    if hasattr(im, "media_type"):\n        im.media_type = "IMAGE"\n    im.file_format = "PNG"\n    sc.render.filepath = os.path.join(OUT_DIR, "render_" + time.strftime("%H%M%S") + ".png")\n    bpy.ops.render.render(write_still=True)\n    print("已存：", sc.render.filepath)`],
+  ["過程快照", `from live_view import Live\nlv = Live("指令快照")\nlv.snap("目前的樣子")   # Workbench 快速拍一張，馬上出現在「生成過程」\nlv.done("完成")`],
+  ["三角面統計", `tot = 0\nfor o in bpy.context.scene.objects:\n    if o.type == "MESH":\n        t = sum(len(p.vertices) - 2 for p in o.data.polygons)\n        tot += t\n        print(f"{o.name:30s} {t:>9,} 三角面")\nprint("合計", f"{tot:,}", "（未含細分等修改器）")`],
+  ["另存新檔（不覆蓋原檔）", `bpy.ops.wm.save_as_mainfile(filepath=SAVE_AS, copy=True)\nprint("已另存：", SAVE_AS)`],
 ];
 
 function blForm() {
-  return `<div class="blbar"><button type="button" class="btn sm" id="bl-golive">📡 看即時監看</button>
-      <span class="hint" style="margin:0">每個指令都在背景開 Blender（不開視窗）、一次只跑一個；進度會出現在上方「即時監看」的 🧊 畫面。</span></div>`
-    + sec("① 選擇檔案", "~/ai-studio/projects 與 AI素材/3d 裡的 .blend／.glb（只讀，不會改原檔）", `
+  return sec("① 選擇檔案", "~/ai-studio/projects 與 AI素材/3d 裡的 .blend／.glb（只讀，不會改原檔）", `
       <div class="grid2" style="grid-template-columns:1fr 160px 110px"><input type="text" id="bl-q" placeholder="搜尋檔名，例如 cat v6" value="${esc(BL.q)}">
         <select id="bl-root">${opt([["", "全部位置"], ["專案", "專案"], ["AI素材/3d", "AI素材/3d"]], BL.root)}</select>
-        <button type="button" class="btn" id="bl-reload">↻ 重新整理</button></div>
+        <button type="button" class="btn" id="bl-reload">重新整理</button></div>
       <div class="bllist" id="bl-files"><div class="hint">讀取中…</div></div>
-      <div id="bl-info"></div>`)
+      <div class="v3" id="v3bl" style="margin-top:12px" hidden></div><div id="bl-info"></div>`)
     + sec("② 一鍵指令", "填好參數按下去，背景執行；成品存在 AI素材/3d/blender-console/日期/，一律新檔名", `<div class="blcards" id="bl-presets"></div>`)
     + sec("③ 進階：Blender Python 指令", "直接下 bpy 指令", `
-      <div class="blwarn">⚠︎ 這裡的程式碼會<b>在你的電腦上真的執行</b>。只貼你看得懂、信任的程式碼。<br>
+      <div class="blwarn">這裡的程式碼會<b>在你的電腦上真的執行</b>。只貼你看得懂、信任的程式碼。<br>
         「背景執行」：開一個不開視窗的 Blender 讀選的檔案，跑在沙盒裡（只准寫 AI素材/3d/blender-console，不准連網路），<b>原檔不會被改</b>；要存檔請用 <code>SAVE_AS</code>（新檔名）。<br>
         「Blender 視窗」：送到你開著的 Blender（MCP 外掛），會<b>直接改那個視窗裡的場景</b>，沒有沙盒，存檔前請想清楚。</div>
       <div class="grid3" style="margin-top:10px">
-        <button type="button" class="btn ${BL.mode === "bg" ? "on2" : "ghost"}" data-blmode="bg">🖥️ 背景執行（選的檔案）</button>
-        <button type="button" class="btn ${BL.mode === "mcp" ? "on2" : "ghost"}" data-blmode="mcp">🧊 送到 Blender 視窗</button>
-        <button type="button" class="btn ghost" id="bl-ping">🔌 檢查視窗連線</button></div>
-      <div class="hint" id="bl-mcpst">可用的變數：<code>bpy</code>、<code>OUT_DIR</code>（成品資料夾）、<code>SAVE_AS</code>（另存新檔的檔名）、<code>Live</code>（即時監看）。</div>
+        <button type="button" class="btn ${BL.mode === "bg" ? "on2" : "ghost"}" data-blmode="bg">背景執行（選的檔案）</button>
+        <button type="button" class="btn ${BL.mode === "mcp" ? "on2" : "ghost"}" data-blmode="mcp">送到 Blender 視窗</button>
+        <button type="button" class="btn ghost" id="bl-ping">檢查視窗連線</button></div>
+      <div class="hint" id="bl-mcpst">可用的變數：<code>bpy</code>、<code>OUT_DIR</code>（成品資料夾）、<code>SAVE_AS</code>（另存新檔的檔名）、<code>Live</code>（生成過程）。</div>
       <label class="f">常用片段（點一下放進輸入框）</label>
       <div class="recipes">${BL_SNIPS.map((s, i) => `<button type="button" class="pick" data-snip="${i}">${esc(s[0])}</button>`).join("")}</div>
       <label class="f">Python 指令（⌘＋Enter 執行）</label>
       <textarea id="bl-code" spellcheck="false" style="min-height:180px;font:12.5px/1.55 var(--mono)" placeholder="for o in bpy.data.objects:\n    print(o.name, o.type)">${esc(BL.code || "")}</textarea>
-      <div class="grid2" style="margin-top:8px"><button type="button" class="btn primary" id="bl-run" style="height:40px">▶ 執行</button><button type="button" class="btn ghost" id="bl-clear" style="height:40px">清空</button></div>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn primary" id="bl-run" style="height:40px">執行</button><button type="button" class="btn ghost" id="bl-clear" style="height:40px">清空</button></div>
       <div id="bl-pyout"></div>
-      <label class="f" style="display:flex;justify-content:space-between;align-items:center">最近的指令（最多 50 筆，點一下載入）<button type="button" class="btn sm ghost" id="bl-hclear" style="width:auto;padding:0 10px">🧹 清除</button></label><div class="blhist" id="bl-hist"></div>`)
-    + sec("④ Blender 工作佇列與紀錄", "一次只跑一個；ComfyUI 在生成時會等它做完", `<div id="bl-gate" class="hint"></div><div id="bl-jobs"><div class="hint">還沒有 Blender 工作</div></div>`);
+      <label class="f" style="display:flex;justify-content:space-between;align-items:center">最近的指令（點一下載入）<button type="button" class="btn sm ghost" id="bl-hclear" style="width:auto;padding:0 10px">清除</button></label><div class="blhist" id="bl-hist"></div>`, false)
+;
 }
 
 function blFilesRender() {
@@ -788,7 +941,9 @@ async function blLoadFiles() {
   try { BL.files = await fetch("/api/blender/files").then(r => r.json()); } catch (e) { BL.files = []; }
   blFilesRender();
 }
+const ago = s => (s = Math.max(0, s | 0)) < 60 ? `${s} 秒前` : s < 3600 ? `${Math.floor(s / 60)} 分鐘前` : s < 86400 ? `${Math.floor(s / 3600)} 小時前` : `${Math.floor(s / 86400)} 天前`;
 async function blPick(p) {
+  const pv = $("#v3bl"), glb = /\.glb$/i.test(p); if (pv) pv.hidden = !glb; if (pv && glb) show3D(pv, p, {bg: "#33373a"}); else drop3D();
   BL.target = p; BL.info = null; BL.infoErr = ""; BL.loading = true;
   blFilesRender(); blInfoRender(); blPresets(); compose();
   try { BL.info = await api("/api/blender/inspect", {target: p}); }
@@ -800,12 +955,12 @@ function blInfoRender() {
   if (!BL.target) { box.innerHTML = `<div class="hint">在上面點一個檔案，會讀出物件、骨架、動作、材質和面數（約 1–5 秒）。</div>`; return; }
   const name = BL.target.split("/").pop();
   if (BL.loading) { box.innerHTML = `<div class="blinfo"><b>${esc(name)}</b><div class="bar"><i></i></div><div class="hint">背景 Blender 讀取中…</div></div>`; return; }
-  if (BL.infoErr) { box.innerHTML = `<div class="blinfo"><b>${esc(name)}</b><div class="hint" style="color:var(--bad)">讀取失敗：${esc(BL.infoErr)}</div><button type="button" class="btn sm" id="bl-reinfo" style="width:120px;margin-top:6px">↻ 再試一次</button></div>`;
+  if (BL.infoErr) { box.innerHTML = `<div class="blinfo"><b>${esc(name)}</b><div class="hint" style="color:var(--bad)">讀取失敗：${esc(BL.infoErr)}</div><button type="button" class="btn sm" id="bl-reinfo" style="width:120px;margin-top:6px">再試一次</button></div>`;
     $("#bl-reinfo").onclick = () => blPick(BL.target); return; }
   const d = BL.info, arms = d.armatures || [], acts = d.actions || [], objs = d.objects || [];
   box.innerHTML = `<div class="blinfo">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(name)}</b>
-      <span style="display:flex;gap:6px"><button type="button" class="btn sm" id="bl-open" style="width:150px">🧊 開啟到 Blender 視窗</button><button type="button" class="btn sm ghost" id="bl-reveal" style="width:96px">📂 Finder</button></span></div>
+      <span style="display:flex;gap:6px"><button type="button" class="btn sm" id="bl-open" style="width:150px">開啟到 Blender 視窗</button><button type="button" class="btn sm ghost" id="bl-reveal" style="width:96px">Finder</button></span></div>
     <div class="blchips">
       <span class="chip">檔案 <b>${fmtB(d.bytes)}</b></span><span class="chip">Blender <b>${esc(d.blender)}</b></span>
       <span class="chip">物件 <b>${objs.length}</b></span><span class="chip">三角面 <b>${fmtN(d.total_tris)}</b>${d.eval_tris != null && d.eval_tris !== d.total_tris ? `（含細分 <b>${fmtN(d.eval_tris)}</b>）` : ""}</span>
@@ -826,7 +981,7 @@ function blInfoRender() {
 async function blOpen() {
   if (!BL.target) return toast("先選一個檔案");
   if (!confirm("在 Blender 視窗打開「" + BL.target.split("/").pop() + "」？\n\n如果 Blender 已經開著，會在那個視窗打開這個檔案；目前場景沒存的東西請先存。")) return;
-  try { await api("/api/blender/open", {target: BL.target}); toast("已叫 Blender 打開檔案"); } catch (e) { toast("⚠︎ " + e.message); }
+  try { await api("/api/blender/open", {target: BL.target}); toast("已叫 Blender 打開檔案"); } catch (e) { toast("" + e.message); }
 }
 
 const actOpts = () => (BL.info?.actions || []).map(a => [a.name, `${a.name}（${a.frames} 格）`]);
@@ -835,25 +990,25 @@ function blPresets() {
   const has = !!BL.target, isGlb = /\.glb$/i.test(BL.target), acts = actOpts();
   const actSel = id => acts.length ? `<select id="${id}">${opt(acts)}</select>` : `<select id="${id}" disabled><option>${has ? (BL.loading ? "讀取中…" : "沒有動作") : "先選檔案"}</option></select>`;
   const card = (op, icon, t, desc, body, ok = has, why = "先選檔案") => `<div class="blcard"><b>${icon} ${t}</b><small>${desc}</small>${body}
-      <button type="button" class="btn sm" data-blop="${op}" ${ok ? "" : "disabled"} title="${ok ? "" : esc(why)}">▶ ${t}</button></div>`;
+      <button type="button" class="btn sm" data-blop="${op}" ${ok ? "" : "disabled"} title="${ok ? "" : esc(why)}">${t}</button></div>`;
   box.innerHTML =
-    card("turntable", "🔄", "轉台預覽", "繞物體拍一圈（Workbench，很快），即時監看可拖著轉，另存 MP4",
+    card("turntable", "", "轉台預覽", "繞物體拍一圈（Workbench，很快），生成過程可拖著轉，另存 MP4",
       `<label class="f">張數</label><select id="bp-frames">${opt([["24", "24 張（快）"], ["36", "36 張"], ["72", "72 張（順）"]], "36")}</select>`)
-    + card("render_action", "🎞️", "渲染動作分格", "動作的每一格（固定相機）→ 分格圖 PNG＋MP4",
+    + card("render_action", "", "渲染動作分格", "動作的每一格（固定相機）→ 分格圖 PNG＋MP4",
       `<label class="f">動作</label>${actSel("bp-ra-act")}
        <div class="grid2"><div><label class="f">角度</label><select id="bp-view">${opt([["side", "側面"], ["front", "正面"], ["34", "3/4 斜角"], ["back", "背面"], ["top", "俯視"]])}</select></div>
        <div><label class="f">解析度</label><select id="bp-res">${opt([["640x480", "640×480（快）"], ["960x640", "960×640"], ["1280x720", "1280×720"], ["1920x1080", "1920×1080"], ["1080x1920", "直式 1080×1920"]], "960x640")}</select></div></div>
        <label class="f">算圖</label><select id="bp-eng">${opt([["eevee", "EEVEE（有材質光影）"], ["workbench", "Workbench（最快，看動作用）"]])}</select>`, has && acts.length, "先選有動作的檔案")
-    + card("export_glb", "📦", "匯出 .glb", "從 .blend 匯出遊戲用 .glb；一律存成新檔名（加時間），不覆蓋",
+    + card("export_glb", "", "匯出 .glb", "從 .blend 匯出遊戲用 .glb；一律存成新檔名（加時間），不覆蓋",
       `<label class="f">要匯出的動作</label><div class="blchecks" id="bp-acts">${acts.length ? acts.map(([v, t]) => `<label><input type="checkbox" value="${esc(v)}" checked> ${esc(t)}</label>`).join("") : `<span class="hint">${has ? "沒有動作（只匯出模型）" : "先選檔案"}</span>`}</div>
        <label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bp-deform" checked> 只匯出會變形的骨頭（遊戲用，檔案小）</label>`, has && !isGlb, "請選 .blend 檔")
-    + card("verify_glb", "✅", "驗收 .glb", "重新匯入 .glb：網格、骨頭、動作、大小，渲染靜止三視角＋每個動作的分格",
+    + card("verify_glb", "", "驗收 .glb", "重新匯入 .glb：網格、骨頭、動作、大小，渲染靜止三視角＋每個動作的分格",
       `<label class="f">每個動作拍幾格</label><select id="bp-vframes">${opt([["4", "4 格"], ["6", "6 格"], ["8", "8 格"], ["12", "12 格"]], "6")}</select>`, isGlb, "請選 .glb 檔（或先匯出）")
-    + card("measure", "📏", "量測動作", "每一格的寬深高、最低點、中心、指定骨頭的高度 → 表格＋CSV",
+    + card("measure", "", "量測動作", "每一格的寬深高、最低點、中心、指定骨頭的高度 → 表格＋CSV",
       `<label class="f">動作</label>${actSel("bp-me-act")}
        <label class="f">骨頭（選填，逗號分開；空白＝自動挑髖、頭、腳）</label><input type="text" id="bp-bones" placeholder="Hip, Head, Foot_front_L">`, has && acts.length, "先選有動作的檔案")
-    + `<div class="blcard"><b>🧊 開啟到 Blender 視窗</b><small>用 Blender 應用程式打開這個檔案（只是開啟，不跑任何指令）</small>
-        <div style="flex:1"></div><button type="button" class="btn sm" id="bp-open" ${has ? "" : "disabled"}>🧊 開啟</button></div>`;
+    + `<div class="blcard"><b>開啟到 Blender 視窗</b><small>用 Blender 應用程式打開這個檔案（只是開啟，不跑任何指令）</small>
+        <div style="flex:1"></div><button type="button" class="btn sm" id="bp-open" ${has ? "" : "disabled"}>開啟</button></div>`;
   box.querySelectorAll("[data-blop]").forEach(b => b.onclick = () => blSubmit(b.dataset.blop));
   $("#bp-open").onclick = blOpen;
 }
@@ -868,8 +1023,8 @@ async function blSubmit(op, target, extra) {
     if (op === "measure") params = {action: v("bp-me-act"), bones: v("bp-bones")};
     if (op === "export_glb" && (BL.info?.actions || []).length && !params.actions.length && !confirm("沒有勾任何動作，只匯出模型？")) return;
   }
-  try { const r = await api("/api/blender/jobs", {op, target: target || BL.target, params}); toast("✔︎ 已排入：" + r.title); blPoll(); return r; }
-  catch (e) { toast("⚠︎ " + e.message); }
+  try { const r = await api("/api/blender/jobs", {op, target: target || BL.target, params}); toast("已排入：" + r.title); blPoll(); return r; }
+  catch (e) { toast("" + e.message); }
 }
 
 function blHistRender() {
@@ -879,7 +1034,7 @@ function blHistRender() {
       <code>${esc((h.code || "").split("\n").find(l => l.trim()) || "")}</code></div>`).join("") || `<div class="hint">還沒有紀錄</div>`;
   box.querySelectorAll(".blh").forEach(d => d.onclick = () => { const h = BL.hist[+d.dataset.i]; $("#bl-code").value = BL.code = h.code; toast("已載入指令"); });
   const hc = $("#bl-hclear"); if (hc) hc.onclick = async () => { if (!BL.hist.length || !confirm("清除全部 Blender 指令紀錄？（只刪紀錄，檔案不動）")) return;
-    await api("/api/blender/history/clear", {}).catch(e => toast("⚠︎ " + e.message)); blLoadHist(); };
+    await api("/api/blender/history/clear", {}).catch(e => toast("" + e.message)); blLoadHist(); };
 }
 async function blLoadHist() { try { BL.hist = await fetch("/api/blender/history").then(r => r.json()); } catch (e) {} blHistRender(); }
 function blPyOut(html) { const b = $("#bl-pyout"); if (b) b.innerHTML = html; }
@@ -922,14 +1077,14 @@ async function blShowPyResult(j) {
 
 function blResult(j, open) {
   const r = j.result; if (!r) return "";
-  if (j.op === "measure" && r.rows) return `<details class="sec" ${open ? "open" : ""} style="margin:8px 0 0"><summary><span>📏 量測表<small>${r.rows.length} 格・單位：${esc(r.unit)}・自動挑的骨頭：${esc(r.bones.join("、"))}</small></span></summary><div class="body">
+  if (j.op === "measure" && r.rows) return `<details class="sec" ${open ? "open" : ""} style="margin:8px 0 0"><summary><span>量測表<small>${r.rows.length} 格・單位：${esc(r.unit)}・自動挑的骨頭：${esc(r.bones.join("、"))}</small></span></summary><div class="body">
       <div class="bltscroll"><table class="bltab num"><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr>
       ${r.rows.map(row => `<tr>${row.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}
       <tr class="stat"><td>最小</td>${r.stats.map(s => `<td>${s.min}</td>`).join("")}</tr><tr class="stat"><td>最大</td>${r.stats.map(s => `<td>${s.max}</td>`).join("")}</tr><tr class="stat"><td>變化量</td>${r.stats.map(s => `<td>${s.range}</td>`).join("")}</tr></table></div></div></details>`;
   if (j.op === "verify_glb") return `<div class="blsum">檔案 <b>${fmtB(r.bytes)}</b>・網格 <b>${r.meshes.length}</b>（${fmtN(r.meshes.reduce((a, m) => a + m.tris, 0))} 三角面）・骨頭 <b>${r.bones}</b>・靜止尺寸 ${r.rest_size.join(" × ")} 公尺<br>
       動作：${r.actions.map(a => `<b>${esc(a.name)}</b> ${a.start}–${a.end}（${a.frames} 格，最大 ${a.size.join("×")}）`).join("；") || "沒有"}</div>`;
   if (j.op === "export_glb") return `<div class="blsum">已匯出 <b>${esc(r.glb.split("/").pop())}</b>（${fmtB(r.bytes)}）・動作：${r.actions.map(esc).join("、") || "無"}・物件 ${r.objects.length} 個
-      <button type="button" class="btn sm" data-verify="${esc(r.glb)}" style="width:150px;margin-left:8px">✅ 驗收這個 .glb</button></div>`;
+      <button type="button" class="btn sm" data-verify="${esc(r.glb)}" style="width:150px;margin-left:8px">驗收這個 .glb</button></div>`;
   if (j.op === "render_action") return `<div class="blsum">動作 <b>${esc(r.action)}</b>・${r.frames} 格（${r.range.join("–")}）・逐格 PNG 在資料夾 <code>${esc(r.folder.split("/").pop())}/</code></div>`;
   if (j.op === "python" && r.saved) return `<div class="blsum">已另存：<b>${esc(r.saved.split("/").pop())}</b></div>`;
   return "";
@@ -937,7 +1092,7 @@ function blResult(j, open) {
 function blJobsRender(s) {
   const box = $("#bl-jobs"); if (!box) return;
   $("#bl-gate").innerHTML = !s.blender ? `<span style="color:var(--bad)">找不到 Blender（/Applications/Blender.app）</span>` :
-    (s.gate ? `⏳ 現在不能開始新的 Blender 工作：${esc(s.gate)}` : "") + (s.sandbox ? "" : "　⚠︎ 這台沒有 sandbox-exec，背景 Blender 沒有沙盒保護");
+    (s.gate ? `現在不能開始新的 Blender 工作：${esc(s.gate)}` : "") + (s.sandbox ? "" : "　這台沒有 sandbox-exec，背景 Blender 沒有沙盒保護");
   if (!s.jobs.length) { box.innerHTML = `<div class="hint">還沒有 Blender 工作</div>`; return; }
   const firstMeasure = (s.jobs.find(j => j.op === "measure" && j.result) || {}).id;
   box.innerHTML = s.jobs.slice(0, 15).map(j => {
@@ -949,15 +1104,15 @@ function blJobsRender(s) {
       <div class="hint" style="margin-top:2px">${esc(j.created)}${j.seconds != null ? "・花了 " + j.seconds + " 秒" : ""}・${esc((j.target || "").split("/").pop())}</div>
       ${run ? `<div id="blprog-${j.id}">${pct != null ? `<div class="pbar"><i style="width:${pct}%"></i><span>${pct}%</span></div>` : `<div class="bar"><i></i></div>`}
         <div class="pinfo"><span>已 ${j.elapsed ?? 0} 秒</span><span>${p ? esc(p.msg) + " " + p.i + "/" + p.n : "啟動 Blender…"}</span></div></div>` : ""}
-      ${j.status === "排隊中" ? `<div class="pinfo"><span>⏳ 排隊第 ${j.queue_pos || "?"} 位</span><span>${esc(j.wait || "")}</span></div>` : ""}
+      ${j.status === "排隊中" ? `<div class="pinfo"><span>排隊第 ${j.queue_pos || "?"} 位</span><span>${esc(j.wait || "")}</span></div>` : ""}
       ${j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : ""}
       ${j.tail && j.tail.length ? `<pre>${esc(j.tail.join("\n"))}</pre>` : ""}
       ${blResult(j, j.id === firstMeasure)}
       ${outs.length ? `<div class="outs">${outs.slice(0, 8).map(media).join("")}</div>` : ""}
       <div class="jbtns">
-        ${["排隊中", "執行中"].includes(j.status) ? `<button class="btn sm danger" data-blcancel="${j.id}">✕ 取消</button>` : run ? `<span></span>` : `<button class="btn sm ghost" data-golive="1">📡 即時監看</button>`}
-        <button class="btn sm" data-bllog="${j.id}">📜 紀錄（200 行）</button>
-        ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">📂 Finder</button>` : `<span></span>`}
+        ${["排隊中", "執行中"].includes(j.status) ? `<button class="btn sm danger" data-blcancel="${j.id}">取消</button>` : run ? `<span></span>` : `<button class="btn sm ghost" data-golive="1">生成過程</button>`}
+        <button class="btn sm" data-bllog="${j.id}">紀錄（200 行）</button>
+        ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">Finder</button>` : `<span></span>`}
       </div></div>`;
   }).join("");
   bindMedia(box);
@@ -984,13 +1139,8 @@ async function blPoll() {
   const pj = BL.pyJob && s.jobs.find(j => j.id === BL.pyJob);
   if (pj && !["排隊中", "執行中", "取消中"].includes(pj.status)) { BL.pyJob = ""; blShowPyResult(pj); blLoadHist(); }
 }
-function goLive() {
-  const lb = $("#livebody");
-  if (lb.style.display === "none") $("#lv-toggle").click();
-  $("#livepanel").scrollIntoView({behavior: "smooth", block: "start"});
-}
+function goLive() { go("live"); }
 function bindBlender() {
-  $("#bl-golive").onclick = goLive;
   $("#bl-q").oninput = e => { BL.q = e.target.value; blFilesRender(); };
   $("#bl-root").onchange = e => { BL.root = e.target.value; blFilesRender(); };
   $("#bl-reload").onclick = blLoadFiles;
@@ -1007,6 +1157,8 @@ function bindBlender() {
   $("#bl-run").onclick = blRun;
   $("#bl-clear").onclick = () => { $("#bl-code").value = BL.code = ""; blPyOut(""); };
   blFilesRender(); blInfoRender(); blPresets(); blLoadFiles(); blLoadHist();
+  if (!BL.pending && /\.glb$/i.test(BL.target || "")) { $("#v3bl").hidden = false; show3D($("#v3bl"), BL.target, {bg: "#33373a"}); }
+  if (BL.pending) { const p = BL.pending; BL.pending = ""; blPick(p); }
   BL.jobsKey = ""; blPoll();
   clearInterval(BL.timer); BL.timer = setInterval(blPoll, 1500);
 }
@@ -1025,29 +1177,32 @@ function blSummary() {
   return t.join("\n\n");
 }
 
-/* ---------- 分頁 ---------- */
-function renderTabs() {
-  $("#tabs").innerHTML = TABS.map(([k, i, t]) => `<button class="tab ${k === kind ? "on" : ""}" data-k="${k}"><i>${i}</i>${t}</button>`).join("");
-  $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { kind = b.dataset.k; renderTabs(); renderForm(); });
-}
+/* ---------- 畫表單 ---------- */
 function renderForm() {
-  $("#form").innerHTML = FORMS[kind]();
-  bindFields($("#form")); bindPicks($("#form")); bindUpload();
-  if (kind === "film") bindFilm();
-  if (kind === "music") bindMusic();
-  if (kind === "post") bindPost();
+  drop3D();
+  const old = $("#form"), box = old.cloneNode(false); old.replaceWith(box);   // 換新的容器，舊的監聽一起丟掉
+  box.innerHTML = FORMS[kind]();
+  bindFields(box); bindPicks(box); bindUpload();
+  ({film: bindFilm, music: bindMusic, post: bindPost, edit: bindEdit, loop: bindLoop, longplay: bindLongplay, shot3d: bindShot3d, scene3d: bindScene3d}[kind] || (() => {}))();
   if (kind === "blender") bindBlender(); else clearInterval(BL.timer);
-  $("#go").style.display = $("#go").nextElementSibling.style.display = kind === "blender" ? "none" : "";
-  $("#pickhint").style.display = ["video", "subs", "3d"].includes(kind) ? "block" : "none";
-  $("#preview").readOnly = ["film", "anim", "post", "blender"].includes(kind);
-  compose(); loadFiles();
+  const bl = kind === "blender"; $("#gobar").style.display = $("#gohint").style.display = bl ? "none" : ""; $("#queuebox").style.display = bl ? "none" : ""; $("#blqueue").style.display = bl ? "" : "none";
+  $("#go2").hidden = !["loop", "shot3d", "scene3d"].includes(kind); $("#go2").textContent = kind === "scene3d" ? "先看 3 格" : "先看一格";
+  $("#preview").readOnly = ["film", "post", "blender"].includes(kind);
+  box.addEventListener("input", saveDraft); box.addEventListener("change", saveDraft);
+  renderFlow(); compose();
 }
 
 /* ---------- 送出 ---------- */
-$("#go").onclick = async () => {
+const submit = async still => {
+  const at = kind;
   const st = S(), pv = $("#preview").value.trim(), f = st.fields;
   let params = {};
-  if (kind === "image") params = {text: pv, size: f.size, count: f.count};
+  if (kind === "image") params = {text: pv, size: f.size, count: f.count, seed: f.seed};
+  else if (kind === "edit") { try { if (!st.file) return toast("先選一張要修的圖"); const paint = f.mode !== "restyle", mask = paint ? await uploadMask() : ""; if (paint && !mask) return toast("先在圖上塗出要重畫的地方"); if (kind !== at) return; params = {text: f.text, file: st.file, mask, mode: f.mode || "inpaint", strength: f.strength, count: f.count, seed: f.seed}; } catch (e) { return toast(e.message); } }
+  else if (kind === "loop") params = {file: st.file, effects: st.fx, seconds: f.seconds, still, text: (st.fx || []).map(e => fxName(e.t)).join("、")};
+  else if (kind === "longplay") params = {loop: st.files.loop, songs: st.songs, minutes: f.minutes};
+  else if (kind === "shot3d") params = {file: st.file, subject: f.subject, action: f.action, yaw: f.yaw, move: f.move, degrees: f.degrees, seconds: f.seconds, lens: f.lens, elev: f.elev, fit: f.fit, light: f.light, backdrop: f.backdrop, pedestal: !!f.pedestal, size: f.size, engine: f.engine, still};
+  else if (kind === "scene3d") params = {scene: f.scene, still};
   else if (kind === "video") params = {text: pv, file: st.file, size: f.size, seconds: f.seconds};
   else if (kind === "music") params = {tags: pv, lyrics: f.lyrics, seconds: f.seconds, bpm: f.bpm, key: f.key, language: f.language};
   else if (kind === "sfx") params = {text: pv, seconds: f.seconds, count: f.count};
@@ -1070,46 +1225,54 @@ $("#go").onclick = async () => {
       music_tags: film.music ? fs.music : "", bpm: fs.bpm || 90, letterbox: film.letterbox, grade: film.grade || fs.grade,
       shots: film.shots.map(s => ({...filmShotPrompts(s), zh: s.zh, en: s.en, still: !!s.still}))};
   }
-  try { await api("/api/jobs", {kind, params}); toast("✔︎ 已加入佇列，可以繼續排下一項"); poll(); }
-  catch (e) { toast("⚠︎ " + e.message); }
+  const b = still ? $("#go2") : $("#go"); b.disabled = true;
+  try { await api("/api/jobs", {kind, params, ui: snapshot()}); toast("已加入佇列，可以繼續排下一項"); poll(); }
+  catch (e) { toast(e.message); }
+  b.disabled = false;
 };
+$("#go").onclick = () => submit(false); $("#go2").onclick = () => submit(true);
 
 /* ---------- 佇列 ---------- */
 function media(p) {
   const ext = p.split(".").pop().toLowerCase(), u = fileUrl(p);
-  if (["png","jpg","jpeg","webp"].includes(ext)) return `<img src="${u}" loading="lazy" data-full="${u}">`;
+  if (["png","jpg","jpeg","webp"].includes(ext) || (ext === "glb")) return `<button type="button" class="gitem t-${trackOf(p)}" data-view="${esc(p)}" aria-label="放大 ${esc(p.split("/").pop())}"><span class="thumb"><img src="${thumbUrl(p)}" loading="lazy" alt="" onerror="this.outerHTML='<em>已移走</em>'"></span></button>`;
   if (["mp4","mov"].includes(ext)) return `<video src="${u}" controls preload="metadata"></video>`;
   if (["mp3","wav","flac"].includes(ext)) return `<audio src="${u}" controls preload="none"></audio>`;
-  return `<a class="btn sm" href="${u}" download>⬇︎ ${esc(p.split("/").pop())}</a>`;
+  return `<a class="btn sm" href="${u}" download>${esc(p.split("/").pop())}</a>`;
 }
-const rank = p => /(film|anim|post)_\d+\.mp4$/.test(p) ? 0 : /_nosub\.mp4$/.test(p) ? 1 : /\.(png|jpe?g|webp|mp3|wav|glb)$/i.test(p) ? 2 : /\.mp4$/.test(p) ? 3 : 4;
+const rank = p => /(film|anim|post|longplay|shot|loop)_\d+\.mp4$|render\.mp4$|edit_\d+_\d\.png$/.test(p) ? 0 : /_nosub\.mp4$/.test(p) ? 1 : /\.(png|jpe?g|webp|mp3|wav|glb)$/i.test(p) ? 2 : /\.mp4$/.test(p) ? 3 : 4;
 const fmtMin = sec => sec == null ? "?" : sec < 60 ? "不到 1 分鐘" : Math.round(sec / 60) + " 分鐘";
 function progressBar(j) {
   const p = j.progress;
   if (!p) return `<div class="bar"><i></i></div>`;
+  if (p.wait) return `<div class="hint">等別的程式用完記憶體再開始：${esc(p.wait)}</div>`;
   return `<div class="pbar"><i style="width:${p.pct}%"></i><span>${p.pct}%</span></div>
     <div class="pinfo"><span>已 ${fmtMin(p.elapsed)}</span><span>${p.pct >= 99 ? "收尾中…" : "約剩 " + fmtMin(p.remain)}${p.how === "time" ? "（照平均速度估）" : "（照完成的步驟估）"}</span></div>`;
 }
 function renderJobs(list) {
-  if (!list.length) { $("#jobs").innerHTML = `<div class="hint">還沒有工作</div>`; return; }
+  if (!list.length) { $("#jobs").innerHTML = `<div class="hint" style="margin:0">還沒有工作。填好左邊，按下「加入生成佇列」，進度和成品會出現在這裡。</div>`; return; }
   $("#jobs").innerHTML = list.slice(0, 15).map(j => {
     const run = ["執行中", "取消中"].includes(j.status), cls = run ? "run" : j.status.startsWith("完成") ? "done" : j.status === "失敗" ? "fail" : "";
-    const outs = (j.outputs || []).filter(p => !/\.(srt|md|json)$/.test(p)).sort((a, b) => rank(a) - rank(b));
-    const showOuts = ["film", "anim", "post"].includes(j.kind) ? outs.filter(p => rank(p) === 0).slice(0, 1) : outs.slice(0, 6);
+    const outs = (j.outputs || []).filter(p => !/\.(srt|md|json|txt|log)$/.test(p) && !/_frames\//.test(p)).sort((a, b) => rank(a) - rank(b));
+    const best = outs.filter(p => rank(p) === 0), showOuts = ["film", "anim", "post", "longplay", "shot3d", "scene3d", "edit"].includes(j.kind) && best.length ? best.slice(0, 4) : outs.slice(0, 6);
+    const main = showOuts[0], nx = main && j.status.startsWith("完成") && nextStep(j.kind, main);
     return `<div class="job">
       <div class="top"><b>${esc(j.title)}</b><span class="st ${cls}">${esc(j.status)}</span></div>
       <div class="hint" style="margin-top:2px">${esc(j.created)}${j.seconds ? "・" + Math.round(j.seconds / 6) / 10 + " 分鐘" : ""}${j.summary ? "・" + esc(j.summary) : ""}</div>
-      ${run ? `<div id="prog-${j.id}">${progressBar(j)}</div>` : j.status === "排隊中" ? `<div class="pinfo"><span>⏳ 排隊第 ${j.queue_pos || "?"} 位，前面做完就輪到</span><span>預估 ${fmtMin(j.est)}</span></div>` : ""}
+      ${run ? `<div id="prog-${j.id}">${progressBar(j)}</div>` : j.status === "排隊中" ? `<div class="pinfo"><span>排隊第 ${j.queue_pos || "?"} 位，前面做完就輪到</span><span>預估 ${fmtMin(j.est)}</span></div>` : ""}
       ${j.error ? `<div class="hint" style="color:var(--bad)">${esc(j.error)}</div>` : ""}
-      ${j.tail ? `<pre>${esc(j.tail.join("\n"))}</pre>` : ""}
+      ${j.tail ? `<pre id="tail-${j.id}">${esc(j.tail.join("\n"))}</pre>` : ""}
       ${showOuts.length ? `<div class="outs">${showOuts.map(media).join("")}</div>` : ""}
-      <div class="jbtns">
-        ${["排隊中","執行中"].includes(j.status) ? `<button class="btn sm danger" data-cancel="${j.id}">✕ 取消</button>` : j.status === "取消中" ? `<span></span>` : `<button class="btn sm ghost" data-jdel="${j.id}">🗑 刪紀錄</button>`}
-        <button class="btn sm" data-log="${j.id}">📜 紀錄</button>
-        ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">📂 Finder</button>` : `<span></span>`}
+      ${nx ? `<div class="next t-${toolOf(nx[0])[3]}">${showOuts.length > 1 ? `<div class="hint" style="margin:0 0 6px">點圖放大挑一張；按下面會用第一個。</div>` : ""}<button class="btn on2" data-next="${esc(main)}">下一步：${nx[1]}</button></div>` : ""}
+      <div class="jbtns">${main && !nx ? sendBtns(main) : ""}${j.reuse ? `<button class="btn sm ghost" data-reuse="${j.id}">用同樣設定再做</button>` : ""}
+        ${["排隊中","執行中"].includes(j.status) ? `<button class="btn sm danger" data-cancel="${j.id}">取消</button>` : j.status === "取消中" ? `<span></span>` : `<button class="btn sm ghost" data-jdel="${j.id}">刪紀錄</button>`}
+        <button class="btn sm" data-log="${j.id}">紀錄</button>
+        ${outs.length ? `<button class="btn sm" data-reveal="${esc(outs[0])}">Finder</button>` : `<span></span>`}
       </div></div>`;
   }).join("");
-  bindMedia($("#jobs"));
+  bindMedia($("#jobs")); bindSends($("#jobs"));
+  $("#jobs").querySelectorAll("[data-next]").forEach(b => b.onclick = () => flowTo(flow.i + 1, b.dataset.next));
+  $("#jobs").querySelectorAll("[data-reuse]").forEach(b => b.onclick = () => reuse(b.dataset.reuse));
   $("#jobs").querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => confirm("確定取消？（已生成的檔案會留著）") && api("/api/cancel", {id: b.dataset.cancel}).then(poll));
   $("#jobs").querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => api("/api/reveal", {path: b.dataset.reveal}));
   $("#jobs").querySelectorAll("[data-jdel]").forEach(b => b.onclick = () => api("/api/history/clear", {id: b.dataset.jdel}).then(() => { b.closest(".job").remove(); poll(); }));
@@ -1119,111 +1282,136 @@ function renderJobs(list) {
     b.closest(".job").appendChild(pre); b.disabled = true;
   });
 }
-function bindMedia(root) {
-  root.querySelectorAll("img[data-full]").forEach(i => i.onclick = () => {
-    if (i.closest(".gitem.pickable")) return;
-    $("#lightbox").innerHTML = `<img src="${i.dataset.full}">`; $("#lightbox").style.display = "flex";
+function bindMedia(root) {   // 點縮圖放大；同一項工作的其他成品可以左右切換
+  root.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
+    const all = [...b.closest(".outs").querySelectorAll("[data-view]")], j = (lastStatus.jobs || []).find(x => (x.outputs || []).includes(b.dataset.view));
+    openViewer(all.map(x => ({path: x.dataset.view, name: x.dataset.view.replace((lastStatus.output || "") + "/", ""), time: j ? j.ended || "" : "", bytes: null, seq: 0, job: j?.id, prompt: j?.prompt || "", reuse: j?.reuse})), all.indexOf(b));
   });
 }
-$("#lightbox").onclick = () => $("#lightbox").style.display = "none";
 
 let lastJobs = "";
 async function poll() {
   try {
     const s = await api("/api/status"); lastStatus = s;
-    $("#openout").textContent = "📁 " + (s.output || "").split("/").pop();
+    $("#openout").title = s.output || "";
     $("#cled").className = "led " + (s.comfy ? "on" : "off");
-    $("#ctext").textContent = s.comfy ? "ONLINE" : "OFFLINE";
+    $("#ctext").textContent = s.comfy ? "開啟中" : "待命";
     const m = s.memory;
-    $("#mem").innerHTML = `MEM <b>${m.free_pct ?? "?"}%</b> 可用 · SWAP <b>${m.swap_gb ?? "?"}G</b>` + (m.ollama_loaded ? ` <span class="warn">· Ollama 佔用中</span>` : "");
-    $("#top").innerHTML = "TOP " + (m.top || []).map((x, i) => `<b>${i + 1}.</b> ${esc(x.name)} <b>${x.gb}G</b>` +
-      (x.parts && x.parts.length ? `<small style="opacity:.7">（${x.parts.map(q => esc(q.name) + " " + q.gb + "G").join("、")}）</small>` : "")).join("　");
-    const active = s.jobs.filter(j => ["排隊中", "執行中", "取消中"].includes(j.status)).length;
+    const low = m.free_pct != null && m.free_pct < 20;
+    $("#mem").innerHTML = `記憶體<b class="${low ? "warn" : ""}">剩 ${m.free_pct ?? "?"}%</b>`;
+    const topHTML = `<p>目前最佔記憶體的程式：</p>` + (m.top || []).map(x => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(x.name)}</span><b>${x.gb} GB</b></div>`).join("")
+      + `<p>置換空間 ${m.swap_gb ?? "?"} GB${s.disk_gb != null ? `，硬碟剩 ${s.disk_gb} GB` : ""}。${m.ollama_loaded ? "Ollama 有模型佔著記憶體，生成前先卸載會快很多。" : low ? "快滿了，先關掉不用的大程式。" : ""}</p>`;
+    if ($("#top")._h !== topHTML) { $("#top")._h = topHTML; $("#top").innerHTML = topHTML; }
+    const active = s.jobs.filter(j => ["排隊中", "執行中", "取消中"].includes(j.status)).length + (s.bl_active || 0);
+    if (active !== lastActive) { lastActive = active; renderTabs(); }
     $("#qled").className = "led " + (active ? "busy" : "");
     $("#qtext").textContent = active ? `${active} 項進行中` : "閒置";
     $("#bgbar").style.display = active ? "block" : "none";
-    $("#bgbar").textContent = `⚡ 背景還有 ${active} 項在生成或排隊。關掉網頁也會繼續做完，完成會跳通知` + (s.auto_close ? "，全部完成後自動關閉引擎釋放記憶體。" : "。");
-    const js = JSON.stringify(s.jobs.map(j => ({...j, progress: undefined})));
-    s.jobs.forEach(j => { const el = document.getElementById("prog-" + j.id); if (el && j.progress) el.innerHTML = progressBar(j); });
-    if (js !== lastJobs) { const more = lastJobs && js.split("完成").length !== lastJobs.split("完成").length; lastJobs = js; renderJobs(s.jobs); if (more) loadFiles(); }
-  } catch (e) { $("#ctext").textContent = "控制台沒回應"; $("#cled").className = "led off"; }
+    $("#bgbar").textContent = `還有 ${active} 項在做或排隊。關掉網頁也會繼續，做完會跳通知` + (s.auto_close ? "，全部完成後自動關閉引擎釋放記憶體。" : "。");
+    const js = JSON.stringify(s.jobs.map(j => ({...j, progress: undefined, tail: !!j.tail})));
+    s.jobs.forEach(j => { const el = document.getElementById("prog-" + j.id); if (el && j.progress) el.innerHTML = progressBar(j); const t = document.getElementById("tail-" + j.id); if (t && j.tail) t.textContent = j.tail.join("\n"); });
+    if (js !== lastJobs) { const more = lastJobs && js.split("完成").length !== lastJobs.split("完成").length; lastJobs = js; renderJobs(s.jobs); if (more && $("#viewer").style.display !== "block") loadFiles(); }
+  } catch (e) { $("#ctext").textContent = "連不上控制台"; $("#cled").className = "led off"; }
 }
 
 /* ---------- 成品庫 ---------- */
-const FILTERS = {all: "全部", image: "🖼️ 圖片", video: "🎬 影片", audio: "🔊 聲音", other: "🧊 3D／其他"};
-let filter = "all";
-const typeOf = p => /\.(png|jpe?g|webp)$/i.test(p) ? "image" : /\.(mp4|mov)$/i.test(p) ? "video" : /\.(mp3|wav|flac)$/i.test(p) ? "audio" : "other";
-function thumb(p, t) {
-  const u = fileUrl(p);
-  if (t === "image") return `<div class="thumb"><img src="${u}" loading="lazy" data-full="${u}"></div>`;
-  if (t === "video") return `<div class="thumb"><video src="${u}" controls preload="metadata"></video></div>`;
-  if (t === "audio") return `<div class="thumb audio"><div class="icon">${p.includes("/voice/") ? "🗣️" : p.includes("/sfx/") ? "🔊" : "🎵"}</div><audio src="${u}" controls preload="none"></audio></div>`;
-  return `<div class="thumb file"><a href="${u}" download style="text-decoration:none">${p.endsWith(".glb") ? "🧊" : "📄"}</a></div>`;
+const FILTERS = {"": "全部", image: "圖片", video: "影片", audio: "聲音", "3d": "3D"};
+const typeOf = p => /\.(png|jpe?g|webp)$/i.test(p) ? "image" : /\.(mp4|mov)$/i.test(p) ? "video" : /\.(mp3|wav|flac|m4a)$/i.test(p) ? "audio" : /\.(glb|blend|obj|fbx)$/i.test(p) ? "3d" : "other";
+const trackOf = p => ({image: "pic", video: "mov", audio: "snd", "3d": "obj"}[typeOf(p)] || "mix");
+const thumbUrl = p => "/thumb?p=" + encodeURIComponent(p);
+const libFetch = (type, q, offset, limit = 60) => api(`/api/library?type=${type}&q=${encodeURIComponent(q)}&offset=${offset}&limit=${limit}`);
+const LIB = {type: "", q: "", items: [], total: 0, n: 0};
+function cardHTML(f, i) {
+  const t = typeOf(f.path), parts = f.name.split("/"), file = parts.pop();
+  const word = t === "audio" ? (f.path.includes("/voice/") ? "配音" : f.path.includes("/sfx/") ? "音效" : "音樂") : t === "3d" ? file.split(".").pop() : "預覽做不出來";
+  return `<button type="button" class="gitem t-${trackOf(f.path)}" data-i="${i}" title="${esc(f.name)}"><span class="thumb">${t === "audio" || /\.blend$/i.test(file) ? `<em>${word}</em>` : `<img src="${thumbUrl(f.path)}" loading="lazy" alt="" onerror="this.outerHTML='<em>${word}</em>'">`}${f.seq ? `<span class="tag">連續 ${f.seq} 格</span>` : t === "video" ? `<span class="tag">影片</span>` : ""}</span><b>${esc(file)}</b><small>${esc(f.time)}　${esc(parts.slice(-2).join("/"))}</small></button>`;
 }
-async function loadFiles() {
-  const files = await fetch("/api/files").then(r => r.json());
-  const need = {video: "image", "3d": "image", subs: "video"}[kind];
-  const shown = files.filter(f => filter === "all" || typeOf(f.path) === filter);
-  $("#filters").innerHTML = Object.entries(FILTERS).map(([k, t]) => `<button class="btn sm ${k === filter ? "" : "ghost"}" data-f="${k}" style="${k === filter ? "border-color:var(--cyan);color:var(--cyan)" : ""}">${t}</button>`).join("");
-  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; loadFiles(); });
-  $("#gallery").innerHTML = shown.map(f => {
-    const parts = f.name.split("/"), file = parts.pop(), t = typeOf(f.path);
-    const sends = t === "image" ? [["video", "file", "→ 圖生影片"], ["3d", "file", "→ 圖轉 3D"]]
-      : t === "video" ? [["post", "video", "→ 後製合成"], ["subs", "file", "→ 自動字幕"]]
-      : t === "audio" ? (f.path.includes("/voice/") ? [["post", "narr", "→ 當旁白"]] : f.path.includes("/music/") ? [["post", "music", "→ 當配樂"]] : [["post", "music", "→ 當背景聲"]]) : [];
-    return `<div class="gitem ${need === t ? "pickable" : ""}" data-p="${esc(f.path)}">${thumb(f.path, t)}
-      <div class="meta" title="${esc(f.name)}"><b>${esc(file)}</b><span>${esc(f.time)}・${esc(parts.join("/"))}</span></div>
-      ${sends.length ? `<div class="send">${sends.map(([k, slot, lab]) => `<button class="btn sm ghost" data-send="${k}" data-slot="${slot}">${lab}</button>`).join("")}</div>` : ""}</div>`;
-  }).join("") || `<div class="hint">這個分類還沒有檔案</div>`;
-  bindMedia($("#gallery"));
-  $("#gallery").querySelectorAll("[data-send]").forEach(b => b.onclick = e => {
-    e.stopPropagation();
-    const p = b.closest(".gitem").dataset.p, k = b.dataset.send, slot = b.dataset.slot;
-    kind = k; const st = S();
-    if (slot === "file") st.file = p; else st.files[slot] = p;
-    if (k === "post" && slot === "narr") st.fields.narr_mode = "file";
-    if (k === "post" && slot === "music") st.fields.music_mode = "file";
-    renderTabs(); renderForm(); window.scrollTo({top: 0, behavior: "smooth"}); toast("已送到「" + TABS.find(x => x[0] === k)[2] + "」");
-  });
-  $("#gallery").querySelectorAll(".gitem.pickable").forEach(d => d.onclick = e => {
-    if (["VIDEO", "AUDIO"].includes(e.target.tagName)) return;
-    setFile(d.dataset.p); toast("已選為" + (need === "video" ? "來源影片" : "起始圖")); window.scrollTo({top: 0, behavior: "smooth"});
-  });
+function bindCards(root, items) { root.querySelectorAll(".gitem").forEach(b => b.onclick = () => openViewer(items, +b.dataset.i)); }
+async function libLoad(more) {
+  $("#filters").innerHTML = Object.entries(FILTERS).map(([k, t]) => `<button class="btn sm ${k === LIB.type ? "on2" : "ghost"}" data-f="${k}">${t}</button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { LIB.type = b.dataset.f; libLoad(); });
+  const n = ++LIB.n, r = await libFetch(LIB.type, LIB.q, more ? LIB.items.length : 0).catch(e => (toast(e.message), null)); if (!r || n !== LIB.n) return;
+  LIB.items = more ? [...LIB.items, ...r.items] : r.items; LIB.total = r.total;
+  $("#libn").textContent = `共 ${r.total.toLocaleString()} 個`; $("#libmore").hidden = LIB.items.length >= r.total;
+  $("#gallery").innerHTML = LIB.items.map(cardHTML).join("") || `<div class="hint">${LIB.q ? "找不到符合的檔案，換個字試試。" : "這一類還沒有成品。"}</div>`; bindCards($("#gallery"), LIB.items);
 }
-$("#refresh").onclick = loadFiles;
+const loadFiles = () => { if (view === "lib") libLoad(); if (view === "home") renderHome(); };
+let libT = 0; $("#libq").oninput = e => { LIB.q = e.target.value.trim(); clearTimeout(libT); libT = setTimeout(() => libLoad(), 250); };
+$("#libmore").onclick = () => libLoad(true); $("#refresh").onclick = () => libLoad();
+
+/* 放大檢視：看清楚、看提示詞、決定下一步 */
+const VW = {items: [], i: 0};
+function openViewer(items, i) { VW.items = items; VW.i = i; $("#viewer").style.display = "block"; document.body.style.overflow = "hidden"; drawViewer(); }
+function closeViewer() { if ($("#viewer").style.display !== "block") return; $("#viewer").style.display = "none"; $("#viewer").innerHTML = ""; document.body.style.overflow = ""; dropBig(); }
+function drawViewer() {
+  const f = VW.items[VW.i]; if (!f) return closeViewer(); dropBig();
+  const t = typeOf(f.path), u = fileUrl(f.path), parts = f.name.split("/"), file = parts.pop(), glb = /\.glb$/i.test(file);
+  $("#viewer").innerHTML = `<div class="vg t-${trackOf(f.path)}"><div class="vmain">${t === "image" ? `<img src="${u}" alt="">` : t === "video" ? `<video src="${u}" controls autoplay loop playsinline></video>` : t === "audio" ? `<audio src="${u}" controls autoplay></audio>` : glb ? `<div class="v3" id="v3big"></div>` : `<div class="hint">.blend 檔請送到 Blender 分頁打開。</div>`}
+      ${VW.i > 0 ? `<button class="vnav l" aria-label="上一個">‹</button>` : ""}${VW.i < VW.items.length - 1 ? `<button class="vnav r" aria-label="下一個">›</button>` : ""}</div>
+    <div class="vside"><div class="mhead" style="margin:0"><h2>${esc(file)}</h2><button class="btn sm auto" id="vclose">關閉</button></div>
+      <div class="hint" style="margin:0">${esc(f.time)}　${fmtB(f.bytes)}${f.seq ? `　連續 ${f.seq} 格，顯示中間一格` : ""}<br>${esc(parts.join("/"))}</div><div class="hint" id="v3meta" style="margin:0"></div>
+      ${sendsOf(f.path).length ? `<b>接著做</b><div class="grid2" style="gap:6px">${sendBtns(f.path)}</div>` : ""}
+      ${f.prompt ? `<b>當時的描述</b><pre>${esc(f.prompt)}</pre>` : ""}
+      <div class="grid2" style="gap:6px">${f.prompt ? `<button class="btn sm ghost" id="vcopy">複製描述</button>` : ""}${f.reuse ? `<button class="btn sm ghost" id="vreuse">用同樣設定再做</button>` : ""}<button class="btn sm ghost" id="vfind">在 Finder 顯示</button>${f.seq ? "" : `<button class="btn sm danger" id="vtrash">移到垃圾桶</button>`}</div></div></div>`;
+  const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; }, step = d => { VW.i += d; drawViewer(); };
+  on("#viewer .vnav.l", () => step(-1)); on("#viewer .vnav.r", () => step(1)); on("#vclose", closeViewer); on("#vreuse", () => reuse(f.job)); on("#vfind", () => api("/api/reveal", {path: f.path}).catch(e => toast(e.message)));
+  on("#vcopy", () => navigator.clipboard.writeText(f.prompt).then(() => toast("已複製")));
+  on("#vtrash", async () => { if (!confirm(`把「${file}」移到垃圾桶？\n清空垃圾桶之前都可以拿回來。`)) return; try { await api("/api/trash", {path: f.path}); toast("已移到垃圾桶"); VW.items.splice(VW.i, 1); if (VW.i >= VW.items.length) VW.i--; if (VW.items.length) drawViewer(); else closeViewer(); loadFiles(); } catch (e) { toast(e.message); } });
+  bindSends($("#viewer")); if (glb) showBig($("#v3big"), f.path).then(v => { if (v) $("#v3meta").innerHTML = `${v.info.tris.toLocaleString()} 個三角面，${v.info.materials} 種材質，寬深高 ${v.info.size.join(" × ")} 公尺${v.info.actions.length ? "，動作：" + v.info.actions.map(esc).join("、") : ""}。拖曳旋轉，滾輪縮放。`; });
+  $("#vclose").focus();
+}
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && view === "tool" && kind !== "blender" && $("#viewer").style.display !== "block") { e.preventDefault(); $("#go").click(); }
+  if (e.key === "Escape") { if ($("#picker").style.display === "block") $("#picker").style.display = "none"; else if ($("#modal").style.display === "block") $("#modal").style.display = "none"; else closeViewer(); }
+  if ($("#viewer").style.display === "block" && !/INPUT|TEXTAREA|VIDEO|AUDIO/.test(e.target.tagName)) { if (e.key === "ArrowLeft" && VW.i > 0) { VW.i--; drawViewer(); } if (e.key === "ArrowRight" && VW.i < VW.items.length - 1) { VW.i++; drawViewer(); } }
+});
+
+/* 從成品庫選檔案 */
+const PK = {type: "", q: "", items: [], cb: null, multi: false, sel: new Set(), n: 0};
+function openPicker(type, cb, multi = false) { Object.assign(PK, {type, cb, multi, q: "", sel: new Set()}); $("#pkq").value = ""; $("#pktitle").textContent = "選" + ({image: "圖片", video: "影片", audio: "聲音", "3d": "3D 模型"}[type] || "檔案") + (multi ? "（可以選很多個）" : ""); $("#pkok").hidden = !multi; $("#picker").style.display = "block"; pkLoad(); $("#pkq").focus(); }
+async function pkLoad(more) {
+  const n = ++PK.n, r = await libFetch(PK.type, PK.q, more ? PK.items.length : 0).catch(() => null); if (!r || n !== PK.n) return;
+  PK.items = (more ? [...PK.items, ...r.items] : r.items).filter(f => !/\.blend$/i.test(f.path)); $("#pkn").textContent = `共 ${r.total.toLocaleString()} 個`; $("#pkmore").hidden = PK.items.length >= r.total || r.items.length < 60;
+  $("#pkgrid").innerHTML = PK.items.map(cardHTML).join("") || `<div class="hint">還沒有這一類的成品。可以先去做一個，或用「上傳」。</div>`;
+  $("#pkgrid").querySelectorAll(".gitem").forEach(b => { const p = PK.items[+b.dataset.i].path; b.classList.toggle("on", PK.sel.has(p)); b.onclick = () => { if (PK.multi) { PK.sel.has(p) ? PK.sel.delete(p) : PK.sel.add(p); b.classList.toggle("on"); $("#pkok").textContent = `用選的 ${PK.sel.size} 個`; } else { $("#picker").style.display = "none"; PK.cb(p); } }; });
+}
+let pkT = 0; $("#pkq").oninput = e => { PK.q = e.target.value.trim(); clearTimeout(pkT); pkT = setTimeout(() => pkLoad(), 250); };
+$("#pkmore").onclick = () => pkLoad(true); $("#pkclose").onclick = () => { $("#picker").style.display = "none"; }; $("#picker").onclick = e => { if (e.target.id === "picker") $("#picker").style.display = "none"; };
+$("#pkok").onclick = () => { $("#picker").style.display = "none"; if (PK.sel.size) PK.cb([...PK.sel]); };
+
 $("#jobs-clear").onclick = async () => {
   if (!confirm("清除工作佇列裡做完、失敗、取消的紀錄？\n（排隊中、執行中的會留著；AI素材 裡的成品檔案不會刪）")) return;
-  try { const r = await api("/api/history/clear", {}); toast(`已清除 ${r.removed} 筆紀錄`); poll(); } catch (e) { toast("⚠︎ " + e.message); }
+  try { const r = await api("/api/history/clear", {}); toast(`已清除 ${r.removed} 筆紀錄`); poll(); } catch (e) { toast("" + e.message); }
 };
 $("#cstart").onclick = async () => { $("#ctext").textContent = "啟動中…"; await api("/api/comfy/start", {}).catch(e => toast(e.message)); poll(); };
 $("#cstop").onclick = async () => { await api("/api/comfy/stop", {}).catch(e => toast(e.message)); poll(); };
+$("#qchip").onclick = () => { if (view !== "tool") go(kind); setTimeout(() => $(kind === "blender" ? "#blqueue" : "#queuebox").scrollIntoView({behavior: "smooth", block: "center"}), 60); };
 $("#openout").onclick = () => api("/api/reveal", {});
 function showGuide(only) {
   const g = only === "ver" ? [] : P.guide;
-  $("#modalbox").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 16px var(--mono);letter-spacing:.15em">AI STUDIO 使用說明</b>
-    <button class="btn sm" style="width:90px" id="mclose">✕ 關閉</button></div>
-    <div class="hint">版本 v${P.version}（${P.updated}）· 全部離線 · 這份說明會跟著版本一起更新</div>`
+  $("#modalbox").innerHTML = `<div class="mhead"><span>使用說明</span><button class="btn sm auto" id="mclose">關閉</button></div>
+    <div class="hint">版本 v${P.version}（${P.updated}），全部離線執行</div>`
     + g.map(x => `<h3>${esc(x.t)}</h3>${x.h}`).join("")
     + (only === "ver" ? "" : helpRef())
-    + `<h3>🗒️ 版本紀錄</h3>` + P.changelog.map(c => `<p style="margin:10px 0 2px"><b>v${c.v}</b>　<span class="hint">${c.date}</span></p><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("");
-  $("#modal").style.display = "flex"; $("#mclose").onclick = () => $("#modal").style.display = "none";
+    + `<h3>版本紀錄</h3>` + P.changelog.map(c => `<p style="margin:10px 0 2px"><b>v${c.v}</b>　<span class="hint">${c.date}</span></p><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("");
+  $("#modal").style.display = "block"; $("#mclose").onclick = () => $("#modal").style.display = "none";
 }
 $("#help").onclick = () => showGuide();
 $("#settings").onclick = () => {
-  $("#modalbox").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 16px var(--mono);letter-spacing:.15em">⚙️ 設定</b>
-    <button class="btn sm" style="width:90px" id="mclose">✕ 關閉</button></div>
-    <h3>📁 成品存放資料夾</h3>
+  $("#modalbox").innerHTML = `<div class="mhead"><span>設定</span><button class="btn sm auto" id="mclose">關閉</button></div>
+    <h3>成品存放資料夾</h3>
     <div class="hint">所有圖片、影片、音樂、配音、音效、3D 都存在這裡（底下自動分 images／videos／music…）。預設是桌面「AI素材」。</div>
     <div class="frow"><input type="text" id="outpath" value="${esc(lastStatus.output || "")}" spellcheck="false">
-      <button type="button" class="btn" id="choose">📂 選擇資料夾…</button></div>
+      <button type="button" class="btn" id="choose">選擇資料夾…</button></div>
     <div class="frow"><button type="button" class="btn ghost" id="defout">還原成桌面「AI素材」</button>
-      <button type="button" class="btn primary" id="saveout">💾 儲存</button></div>
-    <div class="hint" style="margin-top:10px">・改了之後，新的成品存到新位置；舊成品留在原處不會搬動也不會刪除（成品庫只顯示新位置的檔案）。<br>・有工作在跑時不能改。ComfyUI 開著會自動關掉，下次生成時用新位置重開。<br>・要放外接硬碟也可以，但生成時硬碟要接著。<br>・設定存在 ~/ai-studio/settings.json，只在這台電腦，不會上傳。</div>`;
-  $("#modal").style.display = "flex"; $("#mclose").onclick = () => $("#modal").style.display = "none";
+      <button type="button" class="btn primary" id="saveout">儲存</button></div>
+    <div class="hint" style="margin-top:10px">・改了之後，新的成品存到新位置；舊成品留在原處不會搬動也不會刪除（成品庫只顯示新位置的檔案）。<br>・有工作在跑時不能改。ComfyUI 開著會自動關掉，下次生成時用新位置重開。<br>・要放外接硬碟也可以，但生成時硬碟要接著。<br>・設定存在 ~/ai-studio/settings.json，只在這台電腦，不會上傳。</div>
+    <h3>安裝狀態</h3><table class="ready">${[["image", "圖片、修圖、無縫循環", "image"], ["video", "圖生影片、短片", "video"], ["music", "音樂", "music"], ["sfx", "音效", "sfx"], ["voice", "配音（溫柔女聲、自己描述）", "voice-vox"], ["voice_qwen", "配音（其他固定聲音）", "voice-zh"], ["subs", "自動字幕", "ears"], ["3d", "圖轉 3D", "3d"], ["blender", "Blender（3D 鏡頭、場景、模型檢查）", ""]].map(([k, t, g]) => `<tr><td>${t}</td><td>${ready[k] === false ? `<b class="warn">還沒裝</b></td><td>${g ? `在終端機執行 <code>python3 -I ~/ai-studio/setup/download_models.py --only ${g}</code>` : `到 blender.org 下載安裝（免費）`}` : `<b style="color:var(--ok)">可以用</b></td><td>`}</td></tr>`).join("")}</table>`;
+  $("#modal").style.display = "block"; $("#mclose").onclick = () => $("#modal").style.display = "none";
   $("#choose").onclick = async () => { toast("請在跳出的視窗選資料夾"); const r = await api("/api/choose_folder", {}); if (r && r.path) $("#outpath").value = r.path; };
   const save = async v => {
     const r = await fetch("/api/settings", {method: "POST", headers: {"Content-Type": "application/json", "X-Studio": "1"}, body: JSON.stringify({output: v})}).then(r => r.json());
-    if (r.error) return toast("❌ " + r.error);
+    if (r.error) return toast("" + r.error);
     $("#outpath").value = r.output; toast("已改成：" + r.output); loadFiles();
   };
   $("#saveout").onclick = () => save($("#outpath").value);
@@ -1238,37 +1426,31 @@ $("#shutdown").onclick = async () => {
     if (!confirm(e.message + "。要取消所有工作並關閉嗎？（已生成的檔案會留著）")) return;
     await api("/api/shutdown", {force: true}).catch(() => {});
   }
-  document.body.innerHTML = "<div style='padding:60px;font-size:18px;color:#8193b2'>AI STUDIO 已關閉。要再用時，雙擊 ~/ai-studio 裡的「AI 工作室」。</div>";
+  document.body.innerHTML = "<div style='padding:60px;font-size:18px;color:#abb0b4'>AI 工作室已關閉。要再用時，雙擊 ~/ai-studio 裡的「AI 工作室」。</div>";
 };
 
 // ---------- 說明模式：每個按鈕與欄位「做什麼／會影響什麼」 ----------
 // [分組, CSS 選擇器, 只在哪個分頁（空＝全部）, 名稱, 做什麼, 會影響什麼]
 const HELP = [
   ["頂部列", ".chip:has(#cled)", "", "引擎燈號", "ComfyUI（生圖、影片、音樂用的引擎）有沒有開著。綠燈＝開著。", "只是顯示，不能按。沒開也沒關係，送出工作時會自動啟動。"],
-  ["頂部列", "#mem", "", "MEM 記憶體", "這台電腦目前用掉多少記憶體（16GB）。", "只是顯示。快滿時生成會變慢或失敗，先關掉其他大程式。"],
-  ["頂部列", ".chip:has(#qled)", "", "佇列數量", "還在排隊和正在跑的工作有幾項。", "只是顯示。"],
-  ["頂部列", "#top", "", "TOP 吃記憶體前 3 名", "目前最佔記憶體的 3 個程式；AI 工作室自己的程式合併算一項。", "只是顯示，方便找出要先關掉的程式。"],
   ["頂部列", "#ver", "", "版本號", "目前控制台的版本。", "點一下看版本紀錄（每版改了什麼）。"],
-  ["頂部列", "#cstart", "", "⚡ 啟動引擎", "先把 ComfyUI 開起來（約 10–20 秒）。", "會佔用一些記憶體。不按也行，送出工作時會自動開。"],
-  ["頂部列", "#cstop", "", "⏸ 停止引擎", "關掉 ComfyUI，把它佔的記憶體還給電腦。", "有工作正在用它時不能停；之後要生成會自動再開（多等 10–20 秒）。"],
+  ["頂部列", "#cstart", "", "啟動引擎", "先把 ComfyUI 開起來（約 10–20 秒）。", "會佔用一些記憶體。不按也行，送出工作時會自動開。"],
+  ["頂部列", "#cstop", "", "停止引擎", "關掉 ComfyUI，把它佔的記憶體還給電腦。", "有工作正在用它時不能停；之後要生成會自動再開（多等 10–20 秒）。"],
   ["頂部列", "a[href*='8188']", "", "ComfyUI ↗", "在新分頁開 ComfyUI 原本的節點介面（進階用）。", "在那邊改設定不會影響這個控制台的配方；同時只能跑一件事。"],
-  ["頂部列", "#openout", "", "📁 AI素材", "在 Finder 打開成品資料夾。", "只是打開資料夾，不會改任何檔案。"],
-  ["頂部列", "#help", "", "📖 使用說明", "完整的使用說明、工作流程、規則和版本紀錄，最下面有這張按鈕對照表。", "只是閱讀。"],
-  ["頂部列", "#helpmode", "", "❔ 說明模式", "開關這個說明模式。", "開著時按其他按鈕只會跳說明、不會執行。"],
-  ["頂部列", "#settings", "", "⚙️ 設定", "改成品存放的資料夾。", "只影響之後的新成品；舊成品不搬也不刪。有工作在跑時不能改。"],
-  ["頂部列", "#shutdown", "", "⏻ 關閉工作室", "關掉 ComfyUI 和這個控制台。", "有工作在跑會再問一次；強制關閉會取消所有工作（已生成的檔案留著）。要再用就雙擊「AI 工作室」。"],
+  ["頂部列", "#openout", "", "AI素材", "在 Finder 打開成品資料夾。", "只是打開資料夾，不會改任何檔案。"],
+  ["頂部列", "#help", "", "使用說明", "完整的使用說明、工作流程、規則和版本紀錄，最下面有這張按鈕對照表。", "只是閱讀。"],
+  ["頂部列", "#helpmode", "", "說明模式", "開關這個說明模式。", "開著時按其他按鈕只會跳說明、不會執行。"],
+  ["頂部列", "#settings", "", "設定", "改成品存放的資料夾。", "只影響之後的新成品；舊成品不搬也不刪。有工作在跑時不能改。"],
+  ["頂部列", "#shutdown", "", "關閉工作室", "關掉 ComfyUI 和這個控制台。", "有工作在跑會再問一次；強制關閉會取消所有工作（已生成的檔案留著）。要再用就雙擊「AI 工作室」。"],
 
-  ["即時監看", "#lv-toggle", "", "收起／展開", "把即時監看區收起來或打開。", "收起時不會更新畫面，比較省電；不影響生成本身。"],
-  ["即時監看", "#lv-cs", "", "🎨 AI 生成畫面", "正在生成時，顯示目前階段（載入模型 → 取樣 → 存檔）和每一步的畫面；閒置時變暗，顯示上一次是什麼時候完成。", "只是顯示。剛開始約 10–20 秒沒有畫面是正常的（在載入模型）。"],
-  ["即時監看", "#lv-bs", "", "🧊 Blender 畫面", "Blender 工作每一步的截圖；轉一圈的預覽可以用滑鼠拖著轉。", "只是顯示。"],
-  ["即時監看", "[data-rec]", "", "⏺ 錄影模式", "打開回放畫面，看每一次生成從模糊到清楚的過程和當次的提示詞。", "只是打開回放，不會存檔；想留才在裡面按「存到 AI素材」。"],
-  ["即時監看", "#lv-tobl", "", "🧊 Blender 指令", "跳到「Blender」分頁下指令。", "只是切換分頁。"],
+  ["生成過程", "#lv-cs", "", "AI 生成畫面", "正在生成時，顯示目前階段（載入模型 → 取樣 → 存檔）和每一步的畫面；閒置時變暗，顯示上一次是什麼時候完成。", "只是顯示。剛開始約 10–20 秒沒有畫面是正常的（在載入模型）。"],
+  ["生成過程", "#lv-bs", "", "Blender 畫面", "Blender 工作每一步的截圖；轉一圈的預覽可以用滑鼠拖著轉。", "只是顯示。"],
+  ["生成過程", "[data-rec]", "", "回放", "打開回放畫面，看每一次生成從模糊到清楚的過程和當次的提示詞。", "只是打開回放，不會存檔；想留才在裡面按「存成影片」。"],
 
-  ["要做什麼（分頁）", ".tab", "", "功能分頁", "選要做哪一種素材：圖片、圖生影片、短片、後製合成、音樂、配音、音效、自動字幕、圖轉 3D、Blender。", "下面的表單和右邊的提示詞會換成那一種；各分頁填的內容會各自保留。"],
-  ["要做什麼（分頁）", ".pick[data-g], .pick[data-snip]", "", "提示詞積木（小按鈕）", "點一下把這個詞加進提示詞；再點一下取消。標「單選」的一組只能選一個。", "會改右邊自動組合的提示詞，也就改變生出來的樣子。滑鼠停著可看英文原文。"],
-  ["要做什麼（分頁）", ".pick[data-recipe]", "music", "曲風範本", "一次套用完整的曲風描述、BPM 和調性。", "會蓋掉你目前選的音樂積木和補充描述。"],
-  ["要做什麼（分頁）", ".filebox", "", "檔案框（起始圖／影片／音檔）", "上傳檔案，或在下面成品庫按「→ 送到」放進來。", "這個檔案就是這次工作的素材；影片的品質大半取決於起始圖。"],
-  ["要做什麼（分頁）", "#go", "", "▶ 加入生成佇列", "把目前的設定送出去生成。", "一次只跑一項，其餘排隊；成品存到 AI素材，一律新檔名、不覆蓋舊檔。"],
+  ["填表與送出", ".pick[data-g], .pick[data-snip]", "", "提示詞積木（小按鈕）", "點一下把這個詞加進提示詞；再點一下取消。標「單選」的一組只能選一個。", "會改右邊自動組合的提示詞，也就改變生出來的樣子。滑鼠停著可看英文原文。"],
+  ["填表與送出", ".pick[data-recipe]", "music", "曲風範本", "一次套用完整的曲風描述、BPM 和調性。", "會蓋掉你目前選的音樂積木和補充描述。"],
+  ["填表與送出", ".filebox", "", "檔案框（起始圖／影片／音檔）", "上傳檔案，拖進來，或從成品庫選。", "這個檔案就是這次工作的素材；影片的品質大半取決於起始圖。"],
+  ["填表與送出", "#go", "", "加入生成佇列", "把目前的設定送出去生成。", "一次只跑一項，其餘排隊；成品存到 AI素材，一律新檔名、不覆蓋舊檔。"],
 
   ["圖片", "[data-field='subject']", "image", "主體", "畫面的主角：誰／什麼、長相、服裝、姿勢、表情。", "寫越具體越像你要的；英文最準。"],
   ["圖片", "[data-field='scene']", "image", "場景", "在哪裡、背景有哪 2–3 個具體物件。", "決定背景；寫太多東西畫面會亂。"],
@@ -1282,10 +1464,10 @@ const HELP = [
   ["短片", "#f_theme", "film", "主題", "一句話的主題，套用模板時會填進每一鏡。", "只在按「套用模板」時用到。"],
   ["短片", ".scard", "film", "片型風格", "選整體風格：畫風、燈光、調色、配樂、配音語氣一起帶入。", "影響所有鏡頭的樣子和配樂。"],
   ["短片", "#f_tpl", "film", "分鏡模板", "選一個現成的分鏡結構。", "要按「套用模板」才會生效。"],
-  ["短片", "#f_apply", "film", "⤓ 套用模板", "用選的模板和主題產生分鏡。", "會取代下面所有已寫的分鏡。"],
+  ["短片", "#f_apply", "film", "套用模板", "用選的模板和主題產生分鏡。", "會取代下面所有已寫的分鏡。"],
   ["短片", "#f_add", "film", "＋ 新增一鏡", "在最後加一個空白鏡頭。", "多一鏡就多一張圖＋一段影片的時間。"],
   ["短片", "#f_clear", "film", "清空分鏡", "刪掉所有分鏡。", "分鏡內容會不見（成品不受影響）。"],
-  ["短片", "[data-act]", "film", "↑ 上移／↓ 下移／✕ 刪除", "調整這一鏡的順序，或刪掉這一鏡。", "只改分鏡表，還沒送出前不會生成任何東西。"],
+  ["短片", "[data-act]", "film", "↑ 上移／↓ 下移／刪除", "調整這一鏡的順序，或刪掉這一鏡。", "只改分鏡表，還沒送出前不會生成任何東西。"],
   ["短片", "#f_vl", "film", "配音", "旁白念中文、英文，或不配音。", "只念你選的那一欄；英文旁白請配 Ryan／Aiden。"],
   ["短片", "#f_sp", "film", "聲音", "旁白用哪個聲音。", "換聲音不影響畫面。"],
   ["短片", "#f_subs", "film", "字幕", "字幕語言，或不要字幕。", "字幕會燒進畫面。"],
@@ -1308,7 +1490,7 @@ const HELP = [
   ["後製合成", "[data-field='subs_langs']", "post", "字幕語言", "中英雙語、中文或英文。", "雙語要兩邊都有內容（不會自動翻譯）。"],
   ["後製合成", "[data-field='whisper_lang']", "post", "聽打語言", "自動聽打時口白是什麼語言。", "選對語言比「自動」準。"],
   ["後製合成", "[data-field='soft']", "", "字幕形式", "燒進畫面，或做成可開關的字幕軌。", "燒進去任何地方都看得到但不能關；字幕軌有些平台不支援。"],
-  ["後製合成", "#loadsrt", "post", "📄 讀取原本的字幕", "讀出這支影片原本的字幕放進下面的框，讓你改錯字。", "字幕來源會自動切到「自己寫／修改」。"],
+  ["後製合成", "#loadsrt", "post", "讀取原本的字幕", "讀出這支影片原本的字幕放進下面的框，讓你改錯字。", "字幕來源會自動切到「自己寫／修改」。"],
   ["後製合成", "[data-field='srt_zh'], [data-field='srt_en']", "post", "字幕內容", "自己寫或修改的字幕（SRT 格式，或一行一句自動排時間）。", "只改文字，不要動時間那一行。"],
 
   ["音樂", "[data-field='extra']", "music", "補充描述", "額外的英文描述，例如 rainy night city。", "會接在曲風後面一起送出。"],
@@ -1335,47 +1517,81 @@ const HELP = [
   ["圖轉 3D", "[data-field='faces']", "3d", "面數上限", "模型最多幾個面。", "越多越細但檔案越大；遊戲用 5000–15000。"],
 
   ["提示詞", "#preview", "", "自動組合的提示詞", "依左邊選的內容自動組好的英文提示詞，可以直接改。", "手動改過就送你改的版本，左邊再點積木也不會蓋掉。"],
-  ["提示詞", "#recompose", "", "↻ 重新組合", "丟掉手動修改，照左邊的選擇重新組一次。", "你手動改的字會不見。"],
+  ["提示詞", "#recompose", "", "重新組合", "丟掉手動修改，照左邊的選擇重新組一次。", "你手動改的字會不見。"],
 
-  ["工作佇列", "#jobs-clear", "", "🧹 清除紀錄", "刪掉所有做完、失敗、取消的工作紀錄和它們的 log。", "只刪紀錄；AI素材 裡的成品不會刪。排隊中、執行中的不受影響。"],
-  ["工作佇列", "[data-cancel], [data-blcancel]", "", "✕ 取消", "停掉這一項工作。", "已生成的檔案會留著；排在後面的接著跑。"],
-  ["工作佇列", "[data-log], [data-bllog]", "", "📜 紀錄", "看這項工作的詳細執行紀錄。", "只是閱讀，出錯時用來找原因。"],
-  ["工作佇列", "[data-reveal]", "", "📂 Finder", "在 Finder 打開成品所在的資料夾。", "只是打開資料夾。"],
-  ["工作佇列", "[data-jdel]", "", "🗑 刪紀錄", "從清單刪掉這一筆紀錄。", "只刪紀錄；成品檔案不會刪。"],
-  ["工作佇列", "[data-golive]", "", "📡 即時監看", "捲到上方即時監看看畫面。", "只是捲動畫面。"],
+  ["工作佇列", "#jobs-clear", "", "清除紀錄", "刪掉所有做完、失敗、取消的工作紀錄和它們的 log。", "只刪紀錄；AI素材 裡的成品不會刪。排隊中、執行中的不受影響。"],
+  ["工作佇列", "[data-cancel], [data-blcancel]", "", "取消", "停掉這一項工作。", "已生成的檔案會留著；排在後面的接著跑。"],
+  ["工作佇列", "[data-log], [data-bllog]", "", "紀錄", "看這項工作的詳細執行紀錄。", "只是閱讀，出錯時用來找原因。"],
+  ["工作佇列", "[data-reveal]", "", "Finder", "在 Finder 打開成品所在的資料夾。", "只是打開資料夾。"],
+  ["工作佇列", "[data-jdel]", "", "刪紀錄", "從清單刪掉這一筆紀錄。", "只刪紀錄；成品檔案不會刪。"],
+  ["工作佇列", "[data-golive]", "", "生成過程", "捲到上方生成過程看畫面。", "只是切換畫面。"],
 
-  ["成品庫", "#filters", "", "分類篩選", "只看圖片、影片、聲音或 3D。", "只改顯示，不動檔案。"],
-  ["成品庫", "#refresh", "", "↻ 重新整理", "重新讀一次成品資料夾。", "只是更新清單。"],
+  ["成品庫", "#refresh", "", "重新整理", "重新讀一次成品資料夾。", "只是更新清單。"],
   ["成品庫", ".gitem", "", "成品", "最近做出來的檔案；點圖片放大、點影片播放。", "只是瀏覽。"],
-  ["成品庫", "[data-send]", "", "→ 送到…", "把這個成品放進另一個分頁當素材（例如圖片 → 圖生影片）。", "會切到那個分頁並換掉那邊原本選的檔案；不會改原檔。"],
 
-  ["錄影模式", "[data-rk]", "", "AI 生成／Blender 切換", "切換要看哪一種錄影。", "只改顯示。"],
-  ["錄影模式", "#r-close", "", "✕ 關閉", "關掉回放畫面（Esc 也可以）。", "不會刪任何東西。"],
-  ["錄影模式", "#r-copy", "", "📋 複製", "複製這次用的提示詞。", "只是複製到剪貼簿。"],
-  ["錄影模式", "#r-clear", "", "🧹 全部清除", "刪掉這一類（AI 或 Blender）的全部錄影和暫存畫面。", "刪了就看不到回放；已存到 AI素材 的影片不會刪。錄影中的那段會留著。"],
-  ["錄影模式", "#r-list", "", "錄影清單", "每一次生成的自動錄影；點一筆播放。", "錄影只放在暫存區，不會自己存進 AI素材。"],
-  ["錄影模式", "#r-start", "", "⏮ 從頭", "回到第一格。", "只影響播放。"],
-  ["錄影模式", "#r-play", "", "▶ 播放", "播放／暫停。", "只影響播放。"],
-  ["錄影模式", "[data-rs]", "", "1× 2× 4×", "播放速度。", "也是「存到 AI素材」時影片的速度。"],
-  ["錄影模式", "#r-seek", "", "時間軸", "拖到任何一格。", "只影響播放。"],
-  ["錄影模式", "#r-live", "", "🔴 即時", "跳回正在進行的那一次。", "只影響播放。"],
-  ["錄影模式", "#r-del", "", "🗑 刪除這段", "刪掉目前這一段錄影和它的暫存畫面。", "刪了不能復原；已存到 AI素材 的影片不會刪。錄影中不能刪。"],
-  ["錄影模式", "#r-save", "", "💾 存到 AI素材", "把這段做成 MP4（附提示詞 .txt）存到 AI素材/videos/錄影/。", "會多一個新檔，不會覆蓋舊檔。"],
+  ["回放", "[data-rk]", "", "AI 生成／Blender 切換", "切換要看哪一種錄影。", "只改顯示。"],
+  ["回放", "#r-close", "", "關閉", "關掉回放畫面（Esc 也可以）。", "不會刪任何東西。"],
+  ["回放", "#r-copy", "", "複製", "複製這次用的提示詞。", "只是複製到剪貼簿。"],
+  ["回放", "#r-clear", "", "全部清除", "刪掉這一類（AI 或 Blender）的全部錄影和暫存畫面。", "刪了就看不到回放；已存到 AI素材 的影片不會刪。錄影中的那段會留著。"],
+  ["回放", "#r-list", "", "錄影清單", "每一次生成的自動錄影；點一筆播放。", "錄影只放在暫存區，不會自己存進 AI素材。"],
+  ["回放", "#r-start", "", "從頭", "回到第一格。", "只影響播放。"],
+  ["回放", "#r-play", "", "播放", "播放／暫停。", "只影響播放。"],
+  ["回放", "[data-rs]", "", "1× 2× 4×", "播放速度。", "也是「存成影片」時影片的速度。"],
+  ["回放", "#r-seek", "", "時間軸", "拖到任何一格。", "只影響播放。"],
+  ["回放", "#r-live", "", "跟著即時", "跳回正在進行的那一次。", "只影響播放。"],
+  ["回放", "#r-del", "", "刪除這段", "刪掉目前這一段錄影和它的暫存畫面。", "刪了不能復原；已存到 AI素材 的影片不會刪。錄影中不能刪。"],
+  ["回放", "#r-save", "", "存成影片", "把這段做成 MP4（附提示詞 .txt）存到 AI素材/videos/錄影/。", "會多一個新檔，不會覆蓋舊檔。"],
 
-  ["Blender 分頁", "#bl-golive", "blender", "📡 看即時監看", "捲到上方看 Blender 的即時畫面。", "只是捲動畫面。"],
   ["Blender 分頁", "#bl-q", "blender", "搜尋檔名", "用檔名找 .blend／.glb。", "只是篩選清單。"],
   ["Blender 分頁", "#bl-root", "blender", "位置", "只看專案或 AI素材/3d 裡的檔案。", "只是篩選清單。"],
-  ["Blender 分頁", "#bl-reload", "blender", "↻ 重新整理", "重新讀一次檔案清單。", "只是更新清單。"],
+  ["Blender 分頁", "#bl-reload", "blender", "重新整理", "重新讀一次檔案清單。", "只是更新清單。"],
   ["Blender 分頁", ".blfile", "blender", "檔案", "選一個檔案當指令的對象。", "只讀取，原檔不會被改。"],
   ["Blender 分頁", ".blcard", "blender", "一鍵指令", "填好參數按下去，在背景執行（轉台、渲染、匯出…）。", "成品存到 AI素材/3d/blender-console/，一律新檔名；一次只跑一個。"],
-  ["Blender 分頁", "[data-blmode='bg']", "blender", "🖥️ 背景執行", "Python 指令在不開視窗的 Blender 裡跑，讀選的檔案。", "在沙盒裡，原檔不會改；只能寫到 blender-console 資料夾。"],
-  ["Blender 分頁", "[data-blmode='mcp']", "blender", "🧊 送到 Blender 視窗", "Python 指令送到你開著的 Blender。", "⚠︎ 會直接改那個視窗裡的場景，沒有沙盒。"],
-  ["Blender 分頁", "#bl-ping", "blender", "🔌 檢查視窗連線", "看開著的 Blender 有沒有連上。", "只是檢查。"],
-  ["Blender 分頁", "#bl-code", "blender", "Python 指令", "要執行的 bpy 程式碼（⌘＋Enter 執行）。", "⚠︎ 會在這台電腦真的執行，只貼看得懂、信任的程式碼。"],
-  ["Blender 分頁", "#bl-run", "blender", "▶ 執行", "執行上面的 Python 指令。", "依上面選的模式：背景（安全）或 Blender 視窗（直接改場景）。"],
+  ["Blender 分頁", "[data-blmode='bg']", "blender", "背景執行", "Python 指令在不開視窗的 Blender 裡跑，讀選的檔案。", "在沙盒裡，原檔不會改；只能寫到 blender-console 資料夾。"],
+  ["Blender 分頁", "[data-blmode='mcp']", "blender", "送到 Blender 視窗", "Python 指令送到你開著的 Blender。", "會直接改那個視窗裡的場景，沒有沙盒。"],
+  ["Blender 分頁", "#bl-ping", "blender", "檢查視窗連線", "看開著的 Blender 有沒有連上。", "只是檢查。"],
+  ["Blender 分頁", "#bl-code", "blender", "Python 指令", "要執行的 bpy 程式碼（⌘＋Enter 執行）。", "會在這台電腦真的執行，只貼看得懂、信任的程式碼。"],
+  ["Blender 分頁", "#bl-run", "blender", "執行", "執行上面的 Python 指令。", "依上面選的模式：背景（安全）或 Blender 視窗（直接改場景）。"],
   ["Blender 分頁", "#bl-clear", "blender", "清空", "清空指令框。", "只清輸入框。"],
-  ["Blender 分頁", "#bl-hclear", "blender", "🧹 清除最近的指令", "刪掉最近 50 筆指令紀錄。", "只刪紀錄，不影響任何檔案。"],
+  ["Blender 分頁", "#bl-hclear", "blender", "清除最近的指令", "刪掉最近 50 筆指令紀錄。", "只刪紀錄，不影響任何檔案。"],
   ["Blender 分頁", "#bl-hist", "blender", "最近的指令", "點一筆把它載回指令框。", "只載入，不會自動執行。"],
+  ["頂部列", "#mem", "", "記憶體", "這台電腦還剩多少記憶體；點開看是誰在用、硬碟剩多少。", "只是顯示。剩不到 20% 時生成會變慢或失敗，先關掉其他大程式。"],
+  ["頂部列", "#qchip", "", "佇列", "正在做和排隊的工作有幾項。", "點一下跳到工作佇列。"],
+  ["選單", "#tabs .nav", "", "功能選單", "選要做哪一種素材。顏色代表種類：黃是圖、藍是影片、綠是聲音、紫是 3D、橘是合成。", "各功能填的內容會各自保留，重新整理網頁也還在。"],
+  ["選單", ".lane", "", "製作流程", "照著色塊一步步做出成品，上一步的檔案會自動帶到下一步。", "只是帶你切換功能，隨時可以離開流程。"],
+  ["選單", "#flow .clip", "", "流程步驟", "目前做到哪一步；點一下跳過去。", "只是切換功能。"],
+  ["選單", "#flowend", "", "離開流程", "不再顯示步驟條。", "已經做好的東西都還在。"],
+  ["圖片", "[data-field='seed']", "", "種子", "同樣的描述加同樣的種子，會得到同一張圖。", "只改一個字比較差別時很好用；留空就每次不同。"],
+  ["修圖", "[data-mode]", "edit", "怎麼改", "只重畫塗到的地方，或整張重新處理。", "都會存成新檔，原圖不會動。"],
+  ["修圖", ".stage", "edit", "塗抹區", "塗過的地方會重畫。", "沒塗到的地方和原圖一樣。"],
+  ["修圖", "[data-field='strength']", "edit", "改多少", "數字越大，離原圖越遠。", "只想修質感就選「一點點」。"],
+  ["修圖", "[data-field='text']", "edit", "改成什麼", "描述整張圖完成後的樣子。", "只寫要改的那一小塊，容易和旁邊接不起來。"],
+  ["無縫循環", "[data-fx]", "loop", "效果", "選一種會動的效果，再到圖上拖出範圍。", "同時放太多會眼花，兩三種最耐看。"],
+  ["無縫循環", "[data-fxdel]", "loop", "移除效果", "拿掉這個效果。", "只改設定，還沒生成。"],
+  ["長播放", "#addsongs", "longplay", "從成品庫選音樂", "一次選很多首。", "照清單順序播，播完一輪會重新洗牌。"],
+  ["長播放", "[data-field='minutes']", "longplay", "長度", "整支影片多長。", "越長檔案越大；先做 10 分鐘試聽。"],
+  ["3D 鏡頭", "#v3shot", "shot3d", "取景器", "即時看構圖，可以拖曳旋轉。", "光線只是接近；真正的畫面按「先看一格」。"],
+  ["3D 鏡頭", "[data-field='move']", "shot3d", "鏡頭怎麼動", "物件自轉、鏡頭環繞、推近或升高。", "自轉 360 度的影片可以無縫循環。"],
+  ["3D 鏡頭", "[data-field='engine']", "shot3d", "算圖方式", "快速或寫實。", "寫實的玻璃和金屬最漂亮，但慢很多。"],
+  ["3D 鏡頭", "[data-field='light']", "shot3d", "燈光", "四種現成打光。", "改變整支影片的氣氛。"],
+  ["3D 鏡頭", "[data-subject]", "shot3d", "主角", "用自己的模型，或內建的示範香水瓶。", "香水瓶不用準備檔案，適合先試打光。"],
+  ["3D 鏡頭", "[data-field='action']", "shot3d", "模型動作", "模型裡有動作時，選一個在影片裡播。", "取景器會跟著播。"],
+  ["3D 鏡頭", "[data-field='yaw']", "shot3d", "轉向", "模型一開始面向哪邊。", "很多模型匯出時背對鏡頭，轉 180 度就會看到正面。"],
+  ["3D 鏡頭", "[data-field='degrees'], [data-field='seconds']", "shot3d", "轉幾度、長度", "鏡頭或物件轉多少、影片多長。", "360 度可以循環播放；越長算越久。"],
+  ["3D 鏡頭", "[data-field='lens'], [data-field='elev'], [data-field='fit']", "shot3d", "焦段、高度、遠近", "調整構圖。焦段越長越沒有變形，商品多用 70 mm 以上。", "取景器會馬上反應。"],
+  ["3D 鏡頭", "[data-field='backdrop'], [data-field='pedestal']", "shot3d", "背景顏色、展示台", "背景的顏色，以及要不要放在圓台上。", "淺色模型配深背景比較清楚。"],
+  ["修圖", "[data-field='count']", "edit", "做幾個版本", "一次做幾張不同的結果。", "每多一張多一次生成時間。"],
+  ["無縫循環", "[data-field='seconds']", "loop", "一圈多長", "多久重複一次。", "越長越不容易看出重複，檔案也越大。"],
+  ["3D 場景", "#scq", "scene3d", "搜尋場景", "用名稱或說明找場景。", "只改顯示。"],
+  ["3D 場景", "[data-scene]", "scene3d", "場景", "選一個程式建好的 3D 場景。", "整段要算 10 到 45 分鐘，先看 3 格再決定。"],
+  ["填表與送出", "#go2", "", "先看一格", "只算一張圖看構圖和光線。", "很快就好，不滿意再調，不用等整支算完。"],
+  ["填表與送出", "[data-pickfile]", "", "從成品庫選", "挑一個做好的檔案當素材。", "不會改到原檔。"],
+  ["工作佇列", "[data-next]", "", "下一步", "把這個成品帶到流程的下一步。", "會切換功能並放好檔案。"],
+  ["工作佇列", "[data-reuse], #vreuse", "", "用同樣設定再做", "把那次填的內容全部帶回來。", "會蓋掉那個功能目前填的內容，還沒送出不會生成。"],
+  ["成品庫", "[data-send]", "", "接著做", "把這個成品放進另一個功能當素材。", "會切到那個功能；不會改原檔。"],
+  ["成品庫", "#libq", "", "搜尋", "用檔名或資料夾找成品。", "只改顯示，不動檔案。"],
+  ["成品庫", "#filters", "", "分類", "只看圖片、影片、聲音或 3D。", "只改顯示，不動檔案。"],
+  ["成品庫", "#vtrash", "", "移到垃圾桶", "把這個成品移到 macOS 垃圾桶。", "清空垃圾桶之前都可以拿回來。有工作在跑時不能移。"],
 ];
 const HELP_SEL = HELP.map(h => h[1]).join(",");
 let helpOn = false, helpTimer = 0;
@@ -1416,18 +1632,21 @@ document.addEventListener("keydown", e => { if (helpOn && e.key === "Escape") se
 $("#helpmode").onclick = () => setHelp(!helpOn);
 function helpRef() {
   const groups = [...new Set(HELP.map(h => h[0]))];
-  return `<h3>🔎 每個按鈕與欄位</h3><div class="hint">也可以按頂部「❔ 說明模式」，再直接點畫面上的東西看說明。</div>`
+  return `<h3>每個按鈕與欄位</h3><div class="hint">也可以按頂部「說明模式」，再直接點畫面上的東西看說明。</div>`
     + groups.map(g => `<p style="margin:12px 0 4px"><b>${esc(g)}</b></p><table class="helpref">${HELP.filter(h => h[0] === g)
       .map(h => `<tr><td>${esc(h[3])}</td><td>${esc(h[4])}<br><span class="hint">影響：${esc(h[5])}</span></td></tr>`).join("")}</table>`).join("");
 }
 
-fetch("/presets.json").then(r => r.json()).then(p => { P = p; $("#ver").textContent = "v" + P.version; renderTabs(); renderForm(); poll(); setInterval(poll, 3000); });
+const EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{23E9}-\u{23FA}\u{FE0E}\u{FE0F}\u{20E3}]\s*/gu;
+Promise.all([fetch("/presets.json").then(r => r.text()), api("/api/ready").catch(() => ({}))]).then(([t, rd]) => {
+  P = JSON.parse(t.replace(EMO, "")); ready = rd; $("#ver").textContent = "版本 " + P.version; loadDraft();
+  go(location.hash.slice(1) || "home"); poll(); setInterval(poll, 3000);
+});
 
-// ---------- 即時監看 ----------
+// ---------- 生成過程 ----------
 const LV = {pv: -1, bkey: "", frames: [], fi: 0, pick: null, auto: true, vid: "", run: false};
 function lvDur(s) { s = Math.max(0, s | 0); return s >= 60 ? `${(s / 60) | 0} 分 ${s % 60} 秒` : `${s} 秒`; }
 async function livePoll() {
-  if ($("#livebody").style.display === "none") return;
   let s; try { s = await api("/api/live"); } catch (e) { return; }
   const c = s.comfy, scr = $("#lv-cs"), j = s.job;
   const title = (j && j.comfy ? j.title : "") || c.title || "ComfyUI 生成";
@@ -1454,8 +1673,8 @@ async function livePoll() {
       scr.innerHTML = `<video src="${fileUrl(c.last_video)}" autoplay loop muted playsinline></video><div class="cap">生成過程影片（已存到 videos/process）</div>`;
     }
     const cap = scr.querySelector(".cap");
-    if (c.state === "done" && cap) cap.textContent = `上一次：${title}（${lvDur(c.ago)}前完成）`;
-    else if (c.state === "done" && !scr.querySelector("img,video")) scr.innerHTML = `<div class="idle">閒置中。上一次：${esc(title)}（${lvDur(c.ago)}前完成）<br>開始生成時，這裡會即時顯示每一步的畫面。</div>`;
+    if (c.state === "done" && cap) cap.textContent = `上一次：${title}（${ago(c.ago)}完成）`;
+    else if (c.state === "done" && !scr.querySelector("img,video")) scr.innerHTML = `<div class="idle">閒置中。上一次：${esc(title)}（${ago(c.ago)}完成）<br>開始生成時，這裡會即時顯示每一步的畫面。</div>`;
     scr.classList.toggle("stale", c.state === "done" && c.ago > 30);
   }
   const pct = running ? (c.max ? Math.round(100 * c.value / c.max) : 2) : j && !j.comfy && j.progress ? j.progress.pct : (c.state === "done" ? 100 : 0);
@@ -1463,7 +1682,8 @@ async function livePoll() {
   $("#lv-cmeta").textContent = !c.connected ? "引擎未開（開始生成時會自動開）" :
     running ? `生成中 · ${c.phase || ""} · 已 ${lvDur(c.elapsed)} · 預覽 ${c.frames} 張` + (c.queue > 1 ? ` · ComfyUI 還有 ${c.queue - 1} 個排隊` : "") :
     j && !j.comfy ? `執行中：${j.title}` :
-    c.state === "done" ? `閒置中 · 上一次花了 ${lvDur(c.elapsed)}，${lvDur(c.ago)}前完成` + (s.settings.process_video && c.frames >= 2 && !c.last_video ? " · 過程影片製作中…" : "") : "待命中";
+    c.state === "done" ? `閒置中 · 上一次花了 ${lvDur(c.elapsed)}，${ago(c.ago)}完成` + (s.settings.process_video && c.frames >= 2 && !c.last_video ? " · 過程影片製作中…" : "") : "待命中";
+  $("#lv-a").classList.toggle("quiet", !running && !(j && !j.comfy)); $("#lv-b").classList.toggle("quiet", !s.blender || (s.blender.state === "done" && s.blender.age > 600));
   // Blender
   const b = s.blender, bs = $("#lv-bs");
   if (!b) { if (LV.bkey) { LV.bkey = ""; LV.frames = []; bs.className = "lscreen"; bs.innerHTML = `<div class="idle">待命中。Blender 建模、改模型、做動作時，每一步的畫面會出現在這裡。</div>`; $("#lv-bstrip").innerHTML = ""; $("#lv-bmeta").textContent = "—"; } return; }
@@ -1478,9 +1698,9 @@ async function livePoll() {
   }
   const bIdle = b.state === "done" && b.age > 60;
   bs.classList.toggle("stale", bIdle);
-  $("#lv-bmeta").textContent = bIdle ? `閒置中（目前沒有 Blender 工作）· 上一次：${b.title}，${lvDur(b.age)}前完成` :
-    b.state === "done" ? `${b.title} · 完成 · ${b.age} 秒前` :
-    `${b.title} · 第 ${b.step} 步 · 進行中 · ` + (b.age > 90 ? `已 ${lvDur(b.age)}沒有新畫面（可能在渲染）` : `${b.age} 秒前更新`);
+  $("#lv-bmeta").textContent = bIdle ? `閒置中（目前沒有 Blender 工作）· 上一次：${b.title}，${ago(b.age)}完成` :
+    b.state === "done" ? `${b.title} · 完成 · ${ago(b.age)}` :
+    `${b.title} · 第 ${b.step} 步 · 進行中 · ` + (b.age > 90 ? `已 ${lvDur(b.age)}沒有新畫面（可能在渲染）` : `${ago(b.age)}更新`);
 }
 function lvShowB(b) {
   const bs = $("#lv-bs");
@@ -1505,14 +1725,10 @@ function lvShowB(b) {
     const im = $("#lv-turn"); if (im) im.src = fileUrl(LV.frames[LV.fi]); }, 110);
   bs.addEventListener("dblclick", () => { LV.auto = !LV.auto; });
   document.querySelectorAll("[data-rec]").forEach(btn => btn.onclick = () => recOpen(btn.dataset.rec));
-  $("#lv-tobl").onclick = () => { kind = "blender"; renderTabs(); renderForm(); document.querySelector("#tabs").scrollIntoView({behavior: "smooth", block: "start"}); };
-  const hide = localStorage.getItem("live_hidden") === "1";
-  const setHide = h => { $("#livebody").style.display = h ? "none" : ""; $("#lv-toggle").textContent = h ? "展開" : "收起"; localStorage.setItem("live_hidden", h ? "1" : "0"); };
-  setHide(hide); $("#lv-toggle").onclick = () => { setHide($("#livebody").style.display !== "none"); livePoll(); };
   setInterval(livePoll, 800); livePoll();
 })();
 
-// ---------- 錄影模式：自動錄下的每一次生成，1／2／4 倍速回放，想留才存 ----------
+// ---------- 回放：自動錄下的每一次生成，1／2／4 倍速回放，想留才存 ----------
 const R = {kind: "ai", id: null, rec: null, i: 0, speed: 1, playing: false, timer: null, follow: false, poll: null, imgs: {}};
 const recUrl = (id, i) => `/api/rec/frame?id=${encodeURIComponent(id)}&i=${i}`;
 function recFmt(s) { s = Math.max(0, s || 0); const m = (s / 60) | 0, x = Math.floor(s % 60); return `${m}:${String(x).padStart(2, "0")}`; }
@@ -1527,7 +1743,7 @@ async function recLoadList(pickFirst) {
   let list = []; try { list = await api("/api/rec/list?kind=" + R.kind); } catch (e) {}
   $("#r-count").textContent = list.length ? `${list.length} 次` : "";
   $("#r-list").innerHTML = list.length ? list.map(r => `<button class="ritem${r.id === R.id ? " on" : ""}" data-id="${esc(r.id)}">
-      <span class="t">${r.state === "錄影中" ? "🔴 " : ""}${esc(r.title)}</span>
+      <span class="t">${r.state === "錄影中" ? "" : ""}${esc(r.title)}</span>
       <span class="m">${esc(r.time)} · ${recFmt(r.dur)} · ${r.n} 格 · ${esc(r.state)}</span></button>`).join("")
     : `<div class="hint">還沒有${R.kind === "ai" ? " AI 生成" : " Blender"}的錄影。</div>`;
   $("#r-list").querySelectorAll(".ritem").forEach(b => b.onclick = () => recSelect(b.dataset.id, false));
@@ -1562,10 +1778,10 @@ function recUi() {
   $("#r-seek").max = Math.max(0, n - 1); $("#r-seek").value = R.i;
   const t = r && n ? r.frames[R.i].t : 0, T = r && n ? r.frames[n - 1].t : 0;
   $("#r-tm").textContent = n ? `${recFmt(t)} / ${recFmt(T)} · ${R.i + 1}/${n}` : "—";
-  $("#r-play").textContent = R.playing ? "⏸ 暫停" : "▶ 播放";
+  $("#r-play").textContent = R.playing ? "暫停" : "播放";
   document.querySelectorAll("[data-rs]").forEach(b => b.classList.toggle("on", +b.dataset.rs === R.speed));
   $("#r-live").classList.toggle("on", R.follow); $("#r-live").disabled = !(r && r.live);
-  $("#r-save").textContent = `💾 存到 AI素材（${R.speed}×）`; $("#r-save").disabled = !n;
+  $("#r-save").textContent = `存成影片（${R.speed}×）`; $("#r-save").disabled = !n;
   $("#r-del").disabled = !r || !!r.live;
 }
 function recStop() { R.playing = false; clearTimeout(R.timer); }
@@ -1609,20 +1825,20 @@ async function recTick() {
   $("#r-del").onclick = async () => {
     if (!R.rec) return; if (R.rec.live) return toast("還在錄影中，做完才能刪");
     if (!confirm(`刪掉這段錄影？\n${R.rec.title}\n（已存到 AI素材 的影片不會刪）`)) return;
-    recStop(); await api("/api/rec/delete", {id: R.rec.id}).catch(e => toast("⚠︎ " + e.message));
+    recStop(); await api("/api/rec/delete", {id: R.rec.id}).catch(e => toast("" + e.message));
     R.id = null; R.rec = null; await recLoadList(true); livePoll();
   };
   $("#r-clear").onclick = async () => {
     const name = R.kind === "ai" ? "AI 生成" : "Blender 3D";
     if (!confirm(`清除全部「${name}」錄影？\n正在錄的那段會留著；已存到 AI素材 的影片不會刪。`)) return;
-    recStop(); const r = await api("/api/rec/delete", {kind: R.kind, all: true}).catch(e => (toast("⚠︎ " + e.message), null));
+    recStop(); const r = await api("/api/rec/delete", {kind: R.kind, all: true}).catch(e => (toast("" + e.message), null));
     if (r) toast(`已清除 ${r.removed} 段`); R.id = null; R.rec = null; await recLoadList(true); livePoll();
   };
   $("#r-copy").onclick = () => navigator.clipboard.writeText($("#r-prompt").textContent).then(() => toast("已複製提示詞"));
   $("#r-save").onclick = async () => {
     if (!R.rec) return; const b = $("#r-save"); b.disabled = true; b.textContent = "製作影片中…";
     try { const r = await api("/api/rec/save", {id: R.rec.id, speed: R.speed}); toast("已存到：" + r.path.replace(/^.*?(videos\/)/, "AI素材/$1")); loadFiles(); }
-    catch (e) { toast("❌ " + e.message); }
+    catch (e) { toast("" + e.message); }
     recUi();
   };
 })();

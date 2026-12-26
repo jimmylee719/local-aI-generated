@@ -92,3 +92,4 @@
 |---|---|---|---|
 | VoxCPM2 8-bit（model.safetensors 3.22GB，sha256 c07c59ac…4a72f） | https://huggingface.co/mlx-community/VoxCPM2-8bit （原始模型 https://huggingface.co/openbmb/VoxCPM2） | Apache-2.0 | 用文字描述聲音的配音，環境 `voxcpm-env`，存於 `models-voxcpm2/`。官方說明禁止冒充他人或詐騙，並建議標示 AI 生成 |
 | mlx-audio 0.6.13（Python 套件） | https://pypi.org/project/mlx-audio/ | MIT | 上面模型的執行程式 |
+| three.js r170（`tools/console/lib/three/`，含 GLTFLoader、OrbitControls、BufferGeometryUtils、RoomEnvironment） | https://github.com/mrdoob/three.js | MIT | 控制台的 3D 模型預覽，隨 repo 附上，授權全文在 `tools/console/lib/three/LICENSE` |

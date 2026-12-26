@@ -32,6 +32,7 @@
 
 - `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-music-best 多版本自動挑選、gen-sfx 音效、gen-wan-i2v 影片、gen-inpaint、img2img、ComfyUI 啟停）
 - `tools/`：ears（耳朵：音樂分析、語音轉文字）、video（多段串接長影片、無縫循環動畫 scene_loop、1 小時長播放 longplay）、narrated-video（配音＋字幕影片）、subtitles（自動聽打字幕 auto_subs、中英字幕 burn_subs）、audio（lo-fi 後製、音訊檢查）、images（總覽圖、姿勢骨架、中文字修正）
+- `tools/console/`：本機控制台（`studio_console.py` 伺服器、`index.html` 介面、`presets.json` 選項與版本紀錄、`lib/` 3D 預覽）。改功能時四處一起更新：介面、`index.html` 的 `HELP`、`presets.json` 版本紀錄、`docs/CONSOLE.md`
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本
 - `tools/3d/img2glb.py`：圖轉 3D（TripoSR，環境 `3d-env`），規則見 `skill/local-media-studio/references/3d-models.md`
 - Blender 工具（需另裝 Blender）：`tools/3d/blender_shot.py`（商品轉台等 3D 動畫）、`blender_punch.py`＋`punch_retime.py`（動漫出拳，CC0 VRoid 角色）、`world_temple_dusk.py`（程式生成整個世界），做法見 `skill/local-media-studio/references/blender.md`

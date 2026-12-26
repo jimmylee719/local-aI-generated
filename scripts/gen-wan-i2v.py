@@ -67,7 +67,7 @@ def main():
     jobs, failed = cfg["jobs"], []
     for i, job in enumerate(jobs, 1):
         limit = job.get("timeout_min", cfg.get("timeout_min", 30)) * 60  # 單段上限，預設 30 分鐘
-        pid = post("/prompt", {"prompt": build(job)})["prompt_id"]
+        pid = post("/prompt", {"extra_data": {"studio_job": os.environ.get("STUDIO_JOB", "")}, "prompt": build(job)})["prompt_id"]
         t = time.time()
         while True:
             h = get(f"/history/{pid}")

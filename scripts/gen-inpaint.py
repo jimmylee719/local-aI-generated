@@ -51,7 +51,7 @@ def main():
         img_name, mask_name = f"inp_{job['name']}.png", f"inp_{job['name']}_mask.png"
         shutil.copy(job["image"], os.path.join(INPUT_DIR, img_name))
         Image.open(job["mask"]).convert("RGB").save(os.path.join(INPUT_DIR, mask_name))
-        pid = post("/prompt", {"prompt": build(job, img_name, mask_name)})["prompt_id"]
+        pid = post("/prompt", {"extra_data": {"studio_job": os.environ.get("STUDIO_JOB", "")}, "prompt": build(job, img_name, mask_name)})["prompt_id"]
         t = time.time()
         while True:
             h = get(f"/history/{pid}")

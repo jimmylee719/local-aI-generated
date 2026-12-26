@@ -12,6 +12,8 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 
 > This is the English overview. The full install guide and tutorial are currently in Traditional Chinese.
 
+![Studio home: each production workflow is drawn as a timeline](docs/images/console-home.jpg)
+
 ## Why this exists
 
 - **Tuned for 16GB of unified memory.** Every model was tested on an Apple M6 Mac with 16GB, including the quantised version, speed and quality. Models that do not fit are left out.
@@ -43,18 +45,18 @@ All models are Apache-2.0, MIT or BSD. earshot's analysis model (AST) is BSD-3. 
 
 ## Studio console (no Claude needed)
 
-After installing, double-click **`~/ai-studio/AI 工作室.app`**. A local-only web console opens at `http://127.0.0.1:8790` and starts the engine for you.
+After installing, double-click **`~/ai-studio/AI 工作室.app`**. A local-only web console opens at `http://127.0.0.1:8790`. The home page lays out common productions as timelines. Pick one and each finished step is handed to the next tool, or open a single tool from the menu.
 
-- **Tabs**: image, image-to-video, one-click short film, post-production, music, voice, sound effects, auto subtitles, image-to-3D and Blender (inspect .blend/.glb, turntable, render action frames, export/verify .glb, sandboxed Python).
-- **⏺ Recording mode**: every AI generation and every Blender command is recorded automatically, step by step, together with the exact prompt and parameters used (model, size, seed, steps, cfg…). Replay at 1×/2×/4×, scrub, or follow a run live. Nothing is saved unless you press "💾 Save to AI素材", which writes an MP4 plus a .txt of the prompt to `AI素材/videos/錄影/`.
-- **Short film**: 12 film styles × 5 storyboard templates, with voice-over, zh/en subtitles and music assembled automatically.
-- **Post-production**: add narration, ducked music and subtitles to any video. Subtitles can come from the script, from Whisper, or be typed in or edited.
-- **Music**: 16 genre recipes and Suno-style prompt guidance.
-- **Send to**: buttons on every gallery card pass it to the next tool.
-- **Status bar**: live top-3 memory users.
-- **⚙️ Settings**: choose the output folder.
-- **Built-in help**: a guide and changelog inside the console.
-- **Auto shutdown**: the engine stops 3 minutes after the page is closed and all jobs are done.
+![Seamless loop editor: draw boxes on the picture where things should move](docs/images/console-tool.jpg)
+
+- **Pictures**: image generation with style, lens and light presets and a fixed seed; retouching by painting over the part to redraw, or restyling the whole picture.
+- **Video**: image-to-video (3.4–15 s), one-click short films (13 styles × 6 storyboards), and seamless 1080p loops made by boxing the lights, steam, fire, rain or water on a picture.
+- **Sound**: music (16 genre recipes), voice-over with a fixed narrator or a voice described in one line, and sound effects.
+- **3D**: image to `.glb`; 3D shots with a live viewfinder, lighting and camera moves; ready-made procedural scenes; and Blender tools for inspecting, rendering, exporting and verifying models. The last three need Blender installed.
+- **Finishing**: narration, ducked music and subtitles on any video; automatic transcription; long-play videos up to 3 hours with a track list.
+- **Library**: search, filter, enlarge, rotate 3D models, see the original description, reuse the same settings, send to another tool, or move to the macOS Trash.
+- **Replay**: every generation is recorded step by step with its exact prompt and parameters. Nothing is saved as a video unless you ask.
+- **Queue**: one job at a time, as many as you like. Closing the page does not stop it, and the engine shuts down 3 minutes after the last job.
 
 The UI is in Traditional Chinese; see [docs/CONSOLE.md](docs/CONSOLE.md).
 
@@ -83,8 +85,9 @@ cd ~/ai-studio
 zsh setup/install.sh                          # software environment (~8GB)
 python3 -I setup/download_models.py --list    # model list and sizes
 python3 -I setup/download_models.py           # all models (~51GB, resumable, SHA-256 verified)
-cp -R skill/local-media-studio ~/.claude/skills/   # Claude Code global skill
+mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio   # Claude Code global skill
 zsh examples/smoke-test/run.sh                # end-to-end test (~12 minutes)
+open ~/ai-studio/"AI 工作室.app"              # open the console
 ```
 
 You can clone elsewhere: `install.sh` links `~/ai-studio` to your clone (override with the `AI_STUDIO` and `AI_OUTPUT` environment variables). Output goes to `~/Desktop/AI素材/` by default.
@@ -101,7 +104,7 @@ You can clone elsewhere: `install.sh` links `~/ai-studio` to your clone (overrid
 
 - **Colour lock**: FastWan clips jump in contrast and saturation for the first ~0.25 s. `tools/video/color_lock.py in out [--ref start-image]` drops those frames and locks the colour (the console's short-film flow does it automatically). Vertical shorts use 704×1280.
 - **Prompt recipes that keep improving**: tested recipes are written back into the skill's `references/`. Example: the realistic cat walk and petting shots rated distortion-free are in `references/video.md` with full prompts. The method: same start image and seed, change one thing per round, compare side by side. FastWan ignores speed words, so slow-downs are done in post with `minterpolate` (1.5× for gentle petting).
-- **Keep it current**: after `git pull`, copy `skill/local-media-studio` to `~/.claude/skills/` again. To make every media task use these recipes, add a rule to `~/.claude/CLAUDE.md` that all image, video, music, sound and voice generation goes through the local-media-studio skill.
+- **Keep it current**: the skill is linked, so `git pull` is enough. If you copied it in the past, replace the copy with the link above. To make every media task use these recipes, add a rule to `~/.claude/CLAUDE.md` that all image, video, music, sound and voice generation goes through the local-media-studio skill.
 
 Every model file, its source URL, size and SHA-256 is listed in [`setup/models.json`](setup/models.json).
 
