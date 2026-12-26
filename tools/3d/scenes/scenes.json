@@ -944,6 +944,7 @@
     "est_min": 30,
     "trial": "2026-12-25 新片型（shorts-pilot 每日自動補），待使用者評估"
   },
+  "phys_stair_wheels": {"title": "同一座樓梯、三種輪子載水上樓，誰不會灑", "kind": "physics", "summary": "圓輪、三連輪、對數螺線輪都是直徑 59 公分，推同一台水箱車、同樣速度上樓：輪軸起伏 5.1／9.5／0 公分，16 階後水剩 72%／54%／100%。近景用顏色對應「長弧＝踏面、短弧＝豎面」，看得出螺線輪一瓣剛好一階；最後倒帶接回第 1 格。軸跡是幾何算的，水是線性晃動模態。", "script": "world_phys_stair_wheels.py", "framing": [{"frames": [1, 54, 325, 340, 468], "objects": ["w1rn_tyre", "w1fn_tyre"], "min_w": 0.5, "max_out": 0.02}, {"frames": [1, 54, 325, 340, 468], "objects": ["glass1", "glass3"], "min_w": 0.08, "max_out": 0}, {"frames": [80, 120], "objects": ["glass1", "w1fn_tyre"], "min_w": 0.5, "max_out": 0.03}, {"frames": [145, 185], "objects": ["glass2"], "min_w": 0.2, "max_out": 0.0}, {"frames": [262, 300], "objects": ["w3fn_tyre", "glass3"], "min_w": 0.6, "max_out": 0.02}, {"frames": [368], "objects": ["plate1"], "min_w": 0.3, "max_out": 0}, {"frames": [390], "objects": ["plate2"], "min_w": 0.3, "max_out": 0}, {"frames": [412], "objects": ["plate3"], "min_w": 0.3, "max_out": 0}], "clip": [{"frames": [1, 60, 100, 150, 210, 262, 275, 290, 330, 400], "parts": ["w1", "w2", "w3"], "solids": ["steps1", "steps2", "steps3"], "max_in": 0.02}], "fps": 24, "frames": 468, "params": {"w": 1080, "h": 1920, "samples": 16, "anim": true, "frames": [1, 468], "out_fps": 60}, "est_min": 15, "trial": "2026-12-26 新片型（shorts-pilot 每日自動補），待使用者評估"},
   "phys_tube_drop": {
     "title": "同樣 18 公斤的鋼管，三角、方、圓各挨 1 公噸重錘",
     "kind": "physics",
