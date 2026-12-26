@@ -5,7 +5,7 @@
 | 檔案 | 做什麼 | 每支要改 |
 |---|---|---|
 | `script.py` | 選手清單：代號、名稱、數值、畫面字、旁白；`lap()` 換算比較尺 | 全部 |
-| `audio.py` | 旁白（Qwen3-TTS Ryan）＋配樂（ACE-Step），透過 shorts-pilot 的 studio 模組拿鎖 | 配樂描述、長度 |
+| `audio.py` | 旁白（VoxCPM2，頻道固定男聲）＋配樂（ACE-Step），透過 shorts-pilot 的 studio 模組拿鎖 | 配樂描述、長度 |
 | `sfx.py` | 音效軌 | 動作點 |
 | `comp.py` | 疊字卡、尺、字幕，接成影片；`comp.py x.png --at 秒` 看單格 | `KIND`、`NUM`、尺的刻度、片尾字 |
 | `cover_beam.py <地球格> <輸出>` | 封面用：把影片裡的地球補乾淨、加一道繞地球的光束 | 位置、角度 |
