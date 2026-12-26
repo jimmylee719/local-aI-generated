@@ -23,10 +23,12 @@ def in_blender():
     sc = bpy.context.scene
     rules = json.loads(os.environ["FRAMING"])
     rows = []
+    place = bpy.app.driver_namespace.get("goto") or (lambda f: None)     # 場景有登記擺位函式就直接叫（換格 handler 裡改網格會當掉，2026-12-26 米堆）
     for r in rules:
         for f in r["frames"]:
             sc.frame_set(f + 1 if f < sc.frame_end else f - 1)   # frame_set 到目前這格不會觸發 handler，先離開再回來
             sc.frame_set(f)
+            place(f)
             bpy.context.view_layer.update()
             pts = [world_to_camera_view(sc, sc.camera, bpy.data.objects[n].matrix_world @ v.co)
                    for n in r["objects"] for v in bpy.data.objects[n].data.vertices]
@@ -45,6 +47,7 @@ def in_blender():
         f = round(sc.frame_start + (sc.frame_end - sc.frame_start) * i / 5)
         sc.frame_set(f + 1 if f < sc.frame_end else f - 1)
         sc.frame_set(f)
+        place(f)
         r_.filepath = os.path.join(tmp, f"expo{f}.png")
         bpy.ops.render.render(write_still=True)
         im = bpy.data.images.load(r_.filepath)

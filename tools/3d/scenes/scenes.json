@@ -1051,5 +1051,82 @@
     },
     "est_min": 20,
     "trial": "2026-12-25 新片型（shorts-pilot 每日自動補），待使用者評估"
+  },
+  "phys_rice_doubling": {
+    "title": "一粒米一直加倍，第 39 次埋掉一棟兩層樓",
+    "kind": "physics",
+    "summary": "從 1 粒米開始加倍，鏡頭在對數座標裡一路拉遠 500 倍：碗、足球、地精、信箱、小巴、房子依序被埋。高度照 20 毫克一粒、800 公斤/立方公尺、安息角 30° 算；倒到第 38 次還看得到屋頂，第 39 次（5,498 億粒、1.1 萬公噸、16 公尺高）整棟不見，透視輪廓後倒帶接回第 1 格。",
+    "script": "world_phys_rice_doubling.py",
+    "framing": [
+      {
+        "frames": [
+          1,
+          24,
+          467
+        ],
+        "objects": [
+          "h_siding"
+        ],
+        "min_w": 0.5,
+        "max_out": 0.12
+      },
+      {
+        "frames": [
+          205
+        ],
+        "objects": [
+          "gn_hat",
+          "gn_body"
+        ],
+        "min_w": 0.08,
+        "max_out": 0.02
+      },
+      {
+        "frames": [
+          190
+        ],
+        "objects": [
+          "ball"
+        ],
+        "min_w": 0.12,
+        "max_out": 0.02
+      },
+      {
+        "frames": [
+          260
+        ],
+        "objects": [
+          "van_body"
+        ],
+        "min_w": 0.2,
+        "max_out": 0.15
+      },
+      {
+        "frames": [
+          300,
+          320
+        ],
+        "objects": [
+          "h_siding"
+        ],
+        "min_w": 0.3,
+        "max_out": 0.1
+      }
+    ],
+    "fps": 24,
+    "frames": 468,
+    "params": {
+      "w": 1080,
+      "h": 1920,
+      "samples": 16,
+      "anim": true,
+      "frames": [
+        1,
+        468
+      ],
+      "out_fps": 60
+    },
+    "est_min": 25,
+    "trial": "2026-12-26 新片型（shorts-pilot 每日自動補），待使用者評估"
   }
 }
