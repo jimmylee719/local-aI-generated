@@ -4,6 +4,7 @@
 scenes.json 那個場景加 "framing"（不影響渲染指紋）：
   "framing": [{"frames": [1, 468], "objects": ["wheel_L_tyre", "wheel_R_tyre"], "min_w": 0.8, "max_out": 0.02}]
   min_w：這幾個物件合起來的外框至少占畫面寬多少；max_out：外框超出畫面左右上下邊緣最多多少（畫面寬高的比例）。
+  max_top（選填）：外框最高到畫面多高（0＝底、1＝頂）。上方字卡約到 0.81，有字卡的那幾格寫 0.8，主角才不會被字卡壓到（2026-12-27 卡車跳校車，品管全過仍被壓）。
 用法（系統 python3，約 10–30 秒）：python3 -I framing_check.py <場景代號>
 結束代碼 0＝通過、2＝有格沒過、1＝沒跑成。沒寫 framing 就只查曝光。構圖只看物件外框，不管前面有沒有東西擋住。
 """
@@ -34,8 +35,8 @@ def in_blender():
                    for n in r["objects"] for v in bpy.data.objects[n].data.vertices]
             x, y = [p.x for p in pts], [p.y for p in pts]
             w, out = max(x) - min(x), max(0 - min(x), max(x) - 1, 0 - min(y), max(y) - 1, 0)
-            rows.append({"frame": f, "w": round(w, 3), "out": round(out, 3),
-                         "ok": w >= r.get("min_w", 0) and out <= r.get("max_out", 0)})
+            rows.append({"frame": f, "w": round(w, 3), "out": round(out, 3), "top": round(max(y), 3),
+                         "ok": w >= r.get("min_w", 0) and out <= r.get("max_out", 0) and max(y) <= r.get("max_top", 9)})
     # 曝光：小圖渲幾格，數「死白」與「死黑」像素
     import numpy as np
     r_ = sc.render
