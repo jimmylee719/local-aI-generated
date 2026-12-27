@@ -253,8 +253,8 @@ def bubble_mat(name, col=(.80, .94, 1.), rim=.85, core=.035):
 class Bender:
     """沿脊椎彎身體：每格把靜止點照脊椎曲線搬過去。平滑、連續，體積不會塌（轉的是整個斷面）。"""
 
-    def __init__(self, objs, pivot, tail):
-        self.pivot, self.tail, self.items = pivot, tail, []
+    def __init__(self, objs, pivot, tail, span=14):
+        self.pivot, self.tail, self.items, self.span = pivot, tail, [], span      # span＝轉折點前後各多長（藍鯨要 20）
         for o in objs:
             V = np.empty(len(o.data.vertices) * 3, "f")
             o.data.vertices.foreach_get("co", V)
@@ -262,7 +262,7 @@ class Bender:
 
     def apply(self, slope, extra=None, side=None):
         """slope(s)：脊椎每一點的俯仰角（弧度），s＝離轉折點往尾巴的公尺數（頭那邊是負的）。side 同理是左右彎。"""
-        s = np.linspace(self.pivot - 14, self.pivot + 14, 1401)     # 沿 Y
+        s = np.linspace(self.pivot - self.span, self.pivot + self.span, 1401)     # 沿 Y
         d = self.pivot - s
         pit = slope(d)
         yaw = side(d) if side else np.zeros_like(d)

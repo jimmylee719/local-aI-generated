@@ -163,7 +163,7 @@ def near_weight(part, body, near, far):
 
 
 # ---------------------------------------------------------------- 連續的皮
-def skin(name, parts, bones, mat, voxel=.012, smooth=6):
+def skin(name, parts, bones, mat, voxel=.012, smooth=6, shape=None):
     """parts：重疊的網格物件（靜止姿勢）→ 合成一張連續的皮，綁到 bones {名: (頭, 尾)}。
     骨頭全部不設父子：每格直接用 pose() 給頭尾的位置，不會有誤差累積。靜止座標存在屬性 rest，花紋用它就不會在身上游走。"""
     sc, vl = bpy.context.scene, bpy.context.view_layer
@@ -183,6 +183,8 @@ def skin(name, parts, bones, mat, voxel=.012, smooth=6):
     o.data.materials.append(mat)
     for p in o.data.polygons:
         p.use_smooth = True
+    if shape:                                           # 融合後再推肌肉、溝、皺褶（在靜止姿勢、綁骨架之前）：shape(o)
+        shape(o)
     at = o.data.attributes.new("rest", "FLOAT_VECTOR", "POINT")
     at.data.foreach_set("vector", [c for v in o.data.vertices for c in v.co])
     ad = bpy.data.armatures.new(name + "_rig")
@@ -203,6 +205,55 @@ def skin(name, parts, bones, mat, voxel=.012, smooth=6):
         raise RuntimeError(f"{name}：有 {left} 個點沒有骨架權重，骨頭要在身體裡面")
     arm.hide_render = True
     return o, arm
+
+
+def arrays(o):
+    """網格的點和法線（numpy，n×3）。"""
+    import numpy as np
+    V, N = np.empty(len(o.data.vertices) * 3), np.empty(len(o.data.vertices) * 3)
+    o.data.vertices.foreach_get("co", V)
+    o.data.vertices.foreach_get("normal", N)
+    return V.reshape(-1, 3), N.reshape(-1, 3)
+
+
+def muscles(V, N, L):
+    """融合後的皮上推出肌肉：L＝[(起點, 終點, 半徑, 高度, 溝深比例)]，自動左右對稱（x 取正的寫）。
+    每條肌肉中間鼓、旁邊一圈淺溝，相鄰肌肉的溝連起來才讀得出分區；高度給負值就是凹（跟腱前面、眼窩）。回傳新的點。"""
+    import numpy as np
+    out = np.zeros(len(V))
+    Q = V * np.array([1, 1, 1.])
+    Q[:, 0] = np.abs(Q[:, 0])
+    for a, b, r, amp, groove in L:
+        a, b = np.array(a, float), np.array(b, float)
+        u = np.clip((Q - a) @ (b - a) / max(1e-9, (b - a) @ (b - a)), 0, 1)
+        d = np.linalg.norm(Q - a - u[:, None] * (b - a), axis=1)
+        body = np.sin(np.pi * (.12 + .76 * u)) ** .7                       # 兩端細、肌腹粗
+        out += amp * body * np.exp(-(d / r) ** 2) - amp * groove * body * np.exp(-((d - 1.55 * r) / (.38 * r)) ** 2)
+    return V + N * out[:, None]
+
+
+def patches(V, N, size, seed=1, wobble=.05):
+    """長在體表上的斑塊（長頸鹿、龜甲、裂泥）：照部位給大小 size（每點一個值），撒點後算到最近兩塊的差。
+    比在空間裡用 Voronoi 好：腿細斑小、身體大，而且不會隔著身體透到另一側。回傳 (edge 0＝縫, 離中心, 每塊亂數)。"""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    f = 1 / wobble / 2.2
+    W = V + wobble * np.stack([np.sin(V @ rng.normal(size=3) * f + rng.uniform(0, 6)) * np.sin(V @ rng.normal(size=3) * f * 1.7 + rng.uniform(0, 6)) for _ in range(3)], 1)
+    C, S, M = [], [], []
+    for i in rng.permutation(len(V))[:14000]:
+        if not C or (np.linalg.norm(np.array(C) - W[i], axis=1) + .5 * size[i] * (1 - np.array(M) @ N[i]) > size[i]).all():
+            C.append(W[i]); S.append(size[i]); M.append(N[i])
+    C, S, M = map(np.array, (C, S, M))
+    e, c, k = (np.empty(len(V)) for _ in range(3))
+    tone = rng.uniform(0, 1, len(C))
+    for i in range(0, len(V), 4000):
+        j = slice(i, i + 4000)
+        D = np.linalg.norm(W[j, None] - C[None], axis=2) / S[None] + .45 * (1 - N[j] @ M.T)
+        o = np.argpartition(D, 1, axis=1)[:, :2]
+        d = np.take_along_axis(D, o, 1)
+        w = d.argmin(1)
+        c[j], e[j], k[j] = d.min(1), np.abs(d[:, 0] - d[:, 1]), tone[o[np.arange(len(w)), w]]
+    return e, c, k
 
 
 def pose(arm, joints):
