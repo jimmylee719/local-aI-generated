@@ -60,3 +60,7 @@
 {"date": "2026-12-27", "kind": "3d-model", "name": "craft_giants_giraffe", "by": "studio", "scores": [75, 79, 80], "gaps": ["穿模", "材質"], "result": "trial", "lesson": "皮融合後才推肌肉、體表撒點做斑塊，比獵豹練習高 22 分；肩胛起伏要大到全景看得見才加動作分；IK 不能軟夾，腿伸展留在 0.98 以下"}
 {"date": "2026-12-27", "kind": "3d-model", "name": "craft_tripod", "by": "studio", "scores": [85, 86], "gaps": ["材質"], "result": "trial", "lesson": "照小說原句逐條設計，首評就是單一模型最高；背景的樹和房子要跟主角同級；落地要有塵土、爪印和下沉"}
 {"date": "2026-12-27", "kind": "3d-model", "name": "craft_bluewhale", "by": "studio", "scores": [76, 80], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "立著的鯨魚要 S 彎加旋身才不像柱子（動作 69 到 74）；水要從落下那一刻的身體位置出發並先貼皮膚流；接水處要立體水花"}
+{"date": "2026-12-28", "kind": "3d-model", "name": "craft_titan", "by": "studio", "scores": [77, 80], "gaps": ["材質", "看不懂"], "result": "trial", "lesson": "鱗片 5 公分以下才像皮，11 公分像石牆；嘴縫和鼻孔直接推進網格，貼管子像玩具；腳掌繞前緣翻；脖子要有一節帶一節的彎波"}
+{"date": "2026-12-28", "kind": "3d-model", "name": "craft_burj", "by": "studio", "scores": [77, 80], "gaps": ["重複", "曝光"], "result": "trial", "lesson": "不會動的塔用下午到入夜縮時；背景大樓至少六種外形和材質；夜裡只亮三成、整層一組，主角自己打光才分得出來"}
+{"date": "2026-12-28", "kind": "3d-model", "name": "craft_micro", "by": "studio", "scores": [74, 77], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "衣服每格重算、下襬用晚一點的腿去推，不用布料模擬；步頻慢三分之一才有巨大感；項鍊要貼著衣服表面算；人臉近看仍像蠟像"}
+{"date": "2026-12-28", "kind": "3d-model", "name": "craft_peaks", "by": "studio", "scores": [75, 77], "gaps": ["材質", "構圖"], "result": "trial", "lesson": "真實山頭座標連山脊再跑水滴侵蝕；峰頂不要用圓錐補；山不會動就讓日落影子往上爬加慢繞飛，動作 70 到 77；雪要連成片、懸崖要真的溝"}

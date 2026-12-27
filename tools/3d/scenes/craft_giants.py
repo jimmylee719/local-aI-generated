@@ -830,7 +830,8 @@ def _demo(which, out, mode, w, cls=None):
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    cam.data.clip_end = 1500
+    cam.data.clip_start = getattr(a, "near", .1)
+    cam.data.clip_end = getattr(a, "clip", 1500)
     sc.render.engine = "BLENDER_EEVEE"
     ev = sc.eevee
     ev.taa_render_samples = 32
@@ -852,14 +853,14 @@ def _demo(which, out, mode, w, cls=None):
     base = [] if step else [(o, o.location.y, span) for o, span in roll]
 
     def shot(t, v, name):
+        p, tgt, lens = v(t) if callable(v) else v                                       # 鏡頭先擺好：面向鏡頭的煙和雲片要讀它的方向
+        cam.location, cam.data.lens = V3(p), lens
+        cam.rotation_euler = (V3(tgt) - cam.location).to_track_quat("-Z", "Y").to_euler()
         a.update(t)
         if step:
             step(t)
         for o, y, span in base:
             o.location.y = y - a.speed * (t - 2) % 3 if span else y - a.speed * (t - 2)
-        p, tgt, lens = v
-        cam.location, cam.data.lens = V3(p), lens
-        cam.rotation_euler = (V3(tgt) - cam.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(out, name)
         bpy.ops.render.render(write_still=True)
     for mode in modes:

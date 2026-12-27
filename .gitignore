@@ -37,3 +37,4 @@ __pycache__/
 settings.json
 projects/
 *.app/
+tools/3d/scenes/_cache/
