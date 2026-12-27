@@ -1750,11 +1750,10 @@ class Elevator:
         C.finish(block((-.30, -D + .092, 1.80), (.98, .030, .36), [M["steel"]], c, .010), .010, None, 2)
         block((-.30, -D + .108, 1.80), (.92, .012, .30), [M["dark"]], c, .004)
         self.dig = []
-        for k in range(4):                                                              # 四位數：每位預先做好 0–9，顯示其中一個
-            row = [B.text(str(n), .27, M["led"], c, (-.45 + k * .155, -D + .118, 1.80), (math.pi / 2, 0, math.pi), .001) for n in range(10)]
-            if k == 3:
-                B.text("KM", .10, M["led"], c, (-.605, -D + .118, 1.735), (math.pi / 2, 0, math.pi), .001)
-            self.dig.append(row)
+        for k, x in enumerate((-.545, -.435, -.285, -.175, -.065, .045)):                # 0000.00 公里，每位預先做好 0–9，顯示其中一個。跳的速度要等於標示的時速（評審抓到舊版快了幾百倍）
+            self.dig.append([B.text(str(n), .195, M["led"], c, (x, -D + .118, 1.80), (math.pi / 2, 0, math.pi), .001) for n in range(10)])
+        B.text(".", .195, M["led"], c, (-.360, -D + .118, 1.80), (math.pi / 2, 0, math.pi), .001)
+        B.text("KM", .085, M["led"], c, (-.675, -D + .118, 1.755), (math.pi / 2, 0, math.pi), .001)
         C.finish(block((-.45, -D + .085, 2.16), (.62, .020, .16), [M["steel"]], c, .006), .006, None, 2)
         B.text("TO THE MOON", .070, M["dark"], c, (-.45, -D + .098, 2.16), (math.pi / 2, 0, math.pi), .001)
         for i in range(16):                                                             # 喇叭孔（同一首歌聽 212 天）
@@ -1915,7 +1914,7 @@ class Elevator:
         self.cw.location.z = 14. - 2 * self.speed * ((t + .05) % 2.6)
         for i, e in enumerate(self.gates):
             e.location.z = -22. + (i * 7.2 - s) % 50.4
-        n = int(s * .9) + 4127
+        n = 421300 + int(t * 75.6 / 3600 * 100)                                          # 百分之一公里：75.6 km/h 每秒走 2.1 格
         for k, row in enumerate(self.dig):
             v = n // 10 ** k % 10
             for j, o in enumerate(row):

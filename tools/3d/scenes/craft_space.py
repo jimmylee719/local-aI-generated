@@ -778,7 +778,7 @@ class LunarModule:
         k.put(k.b.inputs["Base Color"], (.36, .345, .32))
         k.b.inputs["Roughness"].default_value = 1.
         k.b.inputs["Specular IOR Level"].default_value = 0.
-        nr, na = 60, 160
+        nr, na = 90, 320
         V, F, Q = [], [], []
         for sl, z0 in ((.006, .05), (.014, .07), (.024, .09), (.036, .11), (.050, .12)):
             i0 = len(V)
@@ -787,6 +787,9 @@ class LunarModule:
                 V += [(q * math.cos(TAU * j / na), q * math.sin(TAU * j / na), z0 + sl * (q - 1) * (1 + .15 * math.sin(5 * TAU * j / na + i0))) for j in range(na)]
                 Q += [(math.cos(TAU * j / na + i0), math.sin(TAU * j / na + i0), q) for j in range(na)]
             F += [(i0 + i * na + j, i0 + (i + 1) * na + j, i0 + (i + 1) * na + (j + 1) % na, i0 + i * na + (j + 1) % na) for i in range(nr - 1) for j in range(na)]
+        V = np.array(V)
+        if getattr(self, "ground", None):                                                      # 塵層貼著地形起伏，才不會被地面切出像水漬的硬邊
+            V[:, 2] += self.ground.height(V[:, 0], V[:, 1])
         self.dust = S.mesh("lm_dust", V, F, k.m, self.site)
         self.dust.data.attributes["rest"].data.foreach_set("vector", np.array(Q, "f").ravel())
         self.dust.visible_shadow = False
@@ -929,7 +932,7 @@ S.Nodes.rest_x = _rest_x
 class Smart1:
     """ESA SMART-1：約 1 公尺的方箱、展開 14 公尺的兩翼（各三片）、底部一具霍爾離子引擎（推力 0.07 牛頓）。
     update(t)：兩翼像手風琴一節一節展開（外側慢半拍、到位後微微彈）→ 引擎點火（陽極環先亮、藍色羽流後起）→ 太陽翼追日。"""
-    T1, T2 = 1.2, 7.4
+    T1, T2 = 1.2, 3.6
     tstill, t0, dt = 12.0, 1.4, .95
     PW, PH, YK = 1.92, 1.22, .62
 
@@ -1071,7 +1074,7 @@ class Smart1:
         S.mesh("anode", [(r * math.cos(TAU * j / n), .088, r * math.sin(TAU * j / n)) for r in (.045, .075) for j in range(n)], [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)], k.m, g, rest=False)
         c = B.empty("cath", g, (.155, .06, 0), (-.35, 1, 0))                                      # 中和陰極
         C.finish(drum([(-.05, .014), (.05, .014), (.055, .008)], 20, [M["ti"]], c), .002, None, 2)
-        self.pl = [LunarModule._plume(self, g, .095, .060, 1.5, (.20, .42, 1.), .050), LunarModule._plume(self, g, .095, .030, .42, (.30, .58, 1.), .30)]
+        self.pl = [LunarModule._plume(self, g, .095, .060, 1.5, (.20, .42, 1.), .34), LunarModule._plume(self, g, .095, .030, .42, (.30, .58, 1.), 1.8)]
         d = bpy.data.lights.new("xe", "POINT")
         d.color, d.shadow_soft_size, d.energy = (.35, .58, 1.), .06, 0
         self.lamp = bpy.data.objects.new("xe", d)
