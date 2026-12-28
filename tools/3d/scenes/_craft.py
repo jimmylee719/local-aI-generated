@@ -325,3 +325,57 @@ class Follow:
             v += a * self.dt
             x += v * self.dt
         return x
+
+
+# ---------------------------------------------------------------- 雜訊與布料皺褶（2026-12-28）
+def vnoise(P, freq=1., octaves=4, rough=.5, seed=0):
+    """numpy 三維值雜訊，回傳 0–1（平均約 .5）。P＝(…, 3)。拿來推真幾何（樹皮、岩石、皺褶抖動）。"""
+    import numpy as np
+    P = np.asarray(P, float) * freq + seed * 17.31
+    out, amp, tot = np.zeros(P.shape[:-1]), 1., 0.
+    for _ in range(octaves):
+        i = np.floor(P).astype(np.int64)
+        f = P - i
+        f = f * f * f * (f * (6 * f - 15) + 10)
+        v = 0.
+        for c in range(8):
+            o = np.array([c & 1, c >> 1 & 1, c >> 2 & 1])
+            j = i + o
+            h = (j[..., 0] * 374761393 + j[..., 1] * 668265263 + j[..., 2] * 2147483647 % 1274126177 + j[..., 2] * 1103515245) & 0xffffffff
+            h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
+            h = (h ^ (h >> 16)) & 0xffff
+            v = v + h / 65535. * np.prod(np.where(o, f, 1 - f), axis=-1)
+        out += amp * v
+        tot += amp
+        amp *= rough
+        P = P * 2.03 + 11.7
+    return out / tot
+
+
+def drop_folds(v, u, K, seed=0, width=1.15, closed=True, late=.35, drift=.5):
+    """垂墜褶（pipe／drop fold）：從張力點（u=0）往下掉的一根根圓筒，上面窄而密、往下變寬、有的半路才出現。
+    v＝繞身體 0–1、u＝離張力點 0–1。回傳 0–1（1＝褶頂、0＝谷底，谷底是尖的）。
+    原理：Marco Bucci「Understanding Every Type Of Clothing Fold」——先找張力點，褶是圓筒，寬窄不一，離張力點越遠越寬越淡。"""
+    import numpy as np
+    r = np.random.default_rng(seed)
+    out = np.zeros(np.broadcast(v, u).shape)
+    for k in range(K):
+        c, a, w, u0 = (k + .5 + r.uniform(-.32, .32)) / K, r.uniform(.45, 1.), r.uniform(.65, 1.35), r.uniform(-.3, late)
+        d1, d2 = r.uniform(-1, 1) * drift / K, r.uniform(0, 6)
+        x = v - c - d1 * u - .25 / K * np.sin(u * 5 + d2) * u
+        if closed:
+            x = (x + .5) % 1 - .5
+        x = x / (width * w / K * (.55 + .45 * np.clip(u, 0, 1.4)))
+        q = np.clip((u - u0) / .22, 0, 1)
+        out = np.maximum(out, a * np.sqrt(np.clip(1 - x * x, 0, 1)) * q * q * (3 - 2 * q))
+    return out
+
+
+def swag_folds(s, h, N=6, seed=0):
+    """垂掛褶（diaper fold）：布掛在兩個張力點之間，一層一層往下垂的弧。s＝兩點之間 0–1、h＝往下的距離（兩點連線為 0、最低那條弧的底為 1）。"""
+    import numpy as np
+    r = np.random.default_rng(seed)
+    sag = np.clip(4 * s * (1 - s), 0, 1) ** .8
+    q = h / (.12 + .88 * sag)
+    ph = q * N + .35 * np.sin(s * 5 + r.uniform(0, 6)) + .2 * np.sin(s * 11 + r.uniform(0, 6))
+    return np.abs(np.sin(ph * np.pi)) ** .7 * np.clip(q * 5, 0, 1) * np.clip((1.12 - q) * 5, 0, 1) * (.35 + .65 * sag)
