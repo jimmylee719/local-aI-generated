@@ -40,11 +40,13 @@ def in_blender():
                 q = hit + d * 1e-4
             votes += n % 2
         return votes >= 2
+    place = bpy.app.driver_namespace.get("goto") or (lambda f: None)     # 沒有這行，用 goto() 擺位的場景每格都查到同一個畫面、永遠通過（2026-12-28 五種金屬才發現）
     rows = []
     for r in json.loads(os.environ["CLIPCHK"]):
         for f in r["frames"]:
             sc.frame_set(f + 1 if f < sc.frame_end else f - 1)
             sc.frame_set(f)
+            place(f)
             bpy.context.view_layer.update()
             solids = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in pick(r["solids"])]
             for o in pick(r["parts"]):
