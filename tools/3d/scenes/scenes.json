@@ -1150,5 +1150,35 @@
       "clip": [
         {"frames": [1, 24, 34, 50, 64, 250, 500, 520], "parts": ["hero_arm"], "solids": ["hero_body"], "max_in": 0.45},
         {"frames": [412, 428, 444, 478, 485], "parts": ["soccer", "medball"], "solids": ["hero_body"], "max_in": 0.03}
-      ]}
+      ]},
+  "how_safe_lock": {
+    "title": "3D 原理：轉輪密碼鎖（20 秒循環版）",
+    "script": "world_how_safe_lock.py",
+    "kind": "build",
+    "fps": 24,
+    "frames": 480,
+    "est_min": 20,
+    "params": {
+      "w": 720,
+      "h": 1280,
+      "samples": 32,
+      "anim": true,
+      "frames": [
+        1,
+        480
+      ],
+      "out_fps": 60,
+      "blur": true
+    },
+    "summary": "保險箱門關上、刻度盤往左轉；門板往上打開（切面亮橘），刻度盤後面的凸輪一片一片帶動藍、綠、紅三片有缺口的輪子。最後一個號碼差 6 格，紅輪的缺口不在擋桿底下，擋桿掉不下去；改對後三個缺口排成一線，擋桿落下、凸輪把鎖栓拉開，門打開露出金磚，接回第 1 格。",
+    "framing": [
+      {"frames": [1, 30], "objects": ["panel_l", "panel_r"], "min_w": 0.45, "max_out": 0.0},
+      {"frames": [214, 290, 350], "objects": ["wheel_red", "wheel_green", "wheel_blue"], "min_w": 0.45, "max_out": 0.0, "max_top": 0.8},
+      {"frames": [120, 290, 350], "objects": ["dial"], "min_w": 0.3, "max_out": 0.02}
+    ],
+    "clip": [
+      {"frames": [100, 214, 290, 350, 375], "parts": ["lever", "fence", "lock_bolt"], "solids": ["cam", "wheel_red", "wheel_green", "wheel_blue", "carrier", "guide_rails"], "max_in": 0.05}
+    ],
+    "trial": "2026-12-28 新片型（shorts-pilot 每日自動補），待使用者評估"
+  }
 }

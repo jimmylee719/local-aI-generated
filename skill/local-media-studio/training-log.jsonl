@@ -71,3 +71,4 @@
 {"date": "2026-12-28", "kind": "3d-model", "name": "craft_girl", "by": "studio", "scores": [72, 75], "result": "trial", "gaps": ["變形", "穿模", "材質"], "lesson": "長裙用支撐函數沿裙面朝向推，腿才不會穿出來；頰和下顎之間要墊滿，不然像木偶；小孩的臉要更平更圓，凹凸在遠景像皺紋"}
 {"date": "2026-12-28", "kind": "blender-scene", "name": "ai_walk", "by": "shorts-pilot", "scores": [83, 87, 86, 88], "gaps": ["穿模", "材質", "構圖"], "result": "passed", "lesson": "會重複出現的主角先把面罩、鞋、手的近景做好；曲面相交會破邊，改成貼合的一片；倒地後馬達斷電加很小的阻尼才會自然癱下"}
 {"date": "2026-12-28", "kind": "blender-scene", "name": "how_toilet_siphon", "by": "shorts-pilot", "scores": [84, 86, 87], "gaps": ["穿模", "材質"], "result": "passed", "lesson": "剖面的水用一張平面網格、每點算水深；剖面掃過的途中水的輪廓要跟著 y 位置重算；圓滑外殼加內部流道用距離場直接出網格；旁白先照時段字數上限寫再出片"}
+{"date": "2026-12-28", "kind": "blender-scene", "name": "how_safe_lock", "by": "shorts-pilot", "scores": [85, 85, 87], "gaps": ["看不懂", "構圖"], "result": "passed", "lesson": "同軸多片從斜上方看才同時看到每片缺口；要講「想掉被擋住」，擋桿平時要抬夠高；純 numpy 的機構先抽出來驗算再開 Blender；穿模清單要列每一根小銷"}
