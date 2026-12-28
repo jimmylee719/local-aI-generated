@@ -98,11 +98,12 @@ def hide():
 class Dust:
     """踩下去的塵土：一批面向鏡頭的軟片，貼地往外滾、變大、變淡。hits(t) → [(年齡秒, 位置, 強度)]。
     比體積煙快、不會一格一格；每片用自己的亂數座標取雜訊，看不出是同一張。"""
-    def __init__(self, hits, n=46, ev=8, col=(.47, .36, .25), reach=1.7, life=2.6, parent=None, seed=1, size=1., rise=0.):
+    def __init__(self, hits, n=46, ev=8, col=(.47, .36, .25), reach=1.7, life=2.6, parent=None, seed=1, size=1., rise=0., tall=0.):
         self.size, self.rise = size, rise                                                         # size：整體縮放（別的比例尺）；rise：往上噴多高再落下（水花）
         self.hits, self.n, self.ev, self.reach, self.life = hits, n, ev, reach, life
         r = np.random.default_rng(seed)
         m = n * ev
+        self.tall = np.minimum(2., r.lognormal(0, tall, m)) if tall else np.ones(m)                                       # tall：每片高度差多大（0＝齊頭，塵的上緣會像方盒）
         self.a, self.v, self.h, self.s, self.q = r.uniform(0, TAU, m), r.uniform(.25, 1, m) ** .7, r.uniform(0, 1, m) ** 1.6, r.uniform(.55, 1.25, m), r.uniform(-1, 1, m)
         i = np.arange(m) * 4
         self.o = obj("dust", np.zeros((m * 4, 3)), np.stack([i, i + 1, i + 2, i + 3], 1).tolist(), None, False)
@@ -145,7 +146,7 @@ class Dust:
             j = slice(e * self.n, (e + 1) * self.n)
             g = 1 - math.exp(-age / .55)
             rad = .30 + self.reach * self.v[j] * g
-            c = np.stack([np.cos(self.a[j]) * rad, np.sin(self.a[j]) * rad, .10 + self.h[j] * (.22 + .75 * g) + .10 * age + self.rise * self.h[j] * max(0., 4 * (age / 1.3) * (1 - age / 1.3))], 1) * self.size + np.array(p)
+            c = np.stack([np.cos(self.a[j]) * rad, np.sin(self.a[j]) * rad, .10 + self.h[j] * self.tall[j] * (.22 + .75 * g) + .10 * age + self.rise * self.h[j] * max(0., 4 * (age / 1.3) * (1 - age / 1.3))], 1) * self.size + np.array(p)
             s = self.s[j] * (.20 + .52 * g + .10 * age) * self.size
             c[:, 2] = np.maximum(c[:, 2], s * .42)
             w = self.q[j] * (.6 + age * .5)

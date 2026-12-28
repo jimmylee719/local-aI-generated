@@ -216,6 +216,7 @@ class BlueWhale:
         o_ = O_[k0, n_] * (1 - f % 1)[:, None] + O_[k0 + 1, n_] * (f % 1)[:, None]
         P[:, 0], P[:, 2], P[:, 1] = P[:, 0] + o_[:, 0], P[:, 2] + o_[:, 1], P[:, 1] + o_[:, 2]
         W = np.stack([P[:, 0] + self.dv[:, 0] * q, -P[:, 2] - self.dv[:, 1] * q, P[:, 1] + H - 4.9 * q * q], 1)      # 局部 z→世界 −y
+        W[:, 0], W[:, 1] = W[:, 0] - self.tail[0], W[:, 1] + self.tail[2]                    # 尾巴固定在原點時整隻被拉回來多少，水也要跟；漏掉就會懸在旁邊
         i = slice(self.nd - self.nc, None)
         W[i, :2] = self.ring[i] * (3.1 + self.rv[i] * q[i])[:, None]
         W[i, 2] = .25 + self.rz[i] * q[i] - 4.9 * q[i] ** 2
@@ -275,6 +276,8 @@ class BlueWhale:
                     r[:, 2] = -1.0 + dz * np.cos(a) + s * dx * np.sin(a)
                     return r
             if o is self.fluke:
+                if not hasattr(self, "mid"):
+                    self.mid = np.flatnonzero(np.abs(V[:, 0]) < .3)                # 尾鰭正中間的點：照靜止形狀挑一次，之後都用同一批
                 r = V.copy()
                 k = (np.abs(V[:, 0]) / 4.1) ** 2
                 r[:, 2] += (.45 * math.sin(w * 1.5 * t - 1.9) * k + .10 * k)
@@ -283,8 +286,9 @@ class BlueWhale:
         self.b.apply(s1, extra, s2)
         # 尾巴固定在海面：把彎曲後的尾端拉回原點
         V = co(self.fluke)
-        n = V[np.abs(V[:, 0]) < .3].mean(0) if len(V) else np.zeros(3)
+        n = V[self.mid].mean(0)                                                   # 每格重新挑的話，扭過頭會挑不到點 → NaN，整隻消失、那一格卡 10 分鐘
         self.root.location = Matrix.Rotation(self.RZ, 3, "Z") @ V3((-n[0], n[2], H))
+        self.tail = n
         self._drops(t)
 
     def check(self):

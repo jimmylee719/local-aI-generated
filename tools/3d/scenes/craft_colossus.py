@@ -293,8 +293,8 @@ class Colossus:
         self.ck = []
         rock = bpy.data.materials["m_fill"]
         for i in range(190):
-            s = r.uniform(.12, .55) * (1. if i < 70 else 1.5)
-            pts = r.normal(0, 1, (12, 3)) * (1, .8, .55 if i % 2 else .16)
+            s = min(1.5, r.lognormal(-1.55, .62)) * (1. if i < 70 else 1.5)
+            pts = r.normal(0, 1, (12, 3)) * (1, .8, r.uniform(.45, .85) if i % 2 else r.uniform(.22, .40))
             bm = bmesh.new()
             for p in pts:
                 bm.verts.new(p)
@@ -361,9 +361,9 @@ class Colossus:
         if u > 0:
             b = max(0., a - self.SL)
             u -= .035 * math.exp(-5 * b) * math.sin(11 * b) if b > 0 else 0.
-            g_ = dirn * 11.6 + V3((0, 0, 4.7)) - pv
+            g_ = dirn * 11.6 + V3((0, 0, 3.7)) - pv
             slip = slip * (1 - u) + g_ * u
-            slip.z += 2.2 * math.sin(math.pi * min(1, u)) * .5
+            slip.z += .35 * math.sin(math.pi * min(1, u))
             R = Matrix.Rotation(th * (1 - u) + math.radians(90.5) * u, 4, V3((0, 0, 1)).cross(dirn).normalized())
         self.up.matrix_basis = Matrix.Translation(pv + slip) @ R @ Matrix.Translation(-pv) @ Matrix.Translation((0, 0, BASE)) @ Matrix.Scale(S_, 4)
         lean = Matrix.Rotation(.012 * math.sin(t * 19) * ss(t, self.quake, self.quake + 1) * (1 - ss(t, self.fall + 1, self.fall + 2)), 4, "Y")
@@ -388,9 +388,9 @@ class Colossus:
         """塵土：裂開的膝蓋、落地的一長條。"""
         out = []
         for i in range(4):
-            out.append((t - self.hit - .03 * i, tuple(self.DIR * (17 + 2.6 * i) + V3((0, 0, .2))), 1.35))
+            out.append((t - self.hit - .03 * i, tuple(self.DIR * (17 + 2.6 * i) + V3((0, 0, .2))), .50))
         for i in range(9):
-            out.append((t - self.hit - self.SL - .02 * i, tuple(self.DIR * (11 + 2.9 * i) + V3((0, 0, .2))), 1.35))
+            out.append((t - self.hit - self.SL - .02 * i, tuple(self.DIR * (11 + 2.9 * i) + V3((0, 0, .2))), .34))
         return [x for x in out if 0 < x[0] < 7]
 
     def cracks(self, t):
@@ -591,7 +591,7 @@ def rhodes(a):
                 ow.append(((sd * 2.1, -9 + j * 1.2, 1.25), sd))
         oo = P.give(P.join([flesh([p, (p[0] + s_ * 4.6, p[1] - .4, -.25)], [.05, .05], [.05, .11], 6, 1) for p, s_ in ow]), hu, e)
         ships.append((e, oo, i))
-    dust = T.Dust(a.hits, n=170, ev=13, col=(.74, .60, .44), reach=3.4, life=6.0, seed=3, size=4.3, rise=1.1)
+    dust = T.Dust(a.hits, n=170, ev=13, col=(.74, .60, .44), reach=3.4, life=4.6, seed=3, size=4.3, rise=1.1, tall=.75)
     grit = T.Dust(a.cracks, n=46, ev=8, col=(.70, .60, .48), reach=1.2, life=2.4, seed=5, size=.95, rise=-3.2)
     gull = P.Birds(14, lambda i, t: ((26 + 5 * i) * math.cos(.30 * t + i * 2.1) - 6, (22 + 4 * i) * math.sin(.30 * t + i * 2.1), 17 + 2.6 * i + 9 * ss(t, a.quake, a.quake + 3) + 2 * math.sin(.7 * t + i)), 1.3, (.70, .70, .68))
 

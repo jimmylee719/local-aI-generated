@@ -113,7 +113,7 @@ def face_skin():
     k = G.Nodes("m_skin")
     p = k.attr("rest", "Vector")
     a, b = k.noise(p, 18, 5), k.noise(p, 260, 3)
-    c = k.mix(k.rng(a, .3, .7), (.40, .205, .130), (.49, .270, .180))
+    c = k.mix(k.rng(a, .1, .9), (.42, .220, .140), (.48, .262, .174))
     c = k.mix(k.attr("blush"), c, (.46, .125, .080))
     c = k.mix(k.attr("lip"), c, (.30, .085, .068))
     c = k.mix(k.attr("brow"), c, (.075, .045, .030))
@@ -291,6 +291,13 @@ class Micro:
             P.append(F([(s * .073, -.012, .108), (s * .083, -.020, .112), (s * .082, -.022, .090), (s * .074, -.012, .066)], [.007, .008, .008, .007], [.012, .015, .012, .009], 14))
 
         def sculpt(o):
+            from craft_people import calm
+            V, N = C.arrays(o)
+            V = calm(o, V, lambda x, y, z: 1 - np.maximum.reduce([                                 # 額、頰、下顎先抹平，眼鼻口留著，再刻五官
+                nss(y, .072, .086) * np.exp(-((x / .022) ** 4 + ((z - .084) / .040) ** 4)), np.exp(-(((x - .0315) / .021) ** 4 + ((z - .1105) / .016) ** 4)) * nss(y, .035, .055),
+                np.exp(-((x / .032) ** 4 + ((z - .028) / .015) ** 4)) * nss(y, .055, .070), nss(x, .066, .074) * nss(y, .010, -.004), nss(z, -.01, -.03)]), 70)
+            o.data.vertices.foreach_set("co", V.ravel())
+            o.data.update()
             V, N = C.arrays(o)
             L = [((.030, .084, .1065), (.034, .080, .1065), .0165, -.0135, .15), ((.016, .092, .110), (.050, .070, .110), .008, -.004, 0),           # 眼窩
                  ((.021, .097, .056), (.034, .076, .026), .006, -.0014, 0), ((.0, .104, .046), (0, .098, .040), .0045, -.0028, 0),                      # 法令紋、人中
@@ -731,9 +738,11 @@ def earth(a):
         o = bpy.data.objects.new(nm, l_)
         sc.collection.objects.link(o)
         o.rotation_euler = V3(d).to_track_quat("Z", "Y").to_euler()
+        if nm == "sun":
+            l_.specular_factor = .03                                                             # 海面的太陽倒影不要變成一根白柱
         if nm == "rim":
             l_.use_shadow = False
-            l_.specular_factor = .15                                                             # 不然海面在腳下映出一大片白
+            l_.specular_factor = .0                                                             # 不然海面在腳下映出一大片白
     piv = bpy.data.objects.new("earth_pivot", None)
     sc.collection.objects.link(piv)
     piv.location = (0, 0, -RE - .006)
@@ -819,13 +828,14 @@ def earth(a):
     fa = k.N.new("ShaderNodeObjectInfo").outputs["Alpha"]
     k.put(k.b.inputs["Base Color"], k.mix(k.math("MULTIPLY", k.rng(r, .30, .60), k.rng(k.noise(oc, 26, 6, .7), .38, .56)), (.030, .160, .200), (.93, .96, .98)))
     k.b.inputs["Roughness"].default_value = .4
-    k.put(k.b.inputs["Alpha"], k.math("MULTIPLY", k.math("MULTIPLY", k.math("MULTIPLY", k.rng(r, .0, .35), k.rng(r, .80, 1., 1, 0)), k.rng(k.noise(oc, 9, 6, .7), .25, .55, .25, 1)), fa))
+    k.put(k.b.inputs["Alpha"], k.math("MULTIPLY", k.math("MULTIPLY", k.math("MULTIPLY", k.rng(r, .0, .35), k.rng(r, .80, 1., 1, 0)), k.rng(k.noise(oc, 9, 6, .7), .40, .62, .0, .85)), fa))
     k.m.surface_render_method = "BLENDED"
     waves = []
     for i in range(6):
         nr, na = 14, 150
         rng = np.random.default_rng(i)
-        jag = 1 + .05 * np.sin(np.arange(na) * TAU / na * 7 + i) + .03 * np.sin(np.arange(na) * TAU / na * 17 + 2 * i)
+        aj = np.arange(na) * TAU / na
+        jag = 1 + .035 * np.sin(aj * 3 + i) + .030 * np.sin(aj * 5 + 2 * i + 1) + .018 * np.sin(aj * 11 + 3 * i) + .012 * np.sin(aj * 23 + i)
         Vw = [((.55 + .45 * q) * j_ * math.cos(b), (.55 + .45 * q) * j_ * math.sin(b) * 1.35, math.sin(math.pi * q ** 1.6) ** 2) for q in np.linspace(0, 1, nr) for b, j_ in zip(np.arange(na) * TAU / na, jag)]
         o = obj("wave", Vw, [(x * na + b, x * na + (b + 1) % na, (x + 1) * na + (b + 1) % na, (x + 1) * na + b) for x in range(nr - 1) for b in range(na)], k.m)
         o.data.attributes.new("r", "FLOAT", "POINT").data.foreach_set("value", np.repeat(np.linspace(0, 1, nr), na).astype("f"))

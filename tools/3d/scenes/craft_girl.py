@@ -358,7 +358,7 @@ class Girl(M.Micro):
             be = math.acos(max(-1, min(1, (E - S).normalized().dot(d2))))
             el, u = self.A1 + .020, q / q[-1]
             r = np.interp(u, [0, .02, .06, .14, .30, .50, .72, .88, .95, 1.], [.008, .028, .044, .055, .052, .043, .044, .043, .031, .0245])
-            f = lambda S_, an: .0062 * M.puff(S_ * 78 + 1.6 * np.sin(an + s) + 1.0 * np.sin(2 * an)) * (.55 + 2.0 * be * np.exp(-((S_ - el) / .055) ** 2)) * nss(S_, .015, .06) + .0040 * np.sin(an * 11 + 2 * np.sin(an * 2)) * (np.exp(-((S_ - q[-1]) / .055) ** 2) + np.exp(-((S_ - .03) / .035) ** 2))
+            f = lambda S_, an: .0046 * M.puff(S_ * 50 + 3.0 * np.sin(an + s) + 1.7 * np.sin(2 * an + S_ * 9)) * (.55 + 2.0 * be * np.exp(-((S_ - el) / .055) ** 2)) * nss(S_, .015, .06) + .0040 * np.sin(an * 11 + 2 * np.sin(an * 2)) * (np.exp(-((S_ - q[-1]) / .055) ** 2) + np.exp(-((S_ - .03) / .035) ** 2))
             side = np.array(Rc @ V3((1, 0, 0)))
             self.limb(self.sleeve[s], p, T, q, r, side, f)
             dn, L = np.array(d2), self.ruff[s]

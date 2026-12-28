@@ -336,8 +336,8 @@ def city(a):
     k.b.inputs["Roughness"].default_value = .05
     k.put(k.b.inputs["Normal"], k.bump(k.noise(oc, .30, 4), .10, .5))
     obj("lake", [(*c, .6) for c in edge(1.)], [tuple(range(96))], k.m)
-    H = [(170 * math.cos(u) * r, -40 + 170 * math.sin(u) * r) for r in (1,) for u in q]
-    obj("podium", [(*c, z) for z in (0, 9) for c in H] + [(c[0] * .72, c[1] * .72, 17) for c in H], [(i, (i + 1) % 96, 96 + (i + 1) % 96, 96 + i) for i in range(96)] + [(96 + i, 96 + (i + 1) % 96, 192 + (i + 1) % 96, 192 + i) for i in range(96)] + [tuple(range(192, 288))], C.paint("podium", (.40, .37, .32), .6, scale=.06))
+    H = [((118 + 34 * math.cos(3 * (u + math.pi / 2)) + 9 * math.cos(9 * u)) * math.cos(u), -12 + (118 + 34 * math.cos(3 * (u + math.pi / 2)) + 9 * math.cos(9 * u)) * math.sin(u)) for u in q]      # 裙樓：跟著三翼的花瓣形，不是一塊圓餅
+    obj("podium", [(*c, z) for z in (0, 6) for c in H] + [(c[0] * .72, c[1] * .72, 11) for c in H], [(i, (i + 1) % 96, 96 + (i + 1) % 96, 96 + i) for i in range(96)] + [(96 + i, 96 + (i + 1) % 96, 192 + (i + 1) % 96, 192 + i) for i in range(96)] + [tuple(range(192, 288))], C.paint("podium", (.40, .37, .32), .6, scale=.06))
     # 噴泉：一排弧線上的水柱，高度跟著音樂走
     jets = []
     wm = G.Nodes("jet")

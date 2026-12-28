@@ -30,7 +30,7 @@ def copper(name="m_copper", seams=True):
     oc = k.N.new("ShaderNodeTexCoord").outputs["Object"]
     big, run, fine = k.noise(oc, 3.2, 6, .6), k.noise(oc, 15, 7, .66, (1, 1, .09)), k.noise(oc, 70, 5, .6)
     c = k.mix(k.rng(big, .32, .68), (.125, .300, .245), (.235, .455, .375))
-    c = k.mix(k.rng(run, .50, .72, 0, .92), c, (.060, .075, .055))                                 # 雨水往下流的深色條
+    c = k.mix(k.rng(run, .50, .72, 0, .92 if seams else .22), c, (.060, .075, .055))                                 # 雨水往下流的深色條
     c = k.mix(k.rng(run, .28, .42, .62, 0), c, (.50, .68, .60))
     c = k.mix(k.math("MULTIPLY", k.attr("crease"), .90), c, (.050, .046, .032))
     h = fine
@@ -670,6 +670,10 @@ def harbor(a):
     gull2 = P.Birds(8, lambda i, t: ((17 + 2.2 * i) * math.sin(.42 * t + i * .8 - 1.2), (17 + 2.2 * i) * math.cos(.42 * t + i * .8 - 1.2), 77 + 2.3 * i - 1.6 * t + 1.5 * math.sin(.9 * t + i)), 1.7, seed=4)
     gull = P.Birds(9, lambda i, t: ((62 + 9 * i) * math.cos(.20 * t * (1 + .05 * i) + i * 1.9), (50 + 6 * i) * math.sin(.20 * t * (1 + .05 * i) + i * 1.9) + 40, 24 + 9.5 * i + 3 * math.sin(.5 * t + i)), 1.5)
 
+    mixn = cl.em.inputs[0].links[0].from_node
+    ccol = [q for q in mixn.inputs if q.type == "RGBA"]
+    CC = [tuple(q.default_value[:3]) for q in ccol]
+
     def step(t):
         mv.inputs[1].default_value = (1.1 * t, .7 * t, .35 * t)
         f.location, f.rotation_euler = (88 - 7.2 * (t - 6.2), 96 + 7.4 * (t - 6.2), .10 * math.sin(t * 1.1)), (.008 * math.sin(t * .9), .014 * math.sin(t * 1.3), math.radians(44))
@@ -696,6 +700,8 @@ def harbor(a):
             e.color = (*[u * (1 - d) + v * d for u, v in zip(c0, c1)], 1)
         for e, c1 in zip(cr.elements, ((.62, .30, .20), (.42, .26, .30), (.10, .13, .30), (.014, .030, .105))):
             e.color = (*[u * (1 - dk) + v * dk for u, v in zip(e.color[:3], c1)], 1)
+        for q_, c0 in zip(ccol, CC):                                                               # 雲跟著天色染橘再變暗
+            q_.default_value = (*[u * (1 - .35 * d * v) * (1 - .88 * dk) for u, v in zip(c0, (.1, .8, 1.3))], 1)
         for q_ in (cfog, sfog):
             q_.inputs[0].default_value = (*[x * (.62 - .22 * dk) for x in cr.elements[0].color[:3]], 1)
         Mx = sc.camera.rotation_euler.to_matrix()

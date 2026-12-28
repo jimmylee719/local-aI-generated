@@ -322,7 +322,7 @@ def himal(a):
     fc = [q_ for q_ in fl.em.inputs[0].links[0].from_node.inputs if q_.type == "RGBA"]
 
     def step(t):
-        mv.inputs[1].default_value = (-.35 * t, -.10 * t, -.02 * t)
+        mv.inputs[1].default_value = (-.95 * t, -.28 * t, -.05 * t)
         d = ss(t, .0, 7.0)                                                                       # 日落：影子從谷底往上爬，最後只剩峰頂那一塊發光
         el, az = math.radians(27 - 25.6 * d), math.radians(-68 - 16 * d)
         sun.rotation_euler = V3((math.cos(el) * math.sin(az), math.cos(el) * math.cos(az), math.sin(el))).to_track_quat("Z", "Y").to_euler()
@@ -411,7 +411,7 @@ class Olympus:
         gx = np.hypot(np.gradient(H, axis=0) / np.gradient(self.x)[:, None], np.gradient(H, axis=1) / np.gradient(self.y)[None])
         put(self.o, "steep", gx)
         put(self.o, "elev", H)
-        put(self.o, "gully", vnoise(an * 60, r / 30, 1., 31, 5, .6) + .6 * vnoise(an * 260, r / 45, 1., 33, 3, .6))
+        put(self.o, "gully", vnoise(an * 34, r / 9, 1., 31, 6, .6) + .45 * vnoise(an * 120, r / 5, 1., 33, 4, .6))
         # 球的其他部分
         q = np.concatenate([np.linspace(600, 2600, 60)])
         P = [(a_ * math.cos(b), a_ * math.sin(b), -a_ * a_ / (2 * self.R) - .2) for a_ in q for b in np.arange(180) * TAU / 180]
@@ -427,7 +427,7 @@ class Olympus:
         col = k.mix(k.rng(a, .35, .65), (.25, .105, .048), (.52, .290, .155))
         col = k.mix(k.math("MULTIPLY", k.rng(b, .42, .68), .75), col, (.215, .095, .050))
         col = k.mix(k.rng(k.attr("elev"), 12, 21, 0, .35), col, (.60, .38, .22))
-        col = k.mix(k.rng(k.math("ADD", k.attr("steep"), k.math("MULTIPLY", c, .1)), .16, .42), col, k.mix(k.rng(k.attr("gully"), -.9, .9), (.100, .050, .035), (.225, .115, .070)))
+        col = k.mix(k.rng(k.math("ADD", k.attr("steep"), k.math("MULTIPLY", c, .1)), .16, .42), col, k.mix(k.rng(k.attr("gully"), -.9, .9), (.140, .070, .046), (.235, .122, .074)))
         k.put(k.b.inputs["Base Color"], col)
         k.b.inputs["Roughness"].default_value, k.b.inputs["Specular IOR Level"].default_value = .95, .1
         k.put(k.b.inputs["Normal"], k.bump(c, .20, .25, k.bump(b, .55, 1.6)))

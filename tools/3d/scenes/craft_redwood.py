@@ -38,7 +38,7 @@ def bark():
     k.b.inputs["Roughness"].default_value = .92
     k.b.inputs["Specular IOR Level"].default_value = .2
     k.put(k.b.inputs["Normal"], k.bump(c_, .55, .03, k.bump(b, .9, .13)))
-    P.fogged(k, FOG, DENS, (58, 4.2))
+    P.fogged(k, FOG, DENS, (58, 4.2), (24, 85))
     return k.m
 
 
@@ -54,7 +54,7 @@ def needles():
     k.L.new(k.b.outputs[0], mx.inputs[1])
     k.L.new(tr.outputs[0], mx.inputs[2])
     k.L.new(mx.outputs[0], next(n for n in k.N if n.type == "OUTPUT_MATERIAL").inputs[0])
-    P.fogged(k, FOG, DENS, (58, 4.2))
+    P.fogged(k, FOG, DENS, (58, 4.2), (24, 85))
     return k.m
 
 
@@ -208,7 +208,7 @@ class Tree:
 
     def wind(self, t):
         g = .6 + .4 * math.sin(.33 * t + 1)
-        sw = 1.15 * math.sin(.62 * t) * g + .35
+        sw = 1.9 * math.sin(.80 * t) * g + .35
         v = dict(sway=sw, c=math.cos(1.55 * t) * g, s=math.sin(1.55 * t) * g)
         for o in (self.trunk, self.limb, self.leaf):
             for kb in o.data.shape_keys.key_blocks[1:]:
@@ -265,7 +265,7 @@ def valley(a):
     k.put(k.b.inputs["Base Color"], c)
     k.b.inputs["Roughness"].default_value = .95
     k.put(k.b.inputs["Normal"], k.bump(n2, .8, .06, k.bump(n3, .5, .2)))
-    P.fogged(k, FOG, DENS, (58, 4.2))
+    P.fogged(k, FOG, DENS, (58, 4.2), (24, 85))
     n = 220
     g = np.linspace(-1, 1, n)
     g = np.sign(g) * np.abs(g) ** 1.8 * 330
@@ -352,7 +352,7 @@ def valley(a):
     mist = T.Dust(lambda t: [], n=60, ev=7, col=(.62, .68, .66), seed=8)
     MC = np.stack([r.uniform(-120, 60, 7), r.uniform(-130, -14, 7), r.uniform(6, 40, 7)], 1)
     OF, SZ = r.normal(0, 1, (7, 60, 3)) * (26, 14, 3.4), r.uniform(6, 17, (7, 60))
-    crow = P.Birds(7, lambda i, t: ((17 + 4 * i) * math.cos(.33 * t + i * 1.3), (17 + 4 * i) * math.sin(.33 * t + i * 1.3), 84 + 5 * i + 3 * math.sin(.6 * t + i)), 1.2, (.018, .018, .022), (.010, .010, .012), 3)
+    crow = P.Birds(7, lambda i, t: ((17 + 4 * i) * math.cos(.33 * t + i * 1.3), (17 + 4 * i) * math.sin(.33 * t + i * 1.3), 84 + 5 * i + 3 * math.sin(.6 * t + i)), 1.9, (.018, .018, .022), (.010, .010, .012), 3)
     # 飄落的針葉
     m2 = 420
     p0, sp_, w0 = np.stack([r.uniform(-14, 16, m2), r.uniform(-8, 24, m2), r.uniform(0, 60, m2)], 1), r.uniform(.7, 1.5, m2), r.uniform(0, 6, m2)
@@ -372,7 +372,7 @@ def valley(a):
         crow.update(t)
         Mx = sc.camera.rotation_euler.to_matrix()
         rx, up = np.array(Mx.col[0]), np.array(Mx.col[1])
-        c_ = (MC[:, None] + OF + np.array([1.5 * t, .6 * t, 0])).reshape(-1, 3)
+        c_ = (MC[:, None] + OF + np.array([4.5 * t, 1.6 * t, 0])).reshape(-1, 3)
         q = SZ.reshape(-1, 1)
         mist.o.data.vertices.foreach_set("co", np.stack([c_ + q * (rx * i + up * j * .55) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1).astype("f").ravel())
         mist.o.data.attributes["da"].data.foreach_set("value", np.full(len(c_) * 4, .085, "f"))

@@ -71,6 +71,21 @@ KIND = {  # 顱寬、顱高、臉寬、顴、鼻長、鼻寬、鼻突、唇厚�
 }
 
 
+def calm(o, V, weight, n):
+    """有遮罩的抹平（Taubin：一收一放，臉不會縮小）。weight(|x|, y, z) → 0–1，0 的地方不動。"""
+    E = np.empty(len(o.data.edges) * 2, "i")
+    o.data.edges.foreach_get("vertices", E)
+    a, b = E.reshape(-1, 2).T
+    V, m = np.array(V, float), len(V)
+    dg = np.maximum(np.bincount(a, minlength=m) + np.bincount(b, minlength=m), 1)[:, None]
+    w = np.clip(weight(np.abs(V[:, 0]), V[:, 1], V[:, 2]), 0, 1)[:, None]
+    for i in range(n):
+        for lam in (.60, -.56):
+            S_ = np.stack([np.bincount(a, V[b, c], m) + np.bincount(b, V[a, c], m) for c in range(3)], 1) / dg
+            V = V + lam * w * (S_ - V)
+    return V
+
+
 def face(kind, mat, parent, stone=True, voxel=.0024, neck=True, eye=(.0315, .0735, .1065)):
     """stone＝雕像：眼球和眼瞼直接雕進皮裡；False＝活人：留空眼窩，眼球另外做（live_eyes）。"""
     k = KIND[kind]
@@ -97,7 +112,7 @@ def face(kind, mat, parent, stone=True, voxel=.0024, neck=True, eye=(.0315, .073
     if kind in ("child", "goddess"):                                                              # 臉頰到下顎墊滿：不然頰和下巴之間有一道像木偶的溝
         for s in (-1, 1):
             q = 1. if kind == "child" else .92
-            P += [ball((s * .044, .020, .046), (.027 * q, .042, .036), 26), ball((s * .036, .046, .032), (.026 * q, .024, .030), 26), ball((s * .055, .012, .076), (.020 * q, .036, .034), 26)]
+            P += [ball((s * .044, .020, .046), (.027 * q, .042, .036), 26), ball((s * .036, .046, .032), (.026 * q, .024, .030), 26), ball((s * .055, .012, .076), (.020 * q, .036, .034), 26), ball((s * .056, .024, .060), (.021 * q, .038, .040), 26)]
     if neck:
         th = .85 if kind == "child" else 1.12 if kind == "god" else 1.0
         P.append(F([(0, -.016, .06), (0, -.018, .0), (0, -.026, -.06), (0, -.034, -.13)], [.052 * th, .049 * th, .051 * th, .062 * th], [.056 * th, .052 * th, .054 * th, .060 * th], 32))
@@ -109,6 +124,14 @@ def face(kind, mat, parent, stone=True, voxel=.0024, neck=True, eye=(.0315, .073
     def sculpt(o):
         V, N = C.arrays(o)
         e = k["ey"]
+        if kind in ("child", "goddess"):                                                          # 融合後的腫塊先抹平：只抹額、頰、下顎，眼鼻口留著，再刻五官
+            V = calm(o, V, lambda x, y, z: 1 - np.maximum.reduce([
+                nss(y, .070, .084) * np.exp(-((x / (.021 * nw)) ** 4 + ((z - (nb + .012)) / .034) ** 4)),
+                np.exp(-(((x - eye[0]) / .021) ** 4 + ((z - ez - .004) / .016) ** 4)) * nss(y, .035, .055),
+                np.exp(-((x / (.034 * k["lw"])) ** 4 + ((z - .030) / .015) ** 4)) * nss(y, .055, .070),
+                nss(x, .066, .074) * nss(y, .010, -.004)]), 140 if kind == "child" else 90)
+            setv(o, V)
+            V, N = C.arrays(o)
         L = [((.030, .084, ez), (.036, .078, ez), .0175 * e, -.0125 if not stone else -.0035, .10), ((.0155, .092, ez + .003), (.0165, .088, ez - .004), .0070, -.0050, 0),
              ((.021, .097, .056), (.034, .076, .026), .006, -.0010 * (0 if kind == "child" else 1), 0), ((.0, .104, nb - .012), (0, .098, .041), .0042, -.0026, 0),
              ((.0125 * nw, .110, nb - .0065), (.0135 * nw, .104, nb - .0075), .0042, -.0055, 0), ((.0205 * nw, .100, nb + .003), (.0190 * nw, .095, nb - .006), .0038, -.0026, 0),
@@ -236,8 +259,8 @@ def sky(stops, sun, energy, col, strength=.55, rim=None, angle=.010):
     return cr, out
 
 
-def fogged(k, col, dens, low=None):
-    """距離霧：遠處融進天邊。low＝(高度, 倍數)：越低越濃。"""
+def fogged(k, col, dens, low=None, near=None):
+    """距離霧：遠處融進天邊。low＝(高度, 倍數)：越低越濃。near＝(近, 遠)：這段距離內霧從無到有，主角才不會被洗白。"""
     fg, mx = k.N.new("ShaderNodeEmission"), k.N.new("ShaderNodeMixShader")
     fg.inputs[0].default_value = (*col, 1)
     d = k.math("MULTIPLY", k.N.new("ShaderNodeCameraData").outputs["View Distance"], -dens)
@@ -245,6 +268,8 @@ def fogged(k, col, dens, low=None):
         z = k.N.new("ShaderNodeSeparateXYZ")
         k.L.new(k.N.new("ShaderNodeNewGeometry").outputs["Position"], z.inputs[0])
         d = k.math("MULTIPLY", d, k.rng(z.outputs[2], 0, low[0], low[1], 1.))
+    if near:
+        d = k.math("MULTIPLY", d, k.rng(k.N.new("ShaderNodeCameraData").outputs["View Distance"], near[0], near[1], .12, 1.))
     k.L.new(k.math("SUBTRACT", 1., k.math("POWER", 2.71828, d)), mx.inputs[0])
     out = next(n for n in k.N if n.type == "OUTPUT_MATERIAL")
     k.L.new(out.inputs[0].links[0].from_socket, mx.inputs[1])
