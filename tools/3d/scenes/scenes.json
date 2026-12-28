@@ -455,6 +455,19 @@
     "est_min": 10,
     "trial": "2026-12-20 新片型（20 秒循環版，模型沿用 v1 的四行程引擎），待使用者評估"
   },
+  "how_toilet_siphon": {
+    "title": "3D 原理：馬桶沖水的虹吸（20 秒循環版）",
+    "script": "world_how_toilet_siphon.py",
+    "kind": "build",
+    "fps": 24,
+    "frames": 468,
+    "est_min": 20,
+    "params": {"w": 720, "h": 1280, "samples": 32, "anim": true, "frames": [1, 468], "out_fps": 60, "blur": false},
+    "summary": "浴室裡手指按下馬桶把手；切開後紅色橡皮塞浮起、水箱的水衝進馬桶，水位翻過彎管的駝峰、把後面的管子裝滿，往下掉的水柱把整缸水和紙團拉走；空氣進去、水柱斷掉，重新裝水，留在彎管的水擋住綠色臭氣，合起來接回第 1 格。",
+    "trial": "2026-12-28 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [{"frames": [1, 24], "objects": ["seat"], "min_w": 0.6, "max_out": 0.12}, {"frames": [90, 100], "objects": ["flapper", "float_cup", "chain"], "min_w": 0.1, "max_out": 0.0}, {"frames": [336], "objects": ["seat", "tank_lid"], "min_w": 0.8, "max_out": 0.1}],
+    "clip": [{"frames": [20, 98, 336], "parts": ["flapper", "float_cup", "arm", "overflow", "fill_valve"], "solids": ["tank"], "max_in": 0.35}]
+  },
   "how_watch_escapement": {
     "title": "3D 原理：機械錶擒縱機構（20 秒循環版）",
     "script": "world_how_watch_escapement.py",
