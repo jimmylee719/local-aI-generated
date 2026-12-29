@@ -325,23 +325,24 @@ Blender 裡看起來對，不代表放進遊戲也對。匯出 .glb 之後一定
 
 18519 結果（v10）：Godot 4.7 載入 0.36 秒，12 萬面、13 個網格，M6 上 1 隻約 135 FPS、10 隻約 140 FPS（桌機）。手機或開放世界要放很多隻時面數偏高，需要再減面或做 LOD。
 
-## VRoid／VRM 動漫角色（2026-12-18，一拳 v3 驗收）
+## VRoid／VRM 動漫角色（2026-12-29，出拳 v4 驗收）
 
 **來源**：VRoid 官方公告為 CC0 的早期範例角色（可商用、不用標作者）——β Ver AvatarSample_1–4、HairSample_Male／Female、基本模型。官方已停止下載，OpenGameArt「VRoid Studio CC0 models」有轉存（`avatarsample_d.zip` = β1 黑髮水手服女生，`hairsample_male.zip` = 白連帽衣男生，各約 15MB）。官方說明 vroid.pixiv.help 文章 4402614652569。同頁的 AvatarSample_A–C、櫻田、千駄ヶ谷**不是 CC0**，不要用。下載前照規則列檔名、大小、授權給使用者確認，授權記在模型旁的 LICENSE.md。
 
-**匯入**：.vrm 改副檔名 .glb，用 Blender 內建 glTF 匯入（VRM 外掛不確定支援 Blender 5.x，不必裝）。卡通材質會丟掉，改用自己的「貼圖顏色 × 兩階明暗」＋反向外殼描邊（`tools/3d/blender_punch.py` 的 `toonify`）。表情形狀鍵在 Blender 裡只叫 `target_N`，名稱要從 .glb 的 JSON 讀 `meshes[].extras.targetNames`（`Fcl_BRW_Angry`、`Fcl_EYE_Angry`、`Fcl_MTH_A`、`Fcl_HA_Fung1`…）。
+**匯入**：.vrm 改副檔名 .glb，用 Blender 內建 glTF 匯入（VRM 外掛不必裝）。會多一顆 Icosphere，先刪。表情形狀鍵只叫 `target_N`，名稱從 .glb 的 JSON 讀 `targetNames`。`tools/3d/fight/vrm_actor.py` 的 `Actor` 都處理好了。
 
-**骨架設定（實測值）**
-- 匯入後所有骨頭尾端都朝上：先在 Edit 模式把每節的尾端接到下一節頭，再 `align_roll(角色正面)`，否則 IK 會亂折。改靜止姿勢不會動到網格。
-- 匯入時角色面向 +Y；要面向 -Y 的鏡頭就轉 180°，但物件是四元數旋轉，要先設 `rotation_mode = "XYZ"`，不然 `rotation_euler` 沒作用。
-- 手臂 IK 放在 LowerArm（chain 2）、pole_angle -90；腳 IK 放在 LowerLeg（chain 2）、pole_angle **90**（-90 會讓大腿扭轉、連帽衣下擺破洞）。
-- 手掌方向用 Copy Rotation 接一個空物件，每格算「掌心朝下、指向出拳方向」的旋轉；直接 IK 到手掌，掌心會朝上。
-- 握拳：每節手指繞「手指方向 × 掌心法線」轉 85°。拇指另外瞄準：第一節往下，第二、三節橫跨在食指、中指外側。
-- 頭看鏡頭：脖子（0.5）＋頭（1.0）加 Damped Track（TRACK_Z）對攝影機，影響度逐格打關鍵格。
-- 兇的表情：眉毛被瀏海蓋住，怒眉看不太出來，靠眼睛和嘴：瞇眼 `EYE_Angry`＋`EYE_Close` 0.2–0.3，咬牙 `MTH_Angry`＋`MTH_E`，吼 `MTH_Angry`＋`MTH_A` 0.45＋`HA_Fung1` 0.6。單用 `MTH_A` 會像在笑。
-- glTF 匯入會多一顆 Icosphere（骨頭顯示球），先刪掉。
+**動作：`Actor` 用公式算每一格，不用 Blender 的 IK 限制**
+- `solve(控制)` 給髖、胸、頭的旋轉與拳、腳的位置，就算出每根骨頭；`simulate()` 讓頭髮、帽繩照模型內附的彈簧設定甩動；`apply()` 打關鍵格。座標：前 +Y、右 +X、上 +Z；角度 yaw 往左轉、lean 往前傾、side 往右倒。
+- 腳的位置寫在世界裡，身體怎麼動腳都不滑；抬腳跟時以腳掌球為支點。
+- 時間表用 `Track`（單調三次曲線，不會衝過頭）。兩條曲線之間不要用 `min()` 硬切，會有折點。
+- 距離要量：拳頭搆不到臉時改兩人站距，不要拉長手臂。
 
-### 動漫打鬥 55 秒「黃昏貓巷」（2026-12-18；訓練中）
+**材質**
+- 這種角色的材質不吃光（沒有 Principled BSDF）。找不到 Principled 就跳過的程式，畫面會又平又沒有影子；要直接拿貼圖節點，自己接三階明暗＋冷暖兩側輪廓光（`ring_set.py`）。
+- 反向外殼描邊會投影，讓整件衣服變暗、出現斑點：描邊材質要開 `use_backface_culling_shadow`。
+- 瀏海會蓋住怒眉，兇的表情靠眼睛和嘴：蓄力咬牙 `MTH_Angry`＋`MTH_E`，吼 `MTH_Angry`＋`MTH_A`＋`HA_Fung1`。單用 `MTH_A` 會像在笑。
+
+### 動漫打鬥 55 秒「黃昏貓巷」（2026-12-18；訓練中，下次重做改用 `tools/3d/fight/`）
 使用者評：整個畫面和流暢度都很不好，但這是一大步，要多訓練。下面是這一輪做得出來的部分，不算成功配方。下一輪要練的就是**畫面質感**和**動作流暢度**；先找動漫打鬥參考片逐格對照，再一次只改一處。
 在「黃昏貓街」存好的 .blend 裡放兩個 VRoid 角色，排 21 個鏡頭。範本 `~/ai-studio/projects/anime-fight/street_fight/fight_director.py`（鏡頭表、姿勢庫、氣場、閃電）＋ `assemble_fight.py`（每鏡 anime_fx、串接、音效）。
 - 氣場外殼：只做一層（身體＋頭髮各複製一份，Displace 0.03）。材質＝layer weight 朝向 × 雜訊，取平方 × 0.6，發光 3.0，混合模式 BLENDED。強度到 6、做兩層的話，人物會像鬼影。
@@ -350,7 +351,7 @@ Blender 裡看起來對，不代表放進遊戲也對。匯出 .glb 之後一定
 - 角色要在某格「定住」時，前後兩格都打關鍵格，插值設 CONSTANT。用 Bezier 的話，角色會在鏡頭之間慢慢漂走（實測漂了 1 m）。
 - 鏡頭先渲每鏡 3 格的預覽表，檢查有沒有「攝影機在牆裡、在身體裡」，再全部渲。21 鏡第一次預覽就有 5 鏡卡在模型裡。
 - 一拍二渲（只有出拳附近渲每一格），776 張、12 samples 約 45 分鐘。
-- 音效要扣掉檔案裡峰值的位置：earshot 臨時做的 punch 峰值在 0.45 秒，直接擺在出拳那一格會晚半拍。改用一拳 v3 的 `punch_body.wav`（峰值 0.081 秒）和 `whoosh_heavy.wav`（峰值 0.528 秒），擺放時扣掉峰值。`earshot critique`：23/23 項在範圍內，52 個畫面事件有 47 個有聲音。
+- 音效要扣掉檔案裡峰值的位置：earshot 臨時做的 punch 峰值在 0.45 秒，直接擺在出拳那一格會晚半拍。改用 `punch_body.wav`（峰值 0.081 秒）和 `whoosh_heavy.wav`（峰值 0.528 秒），擺放時扣掉峰值。`earshot critique`：23/23 項在範圍內，52 個畫面事件有 47 個有聲音。
 
 ## 程式生成整個世界（2026-12-18「黃昏山寺」v1）
 

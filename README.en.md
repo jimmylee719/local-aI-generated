@@ -37,7 +37,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 🎮 | Game assets: asset lists, directional sprites, portraits, cards, floor tiles, game sounds | combinations of the above | — |
 | 🧊 | Single image to a game-ready 3D model (.glb) | TripoSR | ~8 s per object |
 | 🎥 | 3D animation to MP4: product turntables, orbits, push-ins, rigged characters playing a looped action, 16:9 or 9:16 (headless Blender, `tools/3d/blender_shot.py`) | Blender (GPL app, not a model) | Cycles ~15 s/frame, Eevee ~0.7 s/frame at 1080p |
-| 🥊 | Anime fight shot: a CC0 VRoid character punches toward the camera, with toon shading, outline, expressions, anime timing and impact effects (`tools/3d/blender_punch.py` + `punch_retime.py` + `tools/video/anime_fx.py`; the VRoid models are downloaded separately, see docs/INSTALL.md 1-4) | Blender + CC0 VRoid characters | ~2 s/frame at 1280×704 |
+| 🥊 | Anime fight shot: two CC0 VRoid characters spar in an octagon: slip, straight right, slow-motion reaction, with toon lighting, expressions, impact effects and sound (`tools/3d/fight/run.sh`; the VRoid models are downloaded separately, see docs/INSTALL.md 1-4) | Blender + CC0 VRoid characters | 3.2 s at 1080p60, one command |
 | 🏯 | Whole worlds built from code: terrain, buildings, cherry trees, grass, animals and sky made in Python with geometry nodes, no downloaded assets (`tools/3d/world_temple_dusk.py`, example in `examples/blender-world/`; `stage` 1–7 renders a layer-by-layer breakdown) | Blender geometry nodes | ~1.4 s/frame at 720×1280 |
 | 👂 | "Ears": music analysis, speech-to-text, does this sound match its description | librosa, earshot listening models | seconds |
 

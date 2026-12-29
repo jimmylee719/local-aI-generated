@@ -33,7 +33,7 @@ Order: subject → one specific action → what stays fixed → camera/light/col
 - Whole worlds and scenes no AI model can hold steady (temples, fantasy landscapes, many small moving things): build them with code in Blender (`tools/3d/world_temple_dusk.py`, see blender.md "程式生成整個世界").
 - Machines and "how it works" shots: show the mechanism actually working, one cause and effect at a time, with the label on the part that is moving. A pretty exploded view without the working motion was judged incomplete (user, 2026-12-19).
 - Living details the user praised, use them when the scene allows: butterflies, white smoke, fireflies, rain with puddle reflections, lightning, waves; every sound effect lands on the frame of its action.
-- Big actions (fights, flips, a face being hit) deform in FastWan: do them in Blender instead (`tools/3d/blender_punch.py` with a CC0 VRoid character, see video.md §6); in FastWan keep motion small.
+- Big actions (fights, flips, a face being hit) deform in FastWan: do them in Blender instead (`tools/3d/fight/run.sh` with CC0 VRoid characters, see video.md §6); in FastWan keep motion small.
 - Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.
 
 ## Background music (ACE-Step `tags`)

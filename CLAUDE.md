@@ -35,7 +35,7 @@
 - `tools/console/`：本機控制台（`studio_console.py` 伺服器、`index.html` 介面、`presets.json` 選項與版本紀錄、`lib/` 3D 預覽）。改功能時四處一起更新：介面、`index.html` 的 `HELP`、`presets.json` 版本紀錄、`docs/CONSOLE.md`
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本
 - `tools/3d/img2glb.py`：圖轉 3D（TripoSR，環境 `3d-env`），規則見 `skill/local-media-studio/references/3d-models.md`
-- Blender 工具（需另裝 Blender）：`tools/3d/blender_shot.py`（商品轉台等 3D 動畫）、`blender_punch.py`＋`punch_retime.py`（動漫出拳，CC0 VRoid 角色）、`world_temple_dusk.py`（程式生成整個世界），做法見 `skill/local-media-studio/references/blender.md`
+- Blender 工具（需另裝 Blender）：`tools/3d/blender_shot.py`（商品轉台等 3D 動畫）、`fight/run.sh`（動漫打鬥鏡頭，CC0 VRoid 角色；`fight/vrm_actor.py` 是可重用的人物動作工具）、`world_temple_dusk.py`（程式生成整個世界），做法見 `skill/local-media-studio/references/blender.md`
 - `tools/training/log.py`：共用訓練紀錄。做新題材前 `brief <類型>` 看以前常犯的落差，做完 `add` 記分數與教訓（方法見 `references/training-method.md`）
 - `workflows/`：ComfyUI 側邊欄可直接開的工作流程。使用者要手動開 ComfyUI 時，請他第一次開 `預設工作流程_z-image-turbo_GGUF` 並關掉其他分頁（之後瀏覽器會自動恢復）；不要讓他用內建 Z-Image 範本（載入 bf16 原版模型，GGUF 環境會報「找到 2 個問題」）
 - `examples/`：煙霧測試、旁白影片、無縫循環場景（scene-loop）、長播放（longplay）範例
