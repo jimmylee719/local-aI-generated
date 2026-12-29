@@ -395,7 +395,7 @@ def main():
     look = "Medium High"
     sc.view_settings.look = next((i.identifier for i in type(sc.view_settings).bl_rna.properties["look"].enum_items if look in i.identifier), sc.view_settings.look)
     sc.view_settings.exposure = cfg.get("ev", 0.)
-    cam.data.shift_x, cam.data.shift_y = cfg.get("sx", .055), cfg.get("sy", -.045)           # 右邊讓給時間尺、下面讓給名牌和字幕
+    cam.data.shift_x, cam.data.shift_y = P.get("shift") or (cfg.get("sx", .055), cfg.get("sy", -.045))           # 右邊讓給時間尺、下面讓給名牌和字幕
     cam.rotation_mode = "QUATERNION"
 
     def frame(f, sg):
@@ -413,7 +413,7 @@ def main():
             cam.location, cam.rotation_quaternion = p, q
             cam.keyframe_insert("location", frame=f + df)
             cam.keyframe_insert("rotation_quaternion", frame=f + df)
-        cam.data.lens = scene_at(t, sg)[2]
+        cam.data.lens = scene_at(t, sg)[2] * P.get("zoom", 1.)                          # 直式預告（res 1080×1920）用 shift、zoom 重新構圖
         qa, qb = scene_at(t - .5 / FPS, sg)[1], scene_at(t + .5 / FPS, sg)[1]
         fast = qa.rotation_difference(qb).angle > .02
         for own in (r, ee):

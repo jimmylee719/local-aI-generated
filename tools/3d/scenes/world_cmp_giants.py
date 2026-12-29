@@ -159,7 +159,7 @@ def main():
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = next((i.identifier for i in type(sc.view_settings).bl_rna.properties["look"].enum_items if "Medium High" in i.identifier), sc.view_settings.look)
     sc.view_settings.exposure = cfg.get("ev", 0.)
-    cam.data.shift_x, cam.data.shift_y = cfg.get("sx", -.012), cfg.get("sy", -.050)          # 右邊是尺、左邊是對照圖、下面是名牌和字幕
+    cam.data.shift_x, cam.data.shift_y = P.get("shift") or (cfg.get("sx", -.012), cfg.get("sy", -.050))          # 右邊是尺、左邊是對照圖、下面是名牌和字幕
     cam.rotation_mode = "XYZ"
 
     def frame(f, sg):
@@ -167,7 +167,7 @@ def main():
         T = model_t(t, sg)
         cam.animation_data_clear()
         p, e, lens = scene_at(t, sg)
-        cam.location, cam.rotation_euler, cam.data.lens = p, e, lens                        # 煙、雲片、光束要讀鏡頭方向：鏡頭先擺好再更新
+        cam.location, cam.rotation_euler, cam.data.lens = p, e, lens * P.get("zoom", 1.)                        # 煙、雲片、光束要讀鏡頭方向：鏡頭先擺好再更新
         a.update(T)
         if step:
             step(T)
