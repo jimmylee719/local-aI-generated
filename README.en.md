@@ -22,7 +22,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 - **Driven by plain requests.** With the bundled Claude Code skill you can say "make ten lo-fi tracks" or "make a set of coin sound effects for my game", and it runs the tested settings and checks the output.
 - **Checks its own output.** Audio is turned into numbers (tempo, key, clipping, mispronounced words, how well a sound matches its description) and images are reviewed on contact sheets. Good numbers do not guarantee a good result, so the final call is yours.
 - **Prompts that keep improving.** Prompts are refined one change per round and compared side by side. The winners become tested recipes (for example realistic cat walking and petting clips with no distorted frames), and Claude writes new prompts from them. The recipes live in [`references/video.md`](skill/local-media-studio/references/video.md) and the other `references/` files.
-- **Reviewed over time.** New models on Hugging Face are checked periodically (most recently on 2026-12-14). A model is replaced only when a better one fits in 16GB.
+- **Reviewed over time.** New models on Hugging Face are checked every week. A model is replaced only when a better one fits in 16GB.
 
 ## What it can make
 
@@ -32,7 +32,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 🎵 | Music and songs: background music, lo-fi, songs with lyrics, one-hour compilations | ACE-Step 1.5 turbo | ~75 s for a 30 s track |
 | 🔊 | Sound effects from a description, UI and game sound sets, seamless ambience loops | MOSS-SoundEffect v2.0 + earshot | ~1.5 min each; earshot ~2 s each |
 | 🎬 | Image-to-video, chained longer clips, seamless loops | FastWan2.2 5B (3-step distilled) | from 80 s for a 3.4 s clip |
-| 🗣️ | Voice-over in English, Chinese and more, including voices designed from a one-line description | Kokoro-82M, Qwen3-TTS 1.7B, VoxCPM2 | about real time or faster |
+| 🗣️ | Voice-over: English and Chinese narration and characters (VoxCPM2 first, voices designed from a one-line description), Japanese, Korean and dialects; long narration is checked for uneven pitch | VoxCPM2, Qwen3-TTS 1.7B, Kokoro-82M | about real time or faster |
 | 💬 | Automatic transcription, English + Traditional Chinese subtitles, narrated slide videos | Whisper large-v3-turbo | under 2 s for 36 s of speech |
 | 🎮 | Game assets: asset lists, directional sprites, portraits, cards, floor tiles, game sounds | combinations of the above | — |
 | 🧊 | Single image to a game-ready 3D model (.glb) | TripoSR | ~8 s per object |
@@ -41,7 +41,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 🏯 | Whole worlds built from code: terrain, buildings, cherry trees, grass, animals and sky made in Python with geometry nodes, no downloaded assets (`tools/3d/world_temple_dusk.py`, example in `examples/blender-world/`; `stage` 1–7 renders a layer-by-layer breakdown) | Blender geometry nodes | ~1.4 s/frame at 720×1280 |
 | 👂 | "Ears": music analysis, speech-to-text, does this sound match its description | librosa, earshot listening models | seconds |
 
-All models are Apache-2.0, MIT or BSD. earshot's analysis model (AST) is BSD-3. The line-up was chosen on 2026-11-30 and reviewed on 2026-12-14 under three conditions: 16GB, Apache/MIT only, fully local.
+All models are Apache-2.0, MIT or BSD. earshot's analysis model (AST) is BSD-3. The line-up was chosen on 2026-11-30 and is reviewed every week under three conditions: 16GB, Apache/MIT only, fully local.
 
 ## Studio console (no Claude needed)
 
@@ -103,6 +103,7 @@ You can clone elsewhere: `install.sh` links `~/ai-studio` to your clone (overrid
 - **Video defaults**: 1280×704 (the model's native size, ~10 min per clip, meant for overnight runs) with tiled VAE decoding; 960×544 when you need it fast. Final encodes use x264 `medium` (measured: `slow` is 3.6× slower for +0.14 VMAF).
 
 - **Colour lock**: FastWan clips jump in contrast and saturation for the first ~0.25 s. `tools/video/color_lock.py in out [--ref start-image]` drops those frames and locks the colour (the console's short-film flow does it automatically). Vertical shorts use 704×1280.
+- **A shared training loop**: this studio and its social-media half, [shorts-pilot](https://github.com/jimmylee719/shorts-pilot), read and write one [training log](skill/local-media-studio/training-log.jsonl). Before each job they read past mistakes; afterwards they record scores, gaps and one lesson. A gap seen three times becomes an automatic check or a better template. `python3 -I tools/training/log.py brief blender-scene` shows whether each gap is shrinking, and `log.py gap <gap>` shows how it was solved before. As of 2026-12-29, first-round judge scores for 3D scenes rose from an average of 69 to 82, and the two lighting and flicker gaps with automatic checks have not come back in the second half of the log.
 - **Prompt recipes that keep improving**: tested recipes are written back into the skill's `references/`. Example: the realistic cat walk and petting shots rated distortion-free are in `references/video.md` with full prompts. The method: same start image and seed, change one thing per round, compare side by side. FastWan ignores speed words, so slow-downs are done in post with `minterpolate` (1.5× for gentle petting).
 - **Keep it current**: the skill is linked, so `git pull` is enough. If you copied it in the past, replace the copy with the link above. To make every media task use these recipes, add a rule to `~/.claude/CLAUDE.md` that all image, video, music, sound and voice generation goes through the local-media-studio skill.
 

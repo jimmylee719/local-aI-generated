@@ -4,7 +4,8 @@ AI 工作室和 shorts-pilot（每天自動做新場景）共用同一份，兩�
 
 檔案：skill/local-media-studio/training-log.jsonl（一行一筆，跟著 skill 走，所以 MacBook 也有）
 用法（系統 python3）：
-  python3 -I log.py brief <類型>          開工前看：最近幾次、重複的落差、首輪平均有沒有進步
+  python3 -I log.py brief <類型>          開工前看：重複的落差有沒有變少、怎麼解過、最近幾次、首輪平均
+  python3 -I log.py gap <落差> [類型]      卡在某個落差時看：以前每一次怎麼解的（不會被最近的紀錄洗掉）
   python3 -I log.py add '<JSON>'          收工記一筆（或給 .json 檔）
   python3 -I log.py tags                  落差標籤清單
 
@@ -36,14 +37,17 @@ TAGS = {
     "穿模": "零件插進別的零件、浮空", "閃爍": "共面閃爍、忽明忽滅", "頓動": "掉格、卡住、不順",
     "看不懂": "機構或故事不清楚、少了運作細節", "接縫": "循環頭尾接不起來", "變形": "主體走樣、手腳錯亂",
     "漂移": "顏色或畫風跑掉", "比較不公平": "一次變了兩個以上的條件", "配樂": "斷點、忽大忽小、不搭",
-    "音效": "沒對到動作、缺環境音", "配音": "唸錯、被聽錯、太長", "重複": "跟以前的片太像", "文字": "錯字、亂碼、假字",
+    "音效": "沒對到動作、缺環境音", "配音": "唸錯、被聽錯、太長、忽高忽低", "重複": "跟以前的片太像", "文字": "錯字、亂碼、假字",
 }
 # 已經有自動檢查的落差
 AUTO = {"穿模": "tools/3d/scenes/clip_check.py（送評審前跑，scenes.json 要寫 clip）", "閃爍": "tools/3d/scenes/zfight_check.py（正式渲染前自動跑）", "配樂": "tools/audio/music_qc.py（不過會自動重生）",
-        "配音": "shorts-pilot 品管的聽寫比對", "頓動": "shorts-pilot 品管的停格、60 格檢查",
+        "配音": "shorts-pilot 品管的聽寫比對；tools/audio/voice_steady.py（音高，shorts-pilot 會自動重錄）", "頓動": "shorts-pilot 品管的停格、60 格檢查",
         "漂移": "tools/video/i2v_drift.py",
         "構圖": "tools/3d/scenes/framing_check.py（送評審前跑，scenes.json 要寫 framing）",
         "曝光": "tools/3d/scenes/framing_check.py（送評審前跑，查死白像素）"}
+# 程式判斷不了、已經改進範本或流程的落差：做之前照這裡，不用再另外寫一條
+FIXED = {"看不懂": "new-scene 技能 §3「先排好這三件」＋評審先盲看（不給說明，請他講出誰推誰、結果是什麼，講錯就是沒過）",
+         "材質": "tools/3d/scenes/_craft.py 的 panels、rivets、finish（三層細節、倒角磨損、粗糙度變化）"}
 PRIVATE = re.compile(r"/Users/|/home/|[\w.+-]+@[\w-]+\.\w+|\b\d{1,3}(?:\.\d{1,3}){3}\b|\.local\b|\bUC[\w-]{22}\b")
 
 
@@ -92,11 +96,33 @@ def add(arg):
 
 
 def repeat(kind):
-    n = collections.Counter(t for e in load() if e["kind"] == kind for t in e["gaps"])
+    rows = [e for e in load() if e["kind"] == kind]
+    n = collections.Counter(t for e in rows for t in e["gaps"])
+    h = len(rows) // 2
     for t, c in n.most_common():
-        if c >= 2:
-            print(f"- {t} 出現 {c} 次（{TAGS[t]}）" + (f"；已有自動檢查：{AUTO[t]}" if t in AUTO else
-                  "；**第 3 次了：要做成自動檢查或改範本**" if c >= 3 else ""))
+        if c < 2:
+            continue
+        line = f"- {t} 出現 {c} 次（{TAGS[t]}）"
+        if h >= 5:      # 前後半各至少 5 筆才看得出趨勢
+            a, b = (round(100 * sum(t in e["gaps"] for e in part) / len(part)) for part in (rows[:h], rows[h:]))
+            line += f"；前半 {a}% → 後半 {b}%" + ("（還是常被挑出來，優先處理）" if b >= a and b >= 30 else "")
+        if t in AUTO:
+            line += f"；自動檢查：{AUTO[t]}"
+        elif t in FIXED:
+            line += f"；做法：{FIXED[t]}"
+        elif c >= 3:
+            line += "；**第 3 次了：要做成自動檢查或改範本**"
+        print(line)
+
+
+def gap(tag, kind=None):
+    if tag not in TAGS:
+        raise SystemExit("沒有這個標籤，看 tags")
+    rows = [e for e in load() if tag in e["gaps"] and kind in (None, e["kind"])]
+    print(f"# {tag}：{len(rows)} 筆，分數進步最多的排前面")
+    up = lambda e: max(e["scores"]) - e["scores"][0] if e["scores"] else 0
+    for e in sorted(rows, key=up, reverse=True):
+        print(f"- {e['date']} {e['name']}（{e['kind']}，{up(e):+g} 分）{e['lesson']}")
 
 
 def brief(kind):
@@ -108,6 +134,9 @@ def brief(kind):
         return
     print(f"# {kind}：{len(rows)} 筆\n\n## 重複出現的落差（開工前先避開）")
     repeat(kind)
+    top = [t for t, c in collections.Counter(t for e in rows for t in e["gaps"]).most_common() if c >= 3 and t not in AUTO][:2]
+    if top:
+        print("\n看以前怎麼解的：" + "、".join(f"`log.py gap {t} {kind}`" for t in top))
     print("\n## 最近 8 次")
     for e in rows[-8:][::-1]:
         s = "→".join(f"{x:g}" for x in e["scores"]) or "沒請評審"
@@ -127,8 +156,10 @@ if __name__ == "__main__":
         add(a[1])
     elif len(a) == 2 and a[0] == "brief":
         brief(a[1])
+    elif len(a) in (2, 3) and a[0] == "gap":
+        gap(*a[1:])
     elif a[:1] == ["tags"]:
         for t, d in TAGS.items():
-            print(f"{t}：{d}" + (f"［自動檢查：{AUTO[t]}］" if t in AUTO else ""))
+            print(f"{t}：{d}" + (f"［自動檢查：{AUTO[t]}］" if t in AUTO else f"［做法：{FIXED[t]}］" if t in FIXED else ""))
     else:
         raise SystemExit(__doc__)

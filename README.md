@@ -28,8 +28,8 @@
 - **可以商用**：只用 Apache-2.0、MIT、BSD 這類可商用的寬鬆授權模型，每個模型的授權查核都記在 [`LICENSES.md`](LICENSES.md)。
 - **用說的就好**：搭配 Claude Code 的全域 skill，「做 10 首 lo-fi」「幫遊戲做一組金幣音效」「把簡報做成中英字幕影片」直接講，它會照實測過的參數、踩過的坑與驗收方法完成。
 - **會自己檢查品質**：AI「耳朵」把聲音變成數字（速度、調性、破音、念錯字、像不像描述），出圖會做總覽圖檢查；數據正常不代表好聽，最後仍請你確認。
-- **提示詞越練越好**：每種素材都一輪只改一個地方、並排比較，把評為最好的提示詞寫成實測配方（例如寫實貓咪走路、摸貓的影片「每一幀不失真」），Claude 之後一律照配方寫；配方怎麼來、怎麼更新見[提示詞會越練越好](#提示詞會越練越好)。
-- **會跟著升級**：定期在 Hugging Face 複查新模型（最近一次 2026-12-14），比現在的好、而且 16GB 跑得動才換。
+- **提示詞越練越好**：每種素材都一輪只改一個地方、並排比較，把評為最好的提示詞寫成實測配方（例如寫實貓咪走路、摸貓的影片「每一幀不失真」），Claude 之後一律照配方寫；和社群自動化共用同一份訓練紀錄，兩邊學到的加在一起，見[越用越好：訓練迴圈](#越用越好訓練迴圈)。
+- **會跟著升級**：定期在 Hugging Face 複查新模型（每週一次），比現在的好、而且 16GB 跑得動才換。
 
 ## 能做什麼
 
@@ -39,7 +39,7 @@
 | 🎵 | 音樂與歌曲：BGM、lo-fi、有歌詞的歌、1 小時長播放合輯 | ACE-Step 1.5 turbo | 30 秒曲約 75 秒 |
 | 🔊 | 音效：照描述的特定音效＋整組 UI／遊戲音、循環環境聲 | MOSS-SoundEffect v2.0＋earshot | 1.5 分鐘／個；earshot 2 秒／個 |
 | 🎬 | 圖生影片、多段串接長影片、無縫循環動畫 | FastWan2.2 5B（3 步蒸餾） | 3.4 秒片段 80 秒起 |
-| 🗣️ | 配音：英文、中文等多種語言，也能用一句話描述想要的聲音 | Kokoro-82M、Qwen3-TTS 1.7B、VoxCPM2 | 約即時速度或更快 |
+| 🗣️ | 配音：中英文旁白與角色（首選 VoxCPM2，一句話描述就能做出聲線）、日韓文與方言；長旁白會自動檢查有沒有忽高忽低 | VoxCPM2、Qwen3-TTS 1.7B、Kokoro-82M | 約即時速度或更快 |
 | 💬 | 自動聽打字幕、英文＋繁中雙語字幕、旁白簡報影片 | Whisper large-v3-turbo | 36 秒語音不到 2 秒 |
 | 🎮 | 遊戲素材：素材清單規劃、方向圖、頭像、卡牌、地板磚、遊戲音效 | 以上組合 | — |
 | 🧊 | 單張圖轉遊戲用 3D 模型（.glb） | TripoSR | 約 8 秒／件 |
@@ -48,7 +48,7 @@
 | 🏯 | 程式生成整個世界：地形、建築、櫻花樹、草、動物、天空全用 Python 蓋，不下載任何素材 | Blender 幾何節點 | 720×1280 約 1.4 秒／格 |
 | 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
 
-所有模型都是 **Apache-2.0、MIT 或 BSD 授權**（earshot 的分析模型 AST 為 BSD-3）。組合是 **2026-11-30** 調查、**2026-12-14** 複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
+所有模型都是 **Apache-2.0、MIT 或 BSD 授權**（earshot 的分析模型 AST 為 BSD-3）。組合是 **2026-11-30** 調查、之後每週複查，在「16GB、只用 Apache/MIT、全部本機」條件下的最佳解；有更好的模型推出時，搭配的 Claude skill 會提醒你檢查（見〈升級〉）。
 
 ---
 
@@ -321,16 +321,36 @@ python3 -I tools/pipeline/night_queue.py --preflight            # 只檢查記�
 [`skill/local-media-studio/`](skill/local-media-studio/) 是給 Claude Code 的全域技能：安裝流程、每條管線的工作檔格式、實測速度、提示詞的坑、驗收方法、授權與安全規則、以及「什麼時候該換更好的模型」的檢查流程。安裝方式：
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
+mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio
 ```
 
 裝好後在任何資料夾跟 Claude 說要做什麼素材，它就會照這套規則做。
 
-### 提示詞會越練越好
+### 越用越好：訓練迴圈
+
+AI 工作室和社群自動化（[shorts-pilot](https://github.com/jimmylee719/shorts-pilot)）是同一套系統的兩半：工作室負責把素材做好，社群那邊每天拿去做片、看成效。兩邊讀寫同一份[訓練紀錄](skill/local-media-studio/training-log.jsonl)。
+
+```mermaid
+flowchart LR
+  A[開工前<br>先看以前錯在哪] --> B[做素材或 3D 場景]
+  B --> C[自動檢查<br>穿模・閃爍・構圖・曝光・音高]
+  C --> D[獨立評審<br>先盲看再打分]
+  D --> E[記下分數、落差、教訓]
+  E --> F[同一種落差第 3 次<br>就做成自動檢查或改範本]
+  F --> A
+  D --> G[shorts-pilot 上片<br>看觀看與留存]
+  G --> A
+```
+
+- **有沒有進步看得到**：`python3 -I tools/training/log.py brief blender-scene` 會列出每種落差前半段和後半段各占幾成、怎麼解過。到 2026-12-29，3D 場景第一輪的評審平均從 69 分升到 82 分；做成自動檢查的「曝光」「閃爍」，後半段都沒有再出現。
+- **卡住時查以前怎麼解的**：`log.py gap 看不懂`，分數進步最多的排前面。
+- 方法全文在 [`references/training-method.md`](skill/local-media-studio/references/training-method.md)。
+
+### 提示詞怎麼練
 
 這套 skill 不是寫完就不動：每次實測出更好的寫法，就寫回 `references/`（例如 `video.md` 的寫實動物配方、`image-prompts.md` 的坑）。練法是固定的：同一張起始圖、同一個 seed，**每輪只改一個地方**，做成左右並排的對照影片，加上逐格總覽與動作量數據，看過再決定留哪個寫法。
 
-- **更新到最新的寫法**：`git pull` 之後重新複製一次 skill（`cp -R skill/local-media-studio ~/.claude/skills/`）。
+- **更新到最新的寫法**：skill 是捷徑，`git pull` 就會生效。以前用複製的，先刪掉 `~/.claude/skills/local-media-studio` 那份複本，再照上面建捷徑，不然會一直用到舊寫法。
 - **讓所有素材都走這套**：其他 skill（廣告、Shorts、剪輯…）或雲端生成工具也可能幫你做素材，就用不到練好的寫法。想統一的話，在 `~/.claude/CLAUDE.md` 加一條規則，例如：「圖片、影片、音樂、音效、配音、字幕的生成一律用 skill local-media-studio；其他 skill 只負責企劃與剪輯；雲端生成服務只有我點名時才用。」
 
 ## 升級：有更好的模型時
@@ -350,7 +370,7 @@ mkdir -p ~/.claude/skills && cp -R skill/local-media-studio ~/.claude/skills/
 
 ## 已知限制
 
-- 中文配音（Qwen3-TTS）已可用，但旁白影片流程（narrated-video）目前仍只用英文 Kokoro；繁體稿會自動轉簡體再送進模型（繁體字容易被唸錯），仍建議用耳朵（Whisper）回聽檢查。
+- 旁白影片流程（narrated-video）目前仍只接英文 Kokoro；中文旁白先用 VoxCPM2 做好聲音檔再合成。繁體稿會自動轉簡體再送進模型（繁體字容易被唸錯），仍建議用耳朵（Whisper）回聽檢查。
 - 影片模型只適合 3–5 秒的短片段；長影片用多段拼接或程式動畫。
 - 音質、畫質需要人工確認：Claude 聽不到聲音，數據正常不代表好聽。
 - ComfyUI 的 PyTorch：作者機器用的是 nightly（2.16.0.dev20261117）；nightly 會下架，所以 `install.sh` 先裝穩定版，失敗才改 nightly。各環境的實測套件版本在 `setup/requirements-*.lock.txt`。
@@ -367,7 +387,7 @@ setup/                    install.sh、download_models.py、models.json、fastwa
 scripts/                  ComfyUI 啟停、生圖／音樂／音效／影片批次腳本、FastWan 格式轉換
 tools/narrated-video/     tts.py、render.py、concat.py（配音＋雙語字幕影片）
 tools/subtitles/          burn_subs.py（任意影片加中英字幕：硬字幕／軟字幕）、auto_subs.sh（口白自動聽打成字幕）
-tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）
+tools/audio/              lofi_fx.py、audio_check.py、music_qc.py（音樂自動驗收）、voice_steady.py（長旁白有沒有忽高忽低）
 tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、post_mix.py（後製合成）
