@@ -16,24 +16,13 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _craft as C  # noqa: E402
 import craft_giants as G  # noqa: E402
+import craft_head as HD  # noqa: E402
 import craft_micro as M  # noqa: E402
 import craft_people as P  # noqa: E402
 
 TAU, V3, ss, nss, flesh, obj, ball = C.TAU, Vector, G.ss, G.nss, G.flesh, G.obj, G.ball
 q_ = .757                                                                 # 腿和腳是 Micromegas 的 .757 倍
 Loft = M.Loft
-
-
-def hair_mat(name, col):
-    """頭髮：沿直向拉長的細雜訊當髮絲，深淺和反光都跟著走。"""
-    k = G.Nodes(name)
-    oc = k.N.new("ShaderNodeTexCoord").outputs["Object"]
-    f, b = k.noise(oc, 420, 3, .6, (1, 1, .06)), k.noise(oc, 30, 4)
-    c = k.mix(k.rng(f, .35, .65), tuple(x * .42 for x in col), tuple(min(1, x * 1.35) for x in col))
-    k.put(k.b.inputs["Base Color"], k.mix(k.rng(b, .4, .7, 0, .4), c, tuple(x * .6 for x in col)))
-    k.put(k.b.inputs["Roughness"], k.rng(f, .3, .7, .36, .62))
-    k.put(k.b.inputs["Normal"], k.bump(f, .75, .0016))
-    return k.m
 
 
 class Girl(M.Micro):
@@ -52,7 +41,7 @@ class Girl(M.Micro):
         cl = M.cloth
         self.M = dict(skin=M.face_skin(), linen=cl("g_linen", (.66, .63, .56), None, None, .75, .3, weave=420., dark=.62), skirt=cl("g_skirt", (.050, .115, .230), (.075, .155, .290), None, .85, .35, weave=330., dark=.70), stays=cl("g_stays", (.300, .050, .038), (.380, .075, .050), None, .65, .25),
                       apron=cl("g_apron", (.68, .64, .55), None, None, .8, .3, weave=330., dark=.65), hose=cl("g_hose", (.50, .46, .40), None, None, .7, .3), shoe=C.paint("g_shoe", (.085, .042, .022), .45, coat=.2, scale=18), red=C.paint("g_heel", (.10, .055, .03), .5, scale=18), silver=C.paint("g_buckle", (.70, .66, .55), .3, 1., scale=30),
-                      hair=hair_mat("g_hair", (.330, .165, .060)), rib=G.flat("g_ribbon", (.42, .035, .045), .45, .5), cord=G.flat("g_cord", (.60, .52, .36), .7))
+                      hair=HD.hair_mat("g_hair", (.340, .170, .062)), rib=G.flat("g_ribbon", (.42, .035, .045), .45, .5), cord=G.flat("g_cord", (.60, .52, .36), .7))
         b = next(n for n in self.M["skin"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         b.inputs["Subsurface Weight"].default_value = .28
         for n in self.M["skin"].node_tree.nodes:                                                  # 小孩的膚色亮一點
@@ -140,27 +129,11 @@ class Girl(M.Micro):
 
     def head_static(self):
         e, Mt = self.head, self.M
-        P.face("child", Mt["skin"], e, False, .0024, False)
-        self.eyes, self.lids = P.live_eyes("child", Mt["skin"], e, (.115, .235, .150), (.0315, .0705, .1065))
+        self.face = HD.ChildHead(Mt["skin"], e)
+        self.eyes = self.face.eyes
         rng = np.random.default_rng(7)
-        H = []
-        for s in (-1, 1):                                                                         # 中分往兩側梳、進帽子
-            for i in range(120):
-                f = i / 119
-                y0 = .074 - .050 * f
-                z0 = .2015 - 3.2 * max(0, y0 - .015) ** 2 * 3.0
-                j = rng.normal(0, 1, 3) * .0012
-                Q = [(s * (.001 + .0800 * math.sin(th) * (1 + .05 * math.sin(3 * th))) + j[0], y0 - .055 * q ** 1.3 + j[1], .108 + (z0 - .108) * (math.cos(th) if th < 1.571 else .5 * math.cos(th)) + .003) for q in np.linspace(0, 1, 9) for th in (q * 1.85,)]
-                r = rng.uniform(.0019, .0031)
-                H.append(flesh(Q, [r] * 8 + [r * .5], [r] * 8 + [r * .5], 6, 3))
-        for i in range(120):                                                                      # 額前和鬢邊的細髮
-            s = rng.choice((-1, 1))
-            x = rng.uniform(.010, .062)
-            j = rng.normal(0, .0016, 3)
-            l_ = rng.uniform(.6, 1.15)
-            H.append(flesh([(s * x * .45, .070 - x * .22, .193 - x * .10), (s * x * .80 + j[0], .087 - x * .30, .184 - x * .26 + j[2]), (s * (x + .008 * l_) + j[1], .0875 - x * .42, .184 - x * .40 - .013 * l_), (s * (x + .018 * l_), .080 - x * .46, .184 - x * .55 - .022 * l_)], [.0012, .0013, .0011, .0003], [.0012, .0013, .0011, .0003], 5, 4))
-        P.give(P.join(H, "hair"), Mt["hair"], e)
-        P.give(ball((0, -.013, .118), (.0775, .0900, .0830), 36), Mt["hair"], e)
+        HD.parted_hair(self.face, Mt["hair"], e)
+        P.give(ball((0, -.0165, .1205), (.0755, .0885, .0815), 36), Mt["hair"], e)
         self.braid = {}
         for s in (-1, 1):
             b = self.braid[s] = P.empty("braid", e, (s * .076, -.030, .055))
@@ -173,7 +146,7 @@ class Girl(M.Micro):
                     w = .0150 * (1 - .35 * q) * (.4 + .6 * min(1, q * 8))
                     Q.append((s * (.012 * q) + w * math.sin(ph), .55 * w * math.sin(2 * ph) + .022 * math.sin(q * 2.2), -.285 * q))
                 r = [(.0112 * (1 - .35 * q) * (.55 + .45 * min(1, q * 6))) for q in np.linspace(0, 1, n)]
-                S_.append(flesh(Q, r, r, 9, 1))
+                S_.append(HD.strand(flesh(Q, r, r, 14, 1), 14, k, .5))
             for i in range(16):
                 a = rng.uniform(0, TAU)
                 S_.append(flesh([(s * .012, .020, -.283), (s * .012 + .008 * math.cos(a), .020 + .008 * math.sin(a), -.312), (s * .012 + .005 * math.cos(a), .020 + .005 * math.sin(a), -.340)], [.004, .0034, .0008], [.004, .0034, .0008], 6, 3))
@@ -410,9 +383,8 @@ class Girl(M.Micro):
         k = self.look(t)
         for e in self.eyes:
             e.rotation_euler = (-.16 * k - .02, 0, .26 * k + .10 * math.sin(.9 * t) * (1 - k))
-        bl = sum(math.exp(-((t % 3.7 - x) / .060) ** 2) for x in (.9, 2.75, 2.98))
-        for l_ in self.lids:
-            l_.rotation_euler = (-.95 * bl - .05 * k, 0, 0)
+        bl = sum(math.exp(-((t % 3.7 - x) / .060) ** 2) for x in (1.3, 3.25))
+        self.face.blink(bl + .05 * k)
         sw, sb = self.braid_f(t), self.braid_b(t)
         Ri = R.inverted()
         for s, o in self.braid.items():                                                           # 辮子：掛在頭上但垂直向下，晚半拍甩

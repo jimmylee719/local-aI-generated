@@ -224,12 +224,12 @@ class Everest:
         H += up * (.16 * vnoise(X, Y, 1.5, 7, 6, .52, True) - .10) * nss(np.hypot(X, Y), .05, .9)
         return H
 
-    def rock(self):
+    def rock(self, hz=.0125, zmap=None):
         k = G.Nodes("ev_rock")
         oc = k.N.new("ShaderNodeTexCoord").outputs["Object"]
         p = k.N.new("ShaderNodeSeparateXYZ")
         k.L.new(oc, p.inputs[0])
-        z = p.outputs[2]
+        z = p.outputs[2] if zmap is None else k.math("ADD", k.math("MULTIPLY", p.outputs[2], zmap[0]), zmap[1])      # 對照用：整座都當成雪線以上來上色
         a, b, c = k.noise(oc, 1.3, 8), k.noise(oc, 9, 8, .65), k.noise(oc, 60, 6, .65)
         dip = k.math("ADD", k.math("ADD", z, k.math("MULTIPLY", p.outputs[1], .16)), k.math("MULTIPLY", k.math("SUBTRACT", a, .5), .35))      # 岩層往北緩傾
         st = k.N.new("ShaderNodeTexNoise")
@@ -242,9 +242,9 @@ class Everest:
         rock = k.mix(k.math("MULTIPLY", k.rng(c, .4, .7), .4), rock, (.030, .028, .028))
         n = k.N.new("ShaderNodeSeparateXYZ")
         k.L.new(k.N.new("ShaderNodeNewGeometry").outputs["Normal"], n.inputs[0])
-        s = k.math("ADD", k.attr("steep"), k.math("MULTIPLY", k.math("SUBTRACT", b, .5), 1.3))
-        s = k.math("ADD", s, k.math("MULTIPLY", k.math("SUBTRACT", c, .5), 1.5))                    # 細的一層：雪緣碎成粉，不是一塊貼片
-        s = k.math("ADD", s, k.math("MULTIPLY", k.math("SUBTRACT", k.noise(oc, 15, 5, .6, (1, 1, .10)), .5), 1.7))      # 順坡的雪溝
+        s = k.math("ADD", k.attr("steep"), k.math("MULTIPLY", k.math("SUBTRACT", b, .5), 1.3 if zmap is None else .8))
+        s = k.math("ADD", s, k.math("MULTIPLY", k.math("SUBTRACT", c, .5), 1.5 if zmap is None else .15))                    # 細的一層：雪緣碎成粉，不是一塊貼片
+        s = k.math("ADD", s, k.math("MULTIPLY", k.math("SUBTRACT", k.noise(oc, 15, 5, .6, (1, 1, .10)), .5), 1.7 if zmap is None else .7))      # 順坡的雪溝
         s = k.math("SUBTRACT", s, k.math("MULTIPLY", k.attr("hollow"), .9))                        # 凹溝積雪、突出的地方露岩
         s = k.math("ADD", s, k.math("MULTIPLY", k.math("ADD", n.outputs[1], n.outputs[0]), -.22))   # 迎西風和向陽面雪少
         snow = k.math("MULTIPLY", k.rng(s, 1.55, 2.25, 1, 0), k.rng(k.math("ADD", z, k.math("MULTIPLY", b, .6)), 5.55, 6.0))
@@ -259,7 +259,7 @@ class Everest:
         fl = k.noise(oc, 26, 5, .6, (1, 1, .12))                                                     # 冰雪面上順坡的溝（flutings）
         nn = k.bump(k.math("MULTIPLY", c, rough), .8, .030, k.bump(k.math("MULTIPLY", b, rough), .9, .11, k.bump(k.math("MULTIPLY", fl, snow), .35, .035)))
         k.put(k.b.inputs["Normal"], nn)
-        haze(k, (.36, .50, .72), .0125)
+        haze(k, (.36, .50, .72), hz)
         return k.m
 
     def update(self, t):
@@ -357,11 +357,8 @@ class Olympus:
     R = 3390.
     PIT = [(0, 4, 31, 1.15), (-17, -9, 17, 1.75), (13, -17, 15, 2.05), (20, 12, 12, 2.45), (-9, 22, 11, 2.7), (2, -5, 13, 1.95)]      # 相疊的火口（km）
 
-    def __init__(self, parent=None):
-        n = 1100
-        s = np.linspace(-1, 1, n)
-        self.x = self.y = np.sign(s) * np.abs(s) ** 1.35 * 640
-        X, Y = np.meshgrid(self.x, self.y, indexing="ij")
+    def shape(self, X, Y):
+        """任一點的高度（km）和順坡溝紋；整座和懸崖近景用同一個函數，接得起來。"""
         r0 = np.hypot(X, Y)
         an = np.arctan2(Y, X)
         lob = 1 + .055 * np.sin(2 * an + .8) + .045 * np.sin(3 * an + 2) + .03 * np.sin(7 * an) + .025 * vnoise(np.cos(an) * 5, np.sin(an) * 5, 1., 2, 5)
@@ -383,7 +380,6 @@ class Olympus:
         H += .30 * np.maximum(0, vnoise(X, Y, .035, 51, 4)) * nss(r, E + 5, E + 20) * nss(r, E + 70, E + 25)      # 懸崖腳下的崩塌堆
         slump = vnoise(an * 26, r / 60, 1., 21, 4, .55, True)
         H += .30 * vnoise(an * 60, r / 30, 1., 31, 5, .6) * nss(r, E - 12, E) * (1 - nss(r, E + 16, E + 30)) + .45 * slump * nss(r, E - 26, E - 4) * (1 - nss(r, E + 4, E + 22))
-        top = H.copy()
         for cx, cy, rad, dep in self.PIT:
             th = np.arctan2(Y - cy, X - cx)
             q = np.hypot(X - cx, Y - cy) / (rad * (1 + .030 * np.sin(3 * th + cx) + .055 * vnoise(X, Y, .11, 61 + int(rad), 4)))
@@ -391,6 +387,14 @@ class Olympus:
             st = .52 * (1 - nss(q, .90, 1.0)) + .30 * (1 - nss(q, .80, .86)) + .18 * (1 - nss(q, .70, .77))          # 崩塌的台階：三階
             w = np.clip(st, 0, 1)
             H = np.minimum(H, H * (1 - w) + np.minimum(H, fl) * w)
+        return H, vnoise(an * 34, r / 9, 1., 31, 6, .6) + .45 * vnoise(an * 120, r / 5, 1., 33, 4, .6)
+
+    def __init__(self, parent=None):
+        n = 1100
+        s = np.linspace(-1, 1, n)
+        self.x = self.y = np.sign(s) * np.abs(s) ** 1.35 * 640
+        X, Y = np.meshgrid(self.x, self.y, indexing="ij")
+        H, gul = self.shape(X, Y)
         rng = np.random.default_rng(5)
         for _ in range(420):
             cr = rng.uniform(.7, 1) ** -1. * 1.2 * rng.pareto(1.9) + .9
@@ -407,11 +411,17 @@ class Olympus:
         self.H = H
         curve = (X ** 2 + Y ** 2) / (2 * self.R)
         k = self.dust()
-        self.o = grid("olympus", self.x, self.y, H - curve, k, parent)
+        cx, cy, hw = self.PATCH
+        ins = nss(np.abs(X - cx), hw - 5, hw - 9) * nss(np.abs(Y - cy), hw - 5, hw - 9)                # 懸崖近景的範圍讓開
+        rr, aa = np.hypot(X, Y), (np.degrees(np.arctan2(Y, X)) + 90 + 180) % 360 - 180                     # 整圈懸崖的細網格蓋住的地方也讓開
+        ins = np.maximum(ins, nss(rr, 251, 256) * nss(rr, 351, 345) * nss(np.abs(aa), 116.5, 114))
+        self.o = grid("olympus", self.x, self.y, H - curve - 2.5 * ins, k, parent)
+        self.scarp(k, parent)
+        self.ring(k, parent)
         gx = np.hypot(np.gradient(H, axis=0) / np.gradient(self.x)[:, None], np.gradient(H, axis=1) / np.gradient(self.y)[None])
         put(self.o, "steep", gx)
         put(self.o, "elev", H)
-        put(self.o, "gully", vnoise(an * 34, r / 9, 1., 31, 6, .6) + .45 * vnoise(an * 120, r / 5, 1., 33, 4, .6))
+        put(self.o, "gully", gul)
         # 球的其他部分
         q = np.concatenate([np.linspace(600, 2600, 60)])
         P = [(a_ * math.cos(b), a_ * math.sin(b), -a_ * a_ / (2 * self.R) - .2) for a_ in q for b in np.arange(180) * TAU / 180]
@@ -419,6 +429,106 @@ class Olympus:
         put(far, "steep", np.zeros(len(P)))
         put(far, "elev", np.zeros(len(P)))
         put(far, "gully", np.zeros(len(P)))
+
+    def ring(self, mat, parent):
+        """整圈懸崖（朝鏡頭的 240 度）：沿著圓周鋪一條細網格，在（角度, 半徑）上跑侵蝕，遠看每一段都有沖溝。"""
+        f = os.path.join(CACHE, "olympus_ring_v1.npz")
+        th, r = np.radians(np.linspace(-210, 30, 3000)), np.linspace(246, 356, 270)
+        T, Q = np.meshgrid(th, r, indexing="ij")
+        X, Y = Q * np.cos(T), Q * np.sin(T)
+        c = r[1] - r[0]
+        if os.path.exists(f):
+            q = np.load(f)
+            H, gul = q["H"].astype(float), q["g"].astype(float)
+        else:
+            H0, gul = self.shape(X, Y)
+            st = np.clip(np.hypot(*np.gradient(H0, c)) / .3, 0, 1)
+            for _ in range(12):
+                st = (st + np.roll(st, 2, 0) + np.roll(st, -2, 0) + np.roll(st, 2, 1) + np.roll(st, -2, 1)) / 5
+            H = erode(H0 + st * (.75 * vnoise(X, Y, .11, 81, 6, .55, True) - .35), c, 300000, 45, 5, 3.4, .32, .10)
+            e = nss(Q, 246, 254) * nss(Q, 356, 346) * nss(T, th[0], th[0] + .05) * nss(T, th[-1], th[-1] - .05)
+            H = H0 * (1 - e) + H * e - .02
+            np.savez_compressed(f, H=H.astype("f"), g=gul.astype("f"))
+        a, b, hw = self.PATCH
+        ins = nss(np.abs(X - a), hw - 5, hw - 9) * nss(np.abs(Y - b), hw - 5, hw - 9)
+        n, m = H.shape
+        V = np.stack([X, Y, H - Q ** 2 / (2 * self.R) - 2.5 * ins], -1)
+        o = grid("ring", np.arange(n), np.arange(m), H, mat, parent)
+        o.data.vertices.foreach_set("co", V[::-1].reshape(-1, 3).astype("f").ravel())                 # 反過來排，法線才朝上
+        o.data.update()
+        sm = H.copy()
+        for _ in range(8):
+            sm = (sm + np.roll(sm, 1, 0) + np.roll(sm, -1, 0) + np.roll(sm, 1, 1) + np.roll(sm, -1, 1)) / 5
+        put(o, "steep", (np.hypot(*np.gradient(H, c)) * .62)[::-1])
+        put(o, "elev", H[::-1])
+        put(o, "gully", (gul + np.clip((sm - H) / c, -1, 1) * 1.8)[::-1])
+
+    PATCH = (0., -318., 62.)                                                                    # 南邊懸崖的近景格：中心和半寬（km）
+
+    def ground(self, x, y):
+        i, j = np.searchsorted(self.sx, x), np.searchsorted(self.sy, y)
+        return float(self.SH[i, j])
+
+    def scarp(self, mat, parent):
+        """懸崖近景：0.11 公里一格，跑過侵蝕，才有沖溝、岩柱和崩塌堆。旁邊放一座同比例的聖母峰。"""
+        cx, cy, hw = self.PATCH
+        n = 1130
+        x, y = cx + np.linspace(-hw, hw, n), cy + np.linspace(-hw, hw, n)
+        f = os.path.join(CACHE, "olympus_scarp_v3.npz")
+        X, Y = np.meshgrid(x, y, indexing="ij")
+        c = x[1] - x[0]
+        if os.path.exists(f):
+            q = np.load(f)
+            H, gul = q["H"].astype(float), q["g"].astype(float)
+        else:
+            H0, gul = self.shape(X, Y)
+            steep = np.clip(np.hypot(*np.gradient(H0, c)) / .35, 0, 1)
+            for _ in range(30):
+                steep = (steep + np.roll(steep, 2, 0) + np.roll(steep, -2, 0) + np.roll(steep, 2, 1) + np.roll(steep, -2, 1)) / 5
+            H = H0 + steep * (.55 * vnoise(X, Y, .16, 81, 6, .55, True) - .25) + .05 * vnoise(X, Y, .5, 82, 5) + .035 * np.abs(vnoise(X, Y, .22, 83, 5))
+            H = erode(H, c, 340000, 80, 3, 3.0, .30, .10)
+            H = relax(H, c, 1.5, 4)
+            edge = nss(np.abs(X - cx), hw - 2, hw - 14) * nss(np.abs(Y - cy), hw - 2, hw - 14)
+            r = np.random.default_rng(12)
+            for _ in range(150):                                                              # 平原上的小隕石坑
+                cr, a, b = min(3.4, .35 + .35 * r.pareto(1.8)), *r.uniform(-hw + 14, hw - 14, 2)
+                q = np.hypot(X - cx - a, Y - cy - b) / cr
+                if H0[np.unravel_index(q.argmin(), q.shape)] < 1.2:
+                    H += cr * (.17 * np.exp(-((q - 1.05) / .20) ** 2) - .24 * (1 - nss(q, .30, 1.0)))
+            H = H0 * (1 - edge) + H * edge
+            np.savez_compressed(f, H=H.astype("f"), g=gul.astype("f"))
+        self.sx, self.sy, self.SH = x, y, H
+        o = grid("scarp", x, y, H - (X ** 2 + Y ** 2) / (2 * self.R), mat, parent)
+        sm = H.copy()
+        for _ in range(14):
+            sm = (sm + np.roll(sm, 1, 0) + np.roll(sm, -1, 0) + np.roll(sm, 1, 1) + np.roll(sm, -1, 1)) / 5
+        put(o, "steep", np.hypot(*np.gradient(H, c)) * .55)
+        put(o, "elev", H)
+        put(o, "gully", gul + np.clip((sm - H) / c, -1, 1) * 1.6)
+        # 同比例的聖母峰：海平面放在火星的零高度
+        E = np.load(os.path.join(CACHE, "everest_v4.npz"))["H"].astype(float)[::2, ::2]
+        g = np.linspace(-1, 1, 1150)[::2] * 11.5
+        ex, ey = self.EV
+        GX, GY = np.meshgrid(g, g, indexing="ij")
+        rr = np.hypot(GX, GY + .5) * (1 + .10 * vnoise(GX, GY, .35, 91, 4))
+        Z = E - .70 * np.maximum(0, rr - .4) ** 1.06 - .75 * nss(rr, 1.5, 6) * np.abs(vnoise(GX, GY, .55, 92, 5, .55, True))      # 從峰頂往下收成山形（谷地以下本來是別的山）
+        e = self.ev = grid("ev_compare", g, g, Z, Everest.rock(None, .0004, (.34, 5.84)), parent)
+        gx, gy = np.gradient(E, g[1] - g[0])                                                      # 雪照原本的坡度留
+        sm = Z.copy()
+        for _ in range(7):
+            sm = (sm + np.roll(sm, 1, 0) + np.roll(sm, -1, 0) + np.roll(sm, 1, 1) + np.roll(sm, -1, 1)) / 5
+        put(e, "steep", np.hypot(gx, gy) * .92 + .55 * nss(Z, 3.4, .2))
+        put(e, "hollow", (sm - Z) / (g[1] - g[0]))
+        e.location = (ex, ey, -(ex ** 2 + ey ** 2) / (2 * self.R))
+        cu = bpy.data.curves.new("ev_label", "FONT")                                              # 立體字：跟著聖母峰，一直面向鏡頭
+        cu.body, cu.align_x, cu.size = "EVEREST, SAME SCALE", "CENTER", 1.05
+        self.lab = bpy.data.objects.new("ev_label", cu)
+        bpy.context.scene.collection.objects.link(self.lab)
+        cu.materials.append(G.flat("ev_white", (1, 1, 1), .5))
+        b = next(q for q in cu.materials[0].node_tree.nodes if q.type == "BSDF_PRINCIPLED")
+        b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = (1, 1, 1, 1), 1.2
+        self.lab.location, self.lab.visible_shadow = (ex, ey, 9.9 - (ex ** 2 + ey ** 2) / (2 * self.R)), False
+    EV = (14., -326.)
 
     def dust(self):
         k = G.Nodes("ol_dust")
@@ -431,7 +541,7 @@ class Olympus:
         k.put(k.b.inputs["Base Color"], col)
         k.b.inputs["Roughness"].default_value, k.b.inputs["Specular IOR Level"].default_value = .95, .1
         k.put(k.b.inputs["Normal"], k.bump(c, .20, .25, k.bump(b, .55, 1.6)))
-        haze(k, (.62, .40, .27), .00016, .7)
+        haze(k, (.72, .47, .31), .00042, .62)
         return k.m
 
     def update(self, t):
@@ -444,7 +554,7 @@ class Olympus:
 
 def mars(a):
     sc = bpy.context.scene
-    dip = sky(((0., (1.0, .72, .55)), (.035, (.85, .60, .48)), (.085, (.30, .23, .24)), (.19, (.016, .016, .030)), (1., (.001, .001, .003))), .60)
+    dip = sky(((0., (1.0, .72, .55)), (.05, (.86, .60, .45)), (.16, (.42, .30, .27)), (.42, (.050, .042, .055)), (1., (.001, .001, .003))), .60)
     sun = sunlamp((-.8, -.35, .30), (1, .90, .78), 5.2, .004)
     # 山腰的水冰雲：薄殼，繞著坡
     V, F, H = [], [], []
@@ -478,10 +588,16 @@ def mars(a):
 
     def step(t):
         mv.inputs[1].default_value = (-9. * t, -3. * t, -.5 * t)
+        d_ = sc.camera.location - a.lab.location
+        a.lab.rotation_euler = d_.to_track_quat("Z", "Y").to_euler()
+        q = max(.5, d_.length / 62)                                                              # 標籤在畫面上一直一樣大
+        a.lab.scale = (q,) * 3
+        a.lab.location.z = 9.1 + .55 * q - (a.EV[0] ** 2 + a.EV[1] ** 2) / (2 * a.R)
         z = max(.1, sc.camera.location.z)
+        next(n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND").inputs[1].default_value = .62 - .38 * float(ss(math.log(max(z, 1)), math.log(20), math.log(240)))      # 越高天越黑
         dip.default_value = math.sqrt(2 * z / a.R) / (1 + z / a.R) + .02
         d = t / 7.2
-        el, az = math.radians(2.5 + 15 * ss(d, 0, 1.05)), math.radians(-98 - 34 * d)                             # 日出掃過去：火口壁和懸崖的影子越來越短
+        el, az = math.radians(16 - 2 * ss(d, 0, 1.05)), math.radians(-112 - 22 * d)                             # 日出掃過去：火口壁和懸崖的影子越來越短
         sun.rotation_euler = V3((math.cos(el) * math.sin(az), math.cos(el) * math.cos(az), math.sin(el))).to_track_quat("Z", "Y").to_euler()
     return step
 
