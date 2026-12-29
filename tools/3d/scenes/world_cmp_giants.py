@@ -167,7 +167,11 @@ def main():
         T = model_t(t, sg)
         cam.animation_data_clear()
         p, e, lens = scene_at(t, sg)
-        cam.location, cam.rotation_euler, cam.data.lens = p, e, lens * P.get("zoom", 1.)                        # 煙、雲片、光束要讀鏡頭方向：鏡頭先擺好再更新
+        z = P.get("zoom", 1.)
+        if P.get("keys"):                                      # 直式預告：[[格, zoom, shift_y], …] 平滑內插，頭被標題蓋住的那幾秒先退遠再接回
+            K = np.array(P["keys"], float); i = int(np.clip(np.searchsorted(K[:, 0], f) - 1, 0, len(K) - 2)); u = float(np.clip((f - K[i, 0]) / (K[i + 1, 0] - K[i, 0]), 0, 1)); u = u * u * (3 - 2 * u)
+            z, cam.data.shift_y = (K[i, 1:] * (1 - u) + K[i + 1, 1:] * u).tolist()
+        cam.location, cam.rotation_euler, cam.data.lens = p, e, lens * z                        # 煙、雲片、光束要讀鏡頭方向：鏡頭先擺好再更新
         a.update(T)
         if step:
             step(T)
