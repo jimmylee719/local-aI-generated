@@ -1151,6 +1151,16 @@
         {"frames": [1, 24, 34, 50, 64, 250, 500, 520], "parts": ["hero_arm"], "solids": ["hero_body"], "max_in": 0.45},
         {"frames": [412, 428, 444, 478, 485], "parts": ["soccer", "medball"], "solids": ["hero_body"], "max_in": 0.03}
       ]},
+  "ai_get_up": {"title": "AI 從零學會跌倒後自己爬起來：第 1 次、25,600、87,040、204,800 次，最後打倒它兩次、背沙袋", "kind": "physics", "summary": "「AI 學會一件事」系列第 2 集，柔道館。同一台小機器人加上兩節手臂，神經網路真的從亂數開始練（ai_getup_sim.py，演化策略；訓練前段有輔助吊繩，影片每一幕都沒有）：第 1 次被藥球打倒就躺著、25,600 次時 54 台沒有一台站得起來、87,040 次時趴著會起身但躺著又倒回去、204,800 次時 54 種倒法有 47 台 2.5 秒內站好（頭上綠燈＝站穩、紅燈＝還沒），前後各打倒一次都爬起來，背 6.5 公斤沙袋（體重一半）站起來約 1 秒就被往後拖倒（120 次只有 2 次最後站著），最後放回起點接回第 1 格。", "script": "world_ai_get_up.py", "fps": 24, "frames": 540, "params": {"w": 1080, "h": 1920, "samples": 16, "anim": true, "frames": [1, 540], "out_fps": 60}, "est_min": 14, "trial": "2026-12-29 新片型（shorts-pilot 每週系列），待使用者評估",
+    "framing": [
+      {"frames": [1, 5, 536], "objects": ["hero_body", "hero_foot1"], "min_w": 0.2, "max_out": 0, "max_top": 0.8},
+      {"frames": [30, 125, 134, 138, 145, 180, 205, 240, 262, 350, 372, 400, 412, 432, 455, 470, 485, 500, 520], "objects": ["hero_body", "hero_foot0", "hero_foot1"], "min_w": 0.25, "max_out": 0, "max_top": 0.8}
+    ],
+    "clip": [
+      {"frames": [1, 30, 50, 120, 128, 180, 200, 235, 245, 370, 385, 430, 470, 500, 515], "parts": ["hero_farm", "hero_hand", "hero_shin"], "solids": ["hero_body"], "max_in": 0.1},
+      {"frames": [6, 8, 9, 350, 352, 409, 411, 412], "parts": ["medball"], "solids": ["hero_body"], "max_in": 0.03},
+      {"frames": [9, 10, 11, 12, 13, 14, 16, 18, 21, 24, 30, 353, 355, 357, 360, 363, 366, 370, 376, 384, 414, 416, 418, 421, 424, 428, 432, 440], "parts": ["hero_foot", "hero_shin", "hero_farm", "hero_hand", "hero_thigh"], "solids": ["medball"], "max_in": 0.02}
+    ]},
   "how_safe_lock": {
     "title": "3D 原理：轉輪密碼鎖（20 秒循環版）",
     "script": "world_how_safe_lock.py",
