@@ -510,14 +510,29 @@ class Olympus:
         g = np.linspace(-1, 1, 1150)[::2] * 11.5
         ex, ey = self.EV
         GX, GY = np.meshgrid(g, g, indexing="ij")
-        rr = np.hypot(GX, GY + .5) * (1 + .10 * vnoise(GX, GY, .35, 91, 4))
-        Z = E - .70 * np.maximum(0, rr - .4) ** 1.06 - .75 * nss(rr, 1.5, 6) * np.abs(vnoise(GX, GY, .55, 92, 5, .55, True))      # 從峰頂往下收成山形（谷地以下本來是別的山）
-        e = self.ev = grid("ev_compare", g, g, Z, Everest.rock(None, .0004, (.34, 5.84)), parent)
-        gx, gy = np.gradient(E, g[1] - g[0])                                                      # 雪照原本的坡度留
-        sm = Z.copy()
-        for _ in range(7):
+        f = os.path.join(CACHE, "everest_mars_v2.npz")
+        if os.path.exists(f):
+            Z = np.load(f)["H"].astype(float)
+        else:                                                                                    # 山頂用真的地形，往下接一座凹坡、帶主稜和支稜的山腳，再一起侵蝕（只減一個圓錐會像融化的蠟）
+            an, r0 = np.arctan2(GY + .3, GX), np.hypot(GX, GY + .3)
+            wob = an + .22 * vnoise(GX, GY, .30, 93, 3) * nss(r0, .4, 3)
+            rid = .60 * np.abs(np.cos(1.5 * wob + .5)) ** 1.5 + .40 * np.abs(np.cos(4 * wob + 1.1)) ** 1.3
+            rr = r0 * (1.32 - .50 * rid * nss(r0, .2, 2.))
+            Z0 = np.interp(rr, [0, .5, 1.5, 3.2, 5.4, 7.6, 9.4], [8.85, 8.0, 6.5, 4.4, 2.2, .6, -.7]) + .30 * nss(r0, .6, 2.) * vnoise(GX, GY, .7, 94, 5, .55, True) * nss(r0, 8.6, 6.)
+            w = nss(r0, 2.6, .7)
+            Z = np.maximum(E, Z0 - .4) * w + Z0 * (1 - w)
+            Z = erode(Z, g[1] - g[0], 260000, 60, 4, 2.6, .30, .12)
+            Z = relax(Z, g[1] - g[0], 1.9, 3)
+            Z += 8.85 - Z.max()
+            Z = np.where(r0 > 9.6, -1.5, Z)
+            np.savez_compressed(f, H=Z.astype("f"))
+        e = self.ev = grid("ev_compare", g, g, Z, Everest.rock(None, .0004, (.30, 6.05)), parent)
+        st, sm = np.hypot(*np.gradient(Z, g[1] - g[0])), Z.copy()
+        for k_ in range(7):
+            if k_ < 2:
+                st = (st + np.roll(st, 1, 0) + np.roll(st, -1, 0) + np.roll(st, 1, 1) + np.roll(st, -1, 1)) / 5
             sm = (sm + np.roll(sm, 1, 0) + np.roll(sm, -1, 0) + np.roll(sm, 1, 1) + np.roll(sm, -1, 1)) / 5
-        put(e, "steep", np.hypot(gx, gy) * .92 + .55 * nss(Z, 3.4, .2))
+        put(e, "steep", st * 1.12 + 2.2 * nss(Z + .8 * vnoise(GX, GY, .8, 95, 4), 4.3, 2.7))              # 雪線高高低低，下面全是岩石
         put(e, "hollow", (sm - Z) / (g[1] - g[0]))
         e.location = (ex, ey, -(ex ** 2 + ey ** 2) / (2 * self.R))
         cu = bpy.data.curves.new("ev_label", "FONT")                                              # 立體字：跟著聖母峰，一直面向鏡頭

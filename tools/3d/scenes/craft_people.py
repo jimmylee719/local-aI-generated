@@ -109,9 +109,9 @@ def face(kind, mat, parent, stone=True, voxel=.0024, neck=True, eye=(.0315, .073
     P += [F([(0, .077 + .003 * g, ez + .030), (0, .0835 + .0045 * g, ez + .012), (0, y(.094) if no < 1 else .094, ez - .010), (0, y(.103), nb + .012), (0, y(.1105), nb + .001), (0, y(.103), nb - .008)], [.012, .0098, .0098 * nw, .0110 * nw, .0130 * nw, .010 * nw], [.012, .012, .013, .013, .0115, .008], 20),
           F([(-.026 * k["lw"], .0755, .034), (-.010, .0870, .0365), (0, .0862, .0355), (.010, .0870, .0365), (.026 * k["lw"], .0755, .034)], [.0085] * 5, [.004, .0068 * k["lt"], .0062 * k["lt"], .0068 * k["lt"], .004], 16),
           F([(-.022 * k["lw"], .0755, .0265), (0, .0855, .0225), (.022 * k["lw"], .0755, .0265)], [.0085, .010, .0085], [.0045, .0082 * k["lt"], .0045], 16)]
-    if kind in ("child", "goddess"):                                                              # 臉頰到下顎墊滿：不然頰和下巴之間有一道像木偶的溝
+    if kind in ("child", "goddess", "god"):                                                       # 臉頰到下顎墊滿：不然頰和下巴之間有一道像木偶的溝
         for s in (-1, 1):
-            q = 1. if kind == "child" else .92
+            q = dict(child=1., goddess=.92).get(kind, .98)
             P += [ball((s * .044, .020, .046), (.027 * q, .042, .036), 26), ball((s * .036, .046, .032), (.026 * q, .024, .030), 26), ball((s * .055, .012, .076), (.020 * q, .036, .034), 26), ball((s * .056, .024, .060), (.021 * q, .038, .040), 26)]
     if neck:
         th = .85 if kind == "child" else 1.12 if kind == "god" else 1.0
@@ -124,7 +124,7 @@ def face(kind, mat, parent, stone=True, voxel=.0024, neck=True, eye=(.0315, .073
     def sculpt(o):
         V, N = C.arrays(o)
         e = k["ey"]
-        if kind in ("child", "goddess"):                                                          # 融合後的腫塊先抹平：只抹額、頰、下顎，眼鼻口留著，再刻五官
+        if kind in ("child", "goddess", "god"):                                                   # 融合後的腫塊先抹平：只抹額、頰、下顎，眼鼻口留著，再刻五官
             V = calm(o, V, lambda x, y, z: 1 - np.maximum.reduce([
                 nss(y, .070, .084) * np.exp(-((x / (.021 * nw)) ** 4 + ((z - (nb + .012)) / .034) ** 4)),
                 np.exp(-(((x - eye[0]) / .021) ** 4 + ((z - ez - .004) / .016) ** 4)) * nss(y, .035, .055),
@@ -167,7 +167,7 @@ def face(kind, mat, parent, stone=True, voxel=.0024, neck=True, eye=(.0315, .073
             dz = V[:, 2] - (ez - .012)
             V[:, 2] = np.where(dz < 0, ez - .012 + dz * .84, V[:, 2])
         setv(o, V)
-    o = fuse(P, "face", voxel, 22 if kind == "goddess" else 9 if stone else 26 if kind == "child" else 12, mat, parent, sculpt)
+    o = fuse(P, "face", voxel, 22 if kind == "goddess" else 16 if kind == "god" else 9 if stone else 26 if kind == "child" else 12, mat, parent, sculpt)
     for n, v in A.items():
         attr(o, n, v)
     return o

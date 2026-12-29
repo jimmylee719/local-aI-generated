@@ -172,6 +172,7 @@ class Micro:
         self.neckwear()
         self.btn = [self.button() for _ in range(26)]
         self.lag = C.Follow(lambda t: math.sin(TAU * (t * self.freq - .06)), hz=1.3, damp=.30, warm=3.)
+        self.thigh = {}
         self.queue_f = C.Follow(lambda t: math.sin(TAU * (t * self.freq - .02)), hz=1.0, damp=.22, warm=3.)
 
     # ---------------- 零件
@@ -523,6 +524,7 @@ class Micro:
             r = np.interp(q[:i], [0, .10, .25, kn - .08, kn, kn + .05, kn + .10], [.098, .098, .088, .066, .061, .058, .050])
             f = lambda S, an: .0022 * puff(S * 44 + 2.6 * np.sin(an * 2 + s) + S * 34 * np.cos(an + 1)) * (1 + 1.6 * bend * np.exp(-((S - kn) / .07) ** 2)) + .004 * np.sin(an * 5 + S * 9) * np.exp(-((S - .1) / .15) ** 2)
             self.limb(self.leg_[s], P[:i], T[:i], q[:i], r, (1, 0, 0), f)
+            self.thigh[s] = (P[:i], T[:i], r)
             j = 124 - 50
             j0 = max(0, i - 3)
             Pc, Tc, qc = P[-50:], T[-50:], q[-50:] - kn
@@ -604,7 +606,7 @@ class Micro:
         ex = 2.5
         sx, sy = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (2 / ex), np.sign(fr) * np.abs(fr) ** (2 / ex)
         P = place((w - .010 + f) * sx, (d - .008 + belly + f) * sy + c, z)
-        P = self.push(P, J, .092, nss(z, 1.0, .86))
+        P = self.drape_over(P, a, Rpn, .014, nss(z, 1.10, 1.02), True)
         L.set(P, .5 - f / .010)
         self.vestP = P
         self.drape()
@@ -635,6 +637,7 @@ class Micro:
         wv = sk ** 1.6
         P[..., 1] += -.030 * wv + .046 * wv * np.sin(TAU * (2 * self.freq * t) - 2.4 * sk + v * 2.2)
         P[..., 0] += .105 * wv * lg + .016 * wv * np.sin(TAU * self.freq * t * 2 + v * 7 - 2 * sk)
+        P = self.drape_over(P, a, Rpn, .026, nss(z, 1.12, 1.02), False)                              # 甩完再檢查一次，最後的位置才不會插進腿裡
         vis = pleat + f
         L.set(P, .5 - vis / .030)
         # 扣子：背心前中一排、外套左襟一排
@@ -670,6 +673,51 @@ class Micro:
                 need = np.log1p(np.exp((rr - d) / .012)) * .012
                 P = P + q / (d[..., None] + 1e-6) * (need * mask)[..., None]
         return P
+
+    def drape_over(self, P, a, Rpn, gap, mask, wrap):
+        """布蓋在大腿外面：每一點沿「身體往外」的方向移到腿的表面外 gap。往最近的方向推會推到腿的背面（布被咬掉一塊），所以方向固定往外；
+        再把推出去的量往旁邊攤開，布才像被膝蓋撐起的帳篷，不是一個洞。"""
+        D = np.stack([np.sin(a), np.cos(a), 0 * a], -1) @ Rpn.T
+        out = np.zeros(P.shape[:2])
+        for A_, T_, r_ in self.thigh.values():
+            for i in range(0, len(A_), 2):                                                           # 腿＝一串薄圓盤，照實際的斷面半徑
+                if i + 2 >= len(A_):
+                    break
+                q = P - A_[i]
+                h = q @ T_[i]
+                near = np.exp(-(h / .016) ** 2)
+                q = q - h[..., None] * T_[i]
+                d = D - (D @ T_[i])[..., None] * T_[i]
+                n = np.linalg.norm(d, axis=-1) + 1e-6
+                b = np.einsum("...k,...k->...", q, d) / n
+                R = r_[i] + gap
+                disc = R * R - (np.einsum("...k,...k->...", q, q) - b * b)
+                s = np.where(disc > 0, -b + np.sqrt(np.maximum(disc, 0)), 0) / np.maximum(n, .45)
+                out = np.maximum(out, np.clip(s, 0, .30) * nss(near, .25, .60))
+        out = out * mask
+        K = out.copy()
+        for _ in range(26):                                                                         # 攤開：鄰居的平均，但不低於需要的量
+            up_, dn_ = np.vstack([K[:1], K[:-1]]), np.vstack([K[1:], K[-1:]])
+            if wrap:
+                lf, rt = np.roll(K, 1, 1), np.roll(K, -1, 1)
+            else:
+                lf, rt = np.hstack([K[:, :1], K[:, :-1]]), np.hstack([K[:, 1:], K[:, -1:]])
+            K = np.maximum(out, (up_ + dn_ + lf + rt) / 4)
+        return P + D * K[..., None]
+
+    def bite(self, gap=0.):
+        """檢查：背心和外套（腰以下）有幾個點在大腿裡面、最深多少。"""
+        res = {}
+        for nm, L in (("vest", self.vest), ("coat", self.coat)):
+            V = C.arrays(L.o)[0]
+            deep = np.zeros(len(V))
+            for A_, T_, r_ in self.thigh.values():
+                d = np.linalg.norm(V[:, None] - A_[None], axis=-1)
+                j = d.argmin(1)
+                ok = (j > 2) & (j < len(A_) - 3)
+                deep = np.maximum(deep, np.where(ok, r_[j] + gap - d.min(1), 0))
+            res[nm] = (int((deep > .002).sum()), round(float(deep.max()), 4))
+        return res
 
     def ground_fx(self, t):
         pass
