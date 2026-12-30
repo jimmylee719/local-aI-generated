@@ -379,3 +379,67 @@ def swag_folds(s, h, N=6, seed=0):
     q = h / (.12 + .88 * sag)
     ph = q * N + .35 * np.sin(s * 5 + r.uniform(0, 6)) + .2 * np.sin(s * 11 + r.uniform(0, 6))
     return np.abs(np.sin(ph * np.pi)) ** .7 * np.clip(q * 5, 0, 1) * np.clip((1.12 - q) * 5, 0, 1) * (.35 + .65 * sag)
+
+
+# ---------------------------------------------------------------- 鱗片、毛、細管（2026-12-30，蚊子 craft_mosquito.py）
+def _unit(v):
+    import numpy as np
+    return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
+
+
+def frames(P):
+    """一串點的切線和兩個橫向（平行移動，不會打轉）。"""
+    import numpy as np
+    T = _unit(np.gradient(P, axis=0))
+    n = np.cross(T[0], [0, 0, 1.])
+    n = n if np.linalg.norm(n) > .1 else np.cross(T[0], [1., 0, 0])
+    N = [n / np.linalg.norm(n)]
+    for i in range(1, len(P)):
+        v = N[-1] - T[i] * (N[-1] @ T[i])
+        N.append(v / np.linalg.norm(v))
+    N = np.array(N)
+    return T, N, np.cross(T, N)
+
+
+def tubev(P, R, seg):
+    import numpy as np
+    T, N, B = frames(P)
+    a = np.linspace(0, TAU, seg, endpoint=False)
+    return P[:, None] + np.asarray(R)[:, None, None] * (N[:, None] * np.cos(a)[None, :, None] + B[:, None] * np.sin(a)[None, :, None])
+
+
+def quads(n, seg, o=0, cap=True):
+    F = [(o + i * seg + k, o + i * seg + (k + 1) % seg, o + (i + 1) * seg + (k + 1) % seg, o + (i + 1) * seg + k) for i in range(n - 1) for k in range(seg)]
+    return F + ([tuple(o + k for k in reversed(range(seg))), tuple(o + (n - 1) * seg + k for k in range(seg))] if cap else [])
+
+
+LEAF = ([[0, 0], [.35, .8], [.35, -.8], [.75, .95], [.75, -.95], [1., .30], [1., -.30]])     # 沿長度、半寬
+
+
+def leaves(p, d, n, L, W, lift, curl=.18):
+    """很多小葉片（鱗、緣毛）：p 根、d 往哪邊倒、n 表面法線、lift 翹起的角度。回傳 (m, 7, 3)。"""
+    import numpy as np
+    d = _unit(d - n * np.sum(d * n, -1, keepdims=True))
+    s = np.cross(n, d)
+    c, z = np.cos(lift)[:, None], np.sin(lift)[:, None]
+    f, up = d * c + n * z, n * c - d * z
+    u, w = np.array(LEAF).T
+    return (p[:, None] + f[:, None] * (u[None] * L[:, None])[..., None] + s[:, None] * (w[None] * W[:, None])[..., None]
+            + up[:, None] * ((-curl * u ** 2 - .10 * np.abs(w))[None] * L[:, None] * .5)[..., None])
+
+
+def leaf_faces(m, o=0):
+    b = [(0, 2, 4, 3), (0, 3, 1), (3, 4, 6, 5)]
+    return [tuple(o + i * 7 + k for k in f) for i in range(m) for f in b]
+
+
+def scatter(V, F, n, rng, dens=None):
+    """照面積在四邊形網格上撒點：回傳 (點, 法線, 面編號, 雙線性座標)。"""
+    import numpy as np
+    Q = V[F]
+    nn = np.cross(Q[:, 2] - Q[:, 0], Q[:, 3] - Q[:, 1])
+    A = np.linalg.norm(nn, axis=1) * (1 if dens is None else dens)
+    i = rng.choice(len(F), n, p=A / A.sum())
+    s, t = rng.random((2, n))
+    w = np.stack([(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t], -1)
+    return np.sum(Q[i] * w[..., None], 1), _unit(nn[i]), i, w
