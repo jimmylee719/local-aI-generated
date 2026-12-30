@@ -1331,5 +1331,18 @@
     },
     "est_min": 12,
     "trial": "2026-12-30 新片型（shorts-pilot 每日自動補），待使用者評估"
+  },
+  "how_gps": {
+    "title": "3D 原理：手機怎麼知道你在哪（GPS，20 秒循環版）",
+    "script": "world_how_gps.py",
+    "kind": "build",
+    "fps": 24,
+    "frames": 468,
+    "est_min": 15,
+    "params": {"w": 720, "h": 1280, "samples": 24, "anim": true, "frames": [1, 468], "out_fps": 60, "blur": true},
+    "summary": "傍晚車內手機地圖的藍點；鏡頭抬頭上天，衛星的原子鐘發出橘色電波球殼，手機晚 0.07 秒聽到＝2.1 萬公里；球殼碰到地球是一個圓，兩顆剩兩點、三顆剩一點；手機時鐘不準四個圓都碰不到，第四顆把時鐘調對，圓收成一點；往下衝回手機地圖同一個藍點，接回第 1 格。",
+    "trial": "2026-12-30 新片型（shorts-pilot 每日自動補），待使用者評估",
+    "framing": [{"frames": [1, 460], "objects": ["pc_body"], "min_w": 0.42, "max_out": 0.0, "max_top": 0.84}, {"frames": [150, 188], "objects": ["pg_body"], "min_w": 0.32, "max_out": 0.0, "max_top": 0.82}, {"frames": [345, 395], "objects": ["pg_body"], "min_w": 0.2, "max_out": 0.0, "max_top": 0.82}],
+    "clip": [{"frames": [150, 345, 400], "parts": ["pg_body"], "solids": ["earth"], "max_in": 0.0}]
   }
 }
