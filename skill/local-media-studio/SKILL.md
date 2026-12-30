@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中英文旁白與角色配音（VoxCPM2，首選）、日韓文與方言配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、單張圖轉遊戲用 3D 模型（TripoSR → .glb）、Blender 3D 動畫影片（商品轉台、環繞鏡頭，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中英文旁白與角色配音（VoxCPM2，首選）、日韓文與方言配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、3D 影片轉成寫實影片（Blender 定動作，AI 換質感）、Blender 3D 動畫影片（商品轉台、環繞鏡頭，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -30,7 +30,8 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 「練到跟參考一樣」、新題材要反覆調提示詞、品質一直不穩 | `references/training-method.md`（一輪只改一件事、量化、換種子驗證、做不到就換方法、記錄後 commit） |
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
-| 3D 模型、.glb、遊戲道具、圖轉 3D | §7c 3D + `references/3d-models.md` |
+| 3D 模型、.glb、遊戲道具 | 用 Blender 建模：`references/blender.md`（圖轉 3D 的模型已於 2026-12-31 移除：背面是猜的、細節不足） |
+| 3D 影片變寫實、像真的拍的、大動作或長運鏡的寫實影片 | §6「3D 轉寫實」+ `references/video.md` §3f |
 | 3D 動畫影片：商品轉台、環繞、推鏡、片頭；「用 Blender 做影片」 | §7c-2 Blender 鏡頭腳本 |
 | 用 Blender 程式生成整個場景／世界（山寺、奇幻場景，不靠下載素材） | `references/blender.md`「程式生成整個世界」、`tools/3d/world_temple_dusk.py` |
 | 3D 鏡頭要有真人手持感；用 iPhone 當 Blender 攝影機；從手持影片量出鏡頭晃動 | `references/blender.md`「手持攝影機」、`tools/3d/handheld/` |
@@ -60,7 +61,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
 2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
 3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp、opencc，ComfyUI v0.49.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
-4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 55GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice voice-zh voice-vox ears listen 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
+4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 53GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice voice-zh voice-vox ears listen 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
 5. 在 repo 根目錄建捷徑 `ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio`（全域 skill；不要複製，複本會過期），之後任何資料夾都能用。
 6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
 
@@ -72,7 +73,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 - **ComfyUI 擴充節點只從官方 ComfyUI Registry 裝**，能用內建節點就不要裝。
 - **ComfyUI 只聽 127.0.0.1**，不能改成 `0.0.0.0` 或 `--listen` 不帶位址。
 - 不動使用者其他 AI 代理或本機 LLM 服務（例如 OpenClaw、Ollama）的檔案與模型；生成前請使用者先把它們的模型卸載以釋放記憶體。
-- **同時只跑一條管線**（16GB）：音效、配音、影片都很吃記憶體。跑非 ComfyUI 的工具前，先送 `POST http://127.0.0.1:8188/free {"unload_models":true,"free_memory":true}`。生成腳本、`img2glb.py` 和 `tools/3d/blender` 會自己排全機的隊，輪到了才開 ComfyUI；印「[排隊]」就是在等別人，不要重送也不要中斷。
+- **同時只跑一條管線**（16GB）：音效、配音、影片都很吃記憶體。跑非 ComfyUI 的工具前，先送 `POST http://127.0.0.1:8188/free {"unload_models":true,"free_memory":true}`。生成腳本、`tools/video/realize.py` 和 `tools/3d/blender` 會自己排全機的隊，輪到了才開 ComfyUI；印「[排隊]」就是在等別人，不要重送也不要中斷。
 - 不確定 ComfyUI 的做法時查 docs.comfy.org 或 STUDIO/comfyui 原始碼，不要憑記憶。
 - **報告要老實**：Claude 聽不到聲音、看圖也可能看錯；數據正常不等於好聽好看，沒確認就說沒確認。
 - 使用者資料（未發表研究、公司內部資料）不要送到雲端服務；本工具包全部本機執行就是為了這點。
@@ -153,7 +154,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
 - **寫動作提示前先讀 `references/video.md`**：先看 §2 流程與 §4「沒用的寫法／換方法」；§3b「寫實貓走路」、§3c「摸貓」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
 - **要電影感又要穩**：先照 `references/video.md` §3a「電影感特寫」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
-- **3D 轉寫實（大動作、長運鏡）**：Blender 定動作和鏡頭，`scripts/gen-wan-control.py jobs.json` 照輪廓線影片生成照片質感；960×544、81 格約 7 分鐘（加速檔 0.6、6 步）。步驟見 `references/video.md` §3f。
+- **3D 轉寫實（大動作、長運鏡）**：Blender 定動作和鏡頭，一支指令 `tools/video/realize.py job.json`（控制台「3D 轉寫實」同一支）自動切段、做參考圖、抽輪廓線、生成、接片，最長 20 秒；要自己控制每段時用 `scripts/gen-wan-control.py`。960×544、81 格約 7 分鐘，加參考圖約 10 分鐘。步驟見 `references/video.md` §3f。
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
 - **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md` §5 `longplay.py`。
@@ -223,16 +224,6 @@ zsh ~/ai-studio/tools/subtitles/auto_subs.sh in.mp4 out.mp4 zh [--soft]     # �
 - 解讀方式與限制見 `references/ears.md`。
 - **earshot 聆聽功能（已安裝，2026-12-14）**：`earshot describe／ab／realness／timeline／critique`。交付音效前先 `earshot ab A B --query "描述"` 選版本、`realness` 看真實感，回報時附數字（z、p_real、LUFS）。每次 CLI 呼叫要先載入模型約 20–40 秒，多個檔案寫成一支 Python（`from earshot import api`）。新機器要裝時先問使用者（約 1.1GB，含一個 BSD-3 分析模型），見 `references/companion-skills.md`。
 
-## 7c. 3D 模型：TripoSR 圖轉 .glb（不經 ComfyUI，獨立環境 3d-env）
-
-```bash
-~/ai-studio/3d-env/bin/python -I ~/ai-studio/tools/3d/img2glb.py 來源.png 輸出_寬x深x高.glb --size 0.1x0.1x0.12 --faces 3000 --tex 512 --fit stretch [--yaw 45] --preview p.png
-```
-- 約 8 秒／件；輸出 Y 朝上、正面 -Z、原點底部中心、貼圖包在檔內（Godot 直接用）。跑之前先讓 ComfyUI `/free`。
-- **來源圖決定成敗**：用 Z-Image 生白底單一物件，視角寫「接近平視的左前方 3/4」，**不要地面陰影**；俯視等角會歪、正前方會扁。每件轉 `--yaw 0` 和 `--yaw 45` 兩次，看預覽挑正面朝 -Z 的。
-- 厚實圓潤的小物最好；扁平或零碎的（平放遙控器、攤開報紙、平放飛盤）會失敗 → 描述改成厚實造型再生。背面是猜的、常偏深色。
-- 會動的角色沒有骨架：分件生成或只給概念圖。詳細規則、提示詞、驗收見 `references/3d-models.md`。
-
 ## 7c-2. Blender 鏡頭腳本：3D 場景直接渲染成 MP4（不經 ComfyUI）
 
 ```bash
@@ -240,14 +231,14 @@ python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json --still 30   # 先看�
 python3 -I ~/ai-studio/tools/3d/blender_shot.py shot.json              # 正式渲染 → PNG 序列 → x264 MP4
 ```
 範例：`examples/blender-shot/perfume_turntable.json`（內建香水瓶）、`model_orbit.json`（自己的 .glb）。欄位說明在腳本開頭。
-- **主體**：`{"builtin": "perfume"|"mug"|"monkey"}` 或 `{"model": "x.glb", "height": 1.0}`（.glb/.gltf/.obj/.fbx；自動縮放、放到展示台上置中）。TripoSR 轉出的 .glb 可以直接用。
+- **主體**：`{"builtin": "perfume"|"mug"|"monkey"}` 或 `{"model": "x.glb", "height": 1.0}`（.glb/.gltf/.obj/.fbx；自動縮放、放到展示台上置中）。.glb 可以直接用。
 - **會動的角色**：有骨架動作的 .glb 在主體加 `"action": "walk"`（循環播到影片結束）、`"action_speed": 1.0`；先用 `blender_shot.py --actions 模型.glb` 列出有哪些動作。動作是原地播放，配 `turntable`／`orbit` 最自然。
 - **即時監看**：spec 加 `"live": {"title": "…", "prompt": "這段要做什麼、參數、理由"}`，渲染前先拍主體快照、渲染中每格更新控制台「生成過程」，控制台會自動錄影並顯示 prompt（照 references/blender.md「即時監看」規則；其他程式呼叫時也要帶）。
 - **直式 9:16**（Shorts／Reels）：`"w": 1080, "h": 1920`，腳本會依寬度重算距離，整個主體都在畫面裡；`"fit"` 大於 1 拉遠、小於 1 拉近。實測 CC0 Vuena 貓 540×960、Eevee 3 秒約 38 秒。
 - **運動** `move`：`turntable` 物件自轉（360 度可無縫循環）、`orbit` 攝影機繞、`push` 推近、`crane` 由低升高。背景牆會跟著攝影機轉，不會穿幫。
 - **燈光** `light`：studio／warm／night／sunset；`backdrop` 背景牆 RGB，`"none"` 只留地板陰影；`exposure` 整體亮度。
 - **引擎與速度（M6 16GB 實測，1080p）**：`cycles`（寫實、玻璃金屬最好）約 15 秒／格，6 秒影片 35 分鐘 → 排夜間佇列；`eevee` 約 0.5–0.7 秒／格，適合預覽與動態圖文。第一次用 Cycles 會先編譯 GPU 程式約 1.5 分鐘。
-- 跟 AI 影片比：形狀、顏色不會飄，長度不受限，畫面裡的字清楚。限制：會走路、有表情的角色要骨架（TripoSR 模型沒有）；寫實度取決於模型與材質。
+- 跟 AI 影片比：形狀、顏色不會飄，長度不受限，畫面裡的字清楚。限制：會走路、有表情的角色要骨架；寫實度取決於模型與材質。
 - 夜間佇列用 `cmd` 類型：`{"kind": "cmd", "args": ["python3", "-I", ".../blender_shot.py", "shot.json"], "timeout_min": 90}`。跑之前 ComfyUI 先 `/free`（佇列會自動做）。
 - 中途當掉重跑會跳過已渲染的格子；PNG 序列留在 `<輸出>_frames/`，確認影片沒問題後問使用者要不要刪。
 - **3D 需求先上網找現成的模型或範本來改**（CC0 優先；CC BY、非商用的用法照 `references/blender.md`「第一步：先找現成的」），找不到才從零做；下載前列檔名、大小、授權給使用者核准。建遊戲用模型（bpy 腳本、匯出 .glb）的規則與實測配方見 `references/blender.md`。
@@ -379,7 +370,6 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 - `references/narrated-video.md`：旁白影片、配音
 - `references/subtitles.md`：自動聽打、雙語字幕、硬字幕／軟字幕、YouTube 與 Shorts 的字幕建議
 - `references/ears.md`：耳朵（分析、轉文字）的解讀方式與限制
-- `references/3d-models.md`：圖轉 3D（TripoSR）的來源圖寫法、轉檔參數、品質與限制
 - `references/blender.md`：Blender 建模、動作量化、VRoid 角色、程式生成整個世界、現成 3D 素材的授權規則
 - `references/game-assets.md`：遊戲素材清單怎麼列、分給哪條管線
 - `references/companion-skills.md`：earshot、ffmpeg-skill、Remotion、Blender、art-consistency、yt-*／ig-* 等其他 skill 的分工

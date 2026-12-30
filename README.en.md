@@ -35,7 +35,7 @@ Images · music · sound effects · image-to-video · voice-over · bilingual su
 | 🗣️ | Voice-over: English and Chinese narration and characters (VoxCPM2 first, voices designed from a one-line description), Japanese, Korean and dialects; long narration is checked for uneven pitch | VoxCPM2, Qwen3-TTS 1.7B, Kokoro-82M | about real time or faster |
 | 💬 | Automatic transcription, English + Traditional Chinese subtitles, narrated slide videos | Whisper large-v3-turbo | under 2 s for 36 s of speech |
 | 🎮 | Game assets: asset lists, directional sprites, portraits, cards, floor tiles, game sounds | combinations of the above | — |
-| 🧊 | Single image to a game-ready 3D model (.glb) | TripoSR | ~8 s per object |
+| 🎞️ | **3D render to photoreal video**: Blender sets the motion and camera, AI replaces the look (`tools/video/realize.py`, or the console tab) | Wan2.2-Fun-5B-Control + FastWan LoRA, Z-Image | ~10 min per 3.4 s at 960×544 |
 | 🎥 | 3D animation to MP4: product turntables, orbits, push-ins, rigged characters playing a looped action, 16:9 or 9:16 (headless Blender, `tools/3d/blender_shot.py`) | Blender (GPL app, not a model) | Cycles ~15 s/frame, Eevee ~0.7 s/frame at 1080p |
 | 🥊 | Anime fight shot: two CC0 VRoid characters spar in an octagon: slip, straight right, slow-motion reaction, with toon lighting, expressions, impact effects and sound (`tools/3d/fight/run.sh`; the VRoid models are downloaded separately, see docs/INSTALL.md 1-4) | Blender + CC0 VRoid characters | 3.2 s at 1080p60, one command |
 | 🏯 | Whole worlds built from code: terrain, buildings, cherry trees, grass, animals and sky made in Python with geometry nodes, no downloaded assets (`tools/3d/world_temple_dusk.py`, example in `examples/blender-world/`; `stage` 1–7 renders a layer-by-layer breakdown) | Blender geometry nodes | ~1.4 s/frame at 720×1280 |
@@ -69,7 +69,7 @@ You need an Apple Silicon Mac with 16GB or more, about 65GB of free disk space, 
 
    > Download https://github.com/jimmylee719/local-aI-generated into this folder and set it up
 
-3. Following the repo's `CLAUDE.md`, Claude checks your Mac, installs the software, lists the models to download (about 55GB, and it asks first), downloads and verifies them, installs the global skill and runs an end-to-end test.
+3. Following the repo's `CLAUDE.md`, Claude checks your Mac, installs the software, lists the models to download (about 53GB, and it asks first), downloads and verifies them, installs the global skill and runs an end-to-end test.
 4. Then just ask for what you need, for example:
    - "Make ten lo-fi study tracks, 2½ minutes each"
    - "Generate the sound of rain on a window"
@@ -84,7 +84,7 @@ git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
 zsh setup/install.sh                          # software environment (~8GB)
 python3 -I setup/download_models.py --list    # model list and sizes
-python3 -I setup/download_models.py           # all models (~55GB, resumable, SHA-256 verified)
+python3 -I setup/download_models.py           # all models (~53GB, resumable, SHA-256 verified)
 mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio   # Claude Code global skill
 zsh examples/smoke-test/run.sh                # end-to-end test (~12 minutes)
 open ~/ai-studio/"AI 工作室.app"              # open the console
@@ -95,7 +95,7 @@ You can clone elsewhere: `install.sh` links `~/ai-studio` to your clone (overrid
 ## How it is put together
 
 - **ComfyUI** (GPL-3.0) runs images, music and video. It listens on `127.0.0.1` only. The scripts in `scripts/` send jobs to its local API.
-- **Separate Python environments** run the rest so they do not conflict: sound effects (`sfx-env`), English voice-over (`tts-env`), Chinese voice-over (`tts-zh-env`), voice design (`voxcpm-env`) and 3D (`3d-env`).
+- **Separate Python environments** run the rest so they do not conflict: sound effects (`sfx-env`), English voice-over (`tts-env`), Chinese voice-over (`tts-zh-env`) and voice design (`voxcpm-env`).
 - **Subtitles and video assembly** use this project's own code (PIL + ffmpeg): each render produces a version with burned-in subtitles, one without, and English, Chinese and bilingual `.srt` files.
 
 - **Overnight queue** (`tools/pipeline/night_queue.py queue.json`): images, music, sound effects, voice-over and video run one after another (one pipeline at a time on 16GB). ComfyUI is told to free memory between tools, every job has a timeout, a failed job does not stop the rest, the Mac stays awake until the queue ends, and a `report.md` is written to `logs/`. It checks memory and Ollama before starting and only warns; it never closes other programs.

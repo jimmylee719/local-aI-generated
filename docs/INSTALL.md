@@ -14,9 +14,9 @@
 | 項目 | 需求 |
 |---|---|
 | 電腦 | Apple Silicon Mac（M1 以後），**16GB 統一記憶體以上**（8GB 跑不動影片與音效） |
-| 硬碟 | 至少 **75GB** 可用空間（模型約 55GB、軟體約 8GB、暫存與成品） |
+| 硬碟 | 至少 **75GB** 可用空間（模型約 53GB、軟體約 8GB、暫存與成品） |
 | 系統 | macOS 14 以後 |
-| 網路 | 安裝時要下載約 55GB；之後可以離線使用 |
+| 網路 | 安裝時要下載約 53GB；之後可以離線使用 |
 | 時間 | 軟體 10–20 分鐘；模型下載看網速（100Mbps 約 1–1.5 小時） |
 
 記憶體更大（24GB、32GB、64GB）也是裝同一套，速度會比較快；適合大記憶體的更強模型列在 `skill/local-media-studio/references/model-watch.md`「值得注意但目前沒採用」，可以請 Claude 幫你評估升級。
@@ -52,7 +52,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile && source ~/.zprofile
 
 ### 1-4.（選用）安裝 Blender：要用控制台的 3D 鏡頭、3D 場景、Blender 才需要
 
-商品轉台、環繞鏡頭這類 3D 動畫影片要用 Blender。圖轉 3D（做出 `.glb`）和成品庫裡的 3D 預覽不需要。到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」即可（實測 5.3.1，免費、GPL）。不做 3D 動畫可以跳過。裝在別的位置時，用環境變數 `BLENDER=/路徑/Blender` 指定。
+商品轉台、環繞鏡頭這類 3D 動畫影片要用 Blender。成品庫裡的 3D 預覽不需要。到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」即可（實測 5.3.1，免費、GPL）。不做 3D 動畫可以跳過。裝在別的位置時，用環境變數 `BLENDER=/路徑/Blender` 指定。
 
 同一個 Blender 也用在「動漫打鬥」（`tools/3d/fight/`）和「程式生成整個世界」（`tools/3d/world_temple_dusk.py`）。世界範例不需要任何額外檔案；動漫打鬥要另外下載 VRoid 官方的 CC0 範例角色（不放在 repo 裡）：
 
@@ -113,7 +113,7 @@ zsh setup/install.sh
 
 # 3-4. 看模型清單，再下載（可續傳、會驗證 SHA-256）
 python3 -I setup/download_models.py --list
-python3 -I setup/download_models.py                       # 全部，約 55GB
+python3 -I setup/download_models.py                       # 全部，約 53GB
 #   或只裝部分，例如：
 #   python3 -I setup/download_models.py --only image music voice-zh ears listen
 
@@ -147,7 +147,6 @@ open ~/ai-studio/"AI 工作室.app"
 | `voice-vox` | VoxCPM2 8-bit（用一句話描述聲音的配音） | 3.2GB | Apache-2.0 |
 | `ears` | Whisper large-v3-turbo（聽打、字幕） | 0.87GB | MIT |
 | `listen` | earshot 聆聽模型 CLAP＋AST（讓 AI 判斷聲音） | 1.1GB | Apache-2.0／BSD-3-Clause |
-| `3d` | TripoSR（圖轉 3D） | 1.7GB | MIT |
 
 earshot 本身做音效不需要模型（UI 音、環境聲、腳步等，約 2 秒一個）。
 

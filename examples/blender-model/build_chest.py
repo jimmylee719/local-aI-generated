@@ -1,6 +1,6 @@
 """Blender 建模訓練 r1：寶箱，三種風格（只改風格這一件事）。
 用法：Blender -b --factory-startup -noaudio -P build_chest.py -- <lowpoly|toon|textured> out.glb
-慣例（跟 img2glb 一致）：匯出後 Y 朝上、正面 -Z、原點底部中心；蓋子是獨立物件，原點在後方鉸鍊，遊戲轉蓋子就能開箱。
+慣例（給遊戲用的 .glb）：匯出後 Y 朝上、正面 -Z、原點底部中心；蓋子是獨立物件，原點在後方鉸鍊，遊戲轉蓋子就能開箱。
 """
 import math, sys, os
 import bpy, bmesh

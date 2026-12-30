@@ -4,7 +4,7 @@
 
 ### 專為 **Apple M6・16GB** Mac 打造的最強免費地端 AI 生成工作室
 
-圖片・音樂・音效・影片・中英配音・雙語字幕・遊戲素材・3D 模型 —— **全部離線、全部免費、可商用**
+圖片・音樂・音效・影片・中英配音・雙語字幕・遊戲素材・3D 動畫 —— **全部離線、全部免費、可商用**
 
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-M6%20%C2%B7%2016GB-black?logo=apple)
 ![Offline](https://img.shields.io/badge/100%25-%E9%9B%A2%E7%B7%9A%E6%9C%AC%E6%A9%9F-2ea44f)
@@ -17,7 +17,7 @@
 
 </div>
 
-> Free, fully offline AI media studio tuned for a 16GB Apple Silicon (M6) Mac: images, music, sound effects, image-to-video, English & Chinese voice-over, bilingual subtitles, game assets and image-to-3D — Apache-2.0 / MIT models only, installed and driven by Claude Code with one sentence.
+> Free, fully offline AI media studio tuned for a 16GB Apple Silicon (M6) Mac: images, music, sound effects, image-to-video, English & Chinese voice-over, bilingual subtitles, game assets and 3D-to-photoreal video — Apache-2.0 / MIT models only, installed and driven by Claude Code with one sentence.
 
 ![AI 工作室首頁：每條製作流程畫成一條時間軸](docs/images/console-home.jpg)
 
@@ -42,9 +42,10 @@
 | 🗣️ | 配音：中英文旁白與角色（首選 VoxCPM2，一句話描述就能做出聲線）、日韓文與方言；長旁白會自動檢查有沒有忽高忽低 | VoxCPM2、Qwen3-TTS 1.7B、Kokoro-82M | 約即時速度或更快 |
 | 💬 | 自動聽打字幕、英文＋繁中雙語字幕、旁白簡報影片 | Whisper large-v3-turbo | 36 秒語音不到 2 秒 |
 | 🎮 | 遊戲素材：素材清單規劃、方向圖、頭像、卡牌、地板磚、遊戲音效 | 以上組合 | — |
-| 🧊 | 單張圖轉遊戲用 3D 模型（.glb） | TripoSR | 約 8 秒／件 |
+| 🎞️ | **3D 影片轉寫實**：Blender 定動作和鏡頭，AI 換成照片質感（`tools/video/realize.py`，控制台「3D 轉寫實」） | Wan2.2-Fun-5B-Control＋FastWan 加速檔、Z-Image | 每 3.4 秒約 10 分鐘（960×544） |
 | 🎥 | 3D 動畫影片：商品轉台、環繞、推鏡（Blender 背景渲染） | Blender（GPL 軟體，不是模型） | 寫實 15 秒／格；快速 0.7 秒／格 |
 | 🥊 | 動漫打鬥：兩個 CC0 VRoid 角色在八角籠對打，閃拳、直拳命中、慢動作，含卡通光影、表情、衝擊特效與音效 | Blender＋VRoid CC0 角色 | 3.2 秒 1080p 60 格，一個指令出片 |
+| 🚵 | 高速追車短片：空拍追登山車 → 定格掃描 3D 分層 → 俯衝進第一人稱 → 慢動作飛躍（`tools/3d/ridge_chase/run.sh`） | Blender 程式建模＋深度動態模糊 | 25 秒 1080p 約 1 小時 |
 | 🏯 | 程式生成整個世界：地形、建築、櫻花樹、草、動物、天空全用 Python 蓋，不下載任何素材 | Blender 幾何節點 | 720×1280 約 1.4 秒／格 |
 | 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
 
@@ -67,10 +68,10 @@
 | | 修圖 | 在圖上塗掉不滿意的地方重畫，或整張換畫風、光線 |
 | 影片 | 圖生影片 | 動作＋運鏡＋穩定鎖定，3.4–15 秒（自動串接） |
 | | 短片 | 13 種片型 × 6 套分鏡模板，畫面、配音、中英字幕、配樂、調色一次做完 |
+| | 3D 轉寫實 | 放一支 3D 影片，動作和鏡頭不變，畫面變成照片質感；可先看一格 |
 | | 無縫循環 | 在圖上框出燈光、熱氣、火、雨、水波，做成首尾相接的 1080p 背景動畫 |
 | 聲音 | 音樂、配音、音效 | 16 種曲風範本；固定旁白聲音或一句話描述聲線；環境聲與動作音效 |
-| 3D | 圖轉 3D | 白底物件圖變成 `.glb` |
-| | 3D 鏡頭 | 即時取景器調構圖，選打光和運鏡，算成影片（需另裝 Blender） |
+| 3D | 3D 鏡頭 | 即時取景器調構圖，選打光和運鏡，算成影片（需另裝 Blender） |
 | | 3D 場景 | 程式建好的完整場景，選一個直接算（需另裝 Blender） |
 | | Blender | 讀出骨架、動作、面數；一鍵轉台、算動作、匯出與驗收 `.glb`；沙盒裡跑 Python |
 | 完成 | 後製合成、自動字幕 | 任何影片加旁白、自動壓低的配樂、中英字幕 |
@@ -92,7 +93,7 @@
 
    > 請把 https://github.com/jimmylee719/local-aI-generated 下載到這個資料夾並啟用
 
-3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 55GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
+3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 53GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
 4. 完成後，直接說你要什麼素材就好，例如：
    - 「幫我生 5 張不同畫風的早安圖範本，媽媽、小男孩和一隻長頸鹿」
    - 「做 10 首 lo-fi 讀書音樂，每首 2 分半」
@@ -109,7 +110,7 @@ git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
 zsh setup/install.sh                          # 軟體環境（約 8GB）
 python3 -I setup/download_models.py --list    # 看模型清單與大小
-python3 -I setup/download_models.py           # 下載全部模型（約 55GB，可續傳、會驗證 SHA-256）
+python3 -I setup/download_models.py           # 下載全部模型（約 53GB，可續傳、會驗證 SHA-256）
 mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio   # Claude Code 全域 skill（用捷徑，git pull 後自動是最新版）
 zsh examples/smoke-test/run.sh                # 全流程測試（約 12 分鐘）
 open ~/ai-studio/"AI 工作室.app"              # 開控制台（install.sh 已建立；沒有的話 zsh setup/make-console-app.sh）
@@ -134,7 +135,7 @@ clone 到別的位置也可以：`install.sh` 會把 `~/ai-studio` 建成捷徑�
 | 英文配音 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | 0.35 GB | 約 4 倍即時速度 | 獨立環境 `tts-env` |
 | 耳朵：語音轉文字 | [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp)（whisper.cpp，Q8_0） | MIT | 0.87 GB | 36 秒語音不到 2 秒 | whisper-cli（Homebrew） |
 | 耳朵：音樂分析 | librosa | ISC | — | 3 分鐘的歌約 10 秒 | 獨立環境 `sfx-env` |
-| 圖轉 3D 模型（.glb） | [TripoSR](https://huggingface.co/stabilityai/TripoSR) | MIT | 1.7 GB | 約 8 秒／件 | 獨立環境 `3d-env` |
+| 3D 影片轉寫實 | [Wan2.2-Fun-5B-Control](https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF)＋[FastWan 加速檔](https://huggingface.co/Kijai/WanVideo_comfy) | Apache-2.0 | 4.9 GB | 81 格約 7 分鐘（960×544，不含參考圖） | ComfyUI |
 | 字幕、旁白影片、lo-fi 後製 | 本專案的程式（PIL＋ffmpeg） | — | — | 1080p30，約 1 分鐘渲染 1 分鐘影片 | ComfyUI 的 Python 環境 |
 
 速度比較：同一張圖、同樣 640×352、81 格的影片，原本的 Wan2.2 5B（20 步）要 616 秒，FastWan 只要 80 秒（7.7 倍），動作也更完整。
@@ -236,18 +237,22 @@ $PY -I tools/ears/listen.py compare A.mp3 B.mp3      # 粗略相似度
 ```
 Claude 本身聽不到聲音；這些工具把聲音轉成數字與文字，讓它能檢查速度、起伏、配音念錯的字（例如 AI 把 Xience 念成像「Zion's」）。好不好聽仍要人判斷。解讀方式：[`references/ears.md`](skill/local-media-studio/references/ears.md)
 
-### 圖轉遊戲用 3D 模型（.glb）
+### 3D 影片轉寫實
 ```bash
-~/ai-studio/3d-env/bin/python -I tools/3d/img2glb.py 沙發.png sofa_2.2x0.8x0.9.glb --size 2.2x0.8x0.9 --faces 8000 --tex 1024 --preview p.png
+cat > real.json <<'J'
+{"video": "~/Desktop/我的3D影片.mp4", "name": "ridge_real", "folder": "demo",
+ "text": "two mountain bikers riding on a narrow dirt trail along a grassy ridge, the near rider in a blue jersey and white helmet"}
+J
+~/ai-studio/comfyui/.venv/bin/python -I tools/video/realize.py real.json     # 加 "still": true 先看一格
 ```
-白底單一物件圖 → 去背 → TripoSR 重建 → 減面 → 烘焙貼圖 → Godot 座標（Y 朝上、正面 -Z、原點在底部中心）。適合玩具風的小道具；背面是模型猜的。來源圖寫法與限制：[`references/3d-models.md`](skill/local-media-studio/references/3d-models.md)
+AI 做不好大動作和長運鏡，3D 做不出真實質感，這裡把兩個接起來：每段挑一格做成寫實參考圖 → 抽輪廓線 → 照輪廓線的動作生成 → 接回一支影片。最長 20 秒。原片要清楚，不要有動態模糊和字。空拍、跟拍、慢動作效果最好；第一人稱高速往前衝，近處地面會糊。做法與限制：[`references/video.md`](skill/local-media-studio/references/video.md) §3f
 
 ### Blender 鏡頭腳本：3D 動畫直接出 MP4
 ```bash
 python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json --still 30   # 先看構圖
 python3 -I tools/3d/blender_shot.py examples/blender-shot/perfume_turntable.json             # 出片
 ```
-一個 JSON 寫主體（內建香水瓶／馬克杯，或自己的 .glb，例如 TripoSR 轉出來的）、攝影機運動（轉台、環繞、推近、升降）、燈光風格（白棚、暖色、夜色、夕陽）和背景顏色，有骨架動作的模型可以指定播哪個動作（例如走路，循環到片尾；`--actions 模型.glb` 列出動作），也能出直式 9:16（1080×1920，會自動把整個主體框進畫面）。Blender 不開視窗在背景渲染，再用 ffmpeg 合成 MP4。形狀和顏色從頭到尾不會飄、長度不受限、畫面裡的字是清楚的。需要先從 [blender.org](https://www.blender.org/download/) 安裝 Blender（實測 5.3.1）。速度（1080p）：寫實 Cycles 約 15 秒／格（6 秒影片 35 分鐘，建議排夜間佇列），快速 Eevee 約 0.7 秒／格。
+一個 JSON 寫主體（內建香水瓶／馬克杯，或自己的 .glb）、攝影機運動（轉台、環繞、推近、升降）、燈光風格（白棚、暖色、夜色、夕陽）和背景顏色，有骨架動作的模型可以指定播哪個動作（例如走路，循環到片尾；`--actions 模型.glb` 列出動作），也能出直式 9:16（1080×1920，會自動把整個主體框進畫面）。Blender 不開視窗在背景渲染，再用 ffmpeg 合成 MP4。形狀和顏色從頭到尾不會飄、長度不受限、畫面裡的字是清楚的。需要先從 [blender.org](https://www.blender.org/download/) 安裝 Blender（實測 5.3.1）。速度（1080p）：寫實 Cycles 約 15 秒／格（6 秒影片 35 分鐘，建議排夜間佇列），快速 Eevee 約 0.7 秒／格。
 
 ### 會動的 3D 角色：先找現成模型，再跟 YouTube 比動作
 做遊戲角色動作時，**先找已經有骨架和動作的現成模型來改**（GitHub、BlendSwap、Quaternius、Sketchfab…），比從零做快得多也準得多。流程：
@@ -392,7 +397,7 @@ tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、post_mix.py（後製合成）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
-tools/3d/                 img2glb.py（圖轉 3D .glb）、blender_shot.py（Blender 3D 動畫出片）、fight/（動漫打鬥鏡頭與可重用的 VRoid 人物動作工具）、world_temple_dusk.py（程式生成整個世界）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
+tools/3d/                 blender_shot.py（Blender 3D 動畫出片）、fight/（動漫打鬥鏡頭與可重用的 VRoid 人物動作工具）、ridge_chase/（登山車追車短片）、world_temple_dusk.py（程式生成整個世界）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill

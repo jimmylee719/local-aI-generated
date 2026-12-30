@@ -26,7 +26,7 @@
 | BGM、戰鬥曲、迴圈音樂 | §4 音樂＋`audio.md`（迴圈 BGM 做法） | — |
 | UI 音、金幣、8-bit、重複動作音、環境底噪 | §5 earshot：`earshot make --set game -o 資料夾/`（set：ui／game／arcade） | 約 2 秒一個 |
 | 照描述的特定音效（怪物吼叫、厚重門、特殊材質腳步） | §5 MOSS-SoundEffect | 2026-12-14 評分：特定描述 MOSS 較符合 |
-| 3D 道具 .glb | §7c TripoSR＋blender-* skill 修模型 | 來源圖用正面、白底、單一物件 |
+| 3D 道具 .glb | Blender 程式建模（`blender.md`＋blender-* skill） | 匯出後照 `blender.md` 的慣例驗收 |
 | 像素風 | 先生高解析，再縮圖＋減色；可參考 pixel-art skill | — |
 | 網頁遊戲的小插圖（卡牌、頭像、圖示） | §3，縮成 72px webp；程式框架見 pixel-web-game skill | — |
 

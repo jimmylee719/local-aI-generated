@@ -18,7 +18,7 @@
 | 日常音效＋聆聽 | earshot（工具）＋ CLAP（laion/larger_clap_general）＋ AST | MIT／Apache-2.0／BSD-3-Clause | 2026-12-14 安裝；UI 音、循環底噪約 2 秒／個；聆聽功能讓 Claude 用數字判斷聲音 |
 | 耳朵（語音轉文字） | Whisper large-v3-turbo（whisper.cpp ggml Q8_0） | MIT | 多語言、Metal 加速，36 秒語音不到 2 秒 |
 | 耳朵（音樂分析） | librosa | ISC | 速度、調性、段落、響度 |
-| 圖轉 3D | TripoSR（stabilityai／VAST，1.68GB） | MIT | 16GB Mac 上唯一可用又可商用的；約 8 秒／件，背面是猜的（2026-12-02 加入） |
+| 3D 轉寫實影片 | Wan2.2-Fun-5B-Control（GGUF Q6_K）＋FastWan 加速 LoRA | Apache-2.0 | 照輪廓線影片的動作和運鏡生成；強度 0.6、6 步，每段 25 分鐘 → 7 分鐘（2026-12-31 加入） |
 
 ## 值得注意但目前沒採用
 

@@ -39,8 +39,7 @@ HISTORY = os.path.join(WORK, "history.json")
 COMFY = "http://127.0.0.1:8188"
 PY_COMFY = os.path.join(STUDIO, "comfyui/.venv/bin/python")
 PY = {"sfx": os.path.join(STUDIO, "sfx-env/bin/python"), "tts": os.path.join(STUDIO, "tts-zh-env/bin/python"),
-      "vox": os.path.join(STUDIO, "voxcpm-env/bin/python"),
-      "3d": os.path.join(STUDIO, "3d-env/bin/python")}
+      "vox": os.path.join(STUDIO, "voxcpm-env/bin/python")}
 S = os.path.join(STUDIO, "scripts")
 PORT = int(os.environ.get("STUDIO_PORT", "8790"))
 AUTO_CLOSE = "--auto-close" in sys.argv
@@ -110,7 +109,7 @@ def sh(argv):
 
 # 屬於 AI 工作室的程式（合併成一項顯示，括號裡列出各自佔用）
 STUDIO_PARTS = [("comfyui/main.py", "ComfyUI"), ("main.py --listen 127.0.0.1 --port 8188", "ComfyUI"), ("sfx-env", "音效"),
-                ("tts-zh-env", "配音"), ("voxcpm-env", "配音"), ("tts-env", "英文配音"), ("3d-env", "3D"), ("studio_console.py", "控制台"),
+                ("tts-zh-env", "配音"), ("voxcpm-env", "配音"), ("tts-env", "英文配音"), ("studio_console.py", "控制台"),
                 ("ai-studio/", "其他工具"), ("ffmpeg", "ffmpeg")]
 FRIENDLY = [("ollama", "Ollama"), ("openclaw", "龍蝦 OpenClaw"), ("Blender", "Blender")]
 
@@ -264,6 +263,20 @@ def seed_of(p):
     """使用者指定的種子；空白就隨機。"""
     s = str(p.get("seed") or "").strip()
     return int(s) % 2 ** 31 if s.isdigit() else rand_seed()
+
+
+def video_seconds(f):
+    """影片長度（秒）；讀不出來回傳 0。"""
+    try:
+        return float(sh([shutil.which("ffprobe") or "/opt/homebrew/bin/ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "format=duration", "-of", "csv=p=0", f]).strip())
+    except ValueError:
+        return 0
+
+
+def real_parts(secs):
+    """3D 轉寫實要分幾段（一段 81 格，重疊 9 格；和 tools/video/realize.py 一致）。"""
+    n = int(secs * 24)
+    return 1 if n < 90 else -(-(n - 9) // 72)
 
 
 def prep_image(src, name, *args):
@@ -496,18 +509,21 @@ def build(kind, p, jid):
             argv.append("--soft")
         cfg, comfy, out = None, False, "videos"
         title = f"自動字幕（{lang}{'，可開關' if p.get('soft') else '，燒進畫面'}）"
-    elif kind == "3d":
-        img = need_file()
-        outdir = os.path.join(OUTPUT, "3d", folder)
-        os.makedirs(outdir, exist_ok=True)
-        dims = (p.get("dims") or "1x1x1").strip()
-        if not re.fullmatch(r"[\d.]+x[\d.]+x[\d.]+", dims):
-            raise ValueError("尺寸請寫成 寬x深x高（公尺），例如 1x1x1")
-        base = os.path.join(outdir, f"model_{stamp}")
-        argv = [PY["3d"], "-I", os.path.join(STUDIO, "tools/3d/img2glb.py"), img, base + ".glb", "--size", dims,
-                "--faces", str(clamp(p.get("faces"), 1000, 50000, 8000)), "--preview", base + "_preview.png"]
-        cfg, comfy, out = None, False, "3d"
-        title = f"圖轉 3D（{dims} 公尺）"
+    elif kind == "real":
+        need_text()
+        src = need_file()
+        if not src.lower().endswith(LIB_TYPES["video"]):
+            raise ValueError("請選一支影片（.mp4 或 .mov）")
+        secs = video_seconds(src)
+        if not secs:
+            raise ValueError("這支影片讀不出來，請換一支")
+        if secs > 20.5:
+            raise ValueError(f"一次最長 20 秒，這支有 {secs:.0f} 秒，請先剪短")
+        name, still = f"real_{stamp}", bool(p.get("still"))
+        cfg = {"video": src, "text": text, "name": name, "folder": folder, "seed": seed_of(p), "still": still,
+               "strength": {"0.3": 0.3, "0.45": 0.45}.get(str(p.get("strength")), 0.38)}
+        argv, comfy, out = [PY_COMFY, "-I", os.path.join(STUDIO, "tools/video/realize.py"), jf], True, "videos"
+        title = "3D 轉寫實（先看一格）" if still else f"3D 轉寫實 {secs:.1f} 秒（約 {real_parts(secs) * 10} 分鐘）"
     elif kind == "edit":
         need_text()
         src = need_file()
@@ -644,8 +660,9 @@ def estimate(kind, p):
             return 60 + (90 if p.get("narr_mode") == "tts" else 0) + (150 if p.get("music_mode") == "gen" else 0) + (120 if p.get("subs_mode") == "whisper" else 0)
         if kind == "subs":
             return 150
-        if kind == "3d":
-            return 120
+        if kind == "real":
+            f = os.path.expanduser(p.get("file") or "")
+            return 150 if p.get("still") else real_parts(video_seconds(f) or 3.4) * 600 + 30
         if kind == "edit":
             return clamp(p.get("count"), 1, 4, 1) * 110 + 20
         if kind == "loop":
@@ -951,7 +968,7 @@ def make_thumb(p):
     if not allowed_path(rp) or not os.path.isfile(rp):
         return None
     ext = os.path.splitext(rp)[1].lower()
-    if ext == ".glb":   # 圖轉 3D 會附一張預覽圖
+    if ext == ".glb":   # 同名的 _preview.png 當縮圖
         rp, ext = os.path.splitext(rp)[0] + "_preview.png", ".png"
         if not os.path.isfile(rp):
             return None
@@ -1015,7 +1032,7 @@ def ready_status():
     ex = os.path.exists
     return {"image": comfy and g("image"), "video": comfy and g("video"), "music": comfy and g("music"), "sfx": ex(PY["sfx"]) and g("sfx"),
             "voice": ex(PY["vox"]) and g("voice-vox"), "voice_qwen": ex(PY["tts"]) and g("voice-zh"), "subs": g("ears"),
-            "3d": ex(PY["3d"]) and g("3d"), "blender": ex(BLENDER)}
+            "real": comfy and g("image") and g("video") and g("video-control"), "blender": ex(BLENDER)}
 
 
 # ---------- 即時監看（Live）：ComfyUI 生成過程 + Blender 3D 快照 ----------

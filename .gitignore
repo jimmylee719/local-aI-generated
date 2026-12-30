@@ -2,14 +2,12 @@
 comfyui/
 sfx-env/
 tts-env/
-3d-env/
 tts-zh-env/
 voxcpm-env/
 earshot-env/
 vendor/
 models-sfx/
 models-ears/
-models-3d/
 models-tts-zh/
 models-voxcpm2/
 voices/
@@ -38,3 +36,6 @@ settings.json
 projects/
 *.app/
 tools/3d/scenes/_cache/
+tools/3d/ridge_chase/out/
+tools/3d/ridge_chase/film/
+tools/3d/ridge_chase/cloth/
