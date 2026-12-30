@@ -60,7 +60,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 1. `git clone https://github.com/jimmylee719/local-aI-generated.git` 到目前資料夾（或使用者指定的位置），讀 repo 根目錄的 `CLAUDE.md`。
 2. `zsh setup/install.sh --check` 看機器與現況。沒有 Homebrew 時**不要**代裝：請使用者到 https://brew.sh 自己裝（需要輸入密碼）。
 3. `zsh setup/install.sh`：裝 ffmpeg、espeak-ng、uv、git、whisper-cpp、opencc，ComfyUI v0.49.0＋官方 Registry 的 ComfyUI-GGUF 1.1.10，建立 `sfx-env`、`tts-env`，建立 `~/ai-studio` 捷徑。不需要 sudo，可重複執行。
-4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 51GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice voice-zh voice-vox ears listen 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
+4. `python3 -I setup/download_models.py --list`，把清單（每組大小、授權、總共約 55GB）告訴使用者，**取得同意後**再下載：`python3 -I setup/download_models.py`（或 `--only image music video sfx voice voice-zh voice-vox ears listen 3d` 只裝部分）。支援續傳與 SHA-256 驗證；FastWan 會自動轉成 ComfyUI 格式。
 5. 在 repo 根目錄建捷徑 `ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio`（全域 skill；不要複製，複本會過期），之後任何資料夾都能用。
 6. 跑一次 `zsh examples/smoke-test/run.sh`（約 10 分鐘），全部通過再告訴使用者「可以開始說要做什麼素材了」。
 
@@ -153,6 +153,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - **限制**：後半段顏色與細節會偏離起始圖；畫面中的字一定會變亂碼 → 用沒有字的圖做，文字後製疊上。細節與替代做法（程式動畫、無縫循環）見 `references/video.md`。
 - **寫動作提示前先讀 `references/video.md`**：先看 §2 流程與 §4「沒用的寫法／換方法」；§3b「寫實貓走路」、§3c「摸貓」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
 - **要電影感又要穩**：先照 `references/video.md` §3a「電影感特寫」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
+- **3D 轉寫實（大動作、長運鏡）**：Blender 定動作和鏡頭，`scripts/gen-wan-control.py jobs.json` 照輪廓線影片生成照片質感；960×544、81 格約 7 分鐘（加速檔 0.6、6 步）。步驟見 `references/video.md` §3f。
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
 - **長播放影片（1 小時背景音樂、合輯）**：`python3 -I ~/ai-studio/tools/video/longplay.py plan.json all` → 每首母帶（-14 LUFS、淡入淡出）、整張合輯＋時間軸、每支影片（循環畫面重複、不重新編碼，曲庫第二輪起洗牌）。範例 `examples/longplay/plan.json`；音樂先用 `gen-music-best.py` 挑過版本。做法與驗收見 `references/video.md` §5 `longplay.py`。

@@ -118,6 +118,26 @@
    }
   },
   {
+   "group": "video-control",
+   "dest": "comfyui/models/unet/Wan2.2-Fun-5B-Control-Q6_K.gguf",
+   "url": "https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF/resolve/main/Wan2.2-Fun-5B-Control-Q6_K.gguf",
+   "source": "https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF",
+   "size": 4222602080,
+   "sha256": "67e51f1c4bb36b752fec630e0bbdc54cf6d6fbc605dc62ea11ead1f780782936",
+   "license": "Apache-2.0",
+   "note": "3D 轉寫實：照輪廓線影片的動作和運鏡生成（需要 video 組的編碼器和 VAE）"
+  },
+  {
+   "group": "video-control",
+   "dest": "comfyui/models/loras/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors",
+   "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/FastWan/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors",
+   "source": "https://huggingface.co/Kijai/WanVideo_comfy",
+   "size": 660874456,
+   "sha256": "79290493711b022e1c6e655d803715cd8a91a75cdb139856cad46f354e2f681c",
+   "license": "Apache-2.0",
+   "note": "上面模型的加速檔（強度 0.6、6 步）；由 Apache-2.0 的 FastWan 抽出"
+  },
+  {
    "group": "sfx",
    "dest": "models-sfx/MOSS-SoundEffect-v2.0/transformer/diffusion_pytorch_model.safetensors",
    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/main/transformer/diffusion_pytorch_model.safetensors",

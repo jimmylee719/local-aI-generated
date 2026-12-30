@@ -35,6 +35,8 @@
 | ~~Wan2.2-TI2V-5B GGUF 量化版~~（2026-11-30 經使用者同意刪除，改用 FastWan） | Wan2.2-TI2V-5B-Q5_K_M.gguf | Apache-2.0 | https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF | 2026-11-18 |
 | FastWan2.2-TI2V-5B（3 步蒸餾版，原始模型） | — | Apache-2.0 | https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers | 2026-11-30 |
 | FastWan2.2-TI2V-5B GGUF Q6_K（stable-diffusion.cpp 格式，SHA-256 已核對；本機轉成 ComfyUI 格式後原檔經同意刪除） | FastWan2.2-TI2V-5B-Q6_K-comfy.gguf | Apache-2.0 | https://huggingface.co/PatiPix/FastWan2.2-TI2V-5B-GGUF | 2026-11-30 |
+| Wan2.2-Fun-5B-Control GGUF Q6_K（影片控制：照輪廓／深度影片生成；4.2GB，SHA-256 已核對；原始模型 alibaba-pai/Wan2.2-Fun-5B-Control 為 Apache-2.0） | Wan2.2-Fun-5B-Control-Q6_K.gguf | Apache-2.0 | https://huggingface.co/QuantStack/Wan2.2-Fun-5B-Control-GGUF | 2026-12-30 |
+| FastWan 5B 加速 LoRA rank 128（給上面的控制模型用；661MB，SHA-256 79290493…2f681c；由 Apache-2.0 的 FastWan2.2-TI2V-5B 抽出，轉檔頁面本身沒有標授權） | Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors | Apache-2.0（依原始模型） | https://huggingface.co/Kijai/WanVideo_comfy | 2026-12-31 |
 | umt5-xxl（文字編碼器原始模型） | — | Apache-2.0 | https://huggingface.co/google/umt5-xxl | 2026-11-18 |
 | umt5-xxl GGUF 量化版 | umt5-xxl-encoder-Q4_K_M.gguf | Apache-2.0 | https://huggingface.co/city96/umt5-xxl-encoder-gguf | 2026-11-18 |
 | Wan 2.2 VAE（ComfyUI 官方重新打包） | wan2.2_vae.safetensors | Apache-2.0 | https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged | 2026-11-18 |

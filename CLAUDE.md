@@ -10,7 +10,7 @@
 1. 已經在這個 repo 裡就不用再 clone。先跑 `zsh setup/install.sh --check` 回報機器狀況（晶片、記憶體、硬碟、缺哪些）。
 2. 沒有 Homebrew 時，請使用者自己到 https://brew.sh 安裝（要輸入密碼，不要代為輸入或繞過），裝好再繼續。
 3. `zsh setup/install.sh`（約 10–20 分鐘，下載約 3GB 套件）。不需要 sudo；失敗時看錯誤訊息修正後重跑，它會跳過已完成的步驟。
-4. `python3 -I setup/download_models.py --list`，把各組大小與授權列給使用者（全部約 51GB：圖片 7.5、姿勢控制 2、音樂 10、影片 9.2、音效 11.2、英文配音 0.35、中文配音 voice-zh 4.5、描述聲音配音 voice-vox 3.2、耳朵 0.87、聆聽 listen 1.1（含 BSD-3 的 AST）、圖轉 3D 1.7）。**使用者同意後**才執行 `python3 -I setup/download_models.py`（可用 `--only` 只裝部分）。下載時間長，用背景執行。
+4. `python3 -I setup/download_models.py --list`，把各組大小與授權列給使用者（全部約 55GB：圖片 7.5、姿勢控制 2、音樂 10、影片 9.2、3D 轉寫實 video-control 4.9、音效 11.2、英文配音 0.35、中文配音 voice-zh 4.5、描述聲音配音 voice-vox 3.2、耳朵 0.87、聆聽 listen 1.1（含 BSD-3 的 AST）、圖轉 3D 1.7）。**使用者同意後**才執行 `python3 -I setup/download_models.py`（可用 `--only` 只裝部分）。下載時間長，用背景執行。
 5. 建捷徑 `ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio`（不要複製，複本會過期），讓之後在任何資料夾都能直接說要做什麼素材。若已存在舊版，先比較差異並問使用者是否覆蓋。
 6. 跑 `zsh examples/smoke-test/run.sh`（約 12 分鐘，含中文配音與 earshot）驗證全部管線，把結果與成品位置（`~/Desktop/AI素材/*/toolkit-demo/`）告訴使用者。
 7. 告訴使用者兩種用法：(a) 雙擊 `~/ai-studio/AI 工作室.app` 開本機控制台，不用 Claude 也能操作全部功能（說明在 `docs/CONSOLE.md`；沒建好就跑 `zsh setup/make-console-app.sh`）；(b) 直接對 Claude 說要做什麼素材，例如「幫我生 5 張早安圖範本」「做一首 3 分鐘的 lo-fi」「把這份簡報做成 4 分鐘的英文旁白影片，加中英字幕」。
@@ -30,7 +30,7 @@
 
 ## 目錄
 
-- `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-music-best 多版本自動挑選、gen-sfx 音效、gen-wan-i2v 影片、gen-inpaint、img2img、ComfyUI 啟停）
+- `scripts/`：各管線的批次腳本（gen-batch 圖片、gen-music 音樂、gen-music-best 多版本自動挑選、gen-sfx 音效、gen-wan-i2v 影片、gen-wan-control 3D 轉寫實、gen-inpaint、img2img、ComfyUI 啟停）
 - `tools/`：ears（耳朵：音樂分析、語音轉文字）、video（多段串接長影片、無縫循環動畫 scene_loop、1 小時長播放 longplay）、narrated-video（配音＋字幕影片）、subtitles（自動聽打字幕 auto_subs、中英字幕 burn_subs）、audio（lo-fi 後製、音訊檢查）、images（總覽圖、姿勢骨架、中文字修正）
 - `tools/console/`：本機控制台（`studio_console.py` 伺服器、`index.html` 介面、`presets.json` 選項與版本紀錄、`lib/` 3D 預覽）。改功能時四處一起更新：介面、`index.html` 的 `HELP`、`presets.json` 版本紀錄、`docs/CONSOLE.md`
 - `setup/`：install.sh、download_models.py、models.json（模型清單、大小、SHA-256）、各環境套件版本

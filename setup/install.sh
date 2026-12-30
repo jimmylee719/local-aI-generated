@@ -37,7 +37,7 @@ MEM_GB=$(( $(sysctl -n hw.memsize) / 1073741824 ))
 FREE_GB=$(df -g "$ROOT" | awk 'NR==2{print $4}')
 echo "  晶片：$(sysctl -n machdep.cpu.brand_string)　記憶體：${MEM_GB}GB　可用硬碟：${FREE_GB}GB"
 (( MEM_GB >= 16 )) || warn "記憶體少於 16GB：影片與音效可能跑不動"
-(( FREE_GB >= 60 )) || warn "可用硬碟少於 60GB：模型約 51GB，另需暫存空間"
+(( FREE_GB >= 65 )) || warn "可用硬碟少於 65GB：模型約 55GB，另需暫存空間"
 
 if (( CHECK )); then
   for t in brew ffmpeg espeak-ng uv git whisper-cli opencc; do have $t && echo "  ✓ $t" || echo "  ✗ $t"; done
@@ -158,6 +158,6 @@ say "AI 工作室控制台 App（雙擊開啟，不用 Claude 也能操作全部
 zsh setup/make-console-app.sh || echo "  （App 沒建成也沒關係：zsh scripts/studio-console.sh 一樣能開）"
 
 say "軟體安裝完成。下一步下載模型："
-echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 51GB，含聆聽模型）"
-echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image image-control music video sfx voice voice-zh voice-vox ears listen 3d"
+echo "  python3 -I setup/download_models.py --list     # 先看清單與大小（約 55GB，含聆聽模型）"
+echo "  python3 -I setup/download_models.py            # 下載全部；或加 --only image image-control music video video-control sfx voice voice-zh voice-vox ears listen 3d"
 echo "然後雙擊 ~/ai-studio/「AI 工作室.app」開啟控制台（會自動啟動 ComfyUI）；使用說明見 docs/CONSOLE.md"

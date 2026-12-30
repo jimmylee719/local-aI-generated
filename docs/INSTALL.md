@@ -14,7 +14,7 @@
 | 項目 | 需求 |
 |---|---|
 | 電腦 | Apple Silicon Mac（M1 以後），**16GB 統一記憶體以上**（8GB 跑不動影片與音效） |
-| 硬碟 | 至少 **70GB** 可用空間（模型約 51GB、軟體約 8GB、暫存與成品） |
+| 硬碟 | 至少 **75GB** 可用空間（模型約 55GB、軟體約 8GB、暫存與成品） |
 | 系統 | macOS 14 以後 |
 | 網路 | 安裝時要下載約 55GB；之後可以離線使用 |
 | 時間 | 軟體 10–20 分鐘；模型下載看網速（100Mbps 約 1–1.5 小時） |
@@ -113,7 +113,7 @@ zsh setup/install.sh
 
 # 3-4. 看模型清單，再下載（可續傳、會驗證 SHA-256）
 python3 -I setup/download_models.py --list
-python3 -I setup/download_models.py                       # 全部，約 51GB
+python3 -I setup/download_models.py                       # 全部，約 55GB
 #   或只裝部分，例如：
 #   python3 -I setup/download_models.py --only image music voice-zh ears listen
 
@@ -140,6 +140,7 @@ open ~/ai-studio/"AI 工作室.app"
 | `image-control` | 固定姿勢／背面圖的 ControlNet | 2GB | Apache-2.0 |
 | `music` | ACE-Step 1.5 turbo（音樂、歌曲） | 10GB | MIT |
 | `video` | FastWan2.2 5B（圖生影片） | 9.2GB | Apache-2.0 |
+| `video-control` | 3D 動畫轉寫實影片（照輪廓線走）＋加速檔；需要先裝 `video` | 4.9GB | Apache-2.0 |
 | `sfx` | MOSS-SoundEffect v2.0（照描述生音效） | 11.2GB | Apache-2.0 |
 | `voice` | Kokoro-82M（英文配音） | 0.35GB | Apache-2.0 |
 | `voice-zh` | Qwen3-TTS 1.7B（中文等 10 語配音） | 4.5GB | Apache-2.0 |

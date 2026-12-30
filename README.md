@@ -92,7 +92,7 @@
 
    > 請把 https://github.com/jimmylee719/local-aI-generated 下載到這個資料夾並啟用
 
-3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 51GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
+3. Claude 會依 repo 裡的 `CLAUDE.md`：檢查你的 Mac → 安裝軟體環境 → 列出要下載的模型（約 55GB，會先問你）→ 自動下載並驗證 → 安裝全域 skill → 跑一次全流程測試。
 4. 完成後，直接說你要什麼素材就好，例如：
    - 「幫我生 5 張不同畫風的早安圖範本，媽媽、小男孩和一隻長頸鹿」
    - 「做 10 首 lo-fi 讀書音樂，每首 2 分半」
@@ -109,7 +109,7 @@ git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
 zsh setup/install.sh                          # 軟體環境（約 8GB）
 python3 -I setup/download_models.py --list    # 看模型清單與大小
-python3 -I setup/download_models.py           # 下載全部模型（約 51GB，可續傳、會驗證 SHA-256）
+python3 -I setup/download_models.py           # 下載全部模型（約 55GB，可續傳、會驗證 SHA-256）
 mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio   # Claude Code 全域 skill（用捷徑，git pull 後自動是最新版）
 zsh examples/smoke-test/run.sh                # 全流程測試（約 12 分鐘）
 open ~/ai-studio/"AI 工作室.app"              # 開控制台（install.sh 已建立；沒有的話 zsh setup/make-console-app.sh）

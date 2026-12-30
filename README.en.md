@@ -69,7 +69,7 @@ You need an Apple Silicon Mac with 16GB or more, about 65GB of free disk space, 
 
    > Download https://github.com/jimmylee719/local-aI-generated into this folder and set it up
 
-3. Following the repo's `CLAUDE.md`, Claude checks your Mac, installs the software, lists the models to download (about 51GB, and it asks first), downloads and verifies them, installs the global skill and runs an end-to-end test.
+3. Following the repo's `CLAUDE.md`, Claude checks your Mac, installs the software, lists the models to download (about 55GB, and it asks first), downloads and verifies them, installs the global skill and runs an end-to-end test.
 4. Then just ask for what you need, for example:
    - "Make ten lo-fi study tracks, 2½ minutes each"
    - "Generate the sound of rain on a window"
@@ -84,7 +84,7 @@ git clone https://github.com/jimmylee719/local-aI-generated.git ~/ai-studio
 cd ~/ai-studio
 zsh setup/install.sh                          # software environment (~8GB)
 python3 -I setup/download_models.py --list    # model list and sizes
-python3 -I setup/download_models.py           # all models (~51GB, resumable, SHA-256 verified)
+python3 -I setup/download_models.py           # all models (~55GB, resumable, SHA-256 verified)
 mkdir -p ~/.claude/skills && ln -s "$PWD/skill/local-media-studio" ~/.claude/skills/local-media-studio   # Claude Code global skill
 zsh examples/smoke-test/run.sh                # end-to-end test (~12 minutes)
 open ~/ai-studio/"AI 工作室.app"              # open the console
