@@ -443,3 +443,241 @@ def scatter(V, F, n, rng, dens=None):
     s, t = rng.random((2, n))
     w = np.stack([(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t], -1)
     return np.sum(Q[i] * w[..., None], 1), _unit(nn[i]), i, w
+
+
+# ---------------------------------------------------------------- 手工木樑、鍛鐵、碎石（2026-12-30，投石機 craft_trebuchet.py；船、房子、橋都能用）
+import numpy as np  # noqa: E402
+
+
+def oak(name, new=(.33, .185, .085), old=(.185, .150, .115), dark=(.060, .036, .021), rough=.66):
+    """手斧削的舊橡木。座標 rest＝(沿長度, 橫, 橫)＋每根自己的偏移；屬性 end 端面、crack 裂縫、tone 每根深淺、wear 磨亮。
+    木紋照教學的順序：先用雜訊扭座標 → 粗紋 → 節疤 → 極長的細刮痕，粗細三層都進凹凸。"""
+    import craft_giants as G
+    k = G.Nodes(name)
+    r, tone, end, crack, wear = k.attr("rest", "Vector"), k.attr("tone"), k.attr("end"), k.attr("crack"), k.attr("wear")
+
+    def stretch(v, s):
+        n = k.N.new("ShaderNodeVectorMath")
+        n.operation = "MULTIPLY"
+        n.inputs[1].default_value = s
+        k.L.new(v, n.inputs[0])
+        return n.outputs[0]
+
+    def add(a, b):
+        n = k.N.new("ShaderNodeVectorMath")
+        k.L.new(a, n.inputs[0])
+        k.L.new(b, n.inputs[1])
+        return n.outputs[0]
+    w = k.N.new("ShaderNodeTexNoise")
+    w.inputs["Scale"].default_value, w.inputs["Detail"].default_value = 1.0, 3
+    k.L.new(stretch(r, (.55, 2.2, 2.2)), w.inputs["Vector"])
+    q = add(r, stretch(w.outputs["Color"], (.30, .11, .11)))                                  # 扭過的木紋座標
+    big, mid = k.noise(q, 9, 6, .6, (.09, 1, 1)), k.noise(q, 34, 6, .62, (.035, 1, 1))
+    fine = k.noise(r, 150, 4, .7, (.012, 1, 1))
+    kn = k.N.new("ShaderNodeTexVoronoi")                                                      # 節疤：稀疏的橢圓，紋路繞著它走
+    kn.inputs["Scale"].default_value = 1.0
+    k.L.new(stretch(q, (.95, 3.1, 3.1)), kn.inputs["Vector"])
+    knot = k.rng(kn.outputs["Distance"], .13, .055)
+    halo = k.math("MULTIPLY", k.rng(kn.outputs["Distance"], .34, .10), k.math("ADD", .5, k.math("MULTIPLY", k.math("SINE", k.math("MULTIPLY", kn.outputs["Distance"], 95.)), .5)))
+    c = k.mix(k.rng(big, .34, .66), new, tuple(x * .56 for x in new))
+    c = k.mix(k.rng(k.math("ADD", k.math("MULTIPLY", k.noise(r, 1.3, 6, .65), .7), k.math("MULTIPLY", tone, .5)),   .36, .66, .15, .97), c, k.mix(k.rng(mid, .35, .65), old, tuple(x * .60 for x in old)))
+    c = k.mix(k.rng(mid, .50, .70, 0, .62), c, dark)
+    c = k.mix(k.math("MULTIPLY", halo, .42), c, dark)
+    c = k.mix(k.math("MULTIPLY", knot, .85), c, tuple(x * .55 for x in dark))
+    c = k.mix(k.rng(fine, .57, .66, 0, .55), c, tuple(x * .7 for x in dark))
+    sp = k.N.new("ShaderNodeSeparateXYZ")                                                     # 端面：年輪＋放射裂
+    k.L.new(add(k.attr("ring", "Vector"), stretch(w.outputs["Color"], (.05, .05, .05))), sp.inputs[0])
+    rad = k.math("SQRT", k.math("ADD", k.math("POWER", sp.outputs[1], 2.), k.math("POWER", sp.outputs[2], 2.)))
+    rg = k.math("ADD", .5, k.math("MULTIPLY", k.math("SINE", k.math("MULTIPLY", rad, 420.)), .5))
+    ray = k.rng(k.noise(k.attr("ring", "Vector"), 11, 5, .7), .58, .66)
+    ec = k.mix(rg, tuple(x * 1.05 for x in new), tuple(x * .55 for x in new))
+    ec = k.mix(k.math("MULTIPLY", ray, .7), ec, dark)
+    c = k.mix(end, c, ec)
+    c = k.mix(k.math("MULTIPLY", wear, .55), c, tuple(x * 1.05 for x in new))
+    c = k.mix(crack, c, (.012, .009, .007))
+    ge = k.N.new("ShaderNodeNewGeometry")                                                     # 朝上的面曬成銀灰
+    nz = k.N.new("ShaderNodeSeparateXYZ")
+    k.L.new(ge.outputs["Normal"], nz.inputs[0])
+    c = k.mix(k.math("MULTIPLY", k.rng(nz.outputs[2], .35, .95), .34), c, (.35, .325, .29))
+    k.put(k.b.inputs["Base Color"], c)
+    k.put(k.b.inputs["Roughness"], k.math("SUBTRACT", k.rng(mid, .3, .7, rough - .08, rough + .14), k.math("MULTIPLY", wear, .26)))
+    k.b.inputs["Specular IOR Level"].default_value = .38
+    n = k.bump(big, .35, .012)
+    n = k.bump(mid, .55, .006, n)
+    n = k.bump(k.math("SUBTRACT", 1., k.rng(fine, .54, .66)), .5, .003, n)
+    k.put(k.b.inputs["Normal"], n)
+    return k.m
+
+
+class Timber:
+    """很多根手工削的樑放進同一個網格。beam(a, b, 寬, 高) → 這根的座標函數 at(u 公尺, 寬向, 高向)。"""
+
+    def __init__(self, seed=1):
+        self.r, self.V, self.F, self.o = np.random.default_rng(seed), [], [], 0
+        self.A = {k: [] for k in ("rest", "ring", "tone", "end", "crack", "wear")}
+
+    def beam(self, a, b, w, h, up=(0, 0, 1), w1=None, h1=None, cracks=2, hew=1., step=.10, wear=None, tone=None, round_=.11, bend=0.):
+        r = self.r
+        a, b = np.array(a, float), np.array(b, float)
+        L = np.linalg.norm(b - a)
+        d = (b - a) / L
+        up = np.array(up, float)
+        s = np.cross(up, d)
+        s = s / np.linalg.norm(s) if np.linalg.norm(s) > .05 else np.array([0, 1., 0])
+        t = np.cross(d, s)
+        w1, h1 = w if w1 is None else w1, h if h1 is None else h1
+        per = 2 * (w + h)
+        base = np.linspace(0, 1, max(16, int(per / .055)), endpoint=False)
+        cr = [(r.uniform(.06, .94), r.uniform(-.1, .75), r.uniform(.25, .8), r.uniform(.5, 1.)) for _ in range(cracks if L > .8 else 0)]       # 裂縫：(周長位置, 起點, 長度, 深淺)
+        e = .0045 / per
+        sx = np.unique(np.concatenate([base] + [[c[0] - 2.6 * e, c[0] - e, c[0], c[0] + e, c[0] + 2.6 * e] for c in cr]))
+        n = max(4, int(L / step))
+        u = np.linspace(0, 1, n + 1)
+        U_, Q = np.meshgrid(u, sx, indexing="ij")
+        D = np.zeros_like(U_)
+        ck = np.zeros_like(U_)
+        off = r.uniform(0, 40, 3)
+        for p, u0, ln, dp in cr:
+            q = np.clip((U_ - u0) / ln, 0, 1)
+            open_ = np.sin(np.pi * q) ** .6 * dp * (.6 + .8 * vnoise(np.stack([U_ * L * 2.2, U_ * 0, U_ * 0], -1), 1, 2, seed=int(p * 99)))
+            g = np.exp(-((sx - p) / (.75 * e)) ** 2)[None]
+            ck = np.maximum(ck, g * np.clip(open_ * 1.8, 0, 1))
+            Q = Q + (vnoise(np.stack([U_ * L * .8, U_ * 0 + p * 50, U_ * 0], -1), 1, 3) - .5) * .05 * np.exp(-((sx - p) / .035) ** 2)[None]
+        # 圓角方形的截面（超橢圓），棱角被手斧削得寬窄不一
+        A = TAU * (Q + .125)
+        k_ = 1 / round_ * (.75 + .5 * vnoise(np.stack([U_ * L * .9, np.cos(A) * .8, np.sin(A) * .8], -1) + off, 1, 2))
+        k_ = np.clip(k_, 3.2, 16)
+        co, si = np.cos(A), np.sin(A)
+        rr = (np.abs(co) ** k_ + np.abs(si) ** k_) ** (-1 / k_)
+        W, H = (w + (w1 - w) * U_) / 2, (h + (h1 - h) * U_) / 2
+        cell = vnoise(np.stack([U_ * L * 5.2, co * 1.4, si * 1.4], -1) + off, 1, 2)                      # 手斧一刀一刀的淺窩
+        D = -hew * .009 * np.abs(np.sin(cell * 9)) + .010 * hew * (vnoise(np.stack([U_ * L * .7, co, si], -1) + off, 1, 2) - .5) - .020 * ck
+        y, z = co * rr * W + np.sign(co) * np.abs(co) * D, si * rr * H + np.sign(si) * np.abs(si) * D
+        curve = bend * np.sin(np.pi * U_)
+        m = len(sx)
+        X_ = U_ * L
+        X_[0] += .012 * (vnoise(np.stack([y[0] * 9, z[0] * 9, 0 * y[0]], -1) + off) - .5)
+        V = a + X_[..., None] * d + y[..., None] * s + (z + curve)[..., None] * t
+        lo = np.stack([X_, y, z], -1)
+        ringV, F = [V.reshape(-1, 3)], quads(n + 1, m, self.o, False)
+        rest, ring = [(lo + off).reshape(-1, 3)], [np.stack([X_ * 0, y + .3 * w * (off[1] / 40 - .5), z + .3 * h], -1).reshape(-1, 3)]
+        end, crack = [np.zeros((n + 1) * m)], [ck.ravel()]
+        nv = (n + 1) * m
+        for j, sg in ((0, -1), (n, 1)):                                                             # 兩個端面：先倒角、再一圈一圈往心縮
+            prev = None
+            for i, (f, dx) in enumerate(((.965, .008), (.955, .010), (.55, .010), (.12, .009))):
+                yy, zz = y[j] * f, z[j] * f
+                V2 = a + (X_[j] + sg * dx)[:, None] * d + yy[:, None] * s + (zz + curve[j])[:, None] * t
+                ringV.append(V2)
+                rest.append(np.stack([X_[j], yy, zz], -1) + off)
+                ring.append(np.stack([yy * 0, yy + .3 * w * (off[1] / 40 - .5), zz + .3 * h], -1))
+                end.append(np.full(m, 1. if i else .3))
+                crack.append(ck[j] * (1 if f > .5 else 0))
+                o0, o1 = self.o + (j * m if prev is None else prev), self.o + nv
+                F += [((o0 + q, o0 + (q + 1) % m, o1 + (q + 1) % m, o1 + q) if sg > 0 else (o0 + (q + 1) % m, o0 + q, o1 + q, o1 + (q + 1) % m)) for q in range(m)]
+                prev = nv
+                nv += m
+            F.append(tuple(self.o + prev + q for q in (range(m) if sg > 0 else reversed(range(m)))))
+        self.V.append(np.concatenate(ringV))
+        self.F += F
+        self.o += nv
+        N_ = nv
+        A_ = self.A
+        A_["rest"].append(np.concatenate(rest))
+        A_["ring"].append(np.concatenate(ring))
+        A_["end"].append(np.concatenate(end))
+        A_["crack"].append(np.concatenate(crack))
+        A_["tone"].append(np.full(N_, r.random() if tone is None else tone))
+        wv = np.zeros(N_)
+        if wear:
+            uu = np.concatenate(rest)[:, 0] - off[0]
+            for c_, w_ in wear:
+                wv = np.maximum(wv, np.exp(-((uu - c_) / w_) ** 2))
+        A_["wear"].append(wv)
+
+        def at(u_, y_=0., z_=0.):
+            f = u_ / L
+            return a + d * u_ + s * y_ * (w + (w1 - w) * f) / 2 + t * (z_ * (h + (h1 - h) * f) / 2 + bend * math.sin(math.pi * min(1, max(0, f))))
+        at.d, at.s, at.t, at.L, at.w, at.h = d, s, t, L, lambda u_: w + (w1 - w) * u_ / L, lambda u_: h + (h1 - h) * u_ / L
+        return at
+
+    def make(self, name, mat, parent):
+        import craft_sea
+        o = craft_sea.mesh(name, np.concatenate(self.V), self.F, mat, parent, rest=False)
+        for k, v in self.A.items():
+            v = np.concatenate(v)
+            o.data.attributes.new(k, "FLOAT_VECTOR" if v.ndim == 2 else "FLOAT", "POINT").data.foreach_set("vector" if v.ndim == 2 else "value", v.astype("f").ravel())
+        me = o.data
+        n = len(me.polygons)
+        me.polygons.foreach_set("use_smooth", np.array([len(p.vertices) == 4 for p in me.polygons]) if n < 1 else [True] * n)
+        return o
+
+
+class Iron:
+    """鍛鐵：箍、鉚頭釘、插銷，全部放進一個網格。"""
+
+    def __init__(self):
+        self.V, self.F, self.o, self.nails = [], [], 0, []
+
+    def add(self, V, F):
+        self.V.append(np.asarray(V, float))
+        self.F += [tuple(self.o + i for i in f) for f in F]
+        self.o += len(V)
+
+    def band(self, at, u, wide=.075, thick=.012, nails=2):
+        """箍住一根樑：圓角方圈，四面各釘幾顆釘。"""
+        w, h = at.w(u) / 2 + .004, at.h(u) / 2 + .004
+        a = np.linspace(0, TAU, 44, endpoint=False) + TAU / 88
+        c, s = np.cos(a), np.sin(a)
+        rr = (np.abs(c) ** 9 + np.abs(s) ** 9) ** (-1 / 9)
+        prof = [(-wide / 2, 0), (-wide / 2, thick * .7), (-wide / 2 + .005, thick), (wide / 2 - .005, thick), (wide / 2, thick * .7), (wide / 2, 0)]
+        p0 = at(u)
+        V = np.concatenate([p0 + du * at.d + np.outer(c * rr * (w + e), at.s) + np.outer(s * rr * (h + e), at.t) for du, e in prof])
+        self.add(V, quads(len(prof), 44, 0, False))
+        for ax, o, hw, hh in ((at.s, at.t, w, h), (at.t, at.s, h, w)):
+            for sg in (-1, 1):
+                for f in np.linspace(-.6, .6, nails) if nails > 1 else [0]:
+                    self.nails.append((p0 + ax * sg * (hw + thick * .8) + o * f * hh, ax * sg))
+
+    def strap(self, P_, n, wide=.07, thick=.012, nails=5):
+        """沿折線貼著表面的扁鐵。n＝每點往外的法線。"""
+        P_, n = np.array(P_, float), np.array(n, float)
+        T = _unit(np.gradient(P_, axis=0))
+        n = _unit(n)
+        b = np.cross(T, n)
+        V = np.stack([P_ + b * x + n * y for x, y in ((-wide / 2, -.004), (-wide / 2, thick * .7), (-wide / 2 + .006, thick), (wide / 2 - .006, thick), (wide / 2, thick * .7), (wide / 2, -.004))], 1).reshape(-1, 3)
+        self.add(V, quads(len(P_), 6))
+        L = np.linspace(.04, .96, nails) * (len(P_) - 1)
+        for x in L:
+            i = min(int(x), len(P_) - 2)
+            self.nails.append((P_[i] + (P_[i + 1] - P_[i]) * (x - i) + n[i] * thick * .9, n[i]))
+
+    def rod(self, P_, r, seg=14):
+        P_ = np.array(P_, float)
+        self.add(tubev(P_, np.broadcast_to(r, len(P_)), seg).reshape(-1, 3), quads(len(P_), seg))
+
+    def make(self, name, mat, parent, nail=.017):
+        import craft_sea
+        o = craft_sea.mesh(name, np.concatenate(self.V), self.F, mat, parent)
+        finish(o, .002, None, 1, 40)
+        if self.nails:
+            rivets(name + "_nails", self.nails, nail, mat, parent, 8)
+        return o
+
+
+def boulders(items, seed=1, seg=20, rough=.30):
+    """一堆石頭 [(中心, 半徑)]：球用雜訊推、再削平幾面，不是圓球。"""
+    rng = np.random.default_rng(seed)
+    u, v = np.meshgrid(np.linspace(0, math.pi, seg // 2 + 2)[1:-1], np.linspace(0, TAU, seg, endpoint=False), indexing="ij")
+    D = np.stack([np.sin(u) * np.cos(v), np.sin(u) * np.sin(v), np.cos(u)], -1).reshape(-1, 3)
+    n, V, F, R = seg // 2, [], [], []
+    for i, (c, r) in enumerate(items):
+        q = np.ones(len(D)) * (1 + rough * (vnoise(D * 1.5 + i * 7.1, 1, 3) - .5) * 2)
+        for _ in range(7 if rough > .1 else 0):
+            nn = _unit(rng.normal(size=3))
+            q = np.minimum(q, rng.uniform(.74, .95) / np.maximum(D @ nn, .05))
+        W = D * q[:, None] * r * (rng.uniform(.8, 1.15, 3) if rough > .1 else 1)
+        F += quads(n, seg, len(D) * i)
+        V.append(W + np.array(c))
+        R.append(W + i * 3.3)
+    return np.concatenate(V), F, np.concatenate(R)
