@@ -1345,5 +1345,6 @@
     "trial": "2026-12-30 新片型（shorts-pilot 每日自動補），待使用者評估",
     "framing": [{"frames": [1, 460], "objects": ["pc_body"], "min_w": 0.42, "max_out": 0.0, "max_top": 0.84}, {"frames": [150, 188], "objects": ["pg_body"], "min_w": 0.32, "max_out": 0.0, "max_top": 0.82}, {"frames": [345, 395], "objects": ["pg_body"], "min_w": 0.2, "max_out": 0.0, "max_top": 0.82}],
     "clip": [{"frames": [150, 345, 400], "parts": ["pg_body"], "solids": ["earth"], "max_in": 0.0}]
-  }
+  },
+  "how_sewing": {"title": "3D 原理：縫紉機怎麼鎖住一針（20 秒循環版）", "script": "world_how_sewing.py", "kind": "build", "fps": 24, "frames": 468, "est_min": 15, "params": {"w": 720, "h": 1280, "samples": 24, "anim": true, "frames": [1, 468], "out_fps": 60, "blur": true}, "summary": "縫紉機正在縫丹寧布；自由臂和布切開（切面亮橘），下面是繞紅線的梭子。針到最低再回升，黃線鼓成圈，旋轉鉤勾住線圈繞過整顆梭子，挑線桿把線圈抽回，紅線被鎖在布的中間；加速、切面合上，接回第 1 格。", "framing": [{"frames": [84, 212, 240], "objects": ["hook_blade"], "min_w": 0.5, "max_out": 0.0}, {"frames": [1, 440], "objects": ["door_grip", "presser_foot"], "min_w": 0.2, "max_out": 0.0}, {"frames": [287, 299], "objects": ["takeup_lever", "hook_blade"], "min_w": 0.15, "max_out": 0.0}], "clip": [{"frames": [80, 134, 160, 178, 212, 240, 275, 300], "parts": ["needle", "hook_blade", "top_loop"], "solids": ["bobbin_case", "presser_foot", "hook_disc", "arm_shell", "needle_plate"], "max_in": 0.1}], "trial": "2026-12-31 新片型（shorts-pilot 每日自動補），待使用者評估"}
 }
