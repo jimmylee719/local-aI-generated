@@ -9,10 +9,11 @@ T = dict(
  C=POV + ", climbing a narrow stony dirt trail on a grassy ridge toward the crest, a single rider in a red jersey and red helmet ahead, the trail beyond is empty, bright low sun, only wild grass and ferns beside the trail",
  D=POV + ", at the crest of a grassy ridge, one mountain biker ahead seen directly from behind, only the back of the red jersey and the back of the red helmet visible, both hands on the handlebar, riding away and flying through the air off a jump, backlit by the bright low sun, blue sky, a small flock of birds far away",
  E=POV + ", in mid air above a grassy ridge, one rider in a red jersey and red helmet on a mountain bike flying through the air ahead, tilted sideways, the trail continuing to a rocky peak",
- F=POV + ", riding fast down a steep narrow stony dirt trail on a grassy ridge, one rider in a red jersey and red helmet ahead, forest far below, wild grass and ferns")
+ F=POV + ", riding fast down a steep narrow stony dirt trail on a grassy ridge, one rider in a red jersey and red helmet ahead, forest far below, wild grass and ferns",
+ G=POV + ", riding fast up a narrow stony dirt trail on a grassy ridge toward a rocky summit under a clear pale sky, a single rider in a red jersey and red helmet ahead seen from behind, long wild grass and ferns on both sides, low morning sun ahead")
 if sys.argv[1] == "refs":
     J = dict(style="", jobs=[dict(name=f"ref_{g}", folder="ridge_chase", image=f"{H}/film/in_{g}.png", denoise=float(sys.argv[2]) if len(sys.argv) > 2 else .38, seed=11, text=f"Real photograph, {T[g]}, {LOOK}, sharp detail, documentary sports photography") for g in T])
 else:
     from segs import SEG
-    J = dict(timeout_min=60, jobs=[dict(name=f"{g}", folder="ridge_chase", control=f"{H}/film/{g}e.mp4", init=f"{H}/film/{g}v.mp4", ref=f"{H}/film/ref_{g}.png", denoise=.88, w=960, h=544, frames=len(SEG[g]), seed=5, text=f"Real footage, {T[g]}, {LOOK}, fabric flutters in the wind, gravel and grass rush past, documentary sports footage shot on a real camera") for g in sys.argv[2:]])
+    J = dict(timeout_min=60, jobs=[dict(name=f"{g}", folder="ridge_chase", control=f"{H}/film/{g}e.mp4", init=f"{H}/film/{g}v.mp4", ref=f"{H}/film/ref_{g}.png", denoise=.6 if g in "FG" else .88, w=960, h=544, frames=len(SEG[g]), seed=5, text=f"Real footage, {T[g]}, {LOOK}, fabric flutters in the wind, gravel and grass rush past, documentary sports footage shot on a real camera") for g in sys.argv[2:]])
 json.dump(J, open(f"{H}/film/{sys.argv[1]}.json", "w"), ensure_ascii=False)

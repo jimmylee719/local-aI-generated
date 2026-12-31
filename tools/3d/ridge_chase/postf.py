@@ -1,7 +1,7 @@
 """寫實版後製：AI 影格（放大到 1920×1088）＋3D 的深度與鏡頭 → 動態模糊、塵土。用 Blender 內建 Python 跑：postf.py 段落 第幾份 幾份"""
 import sys, os, json, math; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, OpenImageIO as oi
-from post import load, noise2, Cam, ss
+from post import load, noise2, Cam, ss, up, gb
 from segs import SEG
 BL = float(os.environ.get("BL", .5))
 def rd(p): return oi.ImageBuf(p).get_pixels(oi.FLOAT)[..., :3]
@@ -32,5 +32,10 @@ if __name__ == "__main__":
     G, i, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); D = f"{HERE}/out/exr"; O = f"{HERE}/film/post/{G}"; os.makedirs(O, exist_ok=True)
     for k, f in list(enumerate(SEG[G], 1))[i::n]:
         _, z, m = load(f"{D}/base_{f:04d}.exr"); o = json.load(open(f"{D}/m_{f:04d}.json")); H, W_ = z.shape
-        y = srgb(vfx(lin(rd(f"{HERE}/film/ai/{G}/a_{k:04d}.png")), z, m, o, o["f"], H, W_, f))
+        c = rd(f"{HERE}/film/ai/{G}/a_{k:04d}.png"); v = up(rd(f"{HERE}/film/ctl/{G}v/v_{k:04d}.png"), H, W_)                 # v＝調過色的 3D 畫面
+        if (G, f) == ("B", 198): c = v                                                                                   # 穿過騎士那一格 AI 畫不出來
+        if G == "E":                                                                             # 空中的車手 AI 會把腳踏車畫散：前方車手改用 3D 的，邊緣柔化；落地後淡回 AI
+            q = gb((m > .3) * (z > 2.5) * 1., 5); q = ss(.04, .45, q)[..., None] * (1 - ss(500, 510, float(f))); c = c * (1 - q) + v * np.array([.96, .80, .80]) * q
+        r = np.arange(H, dtype=float); r[H - 160:] = H - 160 + (np.arange(160) * 116 / 160); c = c[r.round().astype(int)]             # 最下緣 44 列常冒出假字：上面的地面往下拉長蓋掉
+        y = srgb(vfx(lin(c), z, m, o, o["f"], H, W_, f))
         im = (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8); b = oi.ImageBuf(oi.ImageSpec(W_, H, 3, oi.UINT8)); b.set_pixels(oi.ROI(), im); b.write(f"{O}/b_{f:04d}.png")
