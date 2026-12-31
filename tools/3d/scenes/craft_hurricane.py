@@ -23,7 +23,7 @@ import craft_saturn as S  # noqa: E402
 
 TAU, V3, ss, nss = C.TAU, Vector, G.ss, G.nss
 RE, LON, LAT = 6371., -72.5, 25.5                                 # 擺在佛羅里達東邊的大西洋，不是任何一個真的颶風
-SUN = C._unit(np.array((-.80, .30, .40)))
+SUN = C._unit(np.array((-.80, .30, .27)))                         # 太陽壓低：雲頂和眼牆拉出長影子，近看才不會像一片雪地
 PERIOD, PITCH, EX = 2.8, 1 / math.tan(math.radians(15)), 1.15
 
 
@@ -182,11 +182,11 @@ class Hurricane:
         o[1:-1] = (o[:-2] + 2 * o[1:-1] + o[2:]) / 4
         return o
 
-    def _puffs(self, n=12500):
+    def _puffs(self, n=16500):
         """眼牆和雲頂上的軟雲團：面向鏡頭的受光軟片（craft_saturn.Billow），跟著氣流轉。高度場只給大形，近看的「軟」靠它。"""
         r = np.random.default_rng(14)
         k = r.random(n)
-        self.pr = np.where(k < .52, r.uniform(17, 41, n), np.where(k < .72, r.uniform(34, 52, n), np.where(k < .86, r.uniform(48, 80, n), r.uniform(75, 170, n))))
+        self.pr = np.where(k < .46, r.uniform(17, 41, n), np.where(k < .74, r.uniform(31, 50, n), np.where(k < .88, r.uniform(48, 80, n), r.uniform(75, 170, n))))
         self.pq, self.pl_, self.pp = r.uniform(0, TAU, n), r.uniform(2.6, 4.6, n), r.random(n)
         self.ps = np.clip(r.lognormal(0, .45, n), .4, 2.4) * np.where(self.pr < 40, 1.25, np.where(self.pr < 75, 1.9, 3.1))
         self.B = S.Billow(n, SUN, 15, col=((.075, .135, .265), (.97, .955, .94)), planes=(0., 0.))
@@ -197,7 +197,7 @@ class Hurricane:
             H = self.height(t)[0]
         u = t / self.pl_ + self.pp
         f = u - np.floor(u)
-        q = self.pq + 2.4 * np.floor(u) + omega(self.pr) * f * self.pl_ * .8 + .115 * t
+        q = self.pq + 2.4 * np.floor(u) + omega(self.pr) * f * self.pl_ * .8 + .17 * t
         rr = self.pr - 1.2 * f * nss(self.pr, 40, 20)
         i = np.clip(np.interp(rr, self.r, np.arange(len(self.r))).astype(int), 0, len(self.r) - 1)
         j = (q / TAU * self.nt).astype(int) % self.nt
@@ -208,7 +208,7 @@ class Hurricane:
         rr = rr - s * .85 * sl * nn
         h = H[i, j] * EX + s * (.05 + .55 * (1 - nn)) + .9 * f * nn
         sh = self.sh_[i, j] if hasattr(self, "sh_") else 0 * h
-        return dict(p=globe(rr, q, h), s=s, a=.80 * np.sin(math.pi * f) ** .8 * nss(h, 1.2, 3.5), h=0 * h, d=np.clip(1.05 * sh + .30 * nss(h, 12, 3), 0, 1))
+        return dict(p=globe(rr, q, h), s=s, a=.80 * np.sin(math.pi * f) ** .8 * nss(h, 1.2, 3.5), h=0 * h, d=np.clip(1.05 * sh + .30 * nss(h, 12, 3) + nss(self.pr, 46, 38) * (.20 + .20 * np.sin(h * 1.55 + 1.3 * np.sin(3 * q) + 5 * self.pp * .25)), 0, 1))
 
     def _roll(self, A, sh):
         """每一圈各自往前轉 sh[r] 弧度（小數格線性內插）。"""
@@ -227,7 +227,7 @@ class Hurricane:
         for q in (0., .5):
             u = t / PERIOD + q
             c, f = math.floor(u), u - math.floor(u)
-            sh = self.w * (f - .5) * PERIOD + .115 * t + 2.4 * c + 1.1 * q                        # 每一輪換一段不同的紋理
+            sh = self.w * (f - .5) * PERIOD + .17 * t + 2.4 * c + 1.1 * q                        # 每一輪換一段不同的紋理
             wt = .5 - .5 * math.cos(TAU * f)
             self.sh.append(sh)
             W.append(wt)
@@ -236,7 +236,7 @@ class Hurricane:
 
     def height(self, t):
         D, wt = self.wind(t)
-        M = self._roll(self.M, np.full(len(self.r), .115 * t))
+        M = self._roll(self.M, np.full(len(self.r), .17 * t))
         big, sm, fil, den = (D[..., i] for i in range(4))
         R = self.R
         rib = self._roll(self.wallj[..., None], self.w * t * .8)[..., 0]
@@ -275,7 +275,16 @@ class Hurricane:
         A = o.data.attributes
         for nm, sh in zip(("p1", "p2"), self.sh):
             q = self.TH - sh[:, None]
-            A[nm].data.foreach_set("vector", np.stack([self.R * np.cos(q), self.R * np.sin(q), 0 * q], -1).astype("f").ravel())
+            A[nm].data.foreach_set("vector", np.stack([self.R * np.cos(q), self.R * np.sin(q), H * EX * 1.3 * nss(self.R, 70, 44)], -1).astype("f").ravel())    # 眼牆是陡坡：紋理座標要加高度，不然會被拉成一條條直絲
+        cam = bpy.context.scene.camera
+        dim = 1.
+        v = float(nss(cam.location.z, 60, 24)) if cam else 0.                                    # 鏡頭掉進眼裡：底殼不准破洞；牆頂那圈底殼收掉，輪廓只留軟雲團
+        if v > 0:
+            w_ = nss(self.R, 66, 48) * nss(self.R, 13, 16.5)
+            cov = cov * (1 - v * w_) + v * w_ * 1.75
+            top = nss(H + 1.1 * nss(self.R, 24, 32) + 2.6 * self.lowf, 5.5, 13.4) * nss(self.R, 80, 62)
+            cov = np.where(self.R > 24, cov * (1 - v * top) - .6 * v * top, cov)
+            dim = (1 - .70 * v * w_) * np.where(self.R > 24, 1 - v * top, 1)                      # 影子那一層也有自己的透明度：不一起收掉，牆頂會留一條直邊
         hot = np.zeros_like(H)
         for b, r, th, s in self.bolt:
             u = t - b
@@ -285,7 +294,7 @@ class Hurricane:
                 i0, i1 = np.searchsorted(self.r, (r - 3 * s, r + 3 * s))
                 d2 = self.R[i0:i1] ** 2 + r * r - 2 * self.R[i0:i1] * r * np.cos(self.TH[i0:i1] - q)
                 hot[i0:i1] += k * np.exp(-d2 / (s * s))
-        for nm, v in (("wt", np.full(H.size, wt, "f")), ("cov", cov), ("cav", cav), ("hot", hot), ("shd", self._keep(self.shadow(H)))):
+        for nm, v in (("wt", np.full(H.size, wt, "f")), ("cov", cov), ("cav", cav), ("hot", hot), ("shd", self._keep(self.shadow(H)) * dim)):
             A[nm].data.foreach_set("value", np.asarray(v, "f").ravel())
         o.data.update()
         q = self.cth - .018 * t

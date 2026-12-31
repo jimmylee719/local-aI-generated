@@ -284,10 +284,10 @@ class NightEarth:
         k.L.new(a, sp.inputs[0])
         ray = k.noise(a, 2.2, 5, .7, (60, 0, 1))
         band = k.noise(a, 1., 3, .5, (7, 0, .6))
-        endf = k.math("MULTIPLY", k.rng(sp.outputs[0], .0, .06), k.rng(sp.outputs[0], 1., .94))
+        endf = k.math("MULTIPLY", k.rng(sp.outputs[0], .0, .12), k.rng(sp.outputs[0], 1., .88))
         u = sp.outputs[1]
         up = k.math("MULTIPLY", k.rng(u, 0., .10), k.math("POWER", k.math("SUBTRACT", 1., u), 2.2))
-        al = k.math("MULTIPLY", k.math("MULTIPLY", up, k.rng(ray, .32, .72)), k.math("MULTIPLY", k.rng(band, .36, .62), k.math("MULTIPLY", endf, .62)))
+        al = k.math("MULTIPLY", k.math("MULTIPLY", up, k.rng(ray, .32, .72)), k.math("MULTIPLY", k.rng(band, .36, .62), k.math("MULTIPLY", endf, .44)))
         emit(k, k.mix(k.rng(u, .15, .75), (.10, 1., .36), (.55, .16, .75)), 1.7, al)
         o.data.materials.append(k.m)
         o.visible_shadow = False
@@ -350,7 +350,7 @@ class NightEarth:
         col = np.radians(20.5 + 1.5 * np.sin(2 * a + .25 * t) + .75 * np.sin(7 * a - .8 * t) + .38 * np.sin(17 * a + 1.3 * t) + .18 * np.sin(41 * a - 2.1 * t))
         u = np.linspace(0, 1, m)
         ax = np.array(self.e.rotation_euler.to_matrix() @ V3(geo(np.array(-72.), np.array(80.7)).tolist()))
-        e1 = C._unit(np.cross(ax, [0, 1., 0])); e2 = np.cross(ax, e1)
+        e1 = C._unit(np.array([0, 1., 0]) - ax[1] * ax); e2 = np.cross(ax, e1)                             # 接縫放在地球背面，正面才不會有一端被切平
         D = np.cos(col)[:, None] * ax + np.sin(col)[:, None] * (np.cos(a)[:, None] * e1 + np.sin(a)[:, None] * e2)
         P.setv(self.au, (D[:, None] * (R + 1.5 + 4.2 * u[None, :, None])).reshape(-1, 3))
         P.attr(self.au, "au", np.stack([np.repeat(a / TAU, m), np.tile(u, n), np.full(n * m, .35 * t)], -1), "FLOAT_VECTOR")

@@ -78,7 +78,7 @@ class Merger:
             halo = k.math("MULTIPLY", k.rng(cs, .0, .64), k.math("MULTIPLY", k.rng(cs, .67, .64), .022))
             oa = k.N.new("ShaderNodeObjectInfo").outputs["Alpha"]
             side = k.rng(N.sunward(k, (.80, -.10, .59)), -.95, .85, .05, 1.)
-            N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), k.math("MULTIPLY", k.math("MULTIPLY", side, side), 3.4), k.math("MULTIPLY", ring, oa, True))
+            N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), k.math("MULTIPLY", k.math("MULTIPLY", side, side), k.math("ADD", 1.6, k.math("MULTIPLY", k.noise(k.N.new("ShaderNodeTexCoord").outputs["Object"], 2.1, 5, .7), 4.6))), k.math("MULTIPLY", ring, oa, True))
             q.data.materials.append(k.m)
             for z in (b, q):
                 z.visible_shadow = False
@@ -188,7 +188,7 @@ class Merger:
                 near = float(ss(2.9 - (p1 - p2).length, 0., 1.4)) * (1 - j)                       # 快碰到時互相拉長，中間接成一座黑橋
                 if b.name.startswith("hf"):
                     near = 0.
-                o.color = (1, 1, 1, (1 - .97 * near) if near else 1 + 1.6 * math.exp(-max(0, t - MERGE) / .30) * j)
+                o.color = (1, 1, 1, (1 - .97 * near) if near else 1 + 3.4 * math.exp(-max(0, t - MERGE) / .38) * j)
                 o.scale = (r * (1 + ring), r * (1 - ring), r) if o.name.startswith("hf") else (r * (1 + .42 * near), r, r)
                 o.rotation_euler.z = ph
         cam = bpy.context.scene.camera

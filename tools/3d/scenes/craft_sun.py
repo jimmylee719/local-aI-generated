@@ -62,17 +62,17 @@ class Sun:
         k = G.Nodes("s_surface")
         p = k.attr("geo", "Vector")
         w1, w2, w3 = self._t(k, .10), self._t(k, .30), self._t(k, .75)
-        flow = n4(k, p, w1, 7., 5, .6)
+        flow = n4(k, p, w1, 7., 3, .6)
         m = k.N.new("ShaderNodeVectorMath")
         m.operation = "MULTIPLY_ADD"
         k.L.new(flow.outputs["Color"], m.inputs[0]); m.inputs[1].default_value = (.055,) * 3; k.L.new(p, m.inputs[2])
         q = m.outputs[0]
-        big, mid = n4(k, q, w1, 9., 8, .62, .5).outputs["Fac"], n4(k, q, w2, 42., 8, .66, .8).outputs["Fac"]
+        big, mid = n4(k, q, w1, 9., 5, .62, .5).outputs["Fac"], n4(k, q, w2, 42., 5, .66, .8).outputs["Fac"]
 
         def cells(scale, w):
             v = k.N.new("ShaderNodeTexVoronoi")
-            v.voronoi_dimensions, v.feature = "4D", "SMOOTH_F1"
-            v.inputs["Scale"].default_value, v.inputs["Smoothness"].default_value = scale, .35
+            v.voronoi_dimensions, v.feature = "4D", "F1"                                        # SMOOTH_F1 的 4D 要查 625 格（F1 只要 81），近景一格 17 → 幾秒，看不出差別
+            v.inputs["Scale"].default_value = scale
             k.L.new(q, v.inputs["Vector"]); k.put(v.inputs["W"], w)
             return v.outputs["Distance"]
         gr, gf = cells(105., w2), cells(290., w3)
@@ -138,8 +138,8 @@ class Sun:
                 off = r.uniform(-1.25, 1.25) * s                                             # 沿中線一把一把排開（拱廊），不是一團毛線
                 wide = s * (.38 + 1.25 * f * (1 - .45 * (off / s / 1.25) ** 2))
                 A.append(C._unit(d + ax * wide + sd * (off + r.normal(0, .05 * s)))); B_.append(C._unit(d - ax * wide * r.uniform(.92, 1.06) + sd * (off * 1.15 + r.normal(0, .05 * s))))
-                HT.append(wide * R * r.uniform(.55, 1.45)); TW.append(sd * (off / s * .42 + r.normal(0, .07)) * s * R + ax * r.normal(0, .06) * s * R)
-                W.append(r.uniform(.020, .060)); PH.append(r.random()); V_.append(r.uniform(.12, .34)); G_.append(gi)
+                HT.append(wide * R * r.uniform(.60, 1.15)); TW.append(sd * (off / s * .42 + r.normal(0, .07)) * s * R + ax * r.normal(0, .06) * s * R)
+                W.append(r.uniform(.014, .040)); PH.append(r.random()); V_.append(r.uniform(.12, .34)); G_.append(gi)
         self.L = [np.array(x) for x in (A, B_, HT, TW, W, PH, V_, G_)]
         n = len(A)
         self.lm = m
@@ -154,6 +154,7 @@ class Sun:
         # 爆發的日珥：三百股絲繞著同一條拱形軸擰成一條繩，整條往外脹
         n, m = self.fn, self.fm = 340, 90
         self.fr, self.fp, self.fs = np.sqrt(r.random(n)), r.uniform(0, TAU, n), r.uniform(.6, 1.5, n)
+        self.fc, self.fl = r.uniform(-.05, 1.05, n), r.uniform(.07, .30, n)                               # 爆發前每股只有一小段：一叢叢懸著的絲，不是一條皮帶
         q = (np.arange(n)[:, None] * m * 2 + np.arange(m - 1)[None] * 2).ravel()
         self.fi = o = H.Hurricane._mesh("filament", n * m * 2, np.stack([q, q + 1, q + 3, q + 2], -1))
         P.attr(o, "edge", np.tile([-1., 1.], n * m))
@@ -174,7 +175,7 @@ class Sun:
         A = d * R * .992 + (ax * R * s * 1.25)[None] * (np.cos(math.pi * x) * (1 + 1.9 * u * up ** 1.4))[:, None] + d[None] * (h * up ** .72)[:, None] + sd[None] * (lean * up ** 1.5)[:, None]
         T = C._unit(np.gradient(A, axis=0))
         N1 = C._unit(np.cross(T, C._unit(np.cross(T, sd)))); N2 = np.cross(T, N1)
-        rad = R * (.002 + (.0065 + .125 * u) * up ** .8)
+        rad = R * (.002 + (.0065 + .013 * (1 - u) ** 3 + .125 * u) * up ** .8 * (1 + .45 * (1 - u) * np.sin(19 * x + .3 * t) * np.sin(8.3 * x + 1.1)))
         ph = self.fp[:, None] + TAU * (1.7 - .5 * u) * x[None] + .5 * t * self.fs[:, None] * .4
         wob = 1 + .28 * np.sin(9 * x[None] + 3 * self.fp[:, None] + .8 * t)
         q = self.fr[:, None] * rad[None] * wob
@@ -185,8 +186,9 @@ class Sun:
         z = C._unit(np.cross(tn, eye - X)) * w[..., None]
         P.setv(self.fi, np.stack([X - z, X + z], 2).reshape(-1, 3))
         kn = .5 + .5 * np.sin(23 * x[None] * self.fs[:, None] + 5 * self.fp[:, None] - 1.6 * t) * np.sin(7 * x[None] + 2 * self.fp[:, None] + .7 * t)
+        seg_ = np.exp(-((x[None] - self.fc[:, None] - .02 * np.sin(.6 * t + self.fp[:, None])) / self.fl[:, None]) ** 4)
         P.attr(self.fi, "glow", np.repeat(np.clip(kn * (.40 + .42 * float(ss(u, 0, .10)) * (1 - .25 * float(ss(u, .2, .9)))) + .16 * math.exp(-((t - ERUPT - .8) / .9) ** 2), 0, 1.2), 2, 1).ravel())
-        P.attr(self.fi, "op", np.repeat(np.clip((.20 + .50 * kn) * (1 - .40 * u), 0, 1) * np.ones_like(X[..., 0]), 2, 1).ravel())
+        P.attr(self.fi, "op", np.repeat(np.clip((.20 + .50 * kn) * (1 - .40 * u) * (seg_ + (1 - seg_) * float(ss(u, 0, .16)) * .9), 0, 1), 2, 1).ravel())
         self.fi.data.update()
 
     # ------------------------------------------------------------ 日冕：太陽後面一大片面向鏡頭的放射光
@@ -194,7 +196,7 @@ class Sun:
         g = np.linspace(-1, 1, 60)
         X, Y = np.meshgrid(g, g, indexing="ij")
         q = np.arange(3600).reshape(60, 60)[:-1, :-1]
-        self.co = o = H.Hurricane._mesh("corona", 3600, np.stack([q, q + 60, q + 61, q + 1], -1).reshape(-1, 4))
+        self.co = o = H.Hurricane._mesh("corona", 3600, (F_ := np.stack([q, q + 60, q + 61, q + 1], -1).reshape(-1, 4))[np.hypot(X, Y).ravel()[F_].max(1) * 4.2 > .93])    # 太陽擋住的中間那塊不要：看不到卻佔每格八成時間
         P.setv(o, np.stack([X, Y, 0 * X], -1).reshape(-1, 3) * 420)
         P.attr(o, "xy", np.stack([X, Y, 0 * X], -1).reshape(-1, 3) * 4.2, "FLOAT_VECTOR")
         k = G.Nodes("s_corona")
@@ -256,10 +258,10 @@ class Sun:
         wd = (W[:, None] * (1 + .8 * up[None]) * (1 + 1. * er[:, None] * up[None]))[..., None]
         P.setv(self.lo, np.stack([X - sd * wd, X + sd * wd], 2).reshape(-1, 3))
         f = (x[None] * 1.7 - V_[:, None] * t + PH[:, None] * 5) % 1
-        gl = .16 + .95 * np.exp(-((f - .5) / .17) ** 2) * (.4 + .6 * PH[:, None]) + .35 * (1 - up[None]) ** 2
+        gl = .24 + .80 * np.exp(-((f - .5) / .17) ** 2) * (.4 + .6 * PH[:, None]) + .35 * (1 - up[None]) ** 2
         gl = gl * (1 - .72 * er[:, None]) + .40 * (er > 0)[:, None] * math.exp(-((t - ERUPT - .9) / 1.) ** 2) * (1 - up[None] * .5)
         P.attr(self.lo, "glow", np.repeat(gl, 2, 1).ravel())
-        P.attr(self.lo, "thin", np.repeat((1 - .72 * up[None] ** 2) * (.35 + .65 * PH[:, None]), 2, 1).ravel())    # 根部密而亮、頂端淡掉，邊緣才不會像刷子
+        P.attr(self.lo, "thin", np.repeat((1 - .22 * up[None] ** 2) * (.30 + .60 * PH[:, None]), 2, 1).ravel())    # 根部密而亮、頂端淡掉，邊緣才不會像刷子
         self.lo.data.update()
         self._filament(t, M, eye)
         d = C._unit(-eye)

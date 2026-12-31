@@ -77,6 +77,8 @@ class PolarCannon:
         self.lamp = lamp((0, -46, 26), 0, (1., .62, .30), 10.)
         self.flash = K.sunlamp((.76, .64, .02), (1., .55, .25), 0., .02)                               # 火光照到觀眾和草：從砲口方向來的一道斜光
         self.inner = lamp((0, 26, ZC), 0, (1., .55, .22), 5.)
+        f = C._unit(np.array((10, -30, 24.)) - self.CAM)
+        self.rim = lamp(tuple(self.CAM + f * 46 + np.array((6., 0, 9.))), 0, (1., .50, .20), 6.)          # 火光從小丘後面掃過來：草尖和人的輪廓鑲一道橘邊
 
     # ------------------------------------------------------------ 地形
     def height(self, X, Y):
@@ -118,6 +120,19 @@ class PolarCannon:
         bm = bmesh.new(); bm.from_mesh(o.data)                                                         # 砲口那片陡面挖掉，不然會擋住砲膛
         bad = [f for f in bm.faces if abs(f.calc_center_median().x) < 21 and f.calc_center_median().y < 4.2 and max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) > 9]
         bmesh.ops.delete(bm, geom=bad, context="FACES"); bm.to_mesh(o.data); bm.free()
+        # 山坡上的岩塊和矮灌木：遠景才有小東西可以對照，不會是一片糊的貼圖
+        rb, B_ = np.random.default_rng(41), []
+        for _ in range(420):
+            bx, by = rb.uniform(-300, -48), rb.uniform(-150, 210)
+            bs = min(5.2, .7 * float(rb.lognormal(0, .65)) + .4)
+            B_.append(((bx, by, float(self.height(np.array([[bx]]), np.array([[by]]))[0, 0]) + .15 * bs), bs))
+        V_, F_ = C.boulders(B_, 9, 12, .34)[:2]
+        ob = G.obj("scree", V_, F_, stone("pc_scree", (.115, .084, .068), (.215, .165, .130), .8), False)
+        P.attr(ob, "rest", np.array(V_, float), "FLOAT_VECTOR")
+        sh_ = G.grass(15000, (-300, -44, -160, 210), 12, (1.1, 3.4))
+        v_ = np.empty(len(sh_.data.vertices) * 3, "f"); sh_.data.vertices.foreach_get("co", v_); v_ = v_.reshape(-1, 3)
+        v_[:, 2] += self.height(v_[:, :1], v_[:, 1:2])[:, 0] - .1
+        P.setv(sh_, v_)
         # 遠方的吉力馬札羅：寬頂、雪冠、一條條溝
         g = np.linspace(-15000, 15000, 420)
         X, Y = np.meshgrid(g, g, indexing="ij")
@@ -324,9 +339,10 @@ class PolarCannon:
         for i in range(7):
             x, y, s = 118 + 9 * (i % 4), 22 - 13 * (i // 4) - 2 * (i % 3), 3.2                       # 不能放在砲口前方，火會從它後面穿過去
             V = [(x - s, y - 3.4, 0), (x, y - 3.4, 3.4), (x + s, y - 3.4, 0), (x - s, y + 3.4, 0), (x, y + 3.4, 3.4), (x + s, y + 3.4, 0)]
-            z = float(self.height(np.array([[x]]), np.array([[y]]))[0, 0])
-            o = G.obj("tent", V, [(0, 1, 4, 3), (1, 2, 5, 4), (0, 2, 1), (3, 4, 5)], canvas, False)
-            o.location.z = z - .2
+            zg = self.height(np.array([[v[0]] for v in V], float), np.array([[v[1]] for v in V], float))[:, 0]
+            V = [(vx, vy, vz + (g - .5 if vz == 0 else zg.mean())) for (vx, vy, vz), g in zip(V, zg)]      # 四個角各自貼到坡面，不會有一邊浮起來
+            G.obj("tent", V, [(0, 1, 4, 3), (1, 2, 5, 4), (0, 2, 1), (3, 4, 5)], canvas, False)
+            w_ = G.obj("tentdoor", [(x - .9, y - 3.46, V[0][2] + .4), (x + .9, y - 3.46, V[0][2] + .4), (x, y - 3.46, V[1][2] - .9)], [(0, 1, 2)], self.iron, False)
         self.trees = []
         for i, (x, y, s) in enumerate(((-150, -120, 1.5), (-120, -78, 1.25), (104, -6, 1.5), (168, 34, 1.7), (-96, -168, 1.3), (190, -8, 1.3), (-176, -176, 1.6))):
             z = float(self.height(np.array([[float(x)]]), np.array([[float(y)]]))[0, 0])
@@ -404,19 +420,20 @@ class PolarCannon:
         k = self.k = np.repeat(np.arange(3), self.M)
         n = len(k)
         u = np.concatenate([(np.arange(c) + r.random(c)) / c for c in self.M])
-        self.b = np.choose(k, [.30 + 2.2 * u ** 1.5, .05 + 1.6 * u, .3 + 3.4 * u])
+        self.b = np.choose(k, [.42 + 1.9 * u ** 1.3, .05 + 1.6 * u, .3 + 3.4 * u])
         self.q, self.y, self.z, self.v = r.uniform(0, TAU, n), r.normal(0, 1, n), r.random(n), r.random(n)
         self.s = np.clip(r.lognormal(0, .42, n), .4, 2.3)
-        self.B = S.Billow(n, KEY, 11, col=((.034, .030, .046), (.80, .52, .40)), fire=((1., .095, .005), (1., .46, .085)), planes=(-10., -160.))
+        self.B = S.Billow(n, KEY, 11, col=((.030, .026, .036), (.74, .50, .40)), fire=((.72, .070, .004), (1., .36, .042)), planes=(-10., -160.), soot=.92)
 
     def flow(self, t):
         k, n = self.k, len(self.k)
         age = np.maximum(t - FIRE - self.b, 0.)
         e = 1 - np.exp(-age / 1.25)
         # 0：從砲口往外噴，離開越遠越慢越胖，再往上浮
-        L = (22 + 205 * self.v ** .8) * e
-        rad = (4 + .20 * L + 9 * e) * np.sqrt(self.z)
-        s0 = self.s * (3.2 + 10.5 * e + 1.7 * age)
+        L0 = (150 * self.v ** .7) * np.clip(1.25 - .55 * self.b, .12, 1)                              # 煙從火舌的尾端和邊緣長出來（早的在遠處、晚的才靠近砲口），砲口不會冒出一顆火球
+        L = L0 + (20 + 75 * self.v) * e
+        rad = (5 + .17 * L + 9 * e) * np.sqrt(.25 + .75 * self.z)
+        s0 = self.s * (2.4 + 11.5 * e + 1.7 * age)
         x0, y0, z0 = rad * np.cos(self.q), -11 - L, ZC + rad * np.sin(self.q) + (1.5 + 3.4 * self.z) * age
         # 1：震波掃過地面揚起的塵，一圈往外跑
         e1 = 1 - np.exp(-age / 1.6)
@@ -431,14 +448,16 @@ class PolarCannon:
         p = np.stack([np.choose(k, q) for q in ((x0, x1, x2), (y0, y1, y2), (z0, z1, z2))], -1)
         s = np.choose(k, [s0, s1, s2])
         p[:, 2] = np.maximum(p[:, 2], np.where(p[:, 1] < 1, s * 1.0, 0))
+        gi = np.interp(p[:, 0], self.gx, np.arange(len(self.gx))), np.interp(p[:, 1], self.gy, np.arange(len(self.gy)))
+        p[:, 2] = np.maximum(p[:, 2], np.where(p[:, 1] < 1, K.bil(self.gz, *gi) + .85 * s, -1e3))        # 塵貼著真的坡面走，不然軟片插進地裡會被切出直邊
         life = np.choose(k, [6.2, 4.6, 8.])
-        al = np.choose(k, [.90, .55, .72]) * nss(age, 0, .10) * (1 - nss(age, life * .5, life)) * (t - FIRE > self.b)
-        h = np.choose(k, [1.2 * np.exp(-age / .75), .55 * np.exp(-age / .40), .9 * np.exp(-age / .6)]) * (.45 + .7 * self.v)
+        al = np.choose(k, [.90, .55, .72]) * nss(age, 0, np.choose(k, [.55, .12, .2])) * (1 - nss(age, life * .5, life)) * (t - FIRE > self.b)
+        h = np.choose(k, [1.05 * np.exp(-age / .62), .30 * np.exp(-age / .40), .22 * np.exp(-age / .6)]) * (.45 + .7 * self.v)
         d = np.zeros(n)
         if (al > .01).sum() > 20:
             d = self.B.shade(p, s, al, 9., 7, .55)
         h = np.clip(h * (1 - .45 * d), 0, 1)
-        d = np.maximum(d, np.clip(2.6 * h, 0, 1))                                                       # 有餘溫的煙先變黑，不然灰白加紅光會變粉紅
+        d = np.maximum(d, np.clip(3.4 * h, 0, 1))                                                       # 有餘溫的煙先變黑，不然灰白加紅光會變粉紅
         return dict(p=p, s=s * 1.42, a=al, h=h, d=d)
 
     def update(self, t):
@@ -447,9 +466,10 @@ class PolarCannon:
         fl = (math.exp(-u / .10) + .55 * math.exp(-u / .75) + .10 * math.exp(-u / 2.4)) if hit else 0.
         pre = float(ss(t, FIRE - .55, FIRE)) ** 3 * (0 if hit else 1)                                    # 點火到出膛：砲膛深處先亮
         fk = 1 + .16 * math.sin(41 * t) * math.sin(17 * t + 1)
-        self.lamp.data.energy = 1.5e6 * fl * fk
+        self.lamp.data.energy = 2.7e6 * fl * fk
         self.flash.data.energy = 7.5 * fl * fk
         self.inner.data.energy = 2.2e6 * pre + 1.2e6 * fl
+        self.rim.data.energy = 5.5e4 * fl * fk + 1.2e4 * pre
         self.shot.scale = (.001,) * 3 if hit else (1, 1, 1)
         Lj = 190 * (1 - math.exp(-max(u, 0) / .16)) * (1 - .55 * float(ss(u, .35, 1.6)))
         pw = float(ss(u, 0, .04) * (1 - ss(u, .7, 1.7))) if hit else 0.
@@ -493,7 +513,14 @@ class PolarCannon:
         a_ = u - 262 / 170.                                                                                # 震波到觀眾：帽子飛、草倒、人往後仰
         for e, h, p_ in self.men:
             q = max(a_ - .05 * p_, 0)
-            lean = .52 * math.exp(-q / .9) * float(ss(q, 0, .15)) if q > 0 else 0
+            hitk = float(ss(q, 0, .16))
+            lean = .78 * hitk * math.exp(-q / .55) - .34 * float(ss(q, .35, 1.0)) * (1 - float(ss(q, 2.6, 4.2)))    # 先被推得往後仰，再彎腰頂住風，最後站直
+            duck = float(ss(q, .12, .65)) * (1 - float(ss(q, 2.6, 4.2)))
+            if "z0" not in e:
+                e["z0"], e["x0"], e["y0"] = e.location.z, e.location.x, e.location.y
+            back = (.75 + .35 * p_) * float(ss(q, 0, .7))                                                    # 退一步
+            e.location = (e["x0"] - .69 * back, e["y0"] - .72 * back, e["z0"] - .02 * back)
+            e.scale = (1 + .06 * duck, 1 + .10 * duck, 1 - .17 * duck)                                      # 膝蓋彎下去（長大衣蓋住腿，縮短看起來就是蹲）
             e.rotation_euler.x = -lean + .012 * math.sin(1.1 * t + 9 * p_)
             f = q if h.get("fly") else 0.
             h.location = (2.4 * f * (p_ - .3), -1.6 * f, 1.68 + 2.6 * f - 1.7 * f * f)

@@ -764,15 +764,16 @@ def scene():
         bd.location = cam.location + f * 62
         bd.rotation_euler = cam.rotation_euler
         bd.scale = (W_ * 1.12, W_ * 1.12 * 9 / 16, 1)
-        d.use_dof, d.aperture_fstop = True, FSTOP.get(round(cam.data.lens), 2.)
-        d.focus_distance = (Vector(FOCUS.get(round(cam.data.lens), (0, .3, .1))) - cam.location).dot(f)
+        ln = cam.get("lens0", cam.data.lens)                                                # 焦段連續變化時，光圈和對焦點也要連續，不能查表跳格
+        d.use_dof, d.aperture_fstop = True, float(np.interp(ln, (86, 91, 101), (.15, .17, .22)))
+        k_ = float(np.interp(ln, (91, 101), (0, 1)))
+        d.focus_distance = (Vector((.12 * k_, .3 + .85 * k_, .1 + .18 * k_)) - cam.location).dot(f)
         X = D + np.stack([.35 * np.sin(.5 * t + D[:, 1]), .3 * np.cos(.4 * t + D[:, 2]), .25 * np.sin(.45 * t + D[:, 0])], -1) + [0, -.5 * (t - 2), 0]
         P_.setv(mo, X[:, None] + ico[None] * rr[:, None, None])
     return step
 
 
-FSTOP = {86: .15, 101: .22, 91: .17, 81: .15}                                            # 1 單位當 1 公尺算，光圈值要很小才有微距的淺景深
-FOCUS = {101: (.12, 1.15, .28)}
+# 1 單位當 1 公尺算，光圈值要很小（.15–.22）才有微距的淺景深
 G.SCENE["Mosquito"] = scene
 G.VIEWS["Mosquito"] = [((19., 20., 6.0), (.1, -.9, -.55), 86), ((6.9, 7.2, 4.9), (0, 1.22, .12), 101), ((8.2, 4.6, 7.4), (.75, -.25, .30), 91), ((29., 3.5, 2.6), (0, -1.0, -.35), 81)]
 G.MVIEW["Mosquito"] = G.VIEWS["Mosquito"][0]

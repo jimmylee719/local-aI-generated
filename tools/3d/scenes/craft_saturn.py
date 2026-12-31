@@ -387,7 +387,7 @@ class Billow:
     """大團的煙：幾千片面向鏡頭的軟片，每片自己當一顆假球算受光（法線用雜訊推歪 → 花椰菜的凹凸），邊緣用雜訊咬碎。
     比真的球軟、比體積煙快、不會一格一格。透明片在同一個網格裡不會自己排序，所以每格照離鏡頭遠近重排；火焰前後各一個網格。
     flow(t) → dict(p 位置(n,3), s 半徑, a 濃度, h 被火照的程度 0–1, d 陰影 0–1)。"""
-    def __init__(self, n, sun, seed=5, col=((.155, .185, .245), (1.02, .97, .90)), fire=((.90, .13, .012), (1., .50, .13)), planes=(400., -120.)):
+    def __init__(self, n, sun, seed=5, col=((.155, .185, .245), (1.02, .97, .90)), fire=((.90, .13, .012), (1., .50, .13)), planes=(400., -120.), soot=0.):
         self.n, self.sun = n, C._unit(np.array(sun, float))
         r = np.random.default_rng(seed)
         self.jit = r.uniform(-.4, .4, n)
@@ -424,7 +424,11 @@ class Billow:
         lit = k.math("MULTIPLY", k.rng(lam, -.45, .95, .16, 1.), k.math("SUBTRACT", 1., k.math("MULTIPLY", k.attr("dd"), .86)))
         c = k.mix(lit, *col)
         heat = k.math("MULTIPLY", k.attr("dh"), k.math("ADD", 1., k.math("MULTIPLY", F[0], 1.8)), True)
-        c = k.mix(k.rng(heat, .02, .85), c, k.mix(k.rng(heat, .25, 1.), *fire))
+        if soot:                                                                              # 爆炸用：餘溫先把煙燻黑，再從暗紅燒到橘；灰白直接混紅光會變成粉紅棉花
+            c = k.mix(k.math("MULTIPLY", k.rng(heat, 0., .22), soot), c, tuple(x * .55 for x in col[0]))
+            c = k.mix(k.rng(heat, .14, .62), c, k.mix(k.rng(heat, .34, 1.), *fire))
+        else:
+            c = k.mix(k.rng(heat, .02, .85), c, k.mix(k.rng(heat, .25, 1.), *fire))
         em, tr, mx = k.N.new("ShaderNodeEmission"), k.N.new("ShaderNodeBsdfTransparent"), k.N.new("ShaderNodeMixShader")
         k.put(em.inputs[0], c)
         gain = k.N.new("ShaderNodeValue")

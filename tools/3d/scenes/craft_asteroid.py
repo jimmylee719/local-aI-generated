@@ -179,11 +179,11 @@ class Asteroid:
     def _plasma(self):
         self.pl = []
         ax = V3((-DIR).tolist()).to_track_quat("Z", "Y").to_euler()                                # 本地 +Z 朝後
-        for j, (r1, L, gain) in enumerate(((8.6, 62., .85), (7.0, 40., 1.))):
+        for j, (r1, L, gain) in enumerate(((7.7, 62., .85), (6.9, 40., 1.))):
             n, m = 120, 96
             u = np.linspace(0, 1, n) ** 1.8
-            z = -R0 * 1.32 + u * L
-            rad = r1 * np.sqrt(1 - np.exp(-(z + R0 * 1.32) / 4.2)) * (1 - .80 * nss(u, .25, 1.)) + .01
+            z = -R0 * 1.14 + u * L                                                                 # 弓形震波緊貼岩石，離太遠會像玻璃膠囊
+            rad = r1 * np.sqrt(1 - np.exp(-(z + R0 * 1.14) / 4.2)) * (1 - .80 * nss(u, .25, 1.)) + .01
             A, U = np.meshgrid(np.arange(m) * TAU / m, np.arange(n))
             V = np.stack([rad[U] * np.cos(A), rad[U] * np.sin(A), z[U]], -1).reshape(-1, 3)
             i = np.arange((n - 1) * m).reshape(-1, m)
@@ -202,8 +202,8 @@ class Asteroid:
             soft = k.rng(lw.outputs["Facing"], 1., .86)                                             # 切邊淡掉
             pu = k.attr("pu")
             shred = k.rng(k.math("SUBTRACT", k.math("ADD", k.math("MULTIPLY", n1, .7), k.math("MULTIPLY", n2, .5)), k.math("MULTIPLY", pu, .56)), .26, .54)
-            al = k.math("MULTIPLY", k.math("MULTIPLY", k.math("ADD", .13, k.math("MULTIPLY", rim, k.math("ADD", .10, k.math("MULTIPLY", k.rng(pu, .10, .015), .85)))), k.math("MULTIPLY", shred, soft)), k.math("MULTIPLY", k.math("POWER", k.math("SUBTRACT", 1., pu), 1.4), self._val(k, "heat")), True)
-            c = k.mix(k.rng(pu, 0., .20), (1., .80, .46), (1., .30, .045))
+            al = k.math("MULTIPLY", k.math("MULTIPLY", k.math("ADD", k.rng(pu, .16, .0, .16, .62), k.math("MULTIPLY", rim, k.math("ADD", .10, k.math("MULTIPLY", k.rng(pu, .10, .015), .85)))), k.math("MULTIPLY", shred, soft)), k.math("MULTIPLY", k.math("POWER", k.math("SUBTRACT", 1., pu), 1.4), self._val(k, "heat")), True)
+            c = k.mix(k.rng(pu, 0., .14), (1., .50, .12), (1., .22, .022))
             c = k.mix(k.rng(pu, .15, .75), c, (.80, .10, .055))
             N.emit(k, c, 3.4 * gain, al)
             k.m.use_backface_culling = True
@@ -251,7 +251,7 @@ class Asteroid:
         ray = .5 + .5 * np.sin(self.a * 13 + 2 * np.sin(self.a * 3)) * np.sin(self.a * 5 + 1.)
         self.ray = np.where(k == 0, .86 + .26 * ray, 1.)
         self.s = np.clip(r.lognormal(0, .40, n), .45, 2.3)
-        self.B = S.Billow(n, SUN, 8, col=((.034, .026, .026), (.66, .52, .40)), fire=((.40, .018, .002), (1., .66, .24)), planes=(60., -60.))
+        self.B = S.Billow(n, SUN, 8, col=((.034, .026, .026), (.66, .52, .40)), fire=((.70, .085, .006), (1., .58, .15)), planes=(60., -60.), soot=.92)
 
     def flow(self, t):
         k, n = self.k, len(self.k)
@@ -267,9 +267,10 @@ class Asteroid:
         # 1：蒸氣火球：往上往外脹，頂部翻捲
         e = 1 - np.exp(-age / 1.2)
         th = np.arccos(np.clip(self.z, 0, 1)) * .80
-        rr = (18 + 62 * e * (.5 + .5 * self.v))
-        r1 = rr * np.sin(th) * (.70 + .5 * e) * (1 + .55 * nss(rr * np.cos(th), 30, 75) * e)              # 上半截攤開成傘
-        z1 = rr * np.cos(th) * (.80 + 1.05 * e) + 13 * age
+        lob = 1 + .20 * np.sin(3 * self.a + 5.0 * th + 1.) * np.sin(th * 2.2 + .6) + .13 * np.sin(7 * self.a - 9 * th)      # 一團一團的瓣，外形不要是切齊的平頂
+        rr = (18 + 62 * e * (.5 + .5 * self.v)) * lob
+        r1 = rr * np.sin(th) * (.70 + .5 * e) * (1 + .16 * nss(rr * np.cos(th), 20, 60) * e)
+        z1 = rr * np.cos(th) * (.80 + 1.05 * e) + (6 + 11 * np.cos(th) ** 2) * age                                      # 正中間升得最快：圓頂
         s1 = self.s ** 1.5 * (3.4 + 6.6 * e)
         # 2：貼地往外滾的塵裙（密度流）
         e2 = 1 - np.exp(-age / 1.9)

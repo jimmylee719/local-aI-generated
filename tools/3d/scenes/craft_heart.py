@@ -300,7 +300,7 @@ def scene():
         cam = sc.camera
         d = cam.data.dof
         f = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1))
-        d.use_dof, d.aperture_fstop = True, .075 if cam.data.lens < 90 else .4
+        d.use_dof, d.aperture_fstop = True, float(np.interp(cam.get("lens0", cam.data.lens), (80, 95), (.075, .4)))
         d.focus_distance = (Vector((.6, -2.6, -1.0)) - cam.location).dot(f)
         _, v = Heart.waves(t)
         a.data.energy = e0 * (1 + .07 * v)
