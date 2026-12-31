@@ -31,7 +31,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 簡報／論文／教學影片、AI 配音、雙語字幕 | §7 旁白影片 + `references/narrated-video.md` |
 | 做遊戲：遊戲美術、sprite、方向圖、頭像、卡牌、地板磚、遊戲音效、照 ART_PROMPTS 批次出圖 | 先讀 `references/game-assets.md` 列素材清單，再分到各節 |
 | 3D 模型、.glb、遊戲道具 | 用 Blender 建模：`references/blender.md`（圖轉 3D 的模型已於 2026-12-31 移除：背面是猜的、細節不足） |
-| 3D 影片變寫實、像真的拍的、大動作或長運鏡的寫實影片 | §6「3D 轉寫實」+ `references/video.md` §3f |
+| 3D 影片變寫實、像真的拍的（使用者點名要實拍感才用；高速追車這類預設交 3D 版） | §6「3D 轉寫實」+ `references/video.md` §3f |
 | 3D 動畫影片：商品轉台、環繞、推鏡、片頭；「用 Blender 做影片」 | §7c-2 Blender 鏡頭腳本 |
 | 用 Blender 程式生成整個場景／世界（山寺、奇幻場景，不靠下載素材） | `references/blender.md`「程式生成整個世界」、`tools/3d/world_temple_dusk.py` |
 | 3D 鏡頭要有真人手持感；用 iPhone 當 Blender 攝影機；從手持影片量出鏡頭晃動 | `references/blender.md`「手持攝影機」、`tools/3d/handheld/` |

@@ -87,3 +87,4 @@
 {"date": "2026-12-30", "kind": "3d-model", "name": "craft_chocolate", "by": "studio", "scores": [84, 87, 88], "gaps": ["材質", "構圖"], "result": "trial", "lesson": "兩個斷面用同一張曲面、斷線穿過格子中間；力道是先彎、停、脆斷、回彈過頭，動作 75 到 81；崩角在折斷那一格才換上；錫箔用大片真皺褶加平滑著色"}
 {"date": "2026-12-31", "kind": "3d-model", "name": "craft_lightning", "by": "studio", "scores": [80, 83, 85, 85], "gaps": ["材質", "閃爍"], "result": "trial", "lesson": "分枝用介電崩潰模型，亮度從分岔點接續；透明物件照原點排序，要各自搬到自己的距離；倒影自己用鏡像軟帶做；時間放慢時雨滴停在半空，動作 82 到 85"}
 {"date": "2026-12-31", "kind": "3d-model", "name": "craft_saturn", "by": "studio", "scores": [77, 84, 85], "gaps": ["材質", "構圖"], "result": "trial", "lesson": "大團的煙用面向鏡頭的受光軟片加粗格自陰影，不要用凹凸球，材質 73 到 85、每格 90 秒變 2 秒；升空前鏡頭先停住讓火箭自己往上走"}
+{"date": "2026-12-31", "kind": "blender-scene", "name": "ridge_chase_v4", "by": "studio", "scores": [], "gaps": ["材質"], "result": "approved", "lesson": "高速追車短片預設交 3D 版：中性日光、快門縮短讓材質看得見；AI 寫實版近處草地會糊，點名才做", "user": "3D 版（和寫實版二選一時的選擇）"}
