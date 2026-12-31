@@ -16,5 +16,6 @@ BASE=${DST:r}_${LANG_}
 $STUDIO/sfx-env/bin/python -I $HERE/../ears/listen.py transcribe "$SRC" --lang $LANG_ --subs --out "$BASE"
 FLAG=--en; [[ $LANG_ == zh ]] && FLAG=--zh
 if [[ $LANG_ == auto ]] && grep -q '[一-龥]' "$BASE.srt"; then FLAG=--zh; fi
-$STUDIO/comfyui/.venv/bin/python -I $HERE/burn_subs.py "$SRC" "$DST" $FLAG "$BASE.srt" $SOFT
+PY=$STUDIO/comfyui/.venv/bin/python; [[ -x $PY ]] || PY=$STUDIO/sfx-env/bin/python   # MacBook Pro 沒有 ComfyUI
+$PY -I $HERE/burn_subs.py "$SRC" "$DST" $FLAG "$BASE.srt" $SOFT
 echo "字幕檔：$BASE.srt"
