@@ -64,7 +64,7 @@ def depthview(z, m):
     c = np.array([.004, .055, .050]) * (1 - f) + np.array([.0, .47, .40]) * f; k = ss(.15, .4, m)[..., None]; return c * (1 - k) + np.array([.80, 1., .16]) * k
 
 
-BL = float(os.environ.get("BL", .42))          # 快門：1＝180°，.5＝運動攝影機的快快門，材質才看得見
+BL = float(os.environ.get("BL", .42))          # 模糊量：1＝1.2 格（前後相機的間隔），.42 約 0.5 格＝180°，材質才看得見
 def vfx(c, z, m, o, f, H, W_, fno):
     cam = Cam(o["m"][0], f, H, W_); c0, c1 = Cam(o["m"][1], f, H, W_), Cam(o["m"][2], f, H, W_); zc = np.minimum(z, 9e3)
     P = cam.world(zc); ax, ay, _ = c0.proj(P); bx, by, _ = c1.proj(P); vx, vy = ax - bx, ay - by; L = np.hypot(vx, vy); lim = W_ * .15; q = np.minimum(1, lim / (L + 1e-6)); vx, vy = vx * q * BL, vy * q * BL

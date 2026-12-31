@@ -3,7 +3,7 @@
 This file is read at run time by other projects that write prompts for this studio (shorts-pilot injects it into its script-writing prompt).
 It is the compact, always-current version of image-prompts.md, video.md and prompt-recipes.md.
 **When a training session changes a recipe, update this digest in the same commit** (training-method.md step 6).
-Last updated: 2026-12-22.
+Last updated: 2026-12-31.
 
 ## Image prompts (Z-Image-Turbo, field `visual`)
 - Never write what you do not want. "no text", "no letters", "no logo", "no watermark" make text MORE likely. Just leave out anything that invites text (signs, books, screens, labels).
@@ -32,6 +32,7 @@ Order: subject → one specific action → what stays fixed → camera/light/col
 - Fog, shooting stars, holographic or X-ray overlays and see-through animals are erased within 1–3 s: set `"i2v": false` for that shot (slow push on the still) and add fog or meteors in post.
 - Whole worlds and scenes no AI model can hold steady (temples, fantasy landscapes, many small moving things): build them with code in Blender (`tools/3d/world_temple_dusk.py`, see blender.md "程式生成整個世界").
 - Machines and "how it works" shots: show the mechanism actually working, one cause and effect at a time, with the label on the part that is moving. A pretty exploded view without the working motion was judged incomplete (user, 2026-12-19).
+- High-speed chase, first-person rides, dives and jumps (bikes, cars, skis, flight): do not ask FastWan for them. Build them in Blender (blender.md "高速追車短片", `tools/3d/ridge_chase/`). Speed comes from a low wide camera, grass, rocks or posts passing right beside the lens, a sharp subject over a motion-blurred background, and switching between real speed and slow motion. The user compared both finished versions and chose the plain 3D one over the AI-realism pass (2026-12-31), so do not add that pass by default. Borrow the technique, not the same bike film.
 - Living details the user praised, use them when the scene allows: butterflies, white smoke, fireflies, rain with puddle reflections, lightning, waves; every sound effect lands on the frame of its action.
 - Big actions (fights, flips, a face being hit) deform in FastWan: do them in Blender instead (`tools/3d/fight/run.sh` with CC0 VRoid characters, see video.md §6); in FastWan keep motion small.
 - Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.

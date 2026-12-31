@@ -1,6 +1,6 @@
 ---
 name: local-media-studio
-description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中英文旁白與角色配音（VoxCPM2，首選）、日韓文與方言配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、3D 影片轉成寫實影片（Blender 定動作，AI 換質感）、Blender 3D 動畫影片（商品轉台、環繞鏡頭，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
+description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影音素材的完整工具包：圖片（Z-Image-Turbo，含 ControlNet 固定姿勢、局部重繪、中文字修正）、音樂與歌曲（ACE-Step 1.5）、音效（MOSS-SoundEffect v2.0，日常音效搭配 earshot）、圖生影片（FastWan2.2 5B 三步版）、英文 AI 配音（Kokoro-82M）、中英文旁白與角色配音（VoxCPM2，首選）、日韓文與方言配音（Qwen3-TTS）、影片口白自動聽打成繁中／英文字幕（Whisper）、英文＋繁體中文雙語字幕（硬字幕或可開關字幕軌）、旁白簡報影片、lo-fi 後製、無縫循環動畫、1 小時長播放背景音樂影片與合輯、3D 影片轉成寫實影片（Blender 定動作，AI 換質感）、Blender 3D 動畫影片（商品轉台、環繞鏡頭、高速追車與第一人稱，背景渲染成 MP4）。內含安裝與自動下載模型、批次腳本、實測速度、提示詞踩過的坑、驗收方法、授權規則，以及「何時該換更好的模型」的檢查流程。只要使用者要生圖、生音樂、生音效、做影片或動畫、配音、上字幕、做簡報／論文／YouTube 影片素材、遊戲美術與遊戲音效（角色、sprite、方向圖、頭像、卡牌、地板磚、UI 音、8-bit）、遊戲用 3D 模型（.glb）或道具、用 Blender 做 3D 動畫影片，或要安裝、啟用、更新這套工具（例如貼上 github.com/jimmylee719/local-aI-generated 說要下載並啟用）就使用——即使沒說「本機」或「ComfyUI」也適用。Use for any local image / music / SFX / video / voice-over / subtitle generation on a Mac.
 ---
 
 # 本機 AI 影音工作室（local-media-studio）
@@ -35,6 +35,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 | 3D 動畫影片：商品轉台、環繞、推鏡、片頭；「用 Blender 做影片」 | §7c-2 Blender 鏡頭腳本 |
 | 用 Blender 程式生成整個場景／世界（山寺、奇幻場景，不靠下載素材） | `references/blender.md`「程式生成整個世界」、`tools/3d/world_temple_dusk.py` |
 | 3D 鏡頭要有真人手持感；用 iPhone 當 Blender 攝影機；從手持影片量出鏡頭晃動 | `references/blender.md`「手持攝影機」、`tools/3d/handheld/` |
+| 高速追車、第一人稱、俯衝、飛躍、速度感（車、滑雪、飛行） | `references/blender.md`「高速追車短片」、`tools/3d/ridge_chase/run.sh`；預設交 3D 版，不先轉寫實 |
 | Blender 任何建模或動畫（先看這個） | `references/blender.md`「精細與流暢」：`_craft.py` 三層細節、倒角磨損、連續的皮、不滑步步態、`craft_check.py` 檢查 |
 | 3D 比較長片（16:9、旁白、字卡、配樂） | `tools/3d/longform/README.md` 範本 |
 | 動漫打鬥、角色出拳等身體大動作；動漫角色（VRoid CC0） | `references/video.md` §6、`references/blender.md`「VRoid／VRM 動漫角色」 |
