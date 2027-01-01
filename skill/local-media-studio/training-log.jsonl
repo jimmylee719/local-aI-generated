@@ -96,3 +96,4 @@
 {"date": "2026-12-31", "kind": "3d-model", "name": "craft_hurricane", "by": "studio", "scores": [80, 82, 83], "gaps": ["材質", "穿模"], "result": "trial", "lesson": "高度場給大形、受光軟片給軟；雲影用固定索引查表自己算，近景一格從幾分鐘降到幾秒；收尾掉進眼裡抬頭看"}
 {"date": "2026-12-31", "kind": "3d-model", "name": "craft_sun", "by": "studio", "scores": [83, 83], "gaps": ["材質"], "result": "trial", "lesson": "日珥是幾百股絲繞同一條拱形軸擰成的繩；照真實大小的東西離鏡頭較近時要照距離縮小"}
 {"date": "2026-12-31", "kind": "3d-model", "name": "craft_polarcannon", "by": "studio", "scores": [80, 81], "gaps": ["材質", "看不懂"], "result": "trial", "lesson": "近景的砲口最強；砲口前方不能放帳篷和樹，火會穿過去；光要連前景的人和草一起打亮"}
+{"date": "2027-01-01", "kind": "blender-scene", "name": "phys_washer_brick", "by": "shorts-pilot", "scores": [81, 85, 87, 85], "gaps": ["構圖", "曝光", "看不懂"], "result": "passed", "lesson": "解體片自己寫剛體引擎、螺絲當會斷的硬彈簧，先平行掃強度挑出分得開的順序；位置烤成關鍵格就有動態模糊；低角度暖陽加壓低環境光加樹影，光 77 升 86；主因（磚頭）的開口要做大才一直看得到；飛出去後鏡頭要貼著主角"}

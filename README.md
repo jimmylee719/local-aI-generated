@@ -45,6 +45,7 @@
 | 🎞️ | **3D 影片轉寫實**：Blender 定動作和鏡頭，AI 換成照片質感（`tools/video/realize.py`，控制台「3D 轉寫實」） | Wan2.2-Fun-5B-Control＋FastWan 加速檔、Z-Image | 每 3.4 秒約 10 分鐘（960×544） |
 | 🎥 | 3D 動畫影片：商品轉台、環繞、推鏡（Blender 背景渲染） | Blender（GPL 軟體，不是模型） | 寫實 15 秒／格；快速 0.7 秒／格 |
 | 🥊 | 動漫打鬥：兩個 CC0 VRoid 角色在八角籠對打，閃拳、直拳命中、慢動作，含卡通光影、表情、衝擊特效與音效 | Blender＋VRoid CC0 角色 | 3.2 秒 1080p 60 格，一個指令出片 |
+| 🌅 | 一層一層加到寫實的風景短片：純色塊 → 材質 → 反射 → 水波 → 霧 → 逆光 → 真鏡頭（`tools/3d/dawn_lake/run.sh`） | Blender Cycles 全程式建模、水波方程、光線追蹤反射 | 56 秒直式 1080p 約 1.7 小時 |
 | 🚵 | 高速追車短片：空拍追登山車 → 定格掃描 3D 分層 → 俯衝進第一人稱 → 慢動作飛躍（`tools/3d/ridge_chase/run.sh`，可再變成寫實版） | Blender 程式建模＋深度動態模糊；寫實版加 Wan2.2-Fun-5B-Control | 25 秒 1080p 約 1 小時；寫實版再加約 1.5 小時 |
 | 🏯 | 程式生成整個世界：地形、建築、櫻花樹、草、動物、天空全用 Python 蓋，不下載任何素材 | Blender 幾何節點 | 720×1280 約 1.4 秒／格 |
 | 👂 | AI 耳朵：音樂分析、語音轉文字、音效像不像描述 | librosa、earshot 聆聽模型 | 數秒 |
@@ -397,7 +398,7 @@ tools/images/             contact_sheet.py、poses.py、text_overlay.py
 tools/video/              chain_i2v.py（多段串接長影片）、scene_loop.py（插畫做成無縫循環）、longplay.py（1 小時背景音樂影片＋合輯）
 tools/pipeline/           night_queue.py（夜間佇列）、short_film.py（一鍵短片）、post_mix.py（後製合成）
 tools/ears/               listen.py（音樂分析、語音轉文字、比較）
-tools/3d/                 blender_shot.py（Blender 3D 動畫出片）、fight/（動漫打鬥鏡頭與可重用的 VRoid 人物動作工具）、ridge_chase/（登山車追車短片）、world_temple_dusk.py（程式生成整個世界）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
+tools/3d/                 blender_shot.py（Blender 3D 動畫出片）、fight/（動漫打鬥鏡頭與可重用的 VRoid 人物動作工具）、ridge_chase/（登山車追車短片）、dawn_lake/（一層一層加到寫實的湖景短片）、world_temple_dusk.py（程式生成整個世界）、motion/（跟真實影片比動作相似度、逐關節擬合）、ground_to_origin.py（每個動作腳底對齊地面）、godot_glb_test/（.glb 丟進 Godot 自動驗收）
 workflows/                ComfyUI 側邊欄工作流程
 examples/                 煙霧測試、旁白影片範例
 skill/local-media-studio/ 全域 Claude skill
