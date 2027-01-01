@@ -24,6 +24,7 @@ import craft_saturn as S  # noqa: E402
 TAU, V3, ss, nss = C.TAU, Vector, G.ss, G.nss
 RE, LON, LAT = 6371., -72.5, 25.5                                 # 擺在佛羅里達東邊的大西洋，不是任何一個真的颶風
 SUN = C._unit(np.array((-.80, .30, .27)))                         # 太陽壓低：雲頂和眼牆拉出長影子，近看才不會像一片雪地
+SPIRAL = float(os.environ.get("HUR_SPIRAL", "0"))                 # 螺旋溝的深度（公里，放大前）；0＝沒有
 PERIOD, PITCH, EX = 2.8, 1 / math.tan(math.radians(15)), 1.15
 
 
@@ -259,6 +260,11 @@ class Hurricane:
         H = np.maximum(np.maximum(core * nss(cd, .02, .55), bh), np.maximum(lh, eye))
         cov = np.maximum(np.maximum(nss(cd + .10 * fil, .10, .40), nss(band, .04, .42)), np.maximum(lowc * .92, nss(sm * .55 + fil * .7 - .30, -.2, .9) * nss(R, 30, 14) * nss(R, 1.5, 5)))
         H = np.maximum(H, .15)
+        self.grv = 0.
+        if SPIRAL:                                                                              # 螺旋溝：雲頂一條條往眼裡捲的暗溝，跟著眼牆一起轉，近看才看得出在轉（不然像一片雪殼）
+            sp = np.sin(3 * (self.TH - .50 * t) + 3 * PITCH * .55 * np.log(np.maximum(R, 1.)) + 1.5 * sm + .8 * den)
+            self.grv = nss(sp, .35, .92) * nss(R, 19, 30) * nss(R, 150, 70)
+            H = H - SPIRAL * self.grv * nss(H, 4, 9)
         far = nss(R, 70, 130)                                                                   # 雨帶磨掉直立的柱子：從太空看是一床絨毛，不是爆米花
         H = H + far * (box(H, 3, 4) - H) * .75
         inn = nss(R, 62, 40)                                                                     # 眼牆是陡坡，細雜訊會被拉成一根根尖刺：先抹平，細節交給凹凸
@@ -271,6 +277,7 @@ class Hurricane:
         a = 5
         cav = np.clip((H - box(H, a, 7)) / 1.6, -1, 1) + .7 * np.clip((H - box(H, 26, 30)) / 5., -1, 1)
         cav = np.where(self.R < 45, cav * .6 - .35 * nss(self.R, 42, 14) * (1 - H / 16), cav)
+        cav = cav - .55 * self.grv
         o, nt = self.o, self.nt
         P.setv(o, globe(self.R, self.TH, H * EX))
         A = o.data.attributes

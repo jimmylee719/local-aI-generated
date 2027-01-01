@@ -25,6 +25,7 @@ from craft_station import block  # noqa: E402
 TAU, V3, ss, nss = C.TAU, Vector, G.ss, G.nss
 LIFT, Z0 = 2.4, 1.4                                             # 離地的時刻、停在平台上時噴口離甲板
 FOG = (.50, .62, .76)
+FAIR = float(os.environ.get("SAT_FAIR", "1.6"))                 # 整流罩下緣（從噴口平面算）：拉高就露出更多噴嘴、排氣歧管和箍
 
 
 def alt(t):
@@ -225,7 +226,7 @@ class Rocket:
             q = math.pi / 4 + i * math.pi / 2
             e = P.empty("fin", self.g, (0, 0, 0))
             e.rotation_euler = (0, 0, q)
-            st = [(z, 1.95 - 1.80 * ss(z, 2.2, 11.6)) for z in np.linspace(1.6, 11.2, 26)]                       # 半錐：中心在外圈引擎的軸
+            st = [(z, 1.95 - 1.80 * ss(z, 2.2, 11.6)) for z in np.linspace(FAIR, 11.2, 26)]                       # 半錐：中心在外圈引擎的軸
             n = 60
             a = np.linspace(-math.pi * .62, math.pi * .62, n)
             V = np.array([(4.62 + .10 - .55 * nss(z, 4, 11) + r * math.cos(t) * 1.02, r * math.sin(t) * 1.06, z) for z, r in st for t in a])
@@ -908,6 +909,9 @@ VIEW = [(9.4, follow), (5.3, ((15, -27, 7.5), (.2, 0, 8.6), 27)), (3.3, ((25, -6
 
 
 def demo(out, mode, w):
+    if os.environ.get("SAT_ENG"):                                                                    # 試引擎近景機位："t,px,py,pz,tx,ty,tz,鏡頭"
+        e = [float(x) for x in os.environ["SAT_ENG"].split(",")]
+        VIEW[1] = (e[0], (tuple(e[1:4]), tuple(e[4:7]), e[7]))
     sc = bpy.context.scene
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
