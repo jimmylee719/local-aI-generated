@@ -93,6 +93,7 @@ class Hurricane:
     clip, near = 30000., 1.
     t0, dt, tstill = 0., 1.1, 6.2
     speed = 0.
+    rimfix = int(os.environ.get("HUR_RIMFIX", "1"))
 
     def __init__(self, q=1.):
         # 半徑：眼牆 0.2 km 一圈，外圍 1.2 km 一圈
@@ -282,6 +283,8 @@ class Hurricane:
         if v > 0:
             w_ = nss(self.R, 66, 48) * nss(self.R, 13, 16.5)
             cov = cov * (1 - v * w_) + v * w_ * 1.75
+            if self.rimfix:                                                                       # 牆腳：雲量跟著高度走。只照半徑補的話，眼底零碎的低雲爬上陡牆會被拉成一根根直條
+                cov = np.maximum(cov, v * 1.75 * nss(H, .75, 2.1) * nss(self.R, 30, 22))
             top = nss(H + 1.1 * nss(self.R, 24, 32) + 2.6 * self.lowf, 5.5, 13.4) * nss(self.R, 80, 62)
             cov = np.where(self.R > 24, cov * (1 - v * top) - .6 * v * top, cov)
             dim = (1 - .70 * v * w_) * np.where(self.R > 24, 1 - v * top, 1)                      # 影子那一層也有自己的透明度：不一起收掉，牆頂會留一條直邊

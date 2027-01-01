@@ -46,6 +46,9 @@ class Orbit:
         return np.interp(t, self.t, getattr(self, what))
 
 
+GLOW = int(os.environ.get("MERGER_GLOW", "0"))
+
+
 class Merger:
     near, clip, speed = .1, 4000., 0.
     t0, dt, tstill = 0., 1., 4.4
@@ -68,17 +71,19 @@ class Merger:
             k = G.Nodes(m)
             k.put(k.b.inputs["Base Color"], (0, 0, 0)); k.b.inputs["Specular IOR Level"].default_value = 0.
             b.data.materials.append(k.m)
-            q = N.ball(m + "ring", 1.32, 90)                                                      # 光子環：貼著黑影的一圈細光
+            S_ = 1.9 if GLOW else 1.32                                                            # GLOW：殼放大到 1.9，環外多一圈往外淡掉的暖光（只有細白線會被看成「描白邊的黑圓片」）
+            e_, w_ = math.sqrt(1 - 1 / S_ ** 2), 1.14 / (S_ * math.sqrt(1 - 1 / S_ ** 2) / (1 / S_))   # 黑影邊緣的 cos；w_＝同樣粗細的環在這個殼上要縮幾倍
+            q = N.ball(m + "ring", S_, 90)                                                        # 光子環：貼著黑影的一圈細光
             k = G.Nodes(m + "r")
             lw = k.N.new("ShaderNodeLayerWeight")
             lw.inputs[0].default_value = .5
             cs = k.math("SUBTRACT", 1., lw.outputs["Facing"])                                     # 殼 1.32，黑影邊緣在 cos＝.653
-            ring = k.math("MULTIPLY", k.rng(cs, .628, .646), k.rng(cs, .664, .650))
+            ring = k.math("MULTIPLY", k.rng(cs, e_ - .025 * w_, e_ - .007 * w_), k.rng(cs, e_ + .011 * w_, e_ - .003 * w_))
             ring = k.math("MULTIPLY", ring, k.rng(N.sunward(k, (.80, -.10, .59)), -.95, .75, .16, 1.))     # 迎面轉過來的那側亮、另一側暗，才不像畫上去的白圈
             halo = k.math("MULTIPLY", k.rng(cs, .0, .64), k.math("MULTIPLY", k.rng(cs, .67, .64), .022))
             oa = k.N.new("ShaderNodeObjectInfo").outputs["Alpha"]
             side = k.rng(N.sunward(k, (.80, -.10, .59)), -.95, .85, .05, 1.)
-            N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), k.math("MULTIPLY", k.math("MULTIPLY", side, side), k.math("ADD", 1.6, k.math("MULTIPLY", k.noise(k.N.new("ShaderNodeTexCoord").outputs["Object"], 2.1, 5, .7), 4.6))), k.math("MULTIPLY", ring, oa, True))
+            N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), k.math("MULTIPLY", k.math("MULTIPLY", side, side), k.math("ADD", 1.6, k.math("MULTIPLY", k.noise(k.N.new("ShaderNodeTexCoord").outputs["Object"], 2.1, 5, .7), 4.6))), k.math("MULTIPLY", k.math("ADD", ring, k.math("MULTIPLY", k.math("MULTIPLY", k.math("POWER", k.rng(cs, .45, e_), 5.), k.rng(cs, e_ + .011 * w_, e_ - .003 * w_)), .07)) if GLOW else ring, oa, True))
             q.data.materials.append(k.m)
             for z in (b, q):
                 z.visible_shadow = False
