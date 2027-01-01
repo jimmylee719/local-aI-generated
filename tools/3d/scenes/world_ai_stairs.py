@@ -173,6 +173,13 @@ _BX=np.array([v.co.x for v in RP["body"].vertices]); _BZ=np.array([v.co.z for v 
 def place(r,rec,t,y0,blink=0.,dz=0.):
     q=samp(rec,t).copy(); q[1]+=dz; q0=samp(rec,max(0,t-.05)); fallen=bool(q[11]>.9)
     bx=q[0]+_BX*math.cos(q[2])-_BZ*math.sin(q[2]); bz=q[1]+_BX*math.sin(q[2])+_BZ*math.cos(q[2]); i=int(np.argmin(bz)); q[1]+=max(0.,.003+hgt(float(bx[i]))-float(bz[i])) if fallen else 0.   # 外殼比碰撞點大：躺下後最低點不埋進踏面
+    if fallen:                                 # 腿和腳的外殼也一樣：膝、踝加外殼半徑，鞋底四角直接比；最多墊高 5 公分（緊貼立面的點不算，免得整台跳一階）
+        pen=0.
+        for s in (0,1):
+            k=3+3*s; kx=q[0]+math.sin(q[k])*LT; kz=q[1]-math.cos(q[k])*LT; ax=kx+math.sin(q[k+1])*LS; az=kz-math.cos(q[k+1])*LS; c_,s_=math.cos(q[k+2]),math.sin(q[k+2])
+            for px,pz,rad in ((kx,kz,.052),((kx+ax)/2,(kz+az)/2,.036),(ax,az,.034),(ax-.072*c_+.05*s_,az-.072*s_-.05*c_,0.),(ax+.152*c_+.05*s_,az+.152*s_-.05*c_,0.),(ax+.05*c_-.044*s_,az+.05*s_+.044*c_,0.)):
+                g_=min(hgt(px-.03),hgt(px+.03)); pen=max(pen,g_+rad-pz)
+        q[1]+=min(.05,pen)
     B=Matrix.Translation((q[0],y0,q[1]))@ry(q[2]); r["body"].matrix_world=B
     bl=.08 if blink else 1.
     r["eyes"].matrix_world=B@Matrix.Translation((0,0,.56))@Matrix.Diagonal((1,1,bl,1))@Matrix.Translation((0,0,-.56)); r["eyes"].hide_render=fallen; r["xeyes"].hide_render=not fallen; r["xeyes"].matrix_world=B
@@ -182,9 +189,9 @@ def place(r,rec,t,y0,blink=0.,dz=0.):
         ax=kx+math.sin(q[k+1])*LS; az=kz-math.cos(q[k+1])*LS; r["leg"][s][2].matrix_world=Matrix.Translation((ax,y0+y,az))@ry(q[k+2])
         sw=.62*(q[6-3*s]-q[2])-.12               # 手臂跟對側的腿一起擺（裝飾）
         w=(q[2]-q0[2])/.05; pan=s01((abs(q[2])-.30)/.55); fl=math.sin(t*24+s*2.4)*.35*pan*(1 if abs(w)>.5 else 0)
-        ang=lerp(sw,2.95 if q[2]<0 else -2.6,pan)+fl
+        ang=lerp(sw,2.95 if q[2]<0 else 2.45-q[2]+.25*(1 if s==0 else -1),pan)+fl
         SH=B@Matrix.Translation((0,(.178)*(1 if s==0 else -1),.29)); down=s01((abs(q[2])-1.0)/.32)
-        if down>0:                               # 躺下以後手掌貼著它底下那一階：手掌高度＝z0＋C·cos＋S·sin，直接解角度
+        if down>0 and q[2]<0:                    # 趴下以後手掌貼著它底下那一階：手掌高度＝z0＋C·cos＋S·sin，直接解角度
             hp=Matrix.Rotation(lerp(.12,.86,pan)*(1 if s==0 else -1),4,"X")@Vector((.062,0,-.268)); P_=[(SH@ry(a_)@hp) for a_ in (0,math.pi/2,math.pi)]; z_=[p.z for p in P_]; z0=(z_[0]+z_[2])/2; C_=(z_[0]-z_[2])/2; S_=z_[1]-z0; am=math.hypot(C_,S_)
             best=ang
             for _ in range(3):
@@ -236,10 +243,10 @@ for i in range(NC+1):                                                      # 踏
     for k in range(1,NS+1):
         xa=XS+(k-1)*RUN+.062; xb=(XS+k*RUN-.002) if k<NS else XE-.062; box(bm,(xa,y-.014,k*RISE-.002),(xb,y+.014,k*RISE+.0010))
 obj("lanes_up",bm,WHITE,smooth=False)
-bm=bmesh.new(); xm=(XS+(NS-1)*RUN+XE)/2; zt=NS*RISE                        # 頂層平台上方的吊牌（在主角後面那一道）
-box(bm,(xm-.62,1.38,zt+1.78),(xm+.62,1.43,zt+2.16),.012,2,0); box(bm,(xm-.66,1.36,zt+1.74),(xm+.66,1.45,zt+1.78),.006,1,1); box(bm,(xm-.66,1.36,zt+2.16),(xm+.66,1.45,zt+2.20),.006,1,1)
-for sx in (-.5,.5): cyl(bm,(xm+sx,1.405,zt+2.2),(xm+sx,1.405,5.2),.006,seg=8,mi=1)
-obj("sign",bm,[CONE,STEELF]); text("TOP  %d cm"%round(NS*RISE*100),.21,(xm,1.376,zt+1.97),(math.pi/2,0,0),WHITE,.002)
+bm=bmesh.new(); xm=(XS+(NS-1)*RUN+XE)/2-.45; zt=NS*RISE                        # 頂層平台上方的吊牌（在主角後面那一道）
+box(bm,(xm-.62,1.38,zt+1.42),(xm+.62,1.43,zt+1.80),.012,2,0); box(bm,(xm-.66,1.36,zt+1.38),(xm+.66,1.45,zt+1.42),.006,1,1); box(bm,(xm-.66,1.36,zt+1.80),(xm+.66,1.45,zt+1.84),.006,1,1)
+for sx in (-.5,.5): cyl(bm,(xm+sx,1.405,zt+1.84),(xm+sx,1.405,5.2),.006,seg=8,mi=1)
+SIGN=[obj("sign",bm,[CONE,STEELF]),text("TOP  %d cm"%round(NS*RISE*100),.21,(xm,1.376,zt+1.61),(math.pi/2,0,0),WHITE,.002)]
 bm=bmesh.new()                                                             # 後牆：腰板、柱、大窗
 for x in np.arange(X0,X1,.60): box(bm,(x+.006,Y1,-.05),(x+.594,Y1+.10,1.25),.006,1,0)
 box(bm,(X0,Y1-.03,1.25),(X1,Y1+.12,1.33),.008,2,1); box(bm,(X0,Y1+.05,1.3),(X1,Y1+.2,7),mi=2); box(bm,(X0,Y1-.05,4.55),(X1,Y1+.12,4.75),.01,2,1)
@@ -310,7 +317,9 @@ def ctr(rec,t,wd=.35):                          # 身體前後緣的中點和髖
     for d in np.linspace(-wd,wd,9):
         q=samp(rec,max(0,t+d)); h=q[0]-math.sin(q[2])*.60; X.append((min(q[0],h)+max(q[0],h))/2); Z.append(q[1])
     return float(np.mean(X)),float(np.mean(Z))
-def top_ok(rec,t): q=samp(rec,t); return q[11]<.4 and q[0]>XS+(NS-1)*RUN+.05
+def top_at(rec):                               # 第一次站上頂層的時刻（沒有就無限大）
+    ok=(rec[:,11]<.4)&(rec[:,0]>XS+(NS-1)*RUN+.05); return float(np.argmax(ok))/50 if ok.any() else 1e9
+TOPT={n:[top_at(D[n][i]) for i in range(NC)] for n in "bf"}; FSHIFT={"b":.5,"f":1.0}      # 兩段群體都晚一點開始看：登頂的綠燈在這一幕的中段就亮（評審：字卡前半沒有畫面可對）
 def lanes(n):                                   # 成功和失敗交錯排：最近的幾道兩種都看得到
     best=INFO[n]["best"]; ok=[i for i in range(NC) if best[i]>=NS]; no=[i for i in range(NC) if best[i]<NS]; out=[]
     while ok or no:
@@ -322,23 +331,25 @@ ORD={n:lanes(n) for n in "bf"}
 def shot(T):
     n,a,b=next(s for s in SHOTS if T<s[2] or s is SHOTS[-1]); u=T-a; k=u/(b-a); crowd=n in "bf"
     show(HERO,not crowd); [show(r,crowd) for r in CROWD]
-    for o in LAMP: o.hide_render=o.hide_viewport=not crowd
+    for o in LAMP+SIGN: o.hide_render=o.hide_viewport=not crowd
     if n=="h": t=INFO["a"]["t0"]; place(HERO,D["a"],t,0,dz=.32*max(0.,1-(u/.25)**2)); look(*CAM_A(0.)); return n,t
-    t=INFO[n]["t0"]+u
+    t=INFO[n]["t0"]+u+FSHIFT.get(n,0.)
     if crowd:
         for j,i in enumerate(ORD[n]):
-            r=CROWD[j]; place(r,D[n][i],t,j*LANE); LAMP[j].data=LG if top_ok(D[n][i],t) else LR; LAMP[j].matrix_world=r["body"].matrix_world
-        if n=="b": look((lerp(-1.5,-1.2,k),-2.5,lerp(2.7,2.5,k)),(2.5,3.6,.35),28,fs=8)
-        else: look((lerp(6.3,6.0,k),-2.4,lerp(2.9,2.7,k)),(2.9,3.6,.45),28,fs=8)
+            r=CROWD[j]; place(r,D[n][i],t,j*LANE); LAMP[j].data=LG if t>=TOPT[n][i] else LR; LAMP[j].matrix_world=r["body"].matrix_world
+        if P.get("bcam") and n=="b": c_=P["bcam"]; look((c_[0]-.3*k,c_[1],c_[2]-.12*k),c_[3:6],c_[6],fs=8)
+        elif n=="b": look((lerp(-.9,-.6,k),-2.6,lerp(2.7,2.5,k)),(3.3,3.1,.70),31,fs=8)
+        elif P.get("fcam"): c_=P["fcam"]; look((c_[0]-.3*k,c_[1],c_[2]-.12*k),c_[3:6],c_[6],fs=8)            # 試鏡位用
+        else: look((lerp(6.3,6.05,k),-1.7,lerp(1.45,1.38,k)),(3.4,3.4,1.02),32,fs=8)                            # 從頂層平台前方、貼近平台高度看：爬上來的一個個從邊緣冒出來（側看、俯看都試過，20 台會擠成一條線或前景一大片空木板）
         return n,round(t,3)
-    q=place(HERO,D[n],t,0,blink=(n in "se" and 1.0<u<1.1)); cx,cz=ctr(D[n],t)
-    if n=="a": look(*CAM_A(s01((u-1.25)/.8)))
-    elif n=="s": look((lerp(-1.15,-.75,k),lerp(-2.0,-1.75,k),1.15),(1.45,0,.58),44,fs=2.6)
-    elif n=="c": e=s01((u-2.25)/.45); look((cx+lerp(.55,.35,k),lerp(-3.4,-2.9,e),lerp(.55,1.25,e)+cz*.55),(cx+.05,0,cz+lerp(.12,-.25,e)),48,fs=2.6)
-    elif n=="e": e=s01((u-.85)/.55); look((lerp(3.9,4.75,e),lerp(-.95,-1.55,e),lerp(.78,1.12,e)),(cx+lerp(.12,.0,e),0,lerp(cz-.44,cz+.12,e)),lerp(78,44,e),fs=2.6)
-    else: e=s01((t-INFO["g"]["fell_at"]-.15)/.8); look((cx+lerp(.9,.5,e),lerp(-4.1,-3.0,e),lerp(1.15,1.75,e)),(cx+.1,0,lerp(cz+.05,.18,e)),lerp(42,44,e),fs=2.8)
+    q=place(HERO,D[n],t,0,blink=(n=="e" and 1.0<u<1.1) or (n=="s" and (.55<u<.65 or 1.45<u<1.55))); cx,cz=ctr(D[n],t)
+    if n=="a": look(*CAM_A(s01((u-.15)/1.2)))
+    elif n=="s": look((lerp(3.0,2.8,k),lerp(-1.75,-1.6,k),lerp(1.0,.95,k)),(q[0]+.12,0,.73),40,fs=2.6)        # 從樓梯這邊回頭看：看得到臉，前景是第 1 階
+    elif n=="c": e=s01((u-1.95)/.45); bx=q[0]-.10; look((lerp(cx+lerp(.55,.35,k),bx+.45,e),lerp(-3.4,-3.3,e),lerp(.55,1.35,e)+cz*.55),(lerp(cx+.05,bx,e),0,cz+lerp(.12,-.12,e)),lerp(48,35,e),fs=2.6)   # 往後倒時拉遠，整個身體都在畫面裡
+    elif n=="e": cx,cz=ctr(D[n],t,.2); e=1. if u>.80 else 0.; look((cx+lerp(.95,1.75,e),lerp(-1.7,-2.7,e),cz+lerp(.0,.45,e)),(cx+lerp(.04,.0,e),0,cz+lerp(-.62,.16,e)),lerp(54,48,e),fs=2.8)   # 先看腳踩上 1、2、3 階，再拉開看全身
+    else: e=s01((t-INFO["g"]["fell_at"]+.05)/.5); bx=q[0]+.05; look((lerp(cx+.9,bx+.75,e),lerp(-4.1,-3.4,e),lerp(1.15,1.7,e)),(lerp(cx+.1,bx,e),0,lerp(cz+.05,.18,e)),lerp(46,41,e),fs=2.8)   # 倒下後對準整個身體的中點
     return n,round(t,3)
-def CAM_A(e): return (lerp(3.05,2.75,e),lerp(-2.55,-2.2,e),lerp(.95,1.55,e)),(lerp(1.0,1.5,e),0,lerp(.58,.28,e)),lerp(40,44,e),None,2.2
+def CAM_A(e): return (lerp(3.25,3.45,e),lerp(-2.45,-2.75,e),lerp(.95,1.6,e)),(lerp(.70,1.62,e),0,lerp(.60,.345,e)),lerp(51,38,s01(e*1.7)),None,2.2
 r=sc.render
 for eng in ("BLENDER_EEVEE","BLENDER_EEVEE_NEXT"):
     try: r.engine=eng; break
@@ -357,6 +368,7 @@ try:                                            # 眼睛微光＋飽和一點
 except Exception as ex: print("COMP 失敗",ex)
 def goto(fr): return shot((float(fr)-1)/FPS)
 bpy.app.driver_namespace["goto"]=goto; sc.frame_start,sc.frame_end=1,OUT_END
+goto(1); r.resolution_percentage=10; bpy.ops.render.render(write_still=False); r.resolution_percentage=P.get("pct",100)      # 暖機：整個工作階段的第一張偶爾用到還沒更新的姿勢（2027-01-01 預覽第 1 格和第 480 格對不起來）
 if P.get("anim"):
     sys.path.insert(0,HERE); import _smooth
     F0,F1=P.get("frames",[1,OUT_END])
