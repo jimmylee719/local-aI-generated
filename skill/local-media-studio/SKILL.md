@@ -158,6 +158,7 @@ earshot make --set ui --theme soft -o ~/Desktop/AI素材/sfx/專案/ui/         
 - **寫動作提示前先讀 `references/video.md`**：先看 §2 流程與 §4「沒用的寫法／換方法」；§3b「寫實貓走路」、§3c「摸貓」是使用者評為每一幀不失真的實測配方（動作照生成出來的起始圖寫、部位小幅度、長相鎖定句、固定結尾）。做完用 `tools/video/color_lock.py` 鎖色；要慢用 minterpolate 後製慢放（模型不理會速度字）。直式短影音用 704×1280。
 - **要電影感又要穩**：先照 `references/video.md` §3a「電影感特寫」：特寫、單一主體、起始圖先定好光影（逆光金邊、粒子、淺景深）、`static camera, subtle slow push in`、只寫 2–3 個小動作，後製去頭尾＋2.39:1＋青橘調色。使用者評為目前最好的一鏡。
 - **角色說話（對嘴）**：`tools/video/talkface/talk.py job.json`：一張圖＋英文錄音，嘴型對上每個音，會眨眼、點頭，長相不變；7 秒約 11 秒做完。先用 `fit.py --check` 看有沒有抓準。步驟見 `references/video.md` §3g。
+- **整支對話故事片**：`tools/video/storyfilm/film.py <資料夾> …`：一份 `story.py` 管台詞、分鏡、配音、小卡、字幕、合成，步驟見 `tools/video/storyfilm/README.md`。
 - **3D 轉寫實（大動作、長運鏡）**：Blender 定動作和鏡頭，一支指令 `tools/video/realize.py job.json`（控制台「3D 轉寫實」同一支）自動切段、做參考圖、抽輪廓線、生成、接片，最長 20 秒；要自己控制每段時用 `scripts/gen-wan-control.py`。960×544、81 格約 7 分鐘，加參考圖約 10 分鐘。步驟見 `references/video.md` §3f。
 - **程式動畫無縫循環（不變形、不出亂碼字）**：一張 1920×1088 插畫＋`scene.json` 指定哪裡動（火焰、火星、熱氣、雨、黑膠、燈光、浮塵、路燈掃光、水面、呼吸、尾巴）：
   `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/tools/video/scene_loop.py scene.json out.mp4 [--seconds 30]`，先用 `--preview 秒數 out.png` 對座標。30 秒 1080p 約 2 分鐘。範例 `examples/scene-loop/`。
