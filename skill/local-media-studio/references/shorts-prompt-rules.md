@@ -36,6 +36,7 @@ Order: subject → one specific action → what stays fixed → camera/light/col
 - "Built layer by layer" explainers (flat colour → materials → reflection → motion → mist → light → lens): build them in Blender (blender.md "一層一層加上去的風景短片", `tools/3d/dawn_lake/`). Open on the finished shot, wipe to flat colour, then add exactly one thing per sentence with the camera and objects perfectly aligned, and end on two or three new camera angles. The user judged this one better than the reference it was based on (2027-01-01). Borrow the technique with a new place and subject, not the same lake.
 - Living details the user praised, use them when the scene allows: butterflies, white smoke, fireflies, rain with puddle reflections, lightning, waves; every sound effect lands on the frame of its action.
 - Big actions (fights, flips, a face being hit) deform in FastWan: do them in Blender instead (`tools/3d/fight/run.sh` with CC0 VRoid characters, see video.md §6); in FastWan keep motion small.
+- Stylised 3D cartoon faces that talk or blink: never FastWan (it swaps the face). Use `tools/video/talkface/` (video.md §3g).
 - Paper-like stylised art (watercolour, gouache) gets redrawn as cartoon by FastWan: use code animation instead. 3D clay or toy looks work.
 
 ## Background music (ACE-Step `tags`)

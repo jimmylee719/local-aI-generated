@@ -429,6 +429,9 @@ const FORMS = {
       <div><label class="f">字幕形式</label><select data-field="soft">${opt([["","燒進畫面（任何地方都看得到）"],["1","可開關的字幕軌"]])}</select></div></div>
       <div class="hint">會另外存一份 .srt，可以先改錯字。</div>`),
   blender: () => blForm(),
+  talk: () => fileBox("image/*", "角色的圖（一個人、看得到兩隻眼睛和嘴）") + `<div style="height:12px"></div>` + fileBox("audio/*", "這句話的錄音（先用「配音」做）", "audio")
+    + sec("台詞", "錄音裡念的英文，一字不差；嘴型照每個音走", `<textarea data-field="text" placeholder="Of course! It is beautiful. I look at it every morning."></textarea>`)
+    + `<div class="hint">長相和畫風完全不變，只動嘴、眼睛和頭。約 1 分鐘內做完。先按「先看一格」，確認彩色線有對準眼睛和嘴。只用自己生成的角色，或本人同意的照片。</div>`,
   real: () => fileBox("video/*", "3D 影片（最長 20 秒，畫面清楚、沒有字和標籤）")
     + sec("畫面裡有什麼", "英文最準：誰、穿什麼顏色、在做什麼、在哪裡", `<textarea data-field="text" placeholder="two mountain bikers riding on a narrow dirt trail along a grassy ridge, the near rider in a blue jersey and white helmet, the far rider in a red jersey, deep forest valley in morning haze"></textarea>`)
     + sec("設定", "", `<div class="grid2"><div><label class="f">要多寫實</label><select data-field="strength">${opt([["0.3", "接近原片"], ["0.38", "剛好（推薦）"], ["0.45", "更像照片，細節會變"]], "0.38")}</select></div><div><label class="f">種子（留空＝隨機）</label><input type="text" inputmode="numeric" data-field="seed" placeholder="隨機"></div></div>
@@ -443,6 +446,7 @@ const TOOLS = [
   ["video", "圖生影片", "影片", "mov", "讓一張圖動起來。一段 3.4 秒，可以自動接到 15 秒。", "video"],
   ["film", "短片", "影片", "mov", "填好分鏡，一次做完畫面、旁白、字幕和配樂。", "video"],
   ["real", "3D 轉寫實", "影片", "mov", "放一支 3D 影片，動作和鏡頭不變，畫面變成照片質感。", "real"],
+  ["talk", "圖片說話", "影片", "mov", "一張角色圖加一段英文錄音，嘴型對上每個音，會眨眼和點頭。", "talk"],
   ["loop", "無縫循環", "影片", "mov", "在圖上框出要動的地方，做成首尾相接的背景動畫。", "image"],
   ["music", "音樂", "聲音", "snd", "選曲風範本，做純音樂或有歌詞的歌。", "music"],
   ["voice", "配音", "聲音", "snd", "貼上台詞，用固定的旁白聲音或自己描述的聲線念出來。", "voice"],
@@ -537,7 +541,7 @@ function renderFlow() {
 function nextStep(jobKind, p) {
   const f = flowDef(); if (!f || f.s[flow.i]?.[0] !== jobKind) return null;
   const n = f.s[flow.i + 1]; if (!n) return null;
-  const t = typeOf(p), want = {image: "image", edit: "image", video: "video", loop: "video", shot3d: "video", scene3d: "video", real: "video", music: "audio"}[jobKind];
+  const t = typeOf(p), want = {image: "image", edit: "image", video: "video", loop: "video", shot3d: "video", scene3d: "video", real: "video", talk: "video", music: "audio"}[jobKind];
   return t === want ? n : null;
 }
 
@@ -557,9 +561,9 @@ function putFile(k, slot, p) {
 }
 function sendsOf(p) {
   const t = typeOf(p);
-  if (t === "image") return [["video", "file", "讓它動起來"], ["edit", "file", "修圖"], ["loop", "file", "做成循環"]];
+  if (t === "image") return [["video", "file", "讓它動起來"], ["edit", "file", "修圖"], ["loop", "file", "做成循環"], ["talk", "file", "讓它說話"]];
   if (t === "video") return [["post", "video", "加旁白配樂"], ["real", "file", "變寫實"], ["subs", "file", "自動上字幕"], ["longplay", "loopfile", "當長播放畫面"]];
-  if (t === "audio") return p.includes("/voice/") ? [["post", "narr", "當旁白"]] : p.includes("/music/") ? [["post", "music", "當配樂"], ["longplay", "songs", "加進長播放"]] : [["post", "music", "當背景聲"]];
+  if (t === "audio") return p.includes("/voice/") ? [["post", "narr", "當旁白"], ["talk", "audio", "配到角色嘴上"]] : p.includes("/music/") ? [["post", "music", "當配樂"], ["longplay", "songs", "加進長播放"]] : [["post", "music", "當背景聲"]];
   if (t === "3d") return [...(p.endsWith(".glb") ? [["shot3d", "file", "拍 3D 鏡頭"]] : []), ["blender", "target", "用 Blender 檢查"]];
   return [];
 }
@@ -1186,7 +1190,7 @@ function renderForm() {
   ({film: bindFilm, music: bindMusic, post: bindPost, edit: bindEdit, loop: bindLoop, longplay: bindLongplay, shot3d: bindShot3d, scene3d: bindScene3d}[kind] || (() => {}))();
   if (kind === "blender") bindBlender(); else clearInterval(BL.timer);
   const bl = kind === "blender"; $("#gobar").style.display = $("#gohint").style.display = bl ? "none" : ""; $("#queuebox").style.display = bl ? "none" : ""; $("#blqueue").style.display = bl ? "" : "none";
-  $("#go2").hidden = !["loop", "shot3d", "scene3d", "real"].includes(kind); $("#go2").textContent = kind === "scene3d" ? "先看 3 格" : "先看一格";
+  $("#go2").hidden = !["loop", "shot3d", "scene3d", "real", "talk"].includes(kind); $("#go2").textContent = kind === "scene3d" ? "先看 3 格" : "先看一格";
   $("#preview").readOnly = ["film", "post", "blender"].includes(kind);
   box.addEventListener("input", saveDraft); box.addEventListener("change", saveDraft);
   renderFlow(); compose();
@@ -1209,6 +1213,7 @@ const submit = async still => {
   else if (kind === "voice") params = {text: f.text, instruct: pv, engine: f.engine, speaker: f.speaker, language: f.language};
   else if (kind === "subs") params = {file: st.file, language: f.language, soft: !!f.soft};
   else if (kind === "real") params = {file: st.file, text: f.text, strength: f.strength, seed: f.seed, still};
+  else if (kind === "talk") params = {file: st.file, audio: st.files.audio, text: f.text, still};
   else if (kind === "post") params = {video: st.files.video, narr_file: st.files.narr, music_file: st.files.music, narr_mode: f.narr_mode,
     lang: f.lang, speaker: f.speaker, zh: f.zh, en: f.en, instruct: f.instruct, music_mode: f.music_mode, music_tags: f.music_tags,
     music_volume: f.music_volume, keep_original: f.keep_original, subs_mode: f.subs_mode, subs_langs: f.subs_langs,
@@ -1254,7 +1259,7 @@ function renderJobs(list) {
   $("#jobs").innerHTML = list.slice(0, 15).map(j => {
     const run = ["執行中", "取消中"].includes(j.status), cls = run ? "run" : j.status.startsWith("完成") ? "done" : j.status === "失敗" ? "fail" : "";
     const outs = (j.outputs || []).filter(p => !/\.(srt|md|json|txt|log)$/.test(p) && !/_frames\//.test(p)).sort((a, b) => rank(a) - rank(b));
-    const best = outs.filter(p => rank(p) === 0), showOuts = ["film", "anim", "post", "longplay", "shot3d", "scene3d", "edit", "real"].includes(j.kind) && best.length ? best.slice(0, 4) : outs.slice(0, 6);
+    const best = outs.filter(p => rank(p) === 0), showOuts = ["film", "anim", "post", "longplay", "shot3d", "scene3d", "edit", "real", "talk"].includes(j.kind) && best.length ? best.slice(0, 4) : outs.slice(0, 6);
     const main = showOuts[0], nx = main && j.status.startsWith("完成") && nextStep(j.kind, main);
     return `<div class="job">
       <div class="top"><b>${esc(j.title)}</b><span class="st ${cls}">${esc(j.status)}</span></div>
@@ -1406,7 +1411,7 @@ $("#settings").onclick = () => {
     <div class="frow"><button type="button" class="btn ghost" id="defout">還原成桌面「AI素材」</button>
       <button type="button" class="btn primary" id="saveout">儲存</button></div>
     <div class="hint" style="margin-top:10px">・改了之後，新的成品存到新位置；舊成品留在原處不會搬動也不會刪除（成品庫只顯示新位置的檔案）。<br>・有工作在跑時不能改。ComfyUI 開著會自動關掉，下次生成時用新位置重開。<br>・要放外接硬碟也可以，但生成時硬碟要接著。<br>・設定存在 ~/ai-studio/settings.json，只在這台電腦，不會上傳。</div>
-    <h3>安裝狀態</h3><table class="ready">${[["image", "圖片、修圖、無縫循環", "image"], ["video", "圖生影片、短片", "video"], ["music", "音樂", "music"], ["sfx", "音效", "sfx"], ["voice", "配音（溫柔女聲、自己描述）", "voice-vox"], ["voice_qwen", "配音（其他固定聲音）", "voice-zh"], ["subs", "自動字幕", "ears"], ["real", "3D 轉寫實", "video-control"], ["blender", "Blender（3D 鏡頭、場景、模型檢查）", ""]].map(([k, t, g]) => `<tr><td>${t}</td><td>${ready[k] === false ? `<b class="warn">還沒裝</b></td><td>${g ? `在終端機執行 <code>python3 -I ~/ai-studio/setup/download_models.py --only ${g}</code>` : `到 blender.org 下載安裝（免費）`}` : `<b style="color:var(--ok)">可以用</b></td><td>`}</td></tr>`).join("")}</table>`;
+    <h3>安裝狀態</h3><table class="ready">${[["image", "圖片、修圖、無縫循環", "image"], ["video", "圖生影片、短片", "video"], ["music", "音樂", "music"], ["sfx", "音效", "sfx"], ["voice", "配音（溫柔女聲、自己描述）", "voice-vox"], ["voice_qwen", "配音（其他固定聲音）", "voice-zh"], ["subs", "自動字幕", "ears"], ["real", "3D 轉寫實", "video-control"], ["talk", "圖片說話", "sfx"], ["blender", "Blender（3D 鏡頭、場景、模型檢查）", ""]].map(([k, t, g]) => `<tr><td>${t}</td><td>${ready[k] === false ? `<b class="warn">還沒裝</b></td><td>${g ? `在終端機執行 <code>python3 -I ~/ai-studio/setup/download_models.py --only ${g}</code>` : `到 blender.org 下載安裝（免費）`}` : `<b style="color:var(--ok)">可以用</b></td><td>`}</td></tr>`).join("")}</table>`;
   $("#modal").style.display = "block"; $("#mclose").onclick = () => $("#modal").style.display = "none";
   $("#choose").onclick = async () => { toast("請在跳出的視窗選資料夾"); const r = await api("/api/choose_folder", {}); if (r && r.path) $("#outpath").value = r.path; };
   const save = async v => {
@@ -1512,6 +1517,10 @@ const HELP = [
   ["音效", "[data-field='count']", "sfx", "版本數", "做幾個不同的版本。", "每個約 1.5 分鐘。"],
 
   ["自動字幕", "[data-field='language']", "subs", "口白語言", "影片裡說話的語言。", "選對比「自動判斷」準；中文會輸出繁體。"],
+
+  ["圖片說話", "[data-field='text']", "talk", "台詞", "錄音裡念的英文，一字不差。", "嘴型照這段字的發音排，寫錯字嘴就對不上。"],
+  ["圖片說話", "[data-slot='audio']", "talk", "錄音", "角色要說的那段話（wav、mp3）。", "影片長度跟著錄音走。"],
+  ["圖片說話", "#go2", "talk", "先看一格", "在臉上畫線，看眼睛和嘴有沒有抓準。", "不準就換一張正面、嘴沒被鬍子蓋住的圖。"],
 
   ["3D 轉寫實", "[data-field='text']", "real", "畫面裡有什麼", "用英文寫清楚有誰、衣服顏色、在做什麼、在哪裡。", "寫得越清楚，衣服和場景越不會跑掉。動作不用寫，會照原片。"],
   ["3D 轉寫實", "[data-field='strength']", "real", "要多寫實", "參考圖和原片差多少。", "越高越像照片，但衣服、草木的細節會和原片不同。"],

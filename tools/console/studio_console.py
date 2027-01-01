@@ -524,6 +524,20 @@ def build(kind, p, jid):
                "strength": {"0.3": 0.3, "0.45": 0.45}.get(str(p.get("strength")), 0.38)}
         argv, comfy, out = [PY_COMFY, "-I", os.path.join(STUDIO, "tools/video/realize.py"), jf], True, "videos"
         title = "3D 轉寫實（先看一格）" if still else f"3D 轉寫實 {secs:.1f} 秒（約 {real_parts(secs) * 10} 分鐘）"
+    elif kind == "talk":
+        src, wav, still = need_file(), need_file("audio"), bool(p.get("still"))
+        name = f"talk_{stamp}"
+        if still:       # 只看臉抓得準不準，不用台詞
+            os.makedirs(os.path.join(OUTPUT, "videos", folder), exist_ok=True)
+            argv = [PY_COMFY, "-I", os.path.join(STUDIO, "tools/video/talkface/fit.py"), src, "--check", os.path.join(OUTPUT, "videos", folder, name + "_check.jpg")]
+            cfg = None
+        else:
+            need_text()
+            os.makedirs(os.path.join(OUTPUT, "videos", folder), exist_ok=True)
+            cfg = {"fps": 30, "jobs": [{"image": src, "out": os.path.join(OUTPUT, "videos", folder, name + ".mp4"), "lines": [{"wav": wav, "text": text, "start": 0.3}]}]}
+            argv = [PY_COMFY, "-I", os.path.join(STUDIO, "tools/video/talkface/talk.py"), jf]
+        comfy, out = False, "videos"
+        title = "圖片說話（先看一格）" if still else "圖片說話"
     elif kind == "edit":
         need_text()
         src = need_file()
@@ -663,6 +677,8 @@ def estimate(kind, p):
         if kind == "real":
             f = os.path.expanduser(p.get("file") or "")
             return 150 if p.get("still") else real_parts(video_seconds(f) or 3.4) * 600 + 30
+        if kind == "talk":
+            return 10 if p.get("still") else 60
         if kind == "edit":
             return clamp(p.get("count"), 1, 4, 1) * 110 + 20
         if kind == "loop":
@@ -1032,7 +1048,8 @@ def ready_status():
     ex = os.path.exists
     return {"image": comfy and g("image"), "video": comfy and g("video"), "music": comfy and g("music"), "sfx": ex(PY["sfx"]) and g("sfx"),
             "voice": ex(PY["vox"]) and g("voice-vox"), "voice_qwen": ex(PY["tts"]) and g("voice-zh"), "subs": g("ears"),
-            "real": comfy and g("image") and g("video") and g("video-control"), "blender": ex(BLENDER)}
+            "real": comfy and g("image") and g("video") and g("video-control"), "blender": ex(BLENDER),
+            "talk": comfy and ex(PY["sfx"]) and ex("/opt/homebrew/lib/libespeak-ng.dylib")}
 
 
 # ---------- 即時監看（Live）：ComfyUI 生成過程 + Blender 3D 快照 ----------
