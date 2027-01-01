@@ -1,6 +1,7 @@
 """故事短片（英文懸疑故事，3D 動畫電影風）：一份 story.py → 分鏡圖、配音、對嘴、小卡、字幕、成片。範例 example_story.py，做法見 README.md。
 用法：~/ai-studio/comfyui/.venv/bin/python film.py <集資料夾> <指令>
   images          把畫好的圖收進 shots/，還沒畫的寫進 img.json（用 scripts/gen-batch.py 畫完再跑一次）
+  fire            FIRE 裡的壁爐切圖寫進 fire.json（用 scripts/gen-wan-i2v.py 做完再跑一次，收進 fire/）
   voices          寫 vox.json（再用 voxcpm-env 跑 scripts/gen-voice-vox.py，AI_OUTPUT 設成集資料夾）
   times           片長、每張小卡的時間
   prep            對每個音的時間（phones.json）＋抓臉（faces.jpg 要看過）
@@ -46,6 +47,18 @@ if CMD=="images":
     for p in glob.glob(O+"/*.png"):
         if not os.path.exists(J("shots",os.path.basename(p))): shutil.copy2(p,J("shots"))
     need=[k for k in S.IMAGES if not shot_png(k)]; json.dump({"root":"images","cfg":1,"style":"","suffix":"","jobs":[{"folder":"story/"+os.path.basename(EP),"name":k,"text":S.style(k)+", "+S.IMAGES[k],"seed":g_("SEEDS",{}).get(k,2002),"w":1920,"h":1088} for k in need]},open(J("img.json"),"w"),ensure_ascii=False,indent=1); print(len(need),"張：",need); sys.exit()
+FIRE_TEXT=("A wood fire burns in the fireplace. The flames rise, flicker, split and curl upward continuously in a natural lively way, small sparks float up, glowing embers pulse softly on the logs. "
+           "Everything else is completely still: the stones, the logs, the objects and the furniture do not move. Static locked camera, colors and lighting remain stable.")
+if CMD=="fire":          # 切出壁爐那一塊 → fire.json；gen-wan-i2v.py 做完再跑一次就收進 fire/
+    from PIL import Image
+    O=os.path.join(os.environ.get("AI_OUTPUT",U("~/Desktop/AI素材")),"videos/story",os.path.basename(EP),"fire"); os.makedirs(J("fire"),exist_ok=True); jobs=[]
+    for n,q in g_("FIRE",{}).items():
+        v=J("fire",n+".mp4"); got=sorted(glob.glob(os.path.join(O,n+"_0*.mp4")))
+        if not os.path.exists(v) and got: shutil.copy2(got[-1],v)
+        if os.path.exists(v): continue
+        x,y,z=q["box"]; Image.open(shot_png(n)).convert("RGB").crop((x,y,x+z,y+z)).resize((512,512),3).save(J("fire",n+".png"))
+        jobs.append(dict(image=J("fire",n+".png"),name=n,folder=f"story/{os.path.basename(EP)}/fire",w=512,h=512,frames=81,seed=1,text=FIRE_TEXT))
+    json.dump({"jobs":jobs},open(J("fire.json"),"w"),ensure_ascii=False,indent=1); print(len(jobs),"段：",[j["name"] for j in jobs]); sys.exit()
 if CMD=="voices":
     jobs=[]; first={}; seen=set()
     for e in T:          # 每個人的第一句當參考聲音，整集才會是同一個人
@@ -60,10 +73,16 @@ if CMD=="voices":
     json.dump({"folder":"lines","jobs":jobs},open(J("vox.json"),"w"),ensure_ascii=False,indent=1); print(len(jobs),"句"); sys.exit()
 ON=lambda n:[e for e in T if e["who"] and base(e["shot"])==n]
 def speaker(n): return next((w for w,pre in S.FACES.items() if n.startswith(pre)),None)          # FACES＝{"V":"nora"}：圖名開頭 → 誰的臉
+DUO=g_("DUO",{}); DS=1024
+def duo_png(n,w): return J("shots",f"{n}@{w}.png")
 if CMD=="prep":
     import fit
+    from PIL import Image
+    for n,B in DUO.items():
+        for w,(x,y,z) in B.items():
+            if not os.path.exists(duo_png(n,w)): Image.open(shot_png(n)).convert("RGB").crop((x,y,x+z,y+z)).resize((DS,DS),Image.LANCZOS).save(duo_png(n,w))
     json.dump([dict(id=e["i"],wav=e["wav"],en=e["en"]) for e in T if e["who"] and not e["replay"]],open(J("build/lines.json"),"w")); subprocess.run([U("~/ai-studio/sfx-env/bin/python"),TF+"/phones.py",J("build/lines.json"),J("build/phones.json")],check=True,stdout=subprocess.DEVNULL)
-    P=[shot_png(n) for n in sorted({base(s["shot"]) for s in SEG}) if speaker(n) and n not in g_("NOFACE",()) and shot_png(n)]; subprocess.run([sys.executable,TF+"/fit.py",*P,"--check",J("build/faces.jpg")],check=True); sys.exit()
+    P=[shot_png(n) for n in sorted({base(s["shot"]) for s in SEG}) if speaker(n) and n not in g_("NOFACE",()) and shot_png(n)]+[duo_png(n,w) for n,B in DUO.items() for w in B]; subprocess.run([sys.executable,TF+"/fit.py",*P,"--check",J("build/faces.jpg")],check=True); sys.exit()
 def ts(t): t=round(t*1000); return f"{t//3600000:02d}:{t//60000%60:02d}:{t//1000%60:02d},{t%1000:03d}"
 if CMD=="mix":
     import numpy as np
@@ -128,14 +147,34 @@ def talker(n):
         w=speaker(n); K[n]=None
         if w and n not in g_("NOFACE",()) and shot_png(n): E=ON(n); K[n]=rig.Talker(shot_png(n),[(e["t0"],PH[e["k"]],e["slow"]) for e in E if e["who"]==w and e["k"] in PH],[e["t1"] for e in E if e["who"]!=w],seed=sum(map(ord,n)),end=END+5)
     return K[n]
+def duo(n):
+    if "2:"+n not in K: E=ON(n); K["2:"+n]=[(b,rig.Talker(duo_png(n,w),[(e["t0"],PH[e["k"]],e["slow"]) for e in E if e["who"]==w and e["k"] in PH],[e["t1"] for e in E if e["who"]!=w],seed=sum(map(ord,n+w)),end=END+5)) for w,b in DUO[n].items()]
+    return K["2:"+n]
+_fire={}
+def fire(im,n,tt):
+    """火焰短片貼回原圖：FIRE={"finch":{"box":(x,y,邊長),"at":(中心x,y,半寬,半高)}}，短片放 fire/<圖名>.mp4，頭尾交叉淡化成循環"""
+    q=S.FIRE[n]; x,y,z=q["box"]
+    if n not in _fire:
+        raw=subprocess.run(["ffmpeg","-v","error","-i",J("fire",n+".mp4"),"-vf",f"scale={z}:{z}:flags=lanczos","-f","rawvideo","-pix_fmt","rgb24","-"],capture_output=True,check=True).stdout; c=np.frombuffer(raw,np.uint8).reshape(-1,z,z,3).astype(np.float32)[4:]; X=14; L=len(c)-X
+        w=np.linspace(0,1,X,dtype=np.float32)[:,None,None,None]; c=np.concatenate([c[L:]*(1-w)+c[:X]*w,c[X:L]]); Y_,X_=np.mgrid[y:y+z,x:x+z].astype(np.float32); cx,cy,rx,ry=q["at"]; d=np.sqrt(((X_-cx)/rx)**2+((Y_-cy)/ry)**2); m=np.clip((1.12-d)/.3,0,1); ed=np.minimum.reduce([X_-x if x>0 else X_*0+99,x+z-1-X_ if x+z<1920 else X_*0+99,Y_-y if y>0 else X_*0+99,y+z-1-Y_ if y+z<1088 else X_*0+99]); m*=np.clip(ed/12,0,1)
+        for a,b,ca,cb in q.get("keep",()): m*=1-np.exp(-(((X_-a)/ca)**2+((Y_-b)/cb)**2)**6)      # 擋在火前面、不能動的東西
+        base=src(n)[0,:,y:y+z,x:x+z].permute(1,2,0).numpy(); k=m>.5; a_=c[:,k]; mu,sd=a_.mean((0,1)),a_.std((0,1)); mb,sb=base[k].mean(0),base[k].std(0); _fire[n]=(np.clip((c-mu)*np.clip(sb/sd,.6,1.15)+mb,0,255).astype(np.float32),m[...,None])      # 顏色對回原圖，不然 AI 影片會太濃
+    c,m=_fire[n]; p=(tt*24)%len(c); i=int(p); u=p-i; k=c[i]*(1-u)+c[(i+1)%len(c)]*u; im=im.clone(); b=im[0,:,y:y+z,x:x+z].permute(1,2,0).numpy(); im[0,:,y:y+z,x:x+z]=torch.from_numpy(b*(1-m)+k*m).permute(2,0,1); return im
 gy,gx=torch.meshgrid(torch.linspace(-1,1,H),torch.linspace(-1,1,W),indexing="ij")
 def shot(k,tt):
     s=SEG[k]; n=base(s["shot"]); u=(tt-s["a"])/max(s["b"]-s["a"],.1); C=g_("CAM",{}); m=C.get(s["shot"]) or C.get(n) or ((1.02,1.10,0,0,0,-.02) if k%2 else (1.10,1.02,0,-.02,0,0)); z=m[0]+(m[1]-m[0])*u; lim=1-1/z; cx,cy=(max(-lim,min(lim,m[2+q]+(m[4+q]-m[2+q])*u)) for q in(0,1))
     X=(gx/z+cx+1)*959.5; Y=(gy/z*(1080/1088)+cy+1)*543.5; dx=torch.zeros_like(X); dy=torch.zeros_like(X); t=talker(n); E=S.FX.get(n,{}) if hasattr(S,"FX") else {}
     for q,b in enumerate(E.get("body",())): fx.sway(b,q,X,Y,tt,dx,dy)
-    for b in E.get("flame",()): fx.flame(b,X,Y,tt,dx,dy)
+    if not os.path.exists(J("fire",n+".mp4")):
+        for b in E.get("flame",()): fx.flame(b,X,Y,tt,dx,dy)
     im=src(n)
     if t: a,b=t.offset(X,Y,tt); dx-=a; dy-=b; im=torch.from_numpy(t.still(tt)).permute(2,0,1)[None]
+    if n in g_("FIRE",{}) and os.path.exists(J("fire",n+".mp4")): im=fire(im,n,tt)
+    if n in DUO:
+        im=im.clone()
+        for (x,y,z),k in duo(n):
+            f_=torch.from_numpy(k.still(tt)).permute(2,0,1)[None]; f_=F.interpolate(f_,(z,z),mode="area" if z<DS else "bilinear")[0]; o_=F.interpolate(torch.from_numpy(k.face.a).permute(2,0,1)[None],(z,z),mode="area" if z<DS else "bilinear")[0]; im[0,:,y:y+z,x:x+z]+=f_-o_        # 只加上有變的地方，接縫看不到
+            q=DS/z; in_=((X>x)&(X<x+z)&(Y>y)&(Y<y+z)).float(); a,b=k.offset((X-x)*q,(Y-y)*q,tt); dx-=a/q; dy-=b/q
     fr=F.grid_sample(im,torch.stack([(X+dx)/959.5-1,(Y+dy)/543.5-1],-1)[None],mode="bilinear",align_corners=True,padding_mode="border")[0].permute(1,2,0).numpy().copy()
     return fx.after(fr,(z,cx,cy),tt,[(x,y,rx*4,.09) for x,y,rx,ry in E.get("flame",())]+list(E.get("glow",())),E.get("steam",()),E.get("window"),E.get("snow",False))
 def rich(d,x,y,t,fo):

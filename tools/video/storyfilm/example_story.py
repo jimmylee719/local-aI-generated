@@ -31,12 +31,14 @@ IMAGES={
  "owen_watch":f"Medium shot of {OWEN}, standing by the fireplace and looking down at a round gold pocket watch lying in his open palm, his face softening, {ROOM}",
  "ext_morning":"A small old three-storey wooden mountain hotel on a steep snowy slope on a bright clear winter morning, golden sunrise light on fresh snow, a cleared road winding down the mountain, dark pine trees, pale blue sky, wide shot",
  "nora_leave":f"Bright daylight scene. Medium shot of {NORA}, standing on the snowy porch of a wooden mountain hotel on a bright sunny winter morning, small warm smile, a brown leather bag over her shoulder, golden sunlight, snowy mountains behind",
+ "nora_ask":f"Medium close-up of {NORA}, standing {ROOM}, gentle curious face, lips slightly parted, looking slightly to the right of the camera at someone who is sitting, both eyes clearly visible, hands together",
+ "owen_porch":f"Bright daylight scene. Medium close-up of {OWEN}, standing on the snowy porch of a wooden mountain hotel on a bright sunny winter morning, curious friendly face, both eyes clearly visible, looking slightly to the left of the camera, snowy mountains behind",
 }
 def style(k):
     """每張圖前面接哪一段畫風"""
     if k.startswith("ext_"): return STYLE_ENV
     if k in ("box_empty","finch_cup","pot_close","pot_open"): return STYLE_OBJ
-    if k=="nora_leave": return STYLE.replace("warm amber lamplight, deep blue winter night","golden morning sunlight, clear blue sky")
+    if k in ("nora_leave","owen_porch"): return STYLE.replace("warm amber lamplight, deep blue winter night","golden morning sunlight, clear blue sky")
     return STYLE
 LEVEL="A2"; FOCUS="is → was"; SLOW=.9          # FOCUS：這一集的文法線索，整個系列不能重複
 # 說話者：N 旁白、V Nora（固定聲音）、其他是這一集的配角（voice＝用文字描述，種子固定）
@@ -46,6 +48,13 @@ VOICES={"N":{"ref":"documentary_male"},"V":{"ref":"nora"},
  "C":{"voice":"Young woman in her twenties, soft nervous gentle voice, speaks slowly and clearly","seed":14}}
 FACES={"V":"nora","O":"owen","F":"finch","C":"clara"}      # 圖名開頭 → 誰的臉（會對嘴、眨眼）
 NOFACE=("finch_cup",)                                       # 圖名像某個人、但畫面沒有臉
+# 會燒的火：fire/<圖名>.mp4（AI 影片）貼回壁爐。box 切的範圍 (x,y,邊長)、at 火的 (中心x,y,半寬,半高)、keep 擋在火前面不能動的東西
+FIRE={"finch":{"box":(0,420,576),"at":(125,690,185,200),"keep":[(300,895,150,122)]},"finch_cup":{"box":(0,0,640),"at":(405,330,190,260)},
+ "clara_tears":{"box":(0,540,548),"at":(375,891,190,230)},"clara_down":{"box":(0,560,528),"at":(255,846,150,190)},"nora_window":{"box":(1210,560,384),"at":(1401,755,110,85)},
+ "clara":{"box":(190,500,384),"at":(366,711,100,110)},"owen_watch":{"box":(0,700,388),"at":(75,942,130,130),"keep":[(20,1050,60,50)]},
+ "nora_ask":{"box":(1120,590,400),"at":(1302,772,64,78)},
+ "lounge":{"box":(616,430,448),"at":(840,687,120,135),"keep":[(868,815,85,65)]},"pot_close":{"box":(1300,160,540),"at":(1470,372,150,210),"keep":[(1340,640,130,230)]}}
+DUO={"whisper":{"V":(470,180,420),"O":(860,80,420)}}            # 兩人同框：每張臉切一塊 (x,y,邊長)，各自對嘴
 PITCH={'Someone in this house is a thief':1.7,'Nobody can come in, and nobody can leave':1.9,'This is Owen':-1.9,'The first guest is Mr':2.0,'You should ask, Clara':-1.8}                  # 音高偏掉的句子微調幾個半音（先多錄幾版，還是偏才用）
 MUSIC=[("music/mystery.wav",None,"ext_morning"),("music/warm.wav","ext_morning",None)]   # (檔, 從哪個畫面, 到哪個畫面)
 # 特殊畫面：over＝底圖，kind＝title／quiz／recap／say／replay，或不寫（同一張圖再用一次）
@@ -54,12 +63,12 @@ SCREENS={"TITLE":{"over":"ext_night","kind":"title","main":"One Small Word","sub
  "RECAP_IS":{"over":"owen_watch","kind":"recap","line":"It *is* beautiful.","note":"The watch is here now."},
  "RECAP_WAS":{"over":"pot_open","kind":"recap","line":"It *was* beautiful.","note":"That time is finished."},
  "SAY1":{"over":"finch_cup","kind":"say"},"SAY2":{"over":"finch_cup","kind":"say"},"nora_leave2":{"over":"nora_leave"}}
-CAM={"RECAP_IS":(1.9,2.1,0,.45,0,.45)}                      # (起始倍率,結束倍率,起x,起y,終x,終y)，不寫就自動慢推拉
+CAM={"whisper":(1.72,1.84,-.12,-.44,-.12,-.42),"RECAP_IS":(1.9,2.1,0,.45,0,.45)}                      # (起始倍率,結束倍率,起x,起y,終x,終y)，不寫就自動慢推拉
 # 環境動態，座標＝原圖 1920×1088，看過圖再填。flame (中心x,y,半寬,半高)、glow (x,y,半徑,強度)、steam (x,y,大小)、window 窗戶範圍、body 沒有特寫臉的遠景人物
 FX={"ext_night":{"snow":True},"nora_window":{"flame":[(1394,745,65,80)],"window":(50,0,480,930)},"nora_think":{"window":(70,0,560,1000)},
  "finch":{"flame":[(149,764,140,200)]},"finch_cup":{"flame":[(379,381,210,300)],"steam":[(1056,435,1.1)]},"clara":{"flame":[(366,702,90,105)]},
  "pot_close":{"glow":[(1517,408,288,.10)]},"clara_down":{"flame":[(255,850,130,190)]},"clara_tears":{"flame":[(362,870,170,230)]},"owen_watch":{"flame":[(70,966,100,130)]},
- "lounge":{"flame":[(846,663,110,140)],"body":[(360,420,120,390,660,150),(1440,350,150,1480,600,170)]},"whisper":{"body":[(600,350,200,570,760,230),(1100,250,210,1160,700,300)]}}
+ "lounge":{"flame":[(846,663,110,140)],"body":[(360,420,120,390,660,150),(1440,350,150,1480,600,170)]}}
 # 每一句：(畫面, 說話者, 英文, 繁中, 句後停頓秒, 小卡 dict／要變色的字／None)。英文寫 "=台詞" ＝原速重播那一句、沒有字幕
 L=[
  ('ext_night','N','Someone in this house is a thief.','這間屋子裡，有一個小偷。',0.7,None),
@@ -76,19 +85,19 @@ L=[
  ('box_empty','O',"It was in this box at eight o'clock. Now the box is empty.",'八點的時候它還在這個盒子裡，現在盒子空了。',0.9,'empty'),
  ('whisper','V','Who knows about this?','這件事有誰知道？',0.5,None),
  ('whisper','O','Only you and me. I told nobody.','只有你和我，我沒有告訴任何人。',0.6,None),
- ('whisper','V',"You, me, and the thief. Please, don't tell anyone.",'你、我，還有小偷。請先不要告訴別人。',0.9,{'k': 'phrase', 'head': "Don't *tell* anyone.", 'note': 'Keep it secret.', 'hi': 'tell'}),
+ ('whisper','V',"You, me, and the thief. Please, don't tell anyone.",'你、我，還有小偷。請先不要告訴別人。',0.9,{'k': 'phrase', 'head': "Don't *tell* anyone.", 'note': 'Keep it secret.', 'hi': 'tell', 'left': True}),
  ('lounge','N','There are two guests in the warm room. They are sitting by the fire.','溫暖的大廳裡有兩位客人，坐在爐火旁。',0.6,None),
  ('lounge','N','Each guest has a pot of tea.','每位客人都有一壺茶。',1,{'k': 'sound', 'head': 'a *pot* *of* *tea*', 'note': 'Say it like one long word: pot-of-tea.', 'hi': 'pot of tea', 'left': True}),
  ('finch','N','The first guest is Mr. Finch. He is a teacher, and he loves old things.','第一位是芬奇先生。他是老師，喜歡老東西。',0.7,None),
- ('finch','V',"Good evening, Mr. Finch. Do you know Owen's gold watch?",'晚安，芬奇先生。你知道歐文的金錶嗎？',0.5,None),
+ ('nora_ask','V',"Good evening, Mr. Finch. Do you know Owen's gold watch?",'晚安，芬奇先生。你知道歐文的金錶嗎？',0.5,None),
  ('finch','F','Of course! It is beautiful. I look at it every morning.','當然！它很漂亮，我每天早上都會看看它。',0.7,{'k': 'fix', 'head': 'look *at* it', 'note': 'Not “look it”. We look *at* things.', 'hi': 'at', 'left': True}),
- ('finch','V',"Where were you at eight o'clock?",'八點的時候你在哪裡？',0.5,None),
+ ('nora_ask','V',"Where were you at eight o'clock?",'八點的時候你在哪裡？',0.5,None),
  ('finch_cup','F','Here, in this chair, with my book. This is a new pot of tea. Look, it is still hot.','就在這張椅子上看書。這是剛泡的一壺茶，你看，還是熱的。',0.9,{'k': 'phrase', 'head': '*still* hot', 'note': 'Hot before, and hot now.', 'hi': 'still'}),
  ('clara','N','The second guest is Clara. She makes clothes in the city.','第二位是克拉拉，她在城裡做衣服。',0.6,None),
  ('clara','N','She is holding her teapot with both hands.','她用兩隻手抱著茶壺。',0.8,None),
- ('clara','V',"Good evening, Clara. Do you know Owen's gold watch?",'晚安，克拉拉。你知道歐文的金錶嗎？',0.5,None),
+ ('nora_ask','V',"Good evening, Clara. Do you know Owen's gold watch?",'晚安，克拉拉。你知道歐文的金錶嗎？',0.5,None),
  ('clara_close','C','Yes. It was beautiful.','知道。它那時很漂亮。',0.9,None),
- ('clara_close','V',"Where were you at eight o'clock?",'八點的時候你在哪裡？',0.5,None),
+ ('nora_ask','V',"Where were you at eight o'clock?",'八點的時候你在哪裡？',0.5,None),
  ('clara_close','C','I was in my room. Then I came here and made some tea.','我在房間裡。後來我下來泡了茶。',0.8,{'k': 'tense', 'head': 'come → *came*', 'note': 'The past form of *come*.', 'ex': 'Then I *came* here.', 'hi': 'came', 'left': True}),
  ('pot_close','N','Nora looks at the teapot. She says nothing.','諾拉看著那個茶壺，什麼也沒說。',1.4,None),
  ('nora_think','N','Nora stands by the window. She thinks about the two answers.','諾拉站在窗邊，想著這兩個回答。',1,None),
@@ -101,7 +110,7 @@ L=[
  ('nora_talk','V','We use the word was, when something is finished, or gone.','事情結束了，或東西不在了，我們會用 was 這個字。',0.8,{'k': 'tense', 'head': 'is → *was*', 'note': 'Finished, or gone.', 'line': [('was', 0.2, True), ('now', 0.62, False)], 'hi': 'was', 'left': True, 'focus': True}),
  ('nora_talk','V','But nobody told you that the watch was gone.','可是，沒有人告訴過你，錶不見了。',1,None),
  ('finch_shock','F','The watch is gone?','錶不見了？',0.9,None),
- ('clara_down','V','One word is not enough. But there is no steam from your tea. And you never put that teapot down.','一個字還不夠。可是你的茶沒有冒煙，而且你從來沒有放下那個茶壺。',1,{'k': 'word', 'head': 'steam', 'note': 'White air from hot water.', 'hi': 'steam', 'left': True}),
+ ('nora_talk','V','One word is not enough. But there is no steam from your tea. And you never put that teapot down.','一個字還不夠。可是你的茶沒有冒煙，而且你從來沒有放下那個茶壺。',1,{'k': 'word', 'head': 'steam', 'note': 'White air from hot water.', 'hi': 'steam', 'left': True}),
  ('clara_down','N','The room is very quiet. Slowly, Clara opens the teapot.','房間裡很安靜。克拉拉慢慢打開茶壺。',0.8,None),
  ('pot_open','N','There is no tea inside. There is a gold watch.','裡面沒有茶，只有一只金錶。',1.3,None),
  ('clara_tears','C','I am sorry. My grandfather made this watch. He sold it when he was poor.','對不起。這只錶是我爺爺做的，他窮的時候把它賣了。',0.7,{'k': 'tense', 'head': 'sell → *sold*', 'note': 'The past form of *sell*.', 'ex': 'He *sold* it.', 'hi': 'sold', 'left': True}),
@@ -110,7 +119,7 @@ L=[
  ('owen_watch','O','You should ask, Clara. You should not take.','克拉拉，你應該開口問，不應該拿走。',0.7,{'k': 'grammar', 'head': 'should + *ask*', 'note': 'should + verb: good advice.', 'ex': 'You *should* *ask*.', 'hi': 'should ask'}),
  ('owen_watch','O','But come back every winter. Then you can hold it again.','但是，每年冬天都回來吧，你可以再拿著它。',1.2,None),
  ('ext_morning','N','In the morning, the snow stops. The road is open.','早上，雪停了，路通了。',0.9,None),
- ('nora_leave','O','Nora, how did you know?','諾拉，你是怎麼知道的？',0.5,None),
+ ('owen_porch','O','Nora, how did you know?','諾拉，你是怎麼知道的？',0.5,None),
  ('nora_leave','V','People can hide a watch in a teapot. But it is hard to hide the truth in words.','人可以把錶藏在茶壺裡，但很難把真相藏在話裡。',1.5,{'k': 'grammar', 'head': 'hard *to* *hide*', 'note': 'It is + hard / easy + *to* + verb.', 'ex': 'It is easy *to* *say*.', 'hi': 'hard to hide'}),
  ('RECAP_IS','N',"Let's look at that small word again. It is beautiful. The watch is here now.",'再看一次那個小小的字。It is beautiful：錶現在還在。',0.8,None),
  ('RECAP_WAS','N','It was beautiful. That time is finished, or the watch is gone.','It was beautiful：那段時間結束了，或錶不在了。',1,None),

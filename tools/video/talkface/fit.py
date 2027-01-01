@@ -1,7 +1,7 @@
 """找出臉上的眼睛、瞳孔、嘴唇線、眉毛，存成 <圖>.face.json（同名已存在就沿用）。
 用法：~/ai-studio/comfyui/.venv/bin/python fit.py 圖.png … [--check 總覽.jpg] [--redo]
 先用 macOS 內建臉部偵測抓大概位置，再照像素修準。鬍子很多、側臉、低頭的臉可能偵測不到：看一眼圖，在 <圖>.hint.json 寫大概位置再跑：
-{"eyes":[[左眼中心x,y,半寬],[右眼…]], "mouth":[左嘴角x,y,右嘴角x,y]}   不說話的臉可以不寫 mouth；嘴唇被鬍子蓋住時加 "lips":{"up":[[x,y]…],"lo":[[x,y]…]}；嘴離臉的輪廓太近、嘟嘴會拉到下巴時加 "wide":0.4"""
+{"eyes":[[左眼中心x,y,半寬],[右眼…]], "mouth":[左嘴角x,y,右嘴角x,y]}   不說話的臉可以不寫 mouth；側臉的 eyes 只寫看得見的那一隻，另外寫 "head":[中心x,y,半寬,半高]、"neck":[x,y]；嘴唇被鬍子蓋住時加 "lips":{"up":[[x,y]…],"lo":[[x,y]…]}；嘴離臉的輪廓太近、嘟嘴會拉到下巴時加 "wide":0.4"""
 import json,os,re,subprocess,sys,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
@@ -64,9 +64,8 @@ def mouth(a,x0,y0,x1,y1):
 def fit(path,lm):
     a=np.asarray(Image.open(path).convert("RGB")).astype(np.float32); hp=os.path.splitext(path)[0]+".hint.json"; h=json.load(open(hp)) if os.path.exists(hp) else {}
     if lm and "leftEye" in lm:
-        for s in("leftEye","rightEye"):
-            p=np.array(lm[s]); h.setdefault("eyes",[]) if "eyes" in h else h.__setitem__("eyes",[])
-            h["eyes"].append([float(p[:,0].mean()),float(p[:,1].mean()),float(np.ptp(p[:,0])/2)]) if len(h["eyes"])<2 else None
+        if "eyes" not in h:      # hint 有寫就照 hint（側臉只寫看得見的那一隻）
+            P=[np.array(lm[k]) for k in("leftEye","rightEye")]; h["eyes"]=[[float(p[:,0].mean()),float(p[:,1].mean()),float(np.ptp(p[:,0])/2)] for p in P]
         if "mouth" not in h and "outerLips" in lm: p=sorted(lm["outerLips"]); h["mouth"]=[*p[0],*p[-1]]
     if not h.get("eyes"): return None
     E=[e for e in(eye(a,*e) for e in h["eyes"]) if e]
