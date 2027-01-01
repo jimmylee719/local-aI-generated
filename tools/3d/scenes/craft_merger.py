@@ -47,6 +47,8 @@ class Orbit:
 
 
 GLOW = int(os.environ.get("MERGER_GLOW", "0"))
+BEAM = int(os.environ.get("MERGER_BEAM", "1"))                  # 光子環照視線算：一側亮一側暗（_craft.photon_ring）
+KERR = float(os.environ.get("MERGER_KERR", "0")) if BEAM else 0.                # 光子環照視線算：一側亮一側暗、黑影壓成 D 形（_craft.photon_ring）；數字＝D 形壓多深，.05 上下
 
 
 class Merger:
@@ -71,7 +73,7 @@ class Merger:
             k = G.Nodes(m)
             k.put(k.b.inputs["Base Color"], (0, 0, 0)); k.b.inputs["Specular IOR Level"].default_value = 0.
             b.data.materials.append(k.m)
-            S_ = 1.9 if GLOW else 1.32                                                            # GLOW：殼放大到 1.9，環外多一圈往外淡掉的暖光（只有細白線會被看成「描白邊的黑圓片」）
+            S_ = 1.9 if GLOW or BEAM else 1.32                                                            # GLOW：殼放大到 1.9，環外多一圈往外淡掉的暖光（只有細白線會被看成「描白邊的黑圓片」）
             e_, w_ = math.sqrt(1 - 1 / S_ ** 2), 1.14 / (S_ * math.sqrt(1 - 1 / S_ ** 2) / (1 / S_))   # 黑影邊緣的 cos；w_＝同樣粗細的環在這個殼上要縮幾倍
             q = N.ball(m + "ring", S_, 90)                                                        # 光子環：貼著黑影的一圈細光
             k = G.Nodes(m + "r")
@@ -83,7 +85,15 @@ class Merger:
             halo = k.math("MULTIPLY", k.rng(cs, .0, .64), k.math("MULTIPLY", k.rng(cs, .67, .64), .022))
             oa = k.N.new("ShaderNodeObjectInfo").outputs["Alpha"]
             side = k.rng(N.sunward(k, (.80, -.10, .59)), -.95, .85, .05, 1.)
-            N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), k.math("MULTIPLY", k.math("MULTIPLY", side, side), k.math("ADD", 1.6, k.math("MULTIPLY", k.noise(k.N.new("ShaderNodeTexCoord").outputs["Object"], 2.1, 5, .7), 4.6))), k.math("MULTIPLY", k.math("ADD", ring, k.math("MULTIPLY", k.math("MULTIPLY", k.math("POWER", k.rng(cs, .45, e_), 5.), k.rng(cs, e_ + .011 * w_, e_ - .003 * w_)), .07)) if GLOW else ring, oa, True))
+            glow = k.math("MULTIPLY", k.math("MULTIPLY", k.math("POWER", k.rng(cs, .45, e_), 5.), k.rng(cs, e_ + .011 * w_, e_ - .003 * w_)), .07)
+            if BEAM:
+                sp = .35 if m != "hf" else 1.                                                      # 合併前兩顆幾乎不轉，合併後的那顆轉得快（真實約 .67）
+                ring, dark, lr = C.photon_ring(k, cs, e_, w_ * .8, beam=.30 + .28 * sp, flat=KERR * sp)
+                side = k.rng(lr, -1., 1., .05, 1.)
+                pw = k.math("MULTIPLY", k.math("MULTIPLY", side, k.math("ADD", 1.6, k.math("MULTIPLY", k.noise(k.N.new("ShaderNodeTexCoord").outputs["Object"], 2.1, 5, .7), 4.6))), k.math("SUBTRACT", 1., dark))
+                N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), pw, k.math("MAXIMUM", dark, k.math("ADD", k.math("MULTIPLY", ring, oa), k.math("MULTIPLY", k.math("MULTIPLY", glow, k.math("ADD", .5, side)), k.math("MAXIMUM", oa, .7)), True)))
+            else:
+                N.emit(k, k.mix(side, (1., .52, .20), (1., .90, .74)), k.math("MULTIPLY", k.math("MULTIPLY", side, side), k.math("ADD", 1.6, k.math("MULTIPLY", k.noise(k.N.new("ShaderNodeTexCoord").outputs["Object"], 2.1, 5, .7), 4.6))), k.math("MULTIPLY", k.math("ADD", ring, glow) if GLOW else ring, oa, True))
             q.data.materials.append(k.m)
             for z in (b, q):
                 z.visible_shadow = False
@@ -195,6 +205,8 @@ class Merger:
                     near = 0.
                 o.color = (1, 1, 1, (1 - .97 * near) if near else 1 + 3.4 * math.exp(-max(0, t - MERGE) / .38) * j)
                 o.scale = (r * (1 + ring), r * (1 - ring), r) if o.name.startswith("hf") else (r * (1 + .42 * near), r, r)
+                if KERR and o is b:
+                    o.scale = o.scale * .80
                 o.rotation_euler.z = ph
         cam = bpy.context.scene.camera
         if cam:

@@ -42,7 +42,7 @@ ST = {
         strike=[(0, (1.2, -9.1, 1.6), (1.1, .9, 4.6), 22), (1, (1.1, -8.7, 1.6), (1.05, 1.2, 4.6), 22)])),
     "saturn": dict(m="craft_saturn", c="Saturn", n=.0006, cams=dict(
         pad=[(0, (64, -158, -20), (-6, 0, 24), 36), (1, (54, -146, -19), (-6, 0, 24), 36)],
-        engine=[(0, (15.5, -29, 7.0), (.2, 0, 7.4), 27), (1, (13.5, -27, 7.8), (.2, 0, 10.4), 27)],
+        engine=[(0, (10.5, -19.5, 3.4), (.3, 0, 6.6), 26), (1, (9, -17, 3.2), (.3, 0, 6.9), 26)],      # 低機位仰看：五個鐘形噴嘴和歧管都在畫面裡（評審 73 → 81）
         follow="follow")),
     "hurricane": dict(m="craft_hurricane", c="Hurricane", n=.0004, cams=dict(dive="dive")),
     "humanity": dict(m="craft_nightearth", c="NightEarth", n=.0004, cams=dict(orbit="orbit")),

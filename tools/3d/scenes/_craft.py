@@ -681,3 +681,22 @@ def boulders(items, seed=1, seg=20, rough=.30):
         V.append(W + np.array(c))
         R.append(W + i * 3.3)
     return np.concatenate(V), F, np.concatenate(R)
+
+
+def photon_ring(k, cs, edge, w=1., axis=(0., 0., 1.), beam=.5, flat=.0):
+    """黑洞外殼（比黑球大的透明球）上的光子環，照視線算，不是畫在球上的圈。k＝節點工具（math、rng、N、L），cs＝|法線·視線|，
+    edge＝黑影邊緣在殼上的 cs，w＝環的粗細倍數，axis＝自轉軸，beam＝轉速（環一側迎面而來變亮、另一側變暗，亮度照都卜勒因子的 3 次方），
+    flat＝迎面那一側黑影往裡縮多少（克爾黑洞的 D 形；從自轉軸正上方看自然變回圓）。回傳 (環的亮度, 黑影遮罩, 左右 −1..1)。
+    用 flat 時黑球要縮小，黑影改由殼來畫（遮罩＝1 的地方不透明、不發光）。"""
+    g = k.N.new("ShaderNodeNewGeometry")
+    cr, d = k.N.new("ShaderNodeVectorMath"), k.N.new("ShaderNodeVectorMath")
+    cr.operation, d.operation = "CROSS_PRODUCT", "DOT_PRODUCT"
+    cr.inputs[0].default_value = axis
+    k.L.new(g.outputs["Incoming"], cr.inputs[1])
+    k.L.new(cr.outputs["Vector"], d.inputs[0]); k.L.new(g.outputs["Normal"], d.inputs[1])
+    s = k.math("MAXIMUM", k.math("MINIMUM", k.math("MULTIPLY", d.outputs["Value"], 1 / math.sqrt(max(1e-4, 1 - edge * edge))), 1.), -1.)
+    e2 = k.math("ADD", edge, k.math("MULTIPLY", k.rng(s, 0., 1.), flat)) if flat else edge
+    a, b = k.math("SUBTRACT", cs, e2), None
+    ring = k.math("MULTIPLY", k.rng(a, -.025 * w, -.007 * w), k.rng(a, .011 * w, -.003 * w))
+    ring = k.math("MULTIPLY", ring, k.math("POWER", k.math("ADD", 1., k.math("MULTIPLY", s, beam)), 3.))
+    return ring, k.rng(a, -.004 * w, .004 * w), s
