@@ -20,7 +20,7 @@ F="$HOME/ai-studio/comfyui/.venv/bin/python $HOME/ai-studio/tools/video/storyfil
 | 8 | `meta`、`heard` | shorts-pilot 品管要的資料；`heard` 從成片逐句聽寫（54 句約 21 秒） |
 
 - **直式短片**（1080×1920）：在集資料夾開 `short/`，把 `shots fire voice music` 連結進來，複製 [example_short.py](example_short.py) 成 `short/story.py`，同一組指令照跑（圖、火、配音都沿用，只錄新台詞）。
-  `VERTICAL=True` 打開直式；`CROP` 每張圖裁切的中心（0–1）；`HOOK` 開頭大字；`SCREENS` 可放 `big` 大字和 `count` 倒數；`CARD_Y` 小卡高度（預設在上方，臉在上方的圖要往下移，840 剛好在胸口）；`LEAD_IN` 開頭留白。下方 30% 留給 YouTube 按鈕，不放字。
+  `VERTICAL=True` 打開直式；`CROP` 每張圖裁切的中心（0–1）；`HOOK` 開頭大字；`SCREENS` 可放 `big` 大字和 `count` 倒數；`stack` 把兩張特寫上下並排（中心和取景寬寫在 `STACK`），`quotes` 把兩個人的話各放在自己那一格下緣，`cy` 是倒數的高度（1200 以下＝放字幕區，倒數時會收掉字幕）；`CARD_Y` 小卡高度（預設在上方，臉在上方的圖要往下移，840 剛好在胸口）；`LEAD_IN` 開頭留白。下方 30% 留給 YouTube 按鈕，不放字。
 - **小卡欄位**：`k`（word／phrase／grammar／tense／sound／fix）、`head`（`*星號*`＝上色）、`note`、`ex`、`hi`（字幕裡一起變色）、`left`、`line`（時間軸）、`gse`（文法在 GSE Teacher Toolkit 查到的分數，只記錄、不顯示）。`THEME`、`LEVEL` 也會寫進 `meta`。
 - **配音要一致**：同一句錄 5–6 個種子（`gen-voice-vox.py` 換 `seed`），挑音高離那個人平常 1.5 個半音以內、每分鐘 180 字以下的；挑不到就用 `PITCH`（升降半音）、`PACE`（再放慢，乘在 `SLOW` 上）微調。
 - **台詞定稿前先請「英文老師」挑錯**：第一集改到第四版才抓到一個漏洞：她說「茶涼了」，偵探卻拿「沒有熱氣」當證據。改成「還很燙」才是謊話。越早抓，要重錄、重算的越少。

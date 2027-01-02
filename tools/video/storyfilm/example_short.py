@@ -1,14 +1,17 @@
 """直式短片：同一集的圖、火、聲音，只換台詞順序。film.py short 資料夾照一般步驟跑（voices、prep、mix、sheet、all）。"""
 import os
 exec(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"story.py")).read())
-VERTICAL=True; CARD_Y=840; LEAD_IN=.12
+VERTICAL=True; CARD_Y=840; HOOK_Y=562; LEAD_IN=.12
 HOOK=("One small word","catches a *thief*")
 CROP={"lounge":.5,"nora_ask":.5,"finch":.5,"clara_close":.5,"nora_think":.5}       # 裁直式時的中心（0–1）
-SCREENS={"ASK":{"over":"lounge","big":("“It *is* beautiful.”","“It *was* beautiful.”"),"count":3},"END":{"over":"pot_close","big":("Who is the *thief*?","Full story on our channel")}}
+STACK={"finch_shock":(700,475,1400),"clara_close":(960,500,1130)}
+SCREENS={"OPEN":{"over":"lounge","stack":("finch_shock","clara_close")},
+ "ASK":{"over":"lounge","stack":("finch_shock","clara_close"),"quotes":[(("“It *is* beautiful.”",),556),(("“It *was* beautiful.”",),1195)],"count":3,"cy":1330},
+ "END":{"over":"lounge","stack":("finch_shock","clara_close"),"big":("Who is the *thief*?","Full story on our channel"),"y":562}}
 MUSIC=[("music/mystery.wav",None,None)]
 CAM={}
 L=[
- ('lounge','N','A gold watch has been stolen. One of these two people is the thief.','一只金錶被偷了。這兩個人之中，有一個是小偷。',0.35,None),
+ ('OPEN','N','A gold watch has been stolen. One of these two people is the thief.','一只金錶被偷了。這兩個人之中，有一個是小偷。',0.35,None),
  ('nora_ask','V',"Good evening, Mr. Finch. Do you know Owen's gold watch?",'晚安，芬奇先生。你知道歐文的金錶嗎？',0.25,None),
  ('finch','F','Of course! It is beautiful. I look at it every morning.','當然！它很漂亮，我每天早上都會看看它。',0.4,'is'),
  ('nora_ask','V',"Good evening, Clara. Do you know Owen's gold watch?",'晚安，克拉拉。你知道歐文的金錶嗎？',0.25,None),

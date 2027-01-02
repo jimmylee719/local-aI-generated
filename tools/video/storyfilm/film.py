@@ -215,16 +215,25 @@ def vlines(t,hi,size,w=960):
         if d.textlength((c+" "+q).strip().replace("*",""),font=fo)>w: o.append(c); c=""
         c=(c+" "+("*"+q if q.lower().strip(".,?!'\"") in hi else q)).strip()
     return o+[c]
+def vstack(names,u):
+    """兩個人的特寫上下並排（STACK={"圖名":(臉中心x,y,取景寬)}），慢慢推近；回傳 1080×1400"""
+    o=np.zeros((PH_,VW,3),np.float32); h=PH_//2
+    for i,n in enumerate(names):
+        cx,cy,w=g_("STACK",{})[n]; w*=1-.05*u; hh=w*h/VW; x=max(0,min(W-w,cx-w/2)); y=max(0,min(1088-hh,cy-hh/2)); im=Image.open(shot_png(n)).convert("RGB")
+        o[i*h:(i+1)*h]=np.asarray(im.resize((VW,h),Image.LANCZOS,box=(x,y,x+w,y+hh)),np.float32)
+    o[h-4:h+4]=(246,240,226); return o
 def vframe(tt):
     k=next((i for i,s in enumerate(SEG) if s["a"]<=tt<s["b"]),len(SEG)-1); s=SEG[k]; n=base(s["shot"]); q=SCREENS.get(s["shot"],{}); fr=shot(k,tt); cw=round(H*VW/PH_); cx=g_("CROP",{}).get(s["shot"],g_("CROP",{}).get(n,.5))*W; x0=int(max(0,min(W-cw,cx-cw/2)))
-    im=np.asarray(Image.fromarray(np.clip(fr[:,x0:x0+cw],0,255).astype(np.uint8)).resize((VW,PH_),Image.LANCZOS)).astype(np.float32); o=np.empty((VH,VW,3),np.float32); o[:]=(14,20,38); g=np.clip((PH_-np.arange(PH_))/130,0,1)[:,None,None]; o[:PH_]=im*g+o[:PH_]*(1-g)
-    if HK and tt<g_("HOOK_SEC",4.2): blend(o,vtext("hook",HK,92,box=(12,18,36,235)),0,150,min(1,(g_("HOOK_SEC",4.2)-tt)/.25))
+    im=vstack(q["stack"],min(1,(tt-s["a"])/max(.1,s["b"]-s["a"]))) if q.get("stack") else np.asarray(Image.fromarray(np.clip(fr[:,x0:x0+cw],0,255).astype(np.uint8)).resize((VW,PH_),Image.LANCZOS)).astype(np.float32); o=np.empty((VH,VW,3),np.float32); o[:]=np.asarray(Image.fromarray(np.clip(im[PH_//2:],0,255).astype(np.uint8)).resize((12,16),Image.BOX).resize((VW,VH),Image.BICUBIC),np.float32)*.28+np.array((8,11,20)); g=np.clip((PH_-np.arange(PH_))/130,0,1)[:,None,None]; o[:PH_]=im*g+o[:PH_]*(1-g)
+    if HK and tt<g_("HOOK_SEC",4.2): blend(o,vtext("hook",HK,92,box=(12,18,36,235)),0,g_("HOOK_Y",150),min(1,(g_("HOOK_SEC",4.2)-tt)/.25))
     if q.get("big"): blend(o,vtext("b"+s["shot"],q["big"],q.get("size",92),box=(12,18,36,235)),0,q.get("y",150),ease((tt-s["a"])/.25))
+    for z,(ls,y) in enumerate(q.get("quotes",())): blend(o,vtext(f"q{z}"+s["shot"],ls,q.get("size",84),box=(12,18,36,235)),0,y,ease((tt-s["a"])/.25))          # 每人一句，放在自己那一格下緣
+    cnt=False
     if q.get("count"):
         r=tt-[e for e in T if e["shot"]==s["shot"]][-1]["t1"]; c=q["count"]
-        if 0<=r<c: L_=vtext(f"n{int(r)}",[str(c-int(r))],210,box=(12,18,36,220)); blend(o,L_,0,620)
+        if 0<=r<c: cnt=q.get("cy",620)>1200; L_=vtext(f"n{int(r)}",[str(c-int(r))],210,box=(12,18,36,220)); blend(o,L_,0,q.get("cy",620))
     for e in T:
-        if e["who"] and not e["replay"] and e["t0"]-.05<=tt<min(e["end"],e["t1"]+.5): L_=vtext(f"s{e['i']}",vlines(e["en"],e["hi"],58),58,w=990); blend(o,L_,0,1330)
+        if not cnt and e["who"] and not e["replay"] and e["t0"]-.05<=tt<min(e["end"],e["t1"]+.5): L_=vtext(f"s{e['i']}",vlines(e["en"],e["hi"],58),58,w=990); blend(o,L_,0,1330)
     for c in CARDS:
         if c["start"]<=tt<c["end"]:
             if c["i"] not in CL: a=Image.fromarray(np.clip(cards.card(c["k"],c["head"],c["note"],c.get("ex"),c.get("line")),0,255).astype(np.uint8)); CL[c["i"]]=np.asarray(a.resize((int(a.width*1.3),int(a.height*1.3)),Image.LANCZOS)).astype(np.float32)
