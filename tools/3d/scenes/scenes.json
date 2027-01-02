@@ -1529,5 +1529,6 @@
       {"frames": [422, 434], "objects": ["ph_body_B"], "min_w": 0.45, "max_out": 0.0},
       {"frames": [178, 200], "objects": ["cab_fibers"], "min_w": 0.08, "max_out": 0.25, "max_top": 0.8}
     ]
-  }
+  },
+ "how_car_jack": {"title": "3D 原理：千斤頂怎麼用一隻手舉起一台車（20 秒循環版）", "script": "world_how_car_jack.py", "kind": "build", "fps": 24, "frames": 468, "est_min": 15, "params": {"w": 720, "h": 1280, "samples": 24, "anim": true, "frames": [1, 468], "out_fps": 60, "blur": true}, "summary": "傍晚路邊，戴手套的手搖著剪式千斤頂。千斤頂沿中線切開（切面亮橘）：螺桿轉一圈，金色螺帽沿螺紋靠近 4 公釐；兩邊被拉近，菱形變窄就變高（白框是原本的形狀）；放手後車重壓下來，螺紋滑不回去；約 21 圈升 12 公分，前輪離地；倒帶放下，接回第 1 格。", "trial": "2027-01-02 新片型（shorts-pilot 每日自動補），待使用者評估", "framing": [{"frames": [1, 40, 460], "objects": ["arm_lo_r", "arm_lo_l", "arm_up_r", "arm_up_l", "crank"], "min_w": 0.28, "max_out": 0.0}, {"frames": [192, 230, 250], "objects": ["arm_lo_r", "arm_lo_l", "arm_up_r", "arm_up_l"], "min_w": 0.5, "max_out": 0.0, "max_top": 0.8}, {"frames": [120, 150, 290], "objects": ["nut"], "min_w": 0.25, "max_out": 0.0, "max_top": 0.8}, {"frames": [380, 425], "objects": ["wheel_fl_tyre", "saddle"], "min_w": 0.5, "max_out": 0.0, "max_top": 0.82}], "clip": [{"frames": [1, 120, 200, 300, 425], "parts": ["arm_lo_r", "arm_lo_l", "arm_up_r", "arm_up_l", "screw"], "solids": ["base_plate", "saddle", "nut", "bearing", "car_under"], "max_in": 0.1}]}
 }
