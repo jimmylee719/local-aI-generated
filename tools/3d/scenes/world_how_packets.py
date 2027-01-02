@@ -23,7 +23,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.fps = 24
 NF = 468
-F0, F1 = P.get("frames", [1, NF])
+FR0, FR1 = P.get("frames", [1, NF])      # 不叫 F0/F1：F1 後面是第一台路由器的位置
 sc.frame_start, sc.frame_end = 1, NF
 STATS = {}
 CLAY = P.get("clay", False)
@@ -481,6 +481,7 @@ def photo_mat(name, k):
 
 PHOTO = photo_mat("photo", 1.0)
 PHOTO_DIM = photo_mat("photo_dim", .16)
+PHOTO5 = photo_mat("photo5", 1.0)
 
 
 def quad_uv(name, hw, hh, u0, u1, v0, v1, mat, parent, coll, y=0.0):
@@ -511,7 +512,7 @@ HF = T / 2 + .17
 def make_tile(i, name):
     c, r = i % 3, i // 3
     e = empty_in("tile_" + name, C_TILE)
-    quad_uv("tp_" + name, T / 2, T / 2, c / 3, (c + 1) / 3, 1 - (r + 1) / 4, 1 - r / 4, PHOTO, e, C_TILE, -.045)
+    quad_uv("tp_" + name, T / 2, T / 2, c / 3, (c + 1) / 3, 1 - (r + 1) / 4, 1 - r / 4, PHOTO5 if name == "5" else PHOTO, e, C_TILE, -.045)
     solid("tb_" + name, lambda bm: rbox(bm, 0, 0, T / 2 - .004, T / 2 - .004, .07, -.04, .30, "Y"), BARE, .02, e, C_TILE, worn=False)
     car = empty_in("car_" + name, C_TILE, parent=e)
     five = i == DROPI
@@ -777,7 +778,17 @@ def router(name, x, z, arrow=True, busy=False):
     solid("rt_fin_" + name, lambda bm: [box(bm, (sx * 2.15 - .02, .62 + .17 * q, -1.0), (sx * 2.15 + .02 + sx * .2, .70 + .17 * q, 1.0)) for sx in (-1, 1) for q in range(6)], BARE, .01, e, C_IN, worn=False)
     solid("rt_bezel_" + name, ring_fill(1.86, 1.21, .24, .07, .36, .42), BARE, .015, e, C_IN, worn=False)
     solid("rt_lab_" + name, lambda bm: box(bm, (1.05, .46, -1.43), (1.5, .50, -1.40)), HAZ, 0, e, C_IN, worn=False)
-    solid("rt_hnd_" + name, lambda bm: [tube(bm, [(sx * 2.05, .75, -.7), (sx * 2.42, .75, -.55), (sx * 2.42, .75, .55), (sx * 2.05, .75, .7)], .07, 8) for sx in (-1, 1)], BARE, 0, e, C_IN)
+    # 機架耳（兩顆螺絲、兩個長孔）、下方一排網路孔（每孔兩顆燈）、頂面散熱槽：一眼看得出是網路機器
+    solid("rt_ear_" + name, lambda bm: [box(bm, (sx * 2.15 - .05, .50, -1.38), (sx * 2.15 + sx * .62 + .05 * sx, .60, 1.38)) for sx in (-1, 1)], GUN2, .03, e, C_IN)
+    solid("rt_earh_" + name, lambda bm: [box(bm, (sx * 2.46 - .10, .485, sz * .78 - .20), (sx * 2.46 + .10, .52, sz * .78 + .20)) for sx in (-1, 1) for sz in (-1, 1)], DARK, .02, e, C_IN, worn=False)
+    riv("rt_ears_" + name, [((sx * 2.46, .50, sz * 1.16), (0, -1, 0)) for sx in (-1, 1) for sz in (-1, 1)], .075, BARE, e, C_IN)
+    solid("rt_deck_" + name, lambda bm: rbox(bm, 0, -1.95, 2.15, .50, .16, .56, 1.62, "Y"), GUN2, .05, e, C_IN)
+    solid("rt_deckf_" + name, lambda bm: box(bm, (-2.0, .52, -2.33), (2.0, .57, -1.60)), DARK, .02, e, C_IN, worn=False)
+    solid("rt_rj_" + name, lambda bm: [box(bm, (-1.88 + .48 * q, .47, -2.27), (-1.88 + .48 * q + .36, .53, -1.93)) for q in range(8)], BARE, .02, e, C_IN, worn=False)
+    solid("rt_rjh_" + name, lambda bm: [box(bm, (-1.84 + .48 * q, .455, -2.23), (-1.84 + .48 * q + .28, .475, -1.99)) for q in range(8)], RUB, 0, e, C_IN, worn=False)
+    solid("rt_rjl_" + name, lambda bm: [box(bm, (-1.86 + .48 * q, .46, -1.84), (-1.86 + .48 * q + .11, .53, -1.76)) for q in range(8)], LED, 0, e, C_IN)
+    solid("rt_rjo_" + name, lambda bm: [box(bm, (-1.66 + .48 * q, .46, -1.84), (-1.66 + .48 * q + .11, .53, -1.76)) for q in range(8) if q % 3 != 1], LEDO, 0, e, C_IN)
+    solid("rt_vent_" + name, lambda bm: [box(bm, (-1.7 + .31 * q, .72, 1.485), (-1.7 + .31 * q + .17, 1.55, 1.515)) for q in range(12)], DARK, 0, e, C_IN, worn=False)
     solid("rt_coll_" + name, lambda bm: [cylZ(bm, sz * 1.5 - .16, sz * 1.5 + .16, .40, (0, 1.58), 18) for sz in (-1, 1)], BARE, .03, e, C_IN, worn=False)
     for sx in (-1, 1):                     # 兩根天線
         solid("rt_ant_" + name, lambda bm: tube(bm, [(sx * 1.5, 1.2, 1.4), (sx * 1.5, 1.2, 1.75), (sx * 1.85, 1.2, 3.1)], .09, 10), RUB, 0, e, C_IN)
@@ -786,13 +797,14 @@ def router(name, x, z, arrow=True, busy=False):
         m = emis("arrow_" + name, CY, 2.6)
         a = solid("rt_arrow_" + name, lambda bm: prism(bm, [(0, -.80), (.62, .22), (.2, .22), (.2, .75), (-.2, .75), (-.2, .22), (-.62, .22)], .30, .40, "Y"), m, 0, e, C_IN)
         ARROWS[name] = (a, m)
-    if busy:                               # 排隊燈：四格全亮＝滿了
+    if busy:                               # 排隊燈：四格全亮＝滿了，上面亮出 FULL
+        text("FULL", .52, BUSYMS[3], (0, .36, .80), e, C_IN, bold=.03, ext=.01)
         for q in range(4):
-            solid("rt_q_" + name, lambda bm: box(bm, (-1.35 + .72 * q, .30, -.45), (-1.35 + .72 * q + .54, .40, .45)), BUSYMS[q], 0, e, C_IN)
+            solid("rt_q_" + name, lambda bm: box(bm, (-1.35 + .72 * q, .30, -.72), (-1.35 + .72 * q + .54, .40, .30)), BUSYMS[q], 0, e, C_IN)
     return e
 
 
-build_wall(0, 3, _craft.paint("gun2a", (0.13, 0.165, 0.23), .38, .75, grime=.25, scale=.8, micro=.03), _craft.paint("guna", (0.085, 0.11, 0.16), .42, .7, grime=.3, scale=.6, micro=.03)); build_wall(LX, 5, _craft.paint("gun2b", (0.30, 0.15, 0.075), .38, .75, grime=.25, scale=.8, micro=.03), _craft.paint("gunb", (0.20, 0.10, 0.055), .42, .7, grime=.3, scale=.6, micro=.03))
+build_wall(0, 3, _craft.paint("gun2a", (0.13, 0.165, 0.23), .38, .75, grime=.25, scale=2.6, micro=.03), _craft.paint("guna", (0.085, 0.11, 0.16), .42, .7, grime=.3, scale=2.6, micro=.03)); build_wall(LX, 5, _craft.paint("gun2b", (0.30, 0.15, 0.075), .38, .75, grime=.25, scale=2.6, micro=.03), _craft.paint("gunb", (0.20, 0.10, 0.055), .42, .7, grime=.3, scale=2.6, micro=.03))
 rail("rail_trunk", TRUNK); rail("rail_l", SEG_L); rail("rail_s", SEG_S); rail("rail_m", SEG_M); rail("rail_r", SEG_R)
 router("f1", F1.x, F1.y); router("f2", F2.x, F2.y); router("busy", BUSY.x, BUSY.y, arrow=False, busy=True)
 RISER = seg([(0, -51), (0, -30), (0, -1.6)])
@@ -831,6 +843,10 @@ def station(side):
     solid("st_gland%d" % side, lambda bm: lathe(bm, [(0, 2.85), (1.0, 2.85), (1.0, 3.25), (.8, 3.45), (.8, 3.8), (0, 3.8)], 28, "X", (0, 0, -55)), BARE, .03, e, C_IN, worn=False).scale = (sx, 1, 1)
     solid("st_lens%d" % side, lambda bm: lathe(bm, [(0, 2.9), (.55, 2.9), (.55, 3.05), (0, 3.05)], 24, "X", (0, -1.1, -54)), TXM[side], 0, e, C_IN).scale = (sx, 1, 1)
     solid("st_lensr%d" % side, lambda bm: lathe(bm, [(.55, 2.88), (.72, 2.88), (.72, 3.12), (.55, 3.12)], 24, "X", (0, -1.1, -54)), BARE, 0, e, C_IN).scale = (sx, 1, 1)
+    solid("st_fins%d" % side, lambda bm: [box(bm, (-2.6 + .4 * q, -1.2, -52.5), (-2.45 + .4 * q, 1.4, -52.05)) for q in range(14) if abs(-2.52 + .4 * q) > 1.6], BARE, .02, e, C_IN, worn=False)
+    solid("st_plate%d" % side, lambda bm: box(bm, (-2.5, -1.56, -53.55), (-1.1, -1.5, -53.15)), HAZ, .01, e, C_IN, worn=False)
+    solid("st_leds%d" % side, lambda bm: [box(bm, (.9 + .34 * q, -1.56, -53.45), (1.1 + .34 * q, -1.5, -53.27)) for q in range(5)], LED, 0, e, C_IN)
+    solid("st_band%d" % side, lambda bm: [box(bm, (-2.92, -1.53, z), (2.92, 1.72, z + .12)) for z in (-53.0, -57.6)], BARE, .03, e, C_IN, worn=False)
     solid("st_feet%d" % side, lambda bm: [box(bm, (s_ * 2.2 - .5, -1.3, -61.4), (s_ * 2.2 + .5, 1.5, -57.8)) for s_ in (-1, 1)], GUN2, .06, e, C_IN)
 
 
@@ -927,13 +943,14 @@ def snow_fill(bm):
 SNOWO = solid("snow", snow_fill, SNOW, 0, None, C_IN)
 
 PLINTH_AFTER = True
+QB = []
 QUAY = fogged(_craft.paint("quay", (0.05, 0.055, 0.06), .85, 0, grime=.55, scale=.35, micro=.25))
 for side in range(2):
     sx, ox = (1, 0) if side == 0 else (-1, LX)
     xa, xb = sorted((ox + sx * 12.6, ox + sx * 14.4))
     solid("quay%d" % side, lambda bm: [box(bm, (xa, -3.5, -62.6), (xb, 40, 21)), box(bm, (xa - .25, -3.75, -62.6), (xb + .25, 40, -60.2))], QUAY, .12, None, C_IN)
     solid("plinth%d" % side, lambda bm: [box(bm, (ox - 13.2, -1.9, -62.6), (ox + 13.2, 1.8, -60.7)), box(bm, (ox - 13.2, -1.2, -60.7), (ox + 13.2, 1.8, -60.2))], QUAY, .08, None, C_IN)
-    solid("quay_band%d" % side, lambda bm: [box(bm, (xa - .08, -3.58, z), (xb + .08, 40, z + .22)) for z in range(-56, 21, 6)], QUAY, .04, None, C_IN)
+    QB.append(solid("quay_band%d" % side, lambda bm: [box(bm, (xa - .08, -3.58, z), (xb + .08, 40, z + .22)) for z in range(-56, 21, 6)], QUAY, .04, None, C_IN))
     solid("quay_gland%d" % side, lambda bm: [lathe(bm, [(1.3, x - .3), (1.75, x - .3), (1.75, x + .3), (1.3, x + .3)], 28, "X", (0, 0, -59.93)) for x in (xa - .1, xb + .1)], BARE, .04, None, C_IN, worn=False)
 
 ZK = -60.0                                 # 電纜中心
@@ -983,13 +1000,14 @@ for x in (KA - 1.2, KB + 1.2):
 PULM = emis("pulse", OR, 16.0)
 TAGM = emis("ptag", (1.0, .42, .10), 2.6)
 PULSES = {}
+FLAGBG = emis("flag_bg", (0.02, 0.09, 0.26), 1.0)
 for i in ORDER:
     e = empty_in("pulse%d" % (i + 1), C_IN)
     solid("pulse_m%d" % i, lambda bm: [tube(bm, [(-1.15 + .12 * (q % 3), FIB[q][0], FIB[q][1]), (1.0 + .12 * (q % 3), FIB[q][0], FIB[q][1])], .10, 10) for q in range(8)], PULM, 0, e, C_IN)
     ld = bpy.data.lights.new("pl%d" % i, "POINT"); ld.color = (1.0, .35, .08); ld.energy = 0; ld.shadow_soft_size = .3; ld.use_shadow = False
     lo = bpy.data.objects.new("pl%d" % i, ld); C_IN.objects.link(lo); lo.parent = e; lo.location = (0, -.5, .6)
     tg = empty_in("flag%d" % i, C_IN)
-    solid("flag_p%d" % i, rslab(0, 0, .62, .48, .17, -.05, .05), BADGE, .025, tg, C_IN, worn=False)
+    solid("flag_p%d" % i, rslab(0, 0, .62, .48, .17, -.05, .05), FLAGBG, .025, tg, C_IN, worn=False)
     text(str(i + 1), .64, WHITE, (0, -.07, -.01), tg, C_IN, bold=.02)
     st_ = solid("flag_s%d" % i, lambda bm: cylZ(bm, 0, 1, .035, (0, 0), 8), BARE, 0, None, C_IN)
     rg_ = solid("pulse_ring%d" % i, lambda bm: lathe(bm, [(1.27, -.30), (1.33, -.12), (1.33, .12), (1.27, .30)], 28, "X"), PULM, 0, None, C_IN)
@@ -1046,9 +1064,9 @@ area("in_key", (-14, -10, 13), (0, 0, 0), 6, 14000, (.92, .96, 1.0), L_IN, "in")
 area("in_fill", (10, -18, -4), (0, 0, -1), 10, 1800, (.60, .78, 1.0), L_IN, "in")
 area("in_low", (-7, -13, -13), (0, 0, -6), 7, 1500, (.80, .90, 1.0), L_IN, "in")
 area("in_rim", (12, -4, -8), (0, 0, 0), 8, 8000, (1.0, .62, .32), L_IN, "in")
-area("sea_top", (-4, -6, 26), (0, 0, 0), 22, 8000, (.30, .72, 1.0), L_SEA, "sea")
+area("sea_top", (-4, -6, 26), (0, 0, 0), 22, 5200, (.30, .72, 1.0), L_SEA, "sea")
 area("sea_side", (-14, -16, 6), (0, 0, 0), 10, 5200, (.55, .85, 1.0), L_SEA, "sea")
-area("sea_warm", (8, -8, 5), (0, 0, 0), 5, 1500, (1.0, .70, .45), L_SEA, "sea")
+area("sea_warm", (9, 5, 4), (0, 0, 0), 5, 5200, (1.0, .70, .45), L_SEA, "sea")
 for s in range(2):
     area("out_key", (-16, -12, 22), (0, 0, 8), 8, 7000, (1.0, .90, .76), L_OUT[s], "out%d" % s)
     area("out_fill", (16, -18, 12), (0, 0, 7), 12, 1500, (.50, .68, 1.0), L_OUT[s], "out%d" % s)
@@ -1062,12 +1080,12 @@ tgt = bpy.data.objects.new("cam_target", None); sc.collection.objects.link(tgt)
 cam.data.dof.focus_object = tgt
 sc.camera = cam
 WIDE = ((0, -17.6, ZC - .5), (0, 0, ZC - .66))    # 第 1 格和最後一格：畫面裡只有照片
-SHOTS = [(1, *WIDE), (24, (-.2, -18.0, ZC - .3), (0, 0, ZC + .1)), (40, (-.5, -17.8, ZC - .2), (0, 0, ZC + .05)), (60, (-1.0, -20, -1), (0, 0, -5)),
-         (80, (-1.8, -23, -11), (.3, 0, -12.5)), (90, (2.6, -23, -18.5), (3.3, 0, -20.5)), (100, (0, -21, -29), (1.8, 0, -32.5)), (120, (.4, -21, -31.5), (2, 0, -34.5)),
-         (136, (2, -24, -47), (.8, 0, -51)), (152, (9, -21, -54), (6.5, 0, -56.5)), (168, (29.3, -5.8, -57.2), (38.3, 0, ZK - .9)), (212, (30.5, -5.6, -57.4), (39.5, 0, ZK - .9)),
+SHOTS = [(1, *WIDE), (24, (-.2, -18.0, ZC - .3), (0, 0, ZC + .1)), (40, (-.5, -17.8, ZC - .2), (0, 0, ZC + .05)), (60, (-3.0, -19.8, -1), (0, 0, -5)),
+         (80, (-5.4, -22.3, -11), (.3, 0, -12.5)), (90, (-2.4, -22.3, -18.5), (3.3, 0, -20.5)), (100, (-5.0, -20.6, -29), (.6, 0, -32.5)), (120, (-4.8, -20.6, -31.5), (.7, 0, -34.5)),
+         (136, (-2.2, -23.8, -47), (.8, 0, -51)), (152, (9, -21, -54), (6.5, 0, -56.5)), (168, (29.7, -4.8, -58.5), (38.3, 0, ZK + .7)), (212, (30.9, -4.7, -58.6), (39.5, 0, ZK + .7)),
          (224, (62, -9, -56.5), (72, 0, -59.6)), (234, (LX - 9, -21, -54), (LX - 4.5, 0, -56.5)), (244, (LX - 3, -24, -49.5), (LX, 0, -51.5)),
-         (258, (LX - 2.5, -25, -24), (LX, 0, -20)), (276, (LX - 1, -21.5, ZC - 1.6), (LX, 0, ZC - .5)), (310, (LX + .5, -19.6, ZC - .2), (LX, 0, ZC - .1)),
-         (350, (LX + .6, -23.5, ZC - 1.8), (LX, 0, ZC - 1.4)), (384, (LX + .3, -17.2, ZC - .4), (LX, 0, ZC - .66)), (410, (LX - 4, -26, ZC + 1.8), (LX, 0, ZC - .2)),
+         (258, (LX - 6.2, -24.3, -24), (LX, 0, -20)), (276, (LX - 1, -21.5, ZC - 1.6), (LX, 0, ZC - .5)), (310, (LX + .5, -19.6, ZC - .2), (LX, 0, ZC - .1)),
+         (336, (LX + .6, -26, 5.0), (LX, 0, 5.2)), (352, (LX + .6, -31, 3.4), (LX, 0, 3.0)), (384, (LX + .3, -17.2, ZC - .4), (LX, 0, ZC - .66)), (410, (LX - 4, -26, ZC + 1.8), (LX, 0, ZC - .2)),
          (430, (LX - 5, -27.5, ZC + 2.0), (LX, 0, ZC - .3)), (458, (LX - .2, -17.95, ZC - .45), (LX, 0, ZC - .64)), (NF + 1, (WIDE[0][0] + LX, WIDE[0][1], WIDE[0][2]), (LX, 0, ZC - .66))]
 SHOTS = P.get("shots") and [tuple(s) for s in P["shots"]] or SHOTS
 _SX = [s[0] for s in SHOTS]
@@ -1089,6 +1107,8 @@ def snap(f, t, n=9):                       # 卡進去：過頭一點點再回�
 
 
 LIFT = 1.1
+FNOW = 0.0
+SHUT0 = 0.0
 TOP_B = Vector((LX, -.75, -1.6))
 
 
@@ -1116,8 +1136,8 @@ def tile_state(i, f, spare=False):
                 if f <= F_DROP:
                     return Vector((q.x + .06 * math.sin(f * 2.1), YT, q.y + .10 * abs(math.sin((f - F_STOP) * .8)))), .93, 1, rot, True
                 u = f - F_DROP
-                k = 1 - ramp(u, 17, 25)            # 正面朝鏡頭（只繞 Y 轉，編號一直看得到），從路由器前面掉下去
-                return Vector((q.x + 2.9 * ss(u / 12), YT - 2.9 * ss(u / 7), q.y + .6 * math.sin(min(1, u / 7) * math.pi) - .024 * u * u)), .93 * max(.001, k), 1, (0, -.16 * u, 0), k > .01
+                k = (1 - ramp(u, 14, 27)) * (1 - .42 * ss(u / 10))            # 正面朝鏡頭（只繞 Y 轉，編號一直看得到），從路由器前面掉下去
+                return Vector((q.x - 4.05 * ss(u / 8), YT - 2.9 * ss(u / 7), q.y + .7 * math.sin(min(1, u / 8) * math.pi) - 7.6 * ss((u - 5) / 19) - .05 * max(0, u - 24))), .93 * max(.001, k), 1, (0, .4 * ss(u / 10), 0), k > .01
             q = along(ROUTE[i], pr)
             return Vector((q.x, YT, q.y)), .93, 1, rot, True
         if f < a + 9:                      # 沉進發射站（整塊沒入機殼裡）
@@ -1132,7 +1152,8 @@ def tile_state(i, f, spare=False):
     sp = .55 if spare else .68              # 重送的那塊：飛進格子這段給足 1 秒以上
     if t < sp:                             # 從接收站升出來，沿著軌道往上
         ztop = 1.6 if spare else TOP_B.z
-        z = -54.8 + (ztop + 54.8) * (t / sp)
+        z0_ = -22.0 if spare else -54.8
+        z = z0_ + (ztop - z0_) * (t / sp)
         return Vector((LX, YT, z)), .93, 1, rot, True
     if f < c:                              # 離開軌道，飛向自己的格子
         u = ss((t - sp) / (1 - sp))
@@ -1141,8 +1162,21 @@ def tile_state(i, f, spare=False):
     return hB + Vector((0, -LIFT * kz, 0)), .93 + .07 * (1 - kz), kz, rot, True
 
 
+def ndc(p):                                # 世界座標 → 畫面座標（0–1），直式：感光元件 36 對高
+    q = CAMI @ Vector(p)
+    k = cam.data.lens / 36.0 / max(1e-6, -q.z)
+    return .5 + q.x * k * sc.render.resolution_y / sc.render.resolution_x, .5 + q.y * k
+
+
+def edge_k(p, a=.03, b=.17):
+    nx = ndc(p)[0]
+    return ramp(min(nx, 1 - nx), a, b)
+
+
 def apply_tile(tl, st):
     p, s, kc, rot, vis = st
+    if not (tl["i"] == DROPI and tl is not SPARE and F_STOP < FNOW < F_DROP + 40):
+        s = s * max(.001, edge_k(p))
     tl["e"].location = p; tl["e"].scale = (s, s, s); tl["e"].rotation_euler = rot
     tl["car"].scale = (.86 + .14 * kc,) * 3
     for o in tl["e"].children_recursive:
@@ -1163,7 +1197,10 @@ def update(scene, depsgraph=None):
     la = la + Vector((math.sin(math.tau * f / 117) + .5 * math.sin(math.tau * f / 52 + 1), 0, math.sin(math.tau * f / 78 + 4))) * hk      # 週期整除 468
     cam.location = la; tgt.location = tt; cam.data.lens = P.get("lens", 50)
     cam.rotation_euler = (tt - la).to_track_quat("-Z", "Y").to_euler()
-    cam.data.dof.aperture_fstop = (P.get("fstop_in", .45) + 1.0 * ramp(f, 156, 168) * (1 - ramp(f, 212, 224))) if inside else P.get("fstop_out", .09)      # 海纜特寫靠很近：光圈收一點
+    global CAMI, FNOW
+    FNOW = f
+    CAMI = (Matrix.Translation(la) @ cam.rotation_euler.to_matrix().to_4x4()).inverted()
+    cam.data.dof.aperture_fstop = (P.get("fstop_in", .45) + 3.5 * ramp(f, 156, 168) * (1 - ramp(f, 212, 224))) if inside else P.get("fstop_out", .17)      # 海纜特寫靠很近：光圈收一點
     # 光
     L_IN.location = tt; L_SEA.location = tt
     near_b = True
@@ -1176,6 +1213,10 @@ def update(scene, depsgraph=None):
     bg.inputs["Strength"].default_value = (.10 + .10 * sea) if inside else .32
     bk.inputs[0].default_value = (*mixc((.0015, .003, .007), WATER, sea), 1) if inside else (.30, .34, .36, 1)
     CAUS.outputs[0].default_value = f * .012
+    for o in QB:
+        o.hide_render = 150 < f < 232
+    if sc.render.use_motion_blur:
+        sc.render.motion_blur_shutter = SHUT0 * (1 - .8 * max(bump(f, 244, 250, 270, 278), bump(f, 346, 350, 358, 364), bump(f, 212, 215, 222, 226)))
     SNOWO.location = (.004 * f, 0, .35 * math.sin(math.tau * f / 468))
     # 送出鍵
     for s, (bt, m) in enumerate(zip(SENDBTN, S_SEND)):
@@ -1186,6 +1227,7 @@ def update(scene, depsgraph=None):
         apply_tile(tl, tile_state(tl["i"], f))
     apply_tile(SPARE, tile_state(DROPI, f, True))
     kd = bump(f, F_DROP - 4, F_DROP + 1, F_DROP + 22, F_DROP + 30) + 1.6 * bump(f, RC - 1, RC + 1, RC + 3, RC + 10)
+    nodes_of(PHOTO5)[3].inputs["Emission Strength"].default_value = 1.0 - .82 * ramp(f, F_DROP + 3, F_DROP + 12)
     for m in (FRAME5,):
         nodes_of(m)[3].inputs["Emission Strength"].default_value = 2.2 * kd
     for q, m in enumerate(BUSYMS):         # 別的流量把排隊的位子一格一格占滿，滿了之後才慢慢消化
@@ -1214,7 +1256,7 @@ def update(scene, depsgraph=None):
         for o in e.children:
             o.hide_render = not on
         kv = bump(x, XW[0] - 1.5, XW[0] + .5, XW[1] - .5, XW[1] + 1.5)
-        ld.energy = 90 * kv
+        ld.energy = 30 * kv
         bare = KA < x < KB           # 剝開的那一段：光在光纖裡，不畫外面那一圈
         dk = min(x - KA, KB - x)
         lr = 1.3 if not bare else next((r2 for d2, r2 in ((2.4, 1.24), (3.7, .90), (4.9, .76), (6.0, .58), (7.0, .42)) if dk < d2), 0)
@@ -1223,16 +1265,17 @@ def update(scene, depsgraph=None):
         tan = (cab_at(u + .004) - cab_at(u - .004)).normalized()
         rg_.location = q; rg_.rotation_euler = tan.to_track_quat("X", "Z").to_euler()
         top = 1.3 if not bare else (lr + .04 if lr else .36)
-        fs_ = max(.4, min(1.0, (cam.location - q).length / 20))
-        hz = top + .5 + .65 * fs_
-        st_.hide_render = not live; st_.location = (q.x, 0, q.z + top); st_.scale = (1, 1, max(.05, hz - .46 * fs_ - top))
+        fs_ = max(.5, min(1.0, (cam.location - q).length / 20))
+        hz = top + .33 + .45 * fs_
+        fs_ = fs_ * max(.001, edge_k(q, .01, .09)) * max(.001, 1 - ramp((cam.location - q).length, 21, 26) * sea)
+        st_.hide_render = not live; st_.location = (q.x, 0, q.z + top); st_.scale = (min(1, fs_ * 2.5), min(1, fs_ * 2.5), max(.05, hz - .46 * fs_ - top))
         for o in tg.children:
             o.hide_render = not live
         tg.matrix_world = Matrix.Translation((q.x, 0, q.z + hz)) @ camq @ Matrix.Scale(fs_, 4)
     # 第 5 塊一直沒到：收的那支往回送「還在等 5」
-    kn = bump(f, 313, 317, 331, 335)
+    kn = bump(f, 313, 317, 341, 348)
     hq = home(DROPI, 1)
-    NACK.location = (hq.x + 2.1 * (1 - ss((f - 317) / 14)), -1.4, hq.z + (ZC - 7.5 - hq.z) * ss((f - 317) / 16))
+    NACK.location = (hq.x + 2.1 * (1 - ss((f - 317) / 14)) + (LX - hq.x) * ramp(f, 326, 336), -1.4, hq.z + (ZC - 7.5 - hq.z) * ss((f - 317) / 16) - 7.0 * ramp(f, 332, 348))
     NACK.scale = (max(.001, kn * NACK_S),) * 3
     for o in NACK.children:
         o.hide_render = kn < .02
@@ -1267,9 +1310,9 @@ for attr, val in (("taa_render_samples", P.get("samples", 16)), ("use_raytracing
         print("eevee", attr, ex)
 if P.get("mblur", P.get("blur", False)):   # scenes.json 用 blur（和其他 20 秒片型一樣）；快門照輸出格率換算成 180°
     r.use_motion_blur = True
-    r.motion_blur_shutter = P.get("shutter", 0.5 * 24 / P.get("out_fps", 24))
+    SHUT0 = r.motion_blur_shutter = P.get("shutter", 0.28 * 24 / P.get("out_fps", 24))
     try:
-        sc.eevee.motion_blur_steps = P.get("mb_steps", 1)
+        sc.eevee.motion_blur_steps = P.get("mb_steps", 2)
     except Exception as ex:
         print("mb", ex)
 r.resolution_x, r.resolution_y = P.get("w", 720), P.get("h", 1280)
@@ -1302,7 +1345,7 @@ r.image_settings.file_format = "PNG"
 if P.get("anim"):   # 60 格輸出：handler 照小數格算，見 _smooth.py
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import _smooth
-    for i, t in _smooth.out_times(F0, F1, 24, P.get("out_fps", 24)):
+    for i, t in _smooth.out_times(FR0, FR1, 24, P.get("out_fps", 24)):
         path = os.path.join(OUT, f"f{i:04d}.png")
         if os.path.exists(path) and P.get("resume", True):
             continue
