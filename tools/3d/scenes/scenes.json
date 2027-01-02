@@ -1500,7 +1500,7 @@
    "out_fps": 60
   },
   "est_min": 14,
-  "trial": "2027-01-01 新片型（shorts-pilot 每週系列第 3 集），待使用者評估",
+  "trial": "2027-01-01 新片型（shorts-pilot 每週系列第 3 集），2027-01-02 盲評 85 分、品管 19/19 進片庫，待使用者評估",
   "framing": [{"frames": [1, 10, 25, 45, 80, 106, 125, 150, 165, 270, 290, 370, 400, 425, 437, 455, 479], "objects": ["hero_body", "hero_foot0", "hero_foot1"], "min_w": 0.2, "max_out": 0, "max_top": 0.8}, {"frames": [236, 244, 250], "objects": ["hero_foot0", "hero_foot1"], "min_w": 0.2, "max_out": 0}],
   "clip": [{"frames": [33, 37, 45, 54, 162, 165, 170, 172, 437, 445, 455, 465], "parts": ["hero_body", "hero_arm", "hero_thigh", "hero_shin", "hero_foot"], "solids": ["stairs", "floor"], "max_in": 0.15}, {"frames": [20, 125, 140, 150, 244, 250, 256, 270, 370, 385, 400, 425], "parts": ["hero_foot", "hero_shin"], "solids": ["stairs", "floor"], "max_in": 0.15}]
  },

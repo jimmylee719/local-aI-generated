@@ -226,7 +226,7 @@ bm=bmesh.new()
 for i in range(NC+1): y=(i-.5)*LANE; box(bm,(-9.,y-.018,-.004),(XS-.01,y+.018,.0022))
 box(bm,(-.26,YA+.5,-.004),(-.20,YB-.5,.0024)); obj("lanes",bm,WHITE,smooth=False)
 text("START",.13,(-.55,-.42,.0030),(0,0,math.pi/2),WHITE)
-ST=bmesh.new(); NO=bmesh.new(); YL=bmesh.new(); SD=bmesh.new(); BT=bmesh.new()
+ST=bmesh.new(); NO=bmesh.new(); YL=bmesh.new(); SD=bmesh.new(); BT=bmesh.new(); NUM=[]; LED=[]; LEDOFF=mat("led_off",hexc("#10202c"),.35); NUMON=mat("num_on",hexc("#2cff6a"),.4,emit=4.)      # 上樓這一側的號碼：改計分後踩到哪一階，那一階的號碼就亮綠燈
 for k in range(1,NS+1):
     xa=XS+(k-1)*RUN; xb=XE+(NS-k)*RUN; z0,z1=(k-1)*RISE,k*RISE
     box(ST,(xa,YA,z0+(.0 if k==1 else .001)),(xb,YB,z1),.004,2)
@@ -235,7 +235,10 @@ for k in range(1,NS+1):
         a,b=sorted((e+sg*.046,e+sg*.058)); box(YL,(a,YA,z1-.002),(b,YB,z1+.0009))
     box(SD,(xa-.012,YA-.022,z0),(xb+.012,YA,z1-.016),.003,1)               # 近側鋼側板，一階一片
     for e in (xa+.05,xb-.05): cyl(BT,(e,YA-.022,z0+.042),(e,YA-.030,z0+.042),.011,seg=6)
-    for e,nm in ((xa+RUN/2,str(k)),)+(((xb-RUN/2,str(k)),) if k<NS else ()): text(nm,.064,(e,YA-.0235,z0+.042),(math.pi/2,0,0),WHITE)
+    for e,nm in ((xa+RUN/2,str(k)),)+(((xb-RUN/2,str(k)),) if k<NS else ()):
+        o_=text(nm,.064,(e,YA-.0235,z0+.042),(math.pi/2,0,0),WHITE)
+        if e<XS+NS*RUN and len(NUM)<k: NUM.append(o_)
+    b_=bmesh.new(); box(b_,(xa+.012,YA-.027,z1-.031),(xa+RUN-.012,YA-.0215,z1-.019),.002,1); LED.append(obj(f"led{k}",b_,LEDOFF,smooth=False))      # 側板上緣的燈條，和號碼一起亮
 obj("stairs",ST,PLY,smooth=False); obj("nosing",NO,GRIP,smooth=False); obj("edge_yel",YL,YEL,smooth=False); obj("stringer",SD,STRG,smooth=False); obj("bolts",BT,BOLT)
 bm=bmesh.new()
 for i in range(NC+1):                                                      # 踏面上的跑道線延續上去
@@ -246,7 +249,7 @@ obj("lanes_up",bm,WHITE,smooth=False)
 bm=bmesh.new(); xm=(XS+(NS-1)*RUN+XE)/2-.45; zt=NS*RISE                        # 頂層平台上方的吊牌（在主角後面那一道）
 box(bm,(xm-.62,1.38,zt+1.42),(xm+.62,1.43,zt+1.80),.012,2,0); box(bm,(xm-.66,1.36,zt+1.38),(xm+.66,1.45,zt+1.42),.006,1,1); box(bm,(xm-.66,1.36,zt+1.80),(xm+.66,1.45,zt+1.84),.006,1,1)
 for sx in (-.5,.5): cyl(bm,(xm+sx,1.405,zt+1.84),(xm+sx,1.405,5.2),.006,seg=8,mi=1)
-SIGN=[obj("sign",bm,[CONE,STEELF]),text("TOP  %d cm"%round(NS*RISE*100),.21,(xm,1.376,zt+1.61),(math.pi/2,0,0),WHITE,.002)]
+SIGN=[obj("sign",bm,[mat("sign_face",hexc("#d9500c"),.6,emit=.75),STEELF]),text("TOP  %d cm"%round(NS*RISE*100),.215,(xm,1.376,zt+1.61),(math.pi/2,0,0),mat("sign_txt",hexc("#ffffff"),.5,emit=2.2),.002)]      # 牌面和字都自發光：屋樑的影子掃過時不會一半亮一半暗（盲評：14/20 壓在暗的那半最難讀）
 bm=bmesh.new()                                                             # 後牆：腰板、柱、大窗
 for x in np.arange(X0,X1,.60): box(bm,(x+.006,Y1,-.05),(x+.594,Y1+.10,1.25),.006,1,0)
 box(bm,(X0,Y1-.03,1.25),(X1,Y1+.12,1.33),.008,2,1); box(bm,(X0,Y1+.05,1.3),(X1,Y1+.2,7),mi=2); box(bm,(X0,Y1-.05,4.55),(X1,Y1+.12,4.75),.01,2,1)
@@ -286,6 +289,7 @@ for k in range(5):
 # ---------------------------------------------------------------- 燈
 def light(kind,n,e,rot=None,loc=(0,0,0),size=1,col=(1,1,1),shadow=True):
     l=bpy.data.lights.new(n,kind); l.energy=e; l.color=col; l.use_shadow=shadow
+    if not shadow: l.specular_factor=P.get("spec",.25)          # 不投影的補光在上了清漆的地板上會反出一團白斑（盲評連三輪點名第 1 階角落）
     if kind=="SUN":
         l.angle=math.radians(.7)
         for k,v in (("use_shadow_jitter",True),("shadow_maximum_resolution",.002)):
@@ -304,7 +308,7 @@ for i in range(-22,23):
 GOBO=obj("gobo",bm,STEELF,smooth=False); GOBO.matrix_world=Matrix.Translation(Vector((XS+1.,2.,0))-_L*9.+Vector((P.get("gx",.35),0,.0)))@_q; GOBO.visible_camera=False; GOBO.visible_glossy=False; GOBO.visible_diffuse=False
 # ---------------------------------------------------------------- 角色與時間表（影片秒）：每段對到錄影的哪一刻寫在 INFO[段]["t0"]
 HERO=robot("hero"); CROWD=[robot(f"c{i:02d}") for i in range(NC)]
-LG,LR=[obj(n_,(lambda b_:(ball(b_,(-.057,0,.803),.058,0,seg=20),b_)[1])(bmesh.new()),mat(n_,hexc(h_),.4,emit=1.1),data=True) for n_,h_ in (("lamp_g","#00d45a"),("lamp_r","#ff2a12"))]
+LG,LR=[obj(n_,(lambda b_:(ball(b_,(-.057,0,.830),.085,0,seg=24),b_)[1])(bmesh.new()),mat(n_,hexc(h_),.4,emit=1.5),data=True) for n_,h_ in (("lamp_g","#00b340"),("lamp_r","#e01000"))]
 LAMP=[]
 for i in range(NC): o_=bpy.data.objects.new(f"lamp{i:02d}",LR); sc.collection.objects.link(o_); LAMP.append(o_)
 SHOTS=INFO["shots"]; END=SHOTS[-1][2]; OUT_END=int(round(END*FPS))
@@ -327,27 +331,39 @@ def lanes(n):                                   # 成功和失敗交錯排：最
             for _ in range(k):
                 if L_: out.append(L_.pop(0))
     return out
-ORD={n:lanes(n) for n in "bf"}
+ORD={n:lanes(n) for n in "bf"}; STAG=[((j*7919)%13)/13*P.get("stag",.45) for j in range(NC)]      # 每條跑道晚 0–0.45 秒出發：同一代的 20 台步伐太像，同時出發會像複製人（每台照樣是模擬裡真的那一次）
+SIGN0=[tuple(o_.location) for o_ in SIGN]; SGN={"a":(.0,1.1),"h":(.0,1.1),"s":(.18,1.46),"c":(2.35,2.25,6.0,1.),"e":(.8,1.9,6.0,.7),"g":(2.75,-5.)}     # 下樓那一幕不掛牌（鏡頭一路跟拍，牌一定會掃過頭後面；考的也不是第幾次）。單機段吊牌掛的位置（x、牌心高度）：每個鏡位都要整塊入鏡、不進上方字卡區
+def reached(n,t):                              # 這一幕到目前為止，身體最遠到過第幾階（模擬裡的位置）
+    rec=D[n]; i0=int(INFO[n]["t0"]*50); i1=max(i0+1,min(len(rec),int(t*50)+1)); x=float(rec[i0:i1,0].max())+.13; return 0 if x<XS else min(NS,int((x-XS)/RUN)+1)
 def shot(T):
     n,a,b=next(s for s in SHOTS if T<s[2] or s is SHOTS[-1]); u=T-a; k=u/(b-a); crowd=n in "bf"
     show(HERO,not crowd); [show(r,crowd) for r in CROWD]
-    for o in LAMP+SIGN: o.hide_render=o.hide_viewport=not crowd
+    for o in LAMP: o.hide_render=o.hide_viewport=not crowd
+    sx_,sz_,sy_,k_=(tuple(P.get("sg",SGN).get(n,(xm,zt+1.61)))+(1.405,.55))[:4] if not crowd else (xm,zt+1.61,1.405,1.)     # 側拍跟著主角橫移的那一幕，牌掛遠一點（y=6）才不會被帶出畫面
+    if n=="c" and u>2.0: sz_=-5.                                        # 往後摔、鏡頭低頭時牌會跑到畫面最上緣的字卡區，收掉
+    c0=Vector((xm,1.405,zt+1.61)); c1=Vector((sx_,sy_,sz_))                 # 單機段用小一號的牌（大牌在直式近景裡放不下）
+    SIGN[0].matrix_world=Matrix.Translation(c1)@Matrix.Scale(k_,4)@Matrix.Translation(-c0); SIGN[1].matrix_world=Matrix.Translation(c1+(Vector(SIGN0[1])-c0)*k_)@Matrix.Rotation(math.pi/2,4,'X')@Matrix.Scale(k_,4)
+    SIGN[1].data.body="TRY {:,}".format(INFO["a" if n=="h" else n]["tries"])                      # 吊牌當計數牌：單機段寫第幾次嘗試，群體段寫現在幾台到頂（數的就是綠燈）
     if n=="h": t=INFO["a"]["t0"]; place(HERO,D["a"],t,0,dz=.32*max(0.,1-(u/.25)**2)); look(*CAM_A(0.)); return n,t
     t=INFO[n]["t0"]+u+FSHIFT.get(n,0.)
     if crowd:
+        for k_,o_ in enumerate(NUM): o_.data.materials[0]=WHITE; LED[k_].data.materials[0]=LEDOFF
         for j,i in enumerate(ORD[n]):
-            r=CROWD[j]; place(r,D[n][i],t,j*LANE); LAMP[j].data=LG if t>=TOPT[n][i] else LR; LAMP[j].matrix_world=r["body"].matrix_world
+            tj=t-STAG[j]; r=CROWD[j]; place(r,D[n][i],tj,j*LANE); LAMP[j].data=LG if tj>=TOPT[n][i] else LR; LAMP[j].matrix_world=r["body"].matrix_world
+        SIGN[1].data.body="TOP  %d / %d"%(sum(1 for o_ in LAMP if o_.data is LG),NC)
         if P.get("bcam") and n=="b": c_=P["bcam"]; look((c_[0]-.3*k,c_[1],c_[2]-.12*k),c_[3:6],c_[6],fs=8)
-        elif n=="b": look((lerp(-.9,-.6,k),-2.6,lerp(2.7,2.5,k)),(3.3,3.1,.70),31,fs=8)
+        elif n=="b": look((lerp(-1.0,-.7,k),-3.2,lerp(2.8,2.6,k)),(3.0,3.0,.55),33,fs=8)
         elif P.get("fcam"): c_=P["fcam"]; look((c_[0]-.3*k,c_[1],c_[2]-.12*k),c_[3:6],c_[6],fs=8)            # 試鏡位用
-        else: look((lerp(6.3,6.05,k),-1.7,lerp(1.45,1.38,k)),(3.4,3.4,1.02),32,fs=8)                            # 從頂層平台前方、貼近平台高度看：爬上來的一個個從邊緣冒出來（側看、俯看都試過，20 台會擠成一條線或前景一大片空木板）
+        else: look((lerp(-.2,.1,k),-2.9,lerp(2.3,2.15,k)),(3.95,3.0,1.45),36,fs=8)                            # 和第一段同一側、低一點近一點的俯角：每條跑道的階梯、倒在哪一階、頭上的紅綠燈都看得到（2027-01-02 盲評：從平台前方低角度看，倒在階梯上的會像躺在平台上、前景一大片空木板、前排被切）
         return n,round(t,3)
+    lit=reached(n,t) if n in "ce" else 0
+    for k_,o_ in enumerate(NUM): o_.data.materials[0]=NUMON if k_<lit else WHITE; LED[k_].data.materials[0]=NUMON if k_<lit else LEDOFF
     q=place(HERO,D[n],t,0,blink=(n=="e" and 1.0<u<1.1) or (n=="s" and (.55<u<.65 or 1.45<u<1.55))); cx,cz=ctr(D[n],t)
     if n=="a": look(*CAM_A(s01((u-.15)/1.2)))
     elif n=="s": look((lerp(3.0,2.8,k),lerp(-1.75,-1.6,k),lerp(1.0,.95,k)),(q[0]+.12,0,.73),40,fs=2.6)        # 從樓梯這邊回頭看：看得到臉，前景是第 1 階
     elif n=="c": e=s01((u-1.95)/.45); bx=q[0]-.10; look((lerp(cx+lerp(.55,.35,k),bx+.45,e),lerp(-3.4,-3.3,e),lerp(.55,1.35,e)+cz*.55),(lerp(cx+.05,bx,e),0,cz+lerp(.12,-.12,e)),lerp(48,35,e),fs=2.6)   # 往後倒時拉遠，整個身體都在畫面裡
     elif n=="e": cx,cz=ctr(D[n],t,.2); e=1. if u>.80 else 0.; look((cx+lerp(.95,1.75,e),lerp(-1.7,-2.7,e),cz+lerp(.0,.45,e)),(cx+lerp(.04,.0,e),0,cz+lerp(-.62,.16,e)),lerp(54,48,e),fs=2.8)   # 先看腳踩上 1、2、3 階，再拉開看全身
-    else: e=s01((t-INFO["g"]["fell_at"]+.05)/.5); bx=q[0]+.05; look((lerp(cx+.9,bx+.75,e),lerp(-4.1,-3.4,e),lerp(1.15,1.7,e)),(lerp(cx+.1,bx,e),0,lerp(cz+.05,.18,e)),lerp(46,41,e),fs=2.8)   # 倒下後對準整個身體的中點
+    else: e=s01((t-INFO["g"]["fell_at"]+.05)/.5); bx=q[0]+.05; look((lerp(cx+.8,bx+.6,e),lerp(-3.4,-3.35,e),lerp(.95,.9,e)),(lerp(cx+.1,bx+.02,e),0,lerp(cz+.13,.42,e)),lerp(46,41,e),fs=2.8)   # 倒下後對準整個身體的中點
     return n,round(t,3)
 def CAM_A(e): return (lerp(3.25,3.45,e),lerp(-2.45,-2.75,e),lerp(.95,1.6,e)),(lerp(.70,1.62,e),0,lerp(.60,.345,e)),lerp(51,38,s01(e*1.7)),None,2.2
 r=sc.render
