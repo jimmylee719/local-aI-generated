@@ -1,7 +1,7 @@
 # storyfilm：對話故事短片（3D 動畫電影風、對嘴、學習小卡、字幕）
 
 一集＝一個資料夾＋一份 `story.py`（台詞、分鏡提示詞、角色聲音、小卡全部寫在裡面）。複製 [example_story.py](example_story.py) 改。
-2027-01-01 使用者看過試片的對嘴和畫風後認可（「很自然了」）；範例就是那支試片，用這個工具重算，時間軸和字幕和原版完全相同。
+2027-01-01 使用者看過試片的對嘴和畫風後認可（「很自然了」）；2027-01-02 再看一次：「火焰、眨眼、嘴形等都很棒，就這個方向」。範例就是那一集，教學內容已改到 B1（約 PTE 43–58）、片長 5 分鐘內。
 
 ```bash
 F="$HOME/ai-studio/comfyui/.venv/bin/python $HOME/ai-studio/tools/video/storyfilm/film.py <資料夾>"
@@ -19,6 +19,11 @@ F="$HOME/ai-studio/comfyui/.venv/bin/python $HOME/ai-studio/tools/video/storyfil
 | 7 | `all 成片.mp4` | 5 段同時算，用 `tools/heavy.py` 包起來排隊 |
 | 8 | `meta`、`heard` | shorts-pilot 品管要的資料；`heard` 從成片逐句聽寫（54 句約 21 秒） |
 
+- **直式短片**（1080×1920）：在集資料夾開 `short/`，把 `shots fire voice music` 連結進來，複製 [example_short.py](example_short.py) 成 `short/story.py`，同一組指令照跑（圖、火、配音都沿用，只錄新台詞）。
+  `VERTICAL=True` 打開直式；`CROP` 每張圖裁切的中心（0–1）；`HOOK` 開頭大字；`SCREENS` 可放 `big` 大字和 `count` 倒數；`CARD_Y` 小卡高度（預設在上方，臉在上方的圖要往下移，840 剛好在胸口）；`LEAD_IN` 開頭留白。下方 30% 留給 YouTube 按鈕，不放字。
+- **小卡欄位**：`k`（word／phrase／grammar／tense／sound／fix）、`head`（`*星號*`＝上色）、`note`、`ex`、`hi`（字幕裡一起變色）、`left`、`line`（時間軸）、`gse`（文法在 GSE Teacher Toolkit 查到的分數，只記錄、不顯示）。`THEME`、`LEVEL` 也會寫進 `meta`。
+- **配音要一致**：同一句錄 5–6 個種子（`gen-voice-vox.py` 換 `seed`），挑音高離那個人平常 1.5 個半音以內、每分鐘 180 字以下的；挑不到就用 `PITCH`（升降半音）、`PACE`（再放慢，乘在 `SLOW` 上）微調。
+- **台詞定稿前先請「英文老師」挑錯**：第一集改到第四版才抓到一個漏洞：她說「茶涼了」，偵探卻拿「沒有熱氣」當證據。改成「還很燙」才是謊話。越早抓，要重錄、重算的越少。
 - 配音檔用台詞命名：改一個字就會自動重錄，中間插句不會配錯。
 - 圖名開頭決定是誰的臉（`FACES`）；名字像但沒有臉的圖（例如 `finch_cup`）列進 `NOFACE`。
 - 臉抓錯：在圖旁邊放 `<圖名>.hint.json`，寫法見 `../talkface/`；試片 13 張臉有 5 張需要。

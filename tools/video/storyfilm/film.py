@@ -21,9 +21,9 @@ def dur(p):
 def voice(w,en): return J("voice/lines",f"{w}_{zlib.crc32(en.encode()):08x}.wav")      # 用台詞命名：中間插一句不會配錯，改字就自動重錄
 def timeline():
     """每句的開始結束。小卡至少停 4.6 秒；下一句換畫面就把停頓拉長。en 寫 "=台詞" ＝原速重播那一句、沒有字幕"""
-    T=[];t=.6;cards=[]
+    T=[];t=getattr(S,"LEAD_IN",.6);cards=[]
     for i,(s,w,en,zh,gap,c) in enumerate(S.L):
-        re_=next(n for n,x in enumerate(S.L) if x[2]==en[1:]) if en.startswith("=") else None; src=S.L[re_] if re_ is not None else S.L[i]; k=re_ if re_ is not None else i; p=voice(w,src[2]); sl=1. if re_ is not None else SLOW
+        re_=next(n for n,x in enumerate(S.L) if x[2]==en[1:]) if en.startswith("=") else None; src=S.L[re_] if re_ is not None else S.L[i]; k=re_ if re_ is not None else i; p=voice(w,src[2]); sl=1. if re_ is not None else SLOW*next((v for q,v in g_("PACE",{}).items() if src[2].startswith(q)),1)
         d=((dur(p) if os.path.exists(p) else .42*len(src[2].split())+.5)/sl) if w else 0; e=dict(i=i,k=k,shot=s,who=w,en=src[2],zh=src[3],t0=t,t1=t+d,end=t+d+gap,slow=sl,wav=p,replay=re_ is not None,card=c if isinstance(c,dict) else None,hi=(c.get("hi","") if isinstance(c,dict) else c or "").lower().split())
         if e["card"]:
             a=t+.35; b=a+min(8,max(4.6,(d+gap-.55)*1.15)); nx=S.L[i+1][0] if i+1<len(S.L) else None
@@ -102,7 +102,7 @@ if CMD=="mix":
     for k,f in(("zh","zh-Hant"),("en","en")): open(J(f"subs.{f}.srt"),"w").write("".join(f"{n}\n{ts(e['t0'])} --> {ts(min(e['end'],e['t1']+1))}\n{e[k]}\n\n" for n,e in enumerate([e for e in T if e["who"] and not e["replay"]],1)))
     print(f"混音好了，{END:.1f} 秒"); sys.exit()
 if CMD=="meta":
-    json.dump(dict(format="story",focus=dict(form=S.FOCUS,reveal=next((c["start"] for c in CARDS if c.get("focus")),0)),cards=[dict(head=c["head"].replace("*",""),start=round(c["start"],2),end=round(c["end"],2),focus=bool(c.get("focus"))) for c in CARDS],narration=[dict(start=round(e["t0"],2),end=round(e["t1"],2),text=e["en"],heard="") for e in T if e["who"]]),open(U(sys.argv[3]),"w"),ensure_ascii=False,indent=1); print("寫好",sys.argv[3]); sys.exit()
+    json.dump(dict(format="story",level=g_("LEVEL",""),theme=g_("THEME",""),focus=dict(form=S.FOCUS,reveal=next((c["start"] for c in CARDS if c.get("focus")),0)),cards=[dict(head=c["head"].replace("*",""),start=round(c["start"],2),end=round(c["end"],2),focus=bool(c.get("focus")),kind=c["k"],gse=c.get("gse")) for c in CARDS],narration=[dict(start=round(e["t0"],2),end=round(e["t1"],2),text=e["en"],heard="") for e in T if e["who"]]),open(U(sys.argv[3]),"w"),ensure_ascii=False,indent=1); print("寫好",sys.argv[3]); sys.exit()
 if CMD=="heard":
     import tempfile
     film,out=U(sys.argv[3]),U(sys.argv[4]); m=json.load(open(out)); d=tempfile.mkdtemp(); fs=[]
@@ -196,8 +196,43 @@ def screen(k,tt,fr):
     if kind=="say" and tt>[e for e in T if e["shot"]==s["shot"]][-1]["t1"]+.15: d.rounded_rectangle([W/2-210,90,W/2+210,200],55,fill=(200,80,20,245)); d.text((W/2,145),"Your turn",font=f(58,0),fill=(255,250,240),anchor="mm")
     if kind=="replay": d.rounded_rectangle([60,60,660,150],45,fill=(20,112,104,240)); d.text((360,105),"Natural speed: just listen",font=f(40,2),fill=(255,252,244),anchor="mm")
     blend(fr,np.asarray(im).astype(np.float32),0,0)
+VERT=g_("VERTICAL",False); VW,VH,PH_=1080,1920,1400; HK=g_("HOOK",()); _v={}          # 直式：上面 1400 是畫面（從橫的裁 833 寬），下面放字幕，最底 380 留給 Shorts 的按鈕
+def vtext(key,lines,size,w=940,box=None,fill=(255,250,240)):
+    """置中的幾行大字（自動縮到放得下），*字* 會上色；回傳圖層"""
+    if key in _v: return _v[key]
+    d0=ImageDraw.Draw(Image.new("L",(8,8))); z=size
+    while max(d0.textlength(l.replace("*",""),font=f(z,0)) for l in lines)>w: z-=2
+    fo=f(z,0); lh=int(z*1.22); im=Image.new("RGBA",(VW,lh*len(lines)+50)); d=ImageDraw.Draw(im); mw=max(d.textlength(l.replace("*",""),font=fo) for l in lines)
+    if box: d.rounded_rectangle([VW/2-mw/2-36,0,VW/2+mw/2+36,lh*len(lines)+36],26,fill=box)
+    for i,l in enumerate(lines):
+        x=VW/2-d.textlength(l.replace("*",""),font=fo)/2
+        for t in l.split(): h=t.startswith("*"); t=t.replace("*",""); d.text((x,12+i*lh),t,font=fo,fill=AMB if h else fill); x+=d.textlength(t+" ",font=fo)
+    _v[key]=np.asarray(im).astype(np.float32); return _v[key]
+def vlines(t,hi,size,w=960):
+    """一句字幕折成最多三行"""
+    fo=f(size,0); d=ImageDraw.Draw(Image.new("L",(8,8))); o=[]; c=""
+    for q in t.split():
+        if d.textlength((c+" "+q).strip().replace("*",""),font=fo)>w: o.append(c); c=""
+        c=(c+" "+("*"+q if q.lower().strip(".,?!'\"") in hi else q)).strip()
+    return o+[c]
+def vframe(tt):
+    k=next((i for i,s in enumerate(SEG) if s["a"]<=tt<s["b"]),len(SEG)-1); s=SEG[k]; n=base(s["shot"]); q=SCREENS.get(s["shot"],{}); fr=shot(k,tt); cw=round(H*VW/PH_); cx=g_("CROP",{}).get(s["shot"],g_("CROP",{}).get(n,.5))*W; x0=int(max(0,min(W-cw,cx-cw/2)))
+    im=np.asarray(Image.fromarray(np.clip(fr[:,x0:x0+cw],0,255).astype(np.uint8)).resize((VW,PH_),Image.LANCZOS)).astype(np.float32); o=np.empty((VH,VW,3),np.float32); o[:]=(14,20,38); g=np.clip((PH_-np.arange(PH_))/130,0,1)[:,None,None]; o[:PH_]=im*g+o[:PH_]*(1-g)
+    if HK and tt<g_("HOOK_SEC",4.2): blend(o,vtext("hook",HK,92,box=(12,18,36,235)),0,150,min(1,(g_("HOOK_SEC",4.2)-tt)/.25))
+    if q.get("big"): blend(o,vtext("b"+s["shot"],q["big"],q.get("size",92),box=(12,18,36,235)),0,q.get("y",150),ease((tt-s["a"])/.25))
+    if q.get("count"):
+        r=tt-[e for e in T if e["shot"]==s["shot"]][-1]["t1"]; c=q["count"]
+        if 0<=r<c: L_=vtext(f"n{int(r)}",[str(c-int(r))],210,box=(12,18,36,220)); blend(o,L_,0,620)
+    for e in T:
+        if e["who"] and not e["replay"] and e["t0"]-.05<=tt<min(e["end"],e["t1"]+.5): L_=vtext(f"s{e['i']}",vlines(e["en"],e["hi"],58),58,w=990); blend(o,L_,0,1330)
+    for c in CARDS:
+        if c["start"]<=tt<c["end"]:
+            if c["i"] not in CL: a=Image.fromarray(np.clip(cards.card(c["k"],c["head"],c["note"],c.get("ex"),c.get("line")),0,255).astype(np.uint8)); CL[c["i"]]=np.asarray(a.resize((int(a.width*1.3),int(a.height*1.3)),Image.LANCZOS)).astype(np.float32)
+            z=ease((tt-c["start"])/.3); blend(o,CL[c["i"]],(VW-CL[c["i"]].shape[1])//2,g_("CARD_Y",130)+int(20*(1-z)),z*min(1,(c["end"]-tt)/.2))
+    return np.clip(o,0,255).astype(np.uint8)
 CL={}
 def frame(tt):
+    if VERT: return vframe(tt)
     k=next((i for i,s in enumerate(SEG) if s["a"]<=tt<s["b"]),len(SEG)-1); fr=shot(k,tt); t=tt-SEG[k]["a"]
     if k and t<.35 and base(SEG[k]["shot"])!=base(SEG[k-1]["shot"]): u=ease(t/.35); fr=shot(k-1,tt)*(1-u)+fr*u
     screen(k,tt,fr)
@@ -209,8 +244,8 @@ def frame(tt):
             s=ease((tt-c["start"])/.3); blend(fr,CL[c["i"]],56 if c.get("left") else W-cards.W-56,56+int(20*(1-s)),s*min(1,(c["end"]-tt)/.2))
     return np.clip(fr*max(0,min(1,tt/.5,(END-tt)/.9)),0,255).astype(np.uint8)
 if CMD=="sheet":
-    A=[Image.fromarray(frame(float(x))).resize((640,360),3) for x in sys.argv[4:]]; o=Image.new("RGB",(1920,360*-(-len(A)//3))); [o.paste(w,(i%3*640,i//3*360)) for i,w in enumerate(A)]; o.save(U(sys.argv[3]),quality=90)
+    c,w_,h_=(6,324,576) if VERT else (3,640,360); A=[Image.fromarray(frame(float(x))).resize((w_,h_),3) for x in sys.argv[4:]]; o=Image.new("RGB",(c*w_,h_*-(-len(A)//c))); [o.paste(w,(i%c*w_,i//c*h_)) for i,w in enumerate(A)]; o.save(U(sys.argv[3]),quality=90)
 if CMD=="part":
-    a,b,out=float(sys.argv[3]),float(sys.argv[4]),sys.argv[5]; p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-preset","medium","-crf","18","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
+    a,b,out=float(sys.argv[3]),float(sys.argv[4]),sys.argv[5]; p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{VW}x{VH}" if VERT else f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-preset","medium","-crf","18","-pix_fmt","yuv420p",out],stdin=subprocess.PIPE)
     for k in range(round(a*FPS),round(b*FPS)): p.stdin.write(frame(k/FPS).tobytes())
     p.stdin.close(); sys.exit(p.wait())
