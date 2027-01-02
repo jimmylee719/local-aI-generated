@@ -75,7 +75,7 @@ description: 在 Apple Silicon Mac（16GB 統一記憶體起）本機生成影�
 - **模型只用 Apache-2.0、MIT 或 BSD（2-Clause／3-Clause）**（2026-12-18 使用者同意加入 BSD；重新打包版也要查原始模型）。不屬於這三種的一律不用，包括非商用（CC BY-NC）、OpenRAIL、各家自訂授權（license: other、Community License）。下載前列出檔名、大小、授權給使用者核准，下載後記到 `LICENSES.md`。明確不用：FLUX.1 Dev、FLUX.2 klein、Stable Audio Open、MusicGen（CC BY-NC）、YuE2（CC BY-NC）、LeVo 2、LTX-2／2.3（license: other）。
 - **ComfyUI 擴充節點只從官方 ComfyUI Registry 裝**，能用內建節點就不要裝。
 - **ComfyUI 只聽 127.0.0.1**，不能改成 `0.0.0.0` 或 `--listen` 不帶位址。
-- 不動使用者其他 AI 代理或本機 LLM 服務（例如 OpenClaw、Ollama）的檔案與模型；生成前請使用者先把它們的模型卸載以釋放記憶體。
+- 不動使用者其他 AI 代理或本機 LLM 服務（例如 Ollama）的檔案與模型；生成前請使用者先把它們的模型卸載以釋放記憶體。
 - **同時只跑一條管線**（16GB）：音效、配音、影片都很吃記憶體。跑非 ComfyUI 的工具前，先送 `POST http://127.0.0.1:8188/free {"unload_models":true,"free_memory":true}`。生成腳本、`tools/video/realize.py` 和 `tools/3d/blender` 會自己排全機的隊，輪到了才開 ComfyUI；印「[排隊]」就是在等別人，不要重送也不要中斷。
 - 不確定 ComfyUI 的做法時查 docs.comfy.org 或 STUDIO/comfyui 原始碼，不要憑記憶。
 - **報告要老實**：Claude 聽不到聲音、看圖也可能看錯；數據正常不等於好聽好看，沒確認就說沒確認。
@@ -324,7 +324,7 @@ python3 -I ~/ai-studio/tools/pipeline/night_queue.py --preflight            # �
 ```
 - 依序執行、同時只跑一條；非 ComfyUI 的工作前自動 `/free`；ComfyUI 沒開會自己開，結束只關自己開的那個。
 - 每項有逾時（預設 90 分），失敗或逾時就記下、接著跑下一項；Mac 在佇列跑完前不睡眠（caffeinate，佇列結束自動解除）。
-- 開跑前檢查記憶體：可用比例、swap、Ollama 是否載入模型、最吃記憶體的程式。**只提醒、不關任何程式**（龍蝦、Ollama 由使用者自己處理）。
+- 開跑前檢查記憶體：可用比例、swap、Ollama 是否載入模型、最吃記憶體的程式。**只提醒、不關任何程式**。
 - 報告在 `~/ai-studio/logs/queue_<名稱>_<時間>/report.md`，早上照報告驗收（§8）再回報。
 - **排序**：先圖（影片要用的起始圖）→ 音樂、音效、配音（模型較小）→ 影片最後（最久、最吃記憶體）。起始圖要先給使用者看過再排影片；使用者說「直接跑」才整條一起排。
 

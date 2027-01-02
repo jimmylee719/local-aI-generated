@@ -111,7 +111,7 @@ def sh(argv):
 STUDIO_PARTS = [("comfyui/main.py", "ComfyUI"), ("main.py --listen 127.0.0.1 --port 8188", "ComfyUI"), ("sfx-env", "音效"),
                 ("tts-zh-env", "配音"), ("voxcpm-env", "配音"), ("tts-env", "英文配音"), ("studio_console.py", "控制台"),
                 ("ai-studio/", "其他工具"), ("ffmpeg", "ffmpeg")]
-FRIENDLY = [("ollama", "Ollama"), ("openclaw", "龍蝦 OpenClaw"), ("Blender", "Blender")]
+FRIENDLY = [("ollama", "Ollama"), ("Blender", "Blender")]
 
 
 def top_memory(n=3):
